@@ -117,9 +117,10 @@ fn count(target: &Value, field: &str) -> f64 {
 }
 
 /// A bear that only Lacerates, in front of a target that blocks half of what it can block: the
-/// hit takes the crits at x2.0 and no blocks, the cast every miss, dodge and parry.
+/// hit takes the crits with Natural Instinct's bonus (client 71037 on) and no blocks, the cast
+/// every miss, dodge and parry.
 #[test]
-fn lacerates_hit_crits_for_double_and_is_never_blocked() {
+fn lacerates_hit_crits_with_natural_instinct_and_is_never_blocked() {
     let mut request = bear();
     let player = &mut request["raid"]["parties"][0]["players"][0];
     let bear_form = json!({"not": {"val": {"auraIsActive": {"auraId": {"spellId": 9634}}}}});
@@ -143,12 +144,12 @@ fn lacerates_hit_crits_for_double_and_is_never_blocked() {
     assert!(count(cast, "dodges") + count(cast, "parries") > 0.0);
     assert_eq!(count(cast, "blocks"), 0.0);
 
-    // The same stacks under crits and hits: the average crit is twice the average hit, where
-    // Natural Instinct's 2/2 would make it 2.2 times.
+    // The same stacks under crits and hits: Natural Instinct's 2/2 makes the average crit 2.2
+    // times the average hit (it was twice on client 70862, before the talent's mask took the hit).
     let crit = count(hit, "critDamage") / count(hit, "crits");
     let normal = (count(hit, "damage") - count(hit, "critDamage")) / count(hit, "hits");
     let ratio = crit / normal;
-    assert!((1.9..2.1).contains(&ratio), "{ratio}");
+    assert!((2.1..2.3).contains(&ratio), "{ratio}");
     // The ticks still take Natural Instinct.
     let tick_crit = count(cast, "critTickDamage") / count(cast, "critTicks");
     let tick = (count(cast, "tickDamage") - count(cast, "critTickDamage")) / count(cast, "ticks");

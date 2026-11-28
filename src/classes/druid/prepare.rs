@@ -204,6 +204,10 @@ static CLASS_SPELLS: &[ClassSpellName] = &[
         name: "lacerate",
     },
     ClassSpellName {
+        mask: masks::LACERATE_HIT,
+        name: "lacerate_hit",
+    },
+    ClassSpellName {
         mask: masks::PRIMAL_BITE,
         name: "primal_bite",
     },
