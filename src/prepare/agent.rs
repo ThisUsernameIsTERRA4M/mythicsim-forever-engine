@@ -203,6 +203,17 @@ pub(crate) trait PrepAgent: CloneAgent {
     ) -> Vec<serde_json::Value> {
         self.effects(&env.sim, env.player)
     }
+
+    /// Whether the party's Windfury Totem never hears this class spell, under Forever's rules,
+    /// beyond what `windfury_trigger_spells` decides from the spell's row.
+    fn windfury_totem_skips(
+        &self,
+        _sim: &Sim,
+        _unit: UnitId,
+        _spell: &crate::prepare::spell::Spell,
+    ) -> bool {
+        false
+    }
 }
 
 /// Go `FillTalentsProto`: each digit sets the field numbered by its position, counting each
