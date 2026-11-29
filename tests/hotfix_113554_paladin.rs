@@ -421,3 +421,39 @@ fn unsealed_wrath_command_copies_skip_the_seal_cooldown() {
         "no swing replayed Seal of Command twice: {casts:?}"
     );
 }
+
+/// Holy Strikes the party's Windfury Totem hears, by spell id.
+fn totem_heard(fixture: &str, talents: &str) -> Vec<i64> {
+    let mut request: Value = serde_json::from_slice(&request(fixture, talents)).unwrap();
+    request["raid"]["parties"][0]["buffs"]["windfuryTotem"] = json!(true);
+    let prepared = prepare_json_with(
+        &serde_json::to_vec(&request).unwrap(),
+        "rust",
+        Rules::Forever,
+    )
+    .unwrap_or_else(|err| panic!("{talents}: {err:?}"));
+    let spells = prepared["player"]["spells"].as_array().unwrap();
+    prepared["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|effect| effect["kind"] == "windfury_totem")
+        .expect("no windfury_totem effect")["trigger_spells"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|spell| {
+            spells[spell.as_u64().unwrap() as usize]["action_id"]["spell_id"].as_i64()
+        })
+        .collect()
+}
+
+/// The hotfixes of 16 November 2026 stop "Shieldworn empowered Holy Strikes" rolling Windfury
+/// Totem, and Shieldsworn's tooltip (1328544) makes every Holy Strike strike with the shield:
+/// with the talent and a shield Holy Strike rolls no totem, without the talent it still does.
+#[test]
+fn shieldsworn_holy_strike_rolls_no_windfury_totem() {
+    assert!(!totem_heard(PROTECTION, PROT_113554).contains(&HOLY_STRIKE));
+    let without = PROT_113554.replace("-05302102213301531-", "-05302102213301530-");
+    assert!(totem_heard(PROTECTION, &without).contains(&HOLY_STRIKE));
+}
