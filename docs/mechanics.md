@@ -111,6 +111,38 @@ the Go goldens and exporter uses. The departures:
   the crushing blow past 3 above and the 1.8% of crit the boss column carries are
   approximations. A level the columns cover reads the same numbers as before. The prepared
   target carries `level_gap_tables` when its level is outside the reference's 0 to 3 above.
+- Spell Piercing is rolled a hit, from public Forever logs on forever.warcraftlogs.com. Piercing
+  past the target's resistance is the partial resist roll turned over: a hit gains a tenth or two
+  tenths of its damage around an average of piercing / (piercing + 8 x caster level + 19), and
+  nothing while that share is under 1% (at level 60, 5 piercing pays nothing and 6 does). The
+  reference's piercing / (5 x target level) on every hit and tick pays far more.
+  - The roll, 45 dungeon reports of 14 to 18 November 2026 (clients 1.60.1.70938 and 70959, 18
+    casters, on mobs that never resisted the school): 1,114 non-crit hits gained a tenth, 590
+    two tenths and 27 three. A shaman with 8 Spell Piercing on gear gained on 71 of 518 direct
+    hits, 1.8% on average (8 / 507 is 1.6%), and a warlock with 6 on 29 of 381, 1.0% (6 / 505
+    is 1.2%); the reference gives them 2.5% and 1.9%.
+  - Which hits gain, 297 dungeon reports of 28 November 2026 (172 casters whose plain nukes
+    gained, each spell's count set against the caster's own rate on those nukes, E): a landed
+    binary spell gains at the caster's rate (Frostbolt 2,467 of 9,787, E 2,532; Cone of Cold
+    2,155 of 8,195, E 2,187; Frost Nova 1,268 of 5,028, E 1,242; Arcane Wrath 1,027 of 3,285, E
+    995; Ice Lance 509 of 1,965, E 516). Logs of 14 to 18 November showed none on binary spells
+    (Frostbolt 0 of 412, Mind Flay 0 of 915 ticks): the game changed on 19 November.
+  - A damage over time tick gains nothing (Bane of Agony 0 of 11,402, E 1,204; Corruption 0 of
+    6,749; Siphon Life 0 of 4,615; Wrack 0 of 4,329; Shadow Word: Pain 0 of 2,356; Moonfire 0 of
+    2,316; Flame Shock 0 of 1,891; Immolate 0 of 1,146), save the ticks of the spells that meet
+    the full resistance (`SpellFlagPiercingTicks`): Insect Swarm 318 of 3,245 (E 317),
+    Pyroblast 868 of 2,372 (E 836), Mind Flay 215 of 1,574 (E 255), Devouring Plague 94 of 789
+    (E 122), Frostfire Bolt 52 of 219 (E 59), and Hellfire's pulses 762 of 8,144 (E 785).
+    Starshards' ticks (2 of 24, too few to read) are flagged with them. A tick's expected damage takes the
+    roll's average.
+  - No bonus (`SpellFlagNoPiercingBonus`): Magma Totem 0 of 7,398 and Searing Totem's attack 0
+    of 1,005 (the totem's, not the shaman's), Hurricane's waves 0 of 10,951 and Rain of Fire's
+    0 of 1,424 (hits of their tick spells here).
+  - Not counted here, taken from shared community counts: the 1% cut (a combat log test, 0 of
+    265 hits gaining at 5 piercing and 17 of 231 at 6), and a
+    spell of two schools meeting the lower resistance (Frostfire Bolt, which this engine
+    already reads so) with Holy meeting none.
+  The prepared target carries `spell_piercing_rolls`.
 - The raid's Expose Armor, from MythicSim's Discord (28 October 2026, Bae and Vrelk): a player
   who picks the raid's Expose Armor instead of its Sunder Armor should not gain from the pick, but
   the reference applies Expose Armor at full from the pull while Sunder Armor ramps a stack every
@@ -844,6 +876,18 @@ the Go goldens and exporter uses. The departures:
   Searing Pain spammer keeps casting). The lock is the spell's, not the target's, and ticks and
   pets' casts never set it. The reference recasts the instant the result lands, so a missed
   Immolate began again with no gap.
+- An auto attack keeps its swing time when the list of attacks is reordered under the pass
+  that swings them (`moved_swings_stay_due`, Forever preparation), from a production Best Gear
+  run that stopped with "cannot wait negative time" (27 November 2026, a Subtlety Rogue with
+  Dragon's Call and Distracting Dagger). The simulation swings every due attack in one pass
+  over a list, and taking an attack off the list moves the last one into its place. When the
+  player's rotation runs under a swing and stops then restarts the player's own attacks (a
+  Rogue's Vanish, then the Hemorrhage that breaks Stealth), the attack that was last, a pet's
+  or the target's, lands in a place the pass has gone by. The reference never asks it for its
+  time in that pass and forgets it until another attack is next due, so its swing lands late,
+  with the player's next one. Dragon's Call's Emerald Dragon Whelp waits for its own swing,
+  finds it in the past and stops the run. Under the rule every attack still on the list keeps
+  its own time after such a pass, and one already due swings at once.
 - A precast lands on the pull (`prepull_casts_finish_on_pull`, Forever preparation), from
   SimulationCraft, which executes its one harmful precombat action at 0:00 with its cast time
   skipped (docs/prepull-damage.md). A cast begun before the pull that haste or an early press
@@ -1499,6 +1543,10 @@ the Go goldens and exporter uses. The departures:
     (99 in 3,101), Stoneslayer 1.95 (537 in 4,200), The Black Knight 0.6 (47 in 2,490) and
     Heartseeking Crossbow 2.7 (105 in 747 ranged shots). The other rateless chance on hit items
     keep the assumed 1.08.
+  - Waveslicer (18324) rolls 1.95 times a minute: 910 procs in 9,170 landed physical hits of 4
+    shamans and a paladin on its 3.1 s speed, 1.92, every wearer 1.81 to 2.06 (reports
+    AyTmpNtxB9jbnJ2H, q23Tz8hnZGkvbLx6, NrpM7DJQBKWqbzVF, DpVmH4WRxL72nGwd, H2Zg1jRm93PpTqK4 of
+    13 to 17 November 2026).
   - Drakefang Butcher's Rend (14118) deals twice its damage to Dragonkin: the tooltip's "Deals 2
     times as much damage to Dragonkin." is the row's second effect, a dummy of 2 (SpellEffect
     1324263, client 1.60.1.70938), applied as Lightcrest Hammer's against Undead is
@@ -1820,7 +1868,33 @@ the Go goldens and exporter uses. The departures:
     then the row is taken from the tooltip with the use left out (`tools/rust_client_items.py`,
     UNPRESSED_USE), so the pouch is worn with its stats and the whelp is never summoned
     (`tests/forever_client_items_20261113_pouch.rs`).
+    What the whelp does is in public combat logs, measured on 28 November 2026 for a later
+    model (55 summons in 25 forever.warcraftlogs.com dungeon reports, among them
+    nqpF932JYhTLatr6, P2r6JnBhkmdZfL4z and ktQb4zJmVBTn8XFM): it stays 15 sec (the last cast
+    begins by 14.9 sec) and chain casts Fireball (9053), a 3.0 sec cast begun again 0.27 sec
+    after the last ends, so four land on a target that is there throughout. A full hit deals
+    206 to 294 Fire before the target's modifiers, 241 on average (80 hits), and none of 97
+    landed Fireballs was a crit. It swings in melee only when it cannot cast (45 swings, 68 to
+    87 before glancing, 29 of them glancing). Its level is not stated anywhere: 48 of 146
+    Fireballs missed, 17 of 36 on the level 62 bosses of Upper Blackrock Spire and none of 8 on
+    Princess Theradras (51), which a caster of level 55 to 57 gives, so against a level 63
+    target between half and three quarters would miss. More logs are needed to settle the
+    level before the use is modelled.
   The reference's rules still refuse every one of these items as unknown.
+- Darkmoon Card: Blue Dragon (19288) rolls 3% under Forever's rules, as the live game states it:
+  "Equip: 3% chance on successful spellcast to increase your Spirit by 150 for 15 sec. (Proc
+  chance: 3%)" (Wowhead's Forever tooltip of the item and of its equip spell, Aura of the Blue
+  Dragon 23688, 27 November 2026). The pinned client's row of 23688 rolls 2%, and so does the row
+  wago.tools serves for `product=wowf` (SpellAuraOptions 132982), so the 3% is a hotfix the
+  build's table does not carry; the reference's rules keep 2%
+  (`forever_effect_items::live_stat_proc_chance`, `tests/forever_blue_dragon_20261128.rs`). The
+  buff is the reference's: 150 Spirit for 15 sec.
+- Diamond Flask (20130) needs no rule of its own: the reference's model is Forever's use (a 5 sec
+  channel, CHUG! CHUG! CHUG! CHUG! 363881, whose last tick grants Diamond Flask 1318070, 20
+  Strength for 1 min, as SpellEffect 1351360 states), which the engine never presses, since the
+  channel costs more in a fight than the Strength returns. A rotation casts it before the pull.
+  The Arms preset did not until 28 November 2026 (app #1177), so an Arms Warrior got nothing
+  from the flask while Fury, Protection and Fury-Protection gained 0.6% to 0.8%.
 - Items that refused players' Quick Sims on 12 November 2026
   (`tests/forever_client_items_20261113.rs`), from Wowhead's Forever tooltips and the client rows
   wago.tools serves (`product=wowf`, client 1.60.1.70888) on 13 November 2026. None of their spell

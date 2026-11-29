@@ -46,6 +46,10 @@ const LAST: i64 = 1 << 38;
 pub(crate) const WILD_GROWTH: i64 = 1 << 40;
 /// Bloom's heal (hotfix push 113531, Forever's rules), which Go never registered either.
 pub(crate) const BLOOM: i64 = 1 << 41;
+/// Lacerate's weapon hit (414647, Forever's rules), which Go never registered. Natural Instinct's
+/// mask holds it from client 71037: its effect 0 class mask word 3 went 0 to 0x88, and the hit
+/// carries word 3 bit 0x8.
+pub(crate) const LACERATE_HIT: i64 = 1 << 42;
 /// Go `DruidSpellsAll`.
 pub(crate) const ALL: i64 = (LAST << 1) - 1;
 

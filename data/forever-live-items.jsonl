@@ -625,7 +625,7 @@
 {"id":18610,"name":"Keen Machete","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":1.8,"scaling_options":{"0":{"weapon_damage_min":6,"weapon_damage_max":13,"stats":{"2":1},"ilvl":10}}}
 {"id":18611,"name":"Gnarlpine Leggings","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"rand_prop_points":1,"stats":{"16":1,"30":45,"31":0},"ilvl":9}}}
 {"id":18672,"name":"Elemental Ember","type":"ItemTypeWeapon","weapon_type":"WeaponTypeOffHand","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":11,"7":14},"ilvl":60}}}
-{"id":18673,"name":"Avalanchion's Stony Hide","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":16,"27":60,"30":2057},"ilvl":60}}}
+{"id":18673,"name":"Avalanchion's Stony Hide","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":16,"27":50,"30":2057},"ilvl":60}}}
 {"id":18676,"name":"Sash of the Windreaver","type":"ItemTypeWaist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":6,"3":7,"10":30,"16":7,"30":205},"ilvl":62}}}
 {"id":18677,"name":"Zephyr Cloak","type":"ItemTypeBack","scaling_options":{"0":{"stats":{"30":40,"38":15},"ilvl":62}}}
 {"id":18681,"name":"Burial Shawl","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":4,"3":16,"4":20,"5":20,"30":65},"ilvl":61}}}
@@ -1647,6 +1647,7 @@
 {"id":272069,"name":"Darkspear Signet","type":"ItemTypeFinger","scaling_options":{"0":{"rand_prop_points":17,"stats":{"2":14,"34":3},"ilvl":53}},"unique":true}
 {"id":272070,"name":"Darkspear Signet","type":"ItemTypeFinger","scaling_options":{"0":{"rand_prop_points":14,"stats":{"2":11,"34":3},"ilvl":43}},"unique":true}
 {"id":272071,"name":"Darkspear Signet","type":"ItemTypeFinger","scaling_options":{"0":{"rand_prop_points":10,"stats":{"2":8,"34":2},"ilvl":33}},"unique":true}
+{"id":272393,"name":"Magician's Cord","type":"ItemTypeWaist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"rand_prop_points":33,"stats":{"2":12,"3":24,"4":19,"5":19,"30":52,"31":0},"ilvl":60}},"class_allowlist":["ClassPriest","ClassMage","ClassWarlock"]}
 {"id":272406,"name":"Channeler's Ring","type":"ItemTypeFinger","scaling_options":{"0":{"rand_prop_points":21,"stats":{"3":14,"4":9,"5":9,"20":10},"ilvl":65}},"unique":true}
 {"id":272407,"name":"Blessed Band of Light","type":"ItemTypeFinger","scaling_options":{"0":{"rand_prop_points":21,"stats":{"2":10,"4":31,"5":10,"16":8},"ilvl":65}},"unique":true}
 {"id":272437,"name":"Adaptive Combat Assistant","type":"ItemTypeTrinket","scaling_options":{"0":{"rand_prop_points":28,"stats":{"24":11},"ilvl":65}},"item_effects":[{"buff_id":1291097,"buff_name":"Damage Sigmoid (1291097)","effect_duration_ms":15000,"on_use":{"cooldown_ms":300000,"category_id":1141,"category_cooldown_ms":15000}}],"limit_category":707}

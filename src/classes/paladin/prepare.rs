@@ -495,6 +495,20 @@ impl PrepAgent for Paladin {
         self.export_effects_with_notes(env, notes)
     }
 
+    /// Shieldsworn (1328544): "Holy Strike now strikes with your shield", and the hotfixes of 16
+    /// November 2026 stop "Shieldworn empowered Holy Strikes" rolling Windfury Totem. With the
+    /// talent and a shield to block with, no Holy Strike rolls it.
+    fn windfury_totem_skips(
+        &self,
+        sim: &Sim,
+        unit: UnitId,
+        spell: &crate::prepare::spell::Spell,
+    ) -> bool {
+        self.new_talent("shieldsworn") > 0
+            && sim.unit(unit).pseudo_stats.can_block
+            && spell.class_spell_mask & masks::HOLY_STRIKE != 0
+    }
+
     fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
         Some(self)
     }

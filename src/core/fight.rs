@@ -625,6 +625,10 @@ pub(crate) struct Flags {
     pub(crate) unlearned: bool,
     /// Forever's damage shields: none of the target's flat school damage bonus.
     pub(crate) ignore_target_school_bonus: bool,
+    /// Forever's rules: the spell's hits and ticks take no Spell Piercing bonus.
+    pub(crate) no_piercing_bonus: bool,
+    /// Forever's rules: the spell's ticks roll the Spell Piercing bonus as its hits do.
+    pub(crate) piercing_ticks: bool,
 }
 
 impl Flags {
@@ -656,6 +660,8 @@ impl Flags {
                 "SpellFlagPushback" => flags.pushback = true,
                 "SpellFlagUnlearned" => flags.unlearned = true,
                 "SpellFlagIgnoreTargetSchoolBonus" => flags.ignore_target_school_bonus = true,
+                "SpellFlagNoPiercingBonus" => flags.no_piercing_bonus = true,
+                "SpellFlagPiercingTicks" => flags.piercing_ticks = true,
                 _ => {}
             }
         }
@@ -1336,6 +1342,9 @@ pub(crate) struct Config {
     /// Whether the target's level above the caster's adds partial resists (the Go reference) or
     /// not (Forever).
     pub(crate) level_partial_resist: bool,
+    /// Whether Spell Piercing past the target's resistance is rolled a hit (Forever) or added to
+    /// every hit and tick (the Go reference).
+    pub(crate) spell_piercing_rolls: bool,
     pub(crate) reaction: i64,
     pub(crate) channel_clip_delay: i64,
     pub(crate) distance: f64,
@@ -2119,6 +2128,8 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) threat_follows_damage_bonus: bool,
     /// Forever's rule that a dot spell's failed cast waits a reaction time before a recast.
     pub(crate) resist_waits_for_reaction: bool,
+    /// Forever's rule that an attack the swing pass skipped keeps its swing time.
+    pub(crate) moved_swings_stay_due: bool,
     /// Forever's rule that a physical school damage roll lands on a whole number.
     pub(crate) physical_rolls_are_whole: bool,
     /// A healer sim's burst healing window under Forever's rules (see [`burst`]).
@@ -2395,6 +2406,7 @@ pub(crate) fn unit_config(prepared: &PreparedV2, unit: &UnitSource) -> Result<Co
         player_level: unit.level,
         target_level: target.level,
         level_partial_resist: !target.no_level_partial_resist,
+        spell_piercing_rolls: target.spell_piercing_rolls,
         reaction: unit.reaction_ns,
         channel_clip_delay: unit.channel_clip_delay_ns,
         distance: unit.distance,
@@ -4417,6 +4429,7 @@ impl<A: Agent> Fight<A> {
             autocast_skips_unready_cooldowns: player.autocast_skips_unready_cooldowns,
             threat_follows_damage_bonus: player.threat_follows_damage_bonus,
             resist_waits_for_reaction: player.resist_waits_for_reaction,
+            moved_swings_stay_due: player.moved_swings_stay_due,
             physical_rolls_are_whole: player.physical_rolls_are_whole,
             burst: player.burst_window.map(burst::BurstWindow::new),
             aura_refresh: Vec::new(),
@@ -6378,8 +6391,11 @@ impl<A: Agent> Fight<A> {
                 result,
                 token,
             } => {
-                // A delayed proc was still triggered by the hit it heard.
-                let source = self.hit_source.replace(spell);
+                // A delayed proc was still triggered by the hit it heard. A handler that heard
+                // a swing taken (Nature's Bounty passes a sentinel past the spell table) was
+                // triggered by no spell of the player's, so nothing is credited.
+                let credited = (spell < self.spells.len()).then_some(spell);
+                let source = std::mem::replace(&mut self.hit_source, credited);
                 self.delayed_proc(aura, spell, result);
                 self.hit_source = source;
                 if let Some(token) = token {
