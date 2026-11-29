@@ -373,9 +373,11 @@ impl Druid {
         }
     }
 
-    /// The weapon hit every Lacerate rank casts by script (414647). Its class flags lie outside
-    /// Natural Instinct's mask, so its crits deal x2.0 while the bleed's take the talent's bonus
-    /// (147 crits in a level 37 to 41 bear's log on client 70862). Its row's No Active Defense
+    /// The weapon hit every Lacerate rank casts by script (414647). Since client 71037 its class
+    /// flags (word 3, 0x8) sit inside Natural Instinct's mask (word 3 went 0 to 0x88), so its
+    /// crits take the talent's bonus like the bleed's; on client 70862 they dealt x2.0 (147 crits
+    /// in a level 37 to 41 bear's log), and Blizzard's notes of 9 November name Natural Instinct
+    /// not applying to Lacerate as a fixed bug. Its row's No Active Defense
     /// keeps block off it: 0 of 790 hits were blocked. The cast is what misses, is dodged or
     /// parried: every miss in the log names the rank.
     fn register_lacerate_hit_spell(&mut self, sim: &mut Sim, rank: &'static Spell) {
@@ -387,6 +389,7 @@ impl Druid {
                 spell_school: rank.spell_school(),
                 defense_type: rank.defense_type_core(),
                 proc_mask: ProcMask::MELEE_MH_SPECIAL,
+                class_spell_mask: masks::LACERATE_HIT,
                 flags: SpellFlag::MELEE_METRICS,
                 rank: rank.rank_number(),
                 damage_multiplier: 1.0,

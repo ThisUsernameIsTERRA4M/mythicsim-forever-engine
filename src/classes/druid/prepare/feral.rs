@@ -450,7 +450,8 @@ impl Druid {
         sim.add_static_mod(
             self.unit,
             SpellModConfig {
-                class_mask: masks::ALL,
+                // Lacerate's weapon hit is registered only under Forever's rules.
+                class_mask: masks::ALL | masks::LACERATE_HIT,
                 school: school::PHYSICAL,
                 kind: SpellModType::CritMultiplierFlat,
                 float_value: Ladder::talent(1223242, 2)
