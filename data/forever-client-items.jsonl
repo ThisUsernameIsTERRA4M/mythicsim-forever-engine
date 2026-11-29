@@ -374,6 +374,7 @@
 {"id":11411,"name":"Large Bear Bone","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeMainHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":14,"weapon_damage_max":28,"ilvl":28}}}
 {"id":12468,"name":"Chilton Wand","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeWand","weapon_speed":0.5,"scaling_options":{"0":{"weapon_damage_min":13,"weapon_damage_max":24,"ilvl":53}}}
 {"id":13289,"name":"Egan's Blaster","type":"ItemTypeRanged","scaling_options":{"0":{"ilvl":1}},"unique":true}
+{"id":13315,"name":"Testament of Hope","type":"ItemTypeWeapon","weapon_type":"WeaponTypeOffHand","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"4":17,"5":6,"16":5},"ilvl":61}}}
 {"id":13816,"name":"Fine Longsword","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":2.2,"scaling_options":{"0":{"weapon_damage_min":28,"weapon_damage_max":53,"ilvl":52}}}
 {"id":13817,"name":"Tapered Greatsword","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeTwoHand","weapon_speed":2.9,"scaling_options":{"0":{"weapon_damage_min":62,"weapon_damage_max":94,"ilvl":58}}}
 {"id":13818,"name":"Jagged Axe","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeMainHand","weapon_speed":1.9,"scaling_options":{"0":{"weapon_damage_min":26,"weapon_damage_max":50,"ilvl":56}}}

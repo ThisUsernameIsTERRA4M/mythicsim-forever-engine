@@ -114,7 +114,8 @@ JUNK_NAME = re.compile(
 
 # Items a player holds whose name reads as development data to JUNK_NAME. Old Leather Jacket
 # 280505 is a drop real characters wear (four refused Best Gear runs on 9 November 2026).
-REAL_ITEMS = {280505}
+# Testament of Hope 13315 reads as a test row to `\btest` (five refused sims, 29 November 2026).
+REAL_ITEMS = {280505, 13315}
 
 # Items of the client's quest class (Item.ClassID 12) with an equipment slot that characters wear
 # into a fight. Gahz'ridian Detector 9978 is a head piece with no armor and no stats (two refused
@@ -574,6 +575,10 @@ UNPRESSED_USE = [
         # 480 to 530 each, which changes no damage, threat or mana.
         "Use: Crack open the bone, healing yourself for 480 to 530 and your nearest ally for 480 "
         "to 530. (5 Min Cooldown)",
+        # Testament of Hope 13315: its use heals the wearer only below 15% health, which a fight
+        # never reaches; it changes no damage, threat or mana. Five healer and Shadow Priest sims
+        # were refused for want of the row on 29 November 2026.
+        "Use: Restores 554 to 678 health. Can only be used at 15% health. (6 Min Cooldown)",
     ]
 ]
 # Equip procs the engine leaves out, by the exact line of the item it names: the item is taken with

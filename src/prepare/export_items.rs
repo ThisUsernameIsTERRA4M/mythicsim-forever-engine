@@ -2716,24 +2716,29 @@ fn proc_oil_effects(env: &Environment, unrepresented: &mut Vec<String>) -> Vec<V
 
 /// weapon_procs.go `flurryAxeEffects`: common/forever/items_weapons.go Flurry Axe: a weapon proc
 /// on landed hits, at the weapon's proc manager, that casts a spell whose effect is one extra main
-/// hand attack at once (`AutoAttacks.ExtraMHAttack`). The spell deals nothing of its own.
-fn flurry_axe_effects(env: &Environment, unrepresented: &mut Vec<String>) -> Vec<Value> {
-    let Some(aura) = aura_named(env, "Flurry Axe Proc") else {
-        return Vec::new();
-    };
-    let position = spell_position(env, &ActionId::spell(18797));
-    let a = env.sim.aura(aura);
-    let (Some(position), Some(dpm), false) = (position, a.dpm.as_ref(), a.icd.is_some()) else {
-        unrepresented.push("Flurry Axe's proc has no proc manager or spell".to_string());
-        return Vec::new();
-    };
-    let chances = dpm_chances(env, dpm, |spell| {
-        !spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
-    });
-    vec![json!({
-        "kind": "extra_attack_proc", "trigger_aura": a.label, "proc_chance": 1.0, "attacks": 1,
-        "chances": chances, "spell": position,
-    })]
+/// hand attack at once (`AutoAttacks.ExtraMHAttack`). The spell deals nothing of its own. Under
+/// Forever's rules Thrash Blade's (`forever_items::thrash_blade`) is built the same way.
+fn extra_attack_weapon_effects(env: &Environment, unrepresented: &mut Vec<String>) -> Vec<Value> {
+    let mut effects = Vec::new();
+    for (name, spell_id) in [("Flurry Axe", 18797), ("Thrash Blade", 21919)] {
+        let Some(aura) = aura_named(env, &format!("{name} Proc")) else {
+            continue;
+        };
+        let position = spell_position(env, &ActionId::spell(spell_id));
+        let a = env.sim.aura(aura);
+        let (Some(position), Some(dpm), false) = (position, a.dpm.as_ref(), a.icd.is_some()) else {
+            unrepresented.push(format!("{name}'s proc has no proc manager or spell"));
+            continue;
+        };
+        let chances = dpm_chances(env, dpm, |spell| {
+            !spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
+        });
+        effects.push(json!({
+            "kind": "extra_attack_proc", "trigger_aura": a.label, "proc_chance": 1.0, "attacks": 1,
+            "chances": chances, "spell": position,
+        }));
+    }
+    effects
 }
 
 /// weapon_procs.go `weaponAuraProcAuras`: common/forever/items_weapons.go Sword of Zeal and
@@ -2959,7 +2964,7 @@ pub(crate) fn melee_proc_effects(env: &Environment, unrepresented: &mut Vec<Stri
             }));
         }
     }
-    effects.extend(flurry_axe_effects(env, unrepresented));
+    effects.extend(extra_attack_weapon_effects(env, unrepresented));
     effects.extend(weapon_aura_proc_effects(env, unrepresented));
     effects.extend(chance_on_hit_item_effects(env, unrepresented));
     super::classic_export::thunderfury_effect(env, unrepresented, &mut effects);
