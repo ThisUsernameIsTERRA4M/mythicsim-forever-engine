@@ -49,6 +49,12 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         // Prepared, and nothing to register: its effect needs a target no fight holds.
         return Ok(true);
     }
+    if env.sim.rules == super::sim::Rules::Forever
+        && super::forever_effect_items::seated_drink_item(item)
+    {
+        // Prepared, and nothing to register: its drink needs a seated player, never one in a fight.
+        return Ok(true);
+    }
     if apply_hand_written_item(env, item)? {
         return Ok(true);
     }

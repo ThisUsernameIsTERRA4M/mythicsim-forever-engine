@@ -417,6 +417,25 @@ pub(crate) fn unreachable_creature_item(item: i32) -> bool {
     UNREACHABLE_CREATURE_ITEMS.contains(&item)
 }
 
+/// Off hands whose on-use is a drink the player must sit for, so under Forever's rules it is never
+/// drunk in a fight: the item keeps its stats and registers no on-use. Each live Forever tooltip
+/// (Wowhead, 30 November 2026) says "Must remain seated while drinking.":
+///
+/// - Skum's Bucket (273137): "Use: Restores 835 mana over 24 sec." (10 Min Cooldown)
+/// - Bael'dun Tankard (286541): "Use: Restores 1345 mana over 27 sec." (10 Min Cooldown)
+/// - Lapidis Tankard of Tidesippe (4696): "Use: Restores 1915 mana over 30 sec." (10 Min Cooldown)
+///
+/// The reference registers each as `NewSimpleStatActive` (`forever_items_generated::ITEMS`), a
+/// mana regeneration buff used on cooldown in combat, so a caster holding one gained free mana
+/// every ten minutes (#bugs, 30 November 2026). Sitting down ends on any action, and the drink
+/// with it, so in a fight it restores nothing.
+pub(crate) const SEATED_DRINK_ITEMS: [i32; 3] = [273137, 286541, 4696];
+
+/// Whether this item's on-use is a drink only a seated player can take ([`SEATED_DRINK_ITEMS`]).
+pub(crate) fn seated_drink_item(item: i32) -> bool {
+    SEATED_DRINK_ITEMS.contains(&item)
+}
+
 /// After a chance on hit item registered its spell: a hit that deals more to some creature types
 /// takes its multiplier as the spell's damage multiplier when every target is of one, as a
 /// fight's targets are of one type (Serpentbane Crown's use reads its Beasts the same way).
