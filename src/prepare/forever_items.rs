@@ -43,6 +43,12 @@ pub(crate) enum Registration {
 /// Go `NewItemEffect` for the IDs this package registers: applies the effect to the player and
 /// answers true, or answers false for an ID it registers nothing for.
 pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool, Refusal> {
+    if env.sim.rules == super::sim::Rules::Forever
+        && super::forever_effect_items::unreachable_creature_item(item)
+    {
+        // Prepared, and nothing to register: its effect needs a target no fight holds.
+        return Ok(true);
+    }
     if apply_hand_written_item(env, item)? {
         return Ok(true);
     }
@@ -100,6 +106,10 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         }
         if let Some(bonus) = versus_attack_power(item) {
             versus_attack_power_item(env, item, &bonus);
+            return Ok(true);
+        }
+        if item == THRASH_BLADE {
+            thrash_blade(env);
             return Ok(true);
         }
         return Ok(apply_chance_on_hit_item(env, item));
@@ -243,9 +253,10 @@ fn versus_attack_power_item(env: &mut Environment, item: i32, bonus: &VersusAtta
 
 /// Whether Forever's rules register a chance on hit for an item the reference has no effect for.
 pub(crate) fn has_chance_on_hit_item(item: i32) -> bool {
-    chance_on_hit_registrations(item)
-        .iter()
-        .any(|(kind, cfg)| shared_items::registers(*kind, cfg))
+    item == THRASH_BLADE
+        || chance_on_hit_registrations(item)
+            .iter()
+            .any(|(kind, cfg)| shared_items::registers(*kind, cfg))
 }
 
 /// Go `NewEnchantEffect` for the IDs this package registers.
@@ -664,6 +675,36 @@ fn flurry_axe(env: &mut Environment) {
             },
         )
     });
+}
+
+/// Thrash Blade (17705), under Forever's rules: "Chance on hit: Grants an extra attack on your next
+/// swing." (Wowhead's Forever tooltip, 29 November 2026). Its trigger (Thrash, 21919) states no
+/// rate and its effect is an extra attack (SpellEffect type 19), which the reference registers
+/// for no item and `tools/rust_item_effects.py` leaves out, so before this the blade did nothing
+/// in a sim (#rogue, 29 November 2026). It is built as Flurry Axe is: a weapon proc on landed
+/// hits of the hand holding it, at [`shared_items::CHANCE_ON_HIT_PPM`], casting a spell that
+/// grants one main hand attack at once (`export_items::extra_attack_weapon_effects`).
+pub(crate) const THRASH_BLADE: i32 = 17705;
+
+fn thrash_blade(env: &mut Environment) {
+    create_weapon_proc_spell(
+        env,
+        THRASH_BLADE,
+        "Thrash Blade",
+        shared_items::CHANCE_ON_HIT_PPM,
+        |env| {
+            let unit = env.player;
+            env.sim.get_or_register_spell(
+                unit,
+                SpellConfig {
+                    action_id: ActionId::spell(21919),
+                    spell_school: school::PHYSICAL,
+                    proc_mask: ProcMask::EMPTY,
+                    ..SpellConfig::default()
+                },
+            )
+        },
+    );
 }
 
 /// items_weapons.go Bonereaver's Edge.

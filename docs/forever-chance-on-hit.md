@@ -273,7 +273,7 @@ all unregistered, so before this a sim wearing one ran as if it had no effect.
 | Serenity (12781) | 57 | 16908 | dispels the target | Dispels a magic effect on the current foe. |
 | Demonfork (12621) | 59 | 16603 | drains health from the target | Transfers 10 health every 1.0 seconds from the target to the caster for 5s. |
 | Spire of Hakkar (10844) | 54 | 1299943 | drains health from the target | Harmful spell casts have a chance to steal 112 life from the target enemy over 8s. |
-| Thrash Blade (17705) | 53 | 21919 | grants an extra attack | Grants an extra attack on your next swing. |
+| Thrash Blade (17705) | 53 | 21919 | an extra attack, built by hand (forever_items.rs thrash_blade) | Grants an extra attack on your next swing. |
 | Reforged Spear (275645) | 59 | 1297357 | heals the wielder | Heals the wielder for 182 damage over 14s. |
 | Julie's Dagger (6660) | 55 | 8348 | heals the wielder | Heals wielder of 78 damage over 12s. |
 | Lifeforce Dirk (10750) | 54 | 1300356 | its spell is not in the client data | Heals wielder of 42 damage. |

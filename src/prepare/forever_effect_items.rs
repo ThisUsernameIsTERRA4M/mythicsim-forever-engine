@@ -402,6 +402,21 @@ pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 4] = [
     },
 ];
 
+/// Items whose only effect acts on a kind of creature no request can name, so under Forever's
+/// rules they register nothing. Swine Fists (10760): "Equip: Spells and attacks against Swine deal
+/// 2 Nature damage." (Wowhead's Forever tooltip, 29 November 2026). The reference registers its
+/// proc (1293783, triggering 1293782) on every hit, as the client rows carry no target
+/// restriction the export reads; the client has no Swine creature type, so no fight holds a
+/// target it would hit. Before this a player wearing them gained the damage against every boss
+/// (#feedback, 29 November 2026: Swine Fists ranked over gloves with more of both stats).
+pub(crate) const UNREACHABLE_CREATURE_ITEMS: [i32; 1] = [10760];
+
+/// Whether this item's effect only acts on a creature no request can name
+/// ([`UNREACHABLE_CREATURE_ITEMS`]).
+pub(crate) fn unreachable_creature_item(item: i32) -> bool {
+    UNREACHABLE_CREATURE_ITEMS.contains(&item)
+}
+
 /// After a chance on hit item registered its spell: a hit that deals more to some creature types
 /// takes its multiplier as the spell's damage multiplier when every target is of one, as a
 /// fight's targets are of one type (Serpentbane Crown's use reads its Beasts the same way).

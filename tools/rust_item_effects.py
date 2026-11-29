@@ -240,6 +240,7 @@ SKIPPED_EFFECTS = {
 # Chance on hit items whose condition the sim cannot read from the row.
 SKIPPED_ITEMS = {
     269741: "procs only on attacks against Furbolg",
+    17705: "an extra attack, built by hand (forever_items.rs thrash_blade)",
 }
 GROUP_A_KINDS = {
     "NewSpellDataProc": "Proc",
