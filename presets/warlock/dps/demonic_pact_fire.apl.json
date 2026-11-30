@@ -5,6 +5,20 @@
       "action": {
         "castSpell": {
           "spellId": {
+            "spellId": 17924
+          }
+        }
+      },
+      "doAtValue": {
+        "const": {
+          "val": "-5.5s"
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
             "spellId": 17923
           }
         }
