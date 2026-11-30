@@ -746,6 +746,10 @@ pub enum Action {
     ChangeTarget(UnitRef),
     /// Go sim/warlock/apl_values.go `APLActionCastWarlockAssignedCurse` on the unit.
     CastAssignedCurse(UnitRef),
+    /// `castWarlockAssignedCurse` on `AllTargets`: the curse on every target that lacks it,
+    /// one cast at a time. A Forever addition, not Go's: Go builds no action for a set of
+    /// units, so a rotation asking for the curse on every target cast nothing.
+    CastAssignedCurseAllTargets,
     /// Go `APLActionCastAllStatBuffCooldowns`: the instant cooldowns whose buff moves one of
     /// the stats, which leave the major cooldowns.
     CastAllStatBuffCooldowns(Vec<i32>),
@@ -910,6 +914,7 @@ impl Action {
             | Action::CancelAura(_)
             | Action::ChangeTarget(_)
             | Action::CastAssignedCurse(_)
+            | Action::CastAssignedCurseAllTargets
             | Action::CastAllStatBuffCooldowns(_)
             | Action::ActivateAllStatBuffProcAuras { .. }
             | Action::ActivateAuraWithStacks { .. }
@@ -1937,7 +1942,7 @@ fn parse_cast_all_stat_buff_cooldowns(config: &Json) -> Result<Action, String> {
 }
 
 /// Go `newActionWarlockAssignedCurseAction`: the unit the curse is cast on, which the runtime
-/// casts on the first target or on no unit.
+/// casts on the first target or on no unit, or every target for `AllTargets` (Forever).
 fn parse_assigned_curse(config: &Json) -> Result<Action, String> {
     let object = config
         .as_object()
@@ -1947,7 +1952,14 @@ fn parse_assigned_curse(config: &Json) -> Result<Action, String> {
             "castWarlockAssignedCurse field {key} is unsupported"
         ));
     }
+    let all_targets = object
+        .get("target")
+        .and_then(|target| target.get("type"))
+        .and_then(Json::as_str)
+        == Some("AllTargets");
     match parse_unit_ref(object.get("target"), UnitRef::CurrentTarget) {
+        // Forever: every target, which Go's constructor drops (see the action's doc).
+        Ok(UnitRef::Nobody) if all_targets => Ok(Action::CastAssignedCurseAllTargets),
         Ok(unit @ (UnitRef::CurrentTarget | UnitRef::Target(0) | UnitRef::Nobody)) => {
             Ok(Action::CastAssignedCurse(unit))
         }

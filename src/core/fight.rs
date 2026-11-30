@@ -162,6 +162,12 @@ pub(crate) trait Agent: Sized {
         false
     }
     /// Go `ExtraCastCondition`.
+    /// Whether `target` already carries what the caster's `spell` puts on it, so a cast on every
+    /// target (the Warlock's assigned curse on `AllTargets`, a Forever action) skips it.
+    fn spell_covers_target(_fight: &Fight<Self>, _spell: SpellId, _target: Side) -> bool {
+        false
+    }
+
     fn extra_cast_condition(_fight: &Fight<Self>, _spell: SpellId, _behavior: Self::Spell) -> bool {
         true
     }
@@ -2117,6 +2123,8 @@ pub(crate) struct Fight<A: Agent> {
     /// channel ended: into groups and the current step of a sequence, with the channel's own aura
     /// down and a cast row through the major cooldown gate.
     pub(crate) channel_clip_walks_rotation: bool,
+    /// Forever's rule that a Warlock's assigned curse on `AllTargets` curses every target.
+    pub(crate) assigned_curse_all_targets: bool,
     /// Forever's rule that a rotation with a Move keeps looking through the global cooldown:
     /// set only while the rule is on and the rotation holds a Move.
     pub(crate) rotation_with_moves_looks_through_gcd: bool,
@@ -4424,6 +4432,7 @@ impl<A: Agent> Fight<A> {
             prepull_casts_finish_on_pull: player.prepull_casts_finish_on_pull,
             prepull_swap_stays_in_hand: player.prepull_swap_stays_in_hand,
             channel_clip_walks_rotation: player.channel_clip_walks_rotation,
+            assigned_curse_all_targets: player.assigned_curse_all_targets,
             rotation_with_moves_looks_through_gcd: player.rotation_with_moves_looks_through_gcd,
             off_hand_waits_from_attack_start: player.off_hand_waits_from_attack_start,
             autocast_skips_unready_cooldowns: player.autocast_skips_unready_cooldowns,

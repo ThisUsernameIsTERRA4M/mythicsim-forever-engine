@@ -2714,6 +2714,15 @@ pub(crate) fn prepared_coverage(
                         reachable.extend(rotation_spell(prepared, &id));
                     }
                 }
+                // Forever: the assigned curse on every target reaches its curse spell.
+                Action::CastAssignedCurseAllTargets => {
+                    if !prepared.player.assigned_curse_all_targets {
+                        continue;
+                    }
+                    if let Some((_, id)) = assigned_curse(prepared) {
+                        reachable.extend(rotation_spell(prepared, &id));
+                    }
+                }
                 // Go builds no cast for a target that names no unit, so it reaches no spell.
                 Action::CastSpell { target, .. } | Action::ChannelSpell { target, .. }
                     if target

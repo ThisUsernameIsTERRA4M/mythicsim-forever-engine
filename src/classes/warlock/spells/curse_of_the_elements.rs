@@ -66,6 +66,11 @@ pub(crate) fn bind<A: Agent>(
 }
 
 impl CurseOfTheElements {
+    /// Whether the raid's own curse holds the category, so the Warlock's never takes hold.
+    pub(crate) fn blocked(&self) -> bool {
+        self.blocked
+    }
+
     /// `ApplyEffects`.
     pub(crate) fn apply(&self, fight: &mut Fight<WarlockAgent>, spell: SpellId, target: Side) {
         let result = fight.calc_outcome(spell, target, Outcome::MagicHitNoHitCounter);

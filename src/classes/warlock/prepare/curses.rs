@@ -201,9 +201,12 @@ impl Warlock {
                 "Unknown" | "CurrentTarget" | "PreviousTarget" | "NextTarget" | "Self" => true,
                 "Target" => (target.i32("index") as usize) < enemies,
                 "Player" => target.i32("index") == 0,
-                // Go `GetUnit` names no unit for the sets of all players and all targets, so the
-                // constructor returns nil.
-                "AllPlayers" | "AllTargets" => false,
+                // Go `GetUnit` names no unit for the set of all players, so the constructor
+                // returns nil.
+                "AllPlayers" => false,
+                // Under Forever's rules the curse goes on every target; Go's constructor returns
+                // nil here too, so under the reference a rotation asking for it casts nothing.
+                "AllTargets" => sim.rules == crate::prepare::sim::Rules::Forever,
                 // A pet or owner reference is not prepared: the core action refuses it.
                 _ => return None,
             },

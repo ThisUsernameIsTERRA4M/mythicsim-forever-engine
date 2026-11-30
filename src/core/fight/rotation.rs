@@ -122,6 +122,9 @@ pub(crate) enum Act {
     },
     /// Go `APLActionCastWarlockAssignedCurse`: the curse, cast without queueing.
     CastAssignedCurse(SpellId, Side),
+    /// The assigned curse on `AllTargets` (Forever, not Go): cast without queueing on the
+    /// first target, in target order, that the caster's own curse does not already cover.
+    CastAssignedCurseAllTargets(SpellId),
     /// Go `APLActionCastAllStatBuffCooldowns`: its spells and those the last readiness check
     /// found ready.
     CastAllStatBuffCooldowns {
@@ -1432,6 +1435,15 @@ impl<A: Agent> Fight<A> {
                 };
                 Act::CastAssignedCurse(self.apl_spell(curse)?, side)
             }
+            // Forever's rule (`assigned_curse_all_targets`): the assigned curse on every target.
+            // The Go reference builds no action for a set of units.
+            ParsedAction::CastAssignedCurseAllTargets => {
+                if !self.assigned_curse_all_targets {
+                    return None;
+                }
+                let (_, curse) = lookup.assigned_curse?;
+                Act::CastAssignedCurseAllTargets(self.apl_spell(curse)?)
+            }
             // Go `processMajorCooldowns`: the spells the input names for its stats; none leaves
             // an action that is never ready.
             ParsedAction::CastAllStatBuffCooldowns(stats) => Act::CastAllStatBuffCooldowns {
@@ -2682,6 +2694,17 @@ impl<A: Agent> Fight<A> {
             Act::CastAssignedCurse(spell, side) => self
                 .can_cast(spell)
                 .then_some(Ready::CastAssignedCurse(spell, side)),
+            // Forever: ready while some target lacks the caster's own curse; it goes on the
+            // first such target, in target order, without queueing.
+            Act::CastAssignedCurseAllTargets(spell) => {
+                if !self.can_cast(spell) {
+                    return None;
+                }
+                (0..self.targets.len())
+                    .map(Side::target)
+                    .find(|&target| !A::spell_covers_target(self, spell, target))
+                    .map(|target| Ready::CastAssignedCurse(spell, target))
+            }
             // Go `APLActionChangeTarget.IsReady`: once a timestep.
             Act::ChangeTarget { last, .. } => {
                 (last != self.now).then_some(Ready::ChangeTarget(item))
@@ -3449,6 +3472,7 @@ impl<A: Agent> Fight<A> {
                 | Act::ChangeTarget { .. }
                 | Act::CastAllStatBuffCooldowns { .. }
                 | Act::CastAssignedCurse(..)
+                | Act::CastAssignedCurseAllTargets(_)
                 | Act::ResetSequence { .. } => {
                     if self.item_action_ready(item).is_some() {
                         return false;

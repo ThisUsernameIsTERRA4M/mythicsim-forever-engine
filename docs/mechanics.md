@@ -916,6 +916,16 @@ the Go goldens and exporter uses. The departures:
   the ticks the dot has dealt since it was applied, in both rule sets: Missile Barrage's shorter
   missile interval drops when the cast completes, and a total rebuilt from the live interval read
   each missile as its number plus the ticks the buff had taken off.
+- A Warlock's assigned curse on every target curses each target that lacks it
+  (`assigned_curse_all_targets`, Forever preparation). `castWarlockAssignedCurse` with the target
+  `AllTargets` casts the curse, without queueing, on the first target in target order that the
+  Warlock's own curse or bane does not already hold in that slot, so a five target fight curses
+  all five, one global cooldown each, and then moves on. A target holding the Warlock's other curse
+  (Elements and Recklessness share a slot) or other bane (Agony and Doom) is skipped, not
+  overwritten, and a raid Curse of the Elements that blocks the Warlock's copy counts as covered,
+  so the action never loops on it. The reference builds no action for a set of units, so a cleave
+  rotation asking for its curse on every target cast nothing (a player's Demonology five target
+  sim, 30 November 2026). `AllPlayers` is still dropped in both rule sets.
 - The Paladin tree and Holy Binding of live server hotfix push 113554 (30 October 2026, applied
   to client 1.60.1.70707 by DBCache, which wago.tools' tables do not carry), from upstream
   wowsims/forever #772 and #773's regenerated rows and Wowhead's Forever talent data (Forever
