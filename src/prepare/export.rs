@@ -1281,6 +1281,9 @@ pub(crate) fn export_state(
         // sequences and with its own aura down (docs/mechanics.md); the reference
         // counts a group in the way as another action ready and reads the aura as up.
         prepared["player"]["channel_clip_walks_rotation"] = json!(true);
+        // A Warlock's assigned curse on every target curses each target that lacks it
+        // (docs/mechanics.md); the reference builds no action for a set of units.
+        prepared["player"]["assigned_curse_all_targets"] = json!(true);
         // A healer sim counts only the share of each heal real healers do not overheal
         // (docs/mechanics.md); the reference counts every heal in full.
         let overheal = super::overheal::export(&player_message, &prepared["player"]["spells"]);

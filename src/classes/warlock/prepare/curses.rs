@@ -204,9 +204,9 @@ impl Warlock {
                 // Go `GetUnit` names no unit for the set of all players, so the constructor
                 // returns nil.
                 "AllPlayers" => false,
-                // Forever, not Go: the curse goes on every target (Go's constructor returns nil
-                // here too, so a rotation asking for it cast nothing).
-                "AllTargets" => true,
+                // Under Forever's rules the curse goes on every target; Go's constructor returns
+                // nil here too, so under the reference a rotation asking for it casts nothing.
+                "AllTargets" => sim.rules == crate::prepare::sim::Rules::Forever,
                 // A pet or owner reference is not prepared: the core action refuses it.
                 _ => return None,
             },

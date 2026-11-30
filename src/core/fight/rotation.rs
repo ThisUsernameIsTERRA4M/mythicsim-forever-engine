@@ -1435,8 +1435,12 @@ impl<A: Agent> Fight<A> {
                 };
                 Act::CastAssignedCurse(self.apl_spell(curse)?, side)
             }
-            // Forever: the assigned curse on every target, which Go drops.
+            // Forever's rule (`assigned_curse_all_targets`): the assigned curse on every target.
+            // The Go reference builds no action for a set of units.
             ParsedAction::CastAssignedCurseAllTargets => {
+                if !self.assigned_curse_all_targets {
+                    return None;
+                }
                 let (_, curse) = lookup.assigned_curse?;
                 Act::CastAssignedCurseAllTargets(self.apl_spell(curse)?)
             }

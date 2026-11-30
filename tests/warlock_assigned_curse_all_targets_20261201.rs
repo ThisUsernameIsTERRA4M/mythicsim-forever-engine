@@ -5,7 +5,8 @@
 //! on every target cast nothing at all (a player's Demonology five target sim, 30 November
 //! 2026). Under Forever's rules the action now puts the curse on the first target, in target
 //! order, that lacks the Warlock's own curse or bane in that slot, one cast at a time. Every
-//! other target keeps its single target meaning, and `AllPlayers` is still dropped.
+//! other target keeps its single target meaning, `AllPlayers` is still dropped, and the Go
+//! reference rules still build no action for `AllTargets`.
 
 use forever_engine::{prepare_json_with, simulate_prepared, Rules};
 use serde_json::{json, Value};
@@ -45,7 +46,11 @@ fn assigned_then_shadow_bolt(target: Value) -> Value {
 }
 
 fn log(request: &Value) -> String {
-    let prepared = prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever)
+    log_under(request, Rules::Forever)
+}
+
+fn log_under(request: &Value, rules: Rules) -> String {
+    let prepared = prepare_json_with(request.to_string().as_bytes(), "rust", rules)
         .unwrap_or_else(|err| panic!("{err:?}"));
     let prepared = serde_json::from_value(prepared).unwrap();
     let report = simulate_prepared(&prepared).unwrap();
@@ -89,6 +94,16 @@ fn elements_on_all_targets_curses_every_target_once() {
         casts.len() > 10 && !casts.last().unwrap().contains("1311680"),
         "{casts:?}"
     );
+}
+
+#[test]
+fn the_go_reference_still_builds_no_action_for_all_targets() {
+    let request = request(
+        5,
+        "Elements",
+        assigned_then_shadow_bolt(json!({"type": "AllTargets"})),
+    );
+    assert!(!log_under(&request, Rules::GoReference).contains(CURSE_OF_THE_ELEMENTS));
 }
 
 #[test]
