@@ -941,6 +941,36 @@ impl Agent for WarlockAgent {
         }
     }
 
+    /// The assigned curse on every target (Forever): a target counts as covered while the
+    /// Warlock's own curse or bane holds its slot there, so a different curse or bane of the
+    /// Warlock's own is not overwritten (a target can carry one of each), and while the
+    /// raid's Curse of the Elements blocks the Warlock's copy, which then never takes hold.
+    fn spell_covers_target(fight: &Fight<Self>, spell: SpellId, target: Side) -> bool {
+        let SpellBehavior::Class(behavior) = &fight.spells[spell].behavior else {
+            return false;
+        };
+        let Some(position) = target.target_position() else {
+            return false;
+        };
+        let slot = match behavior {
+            WarlockSpell::CurseOfTheElements => {
+                if fight
+                    .agent
+                    .curse_of_the_elements
+                    .as_ref()
+                    .is_some_and(|curse| curse.blocked())
+                {
+                    return true;
+                }
+                fight.agent.curse_slot[position]
+            }
+            WarlockSpell::CurseOfRecklessness => fight.agent.curse_slot[position],
+            WarlockSpell::BaneOfAgony | WarlockSpell::BaneOfDoom => fight.agent.bane_slot[position],
+            _ => return false,
+        };
+        slot.is_some_and(|aura| fight.aura(aura).active)
+    }
+
     fn extra_cast_condition(fight: &Fight<Self>, _spell: SpellId, behavior: WarlockSpell) -> bool {
         match behavior {
             // items.go: a demon out and enabled.

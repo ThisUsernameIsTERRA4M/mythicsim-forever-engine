@@ -162,6 +162,12 @@ pub(crate) trait Agent: Sized {
         false
     }
     /// Go `ExtraCastCondition`.
+    /// Whether `target` already carries what the caster's `spell` puts on it, so a cast on every
+    /// target (the Warlock's assigned curse on `AllTargets`, a Forever action) skips it.
+    fn spell_covers_target(_fight: &Fight<Self>, _spell: SpellId, _target: Side) -> bool {
+        false
+    }
+
     fn extra_cast_condition(_fight: &Fight<Self>, _spell: SpellId, _behavior: Self::Spell) -> bool {
         true
     }
