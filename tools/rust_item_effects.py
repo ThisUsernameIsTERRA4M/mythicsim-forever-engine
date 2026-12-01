@@ -242,6 +242,12 @@ SKIPPED_ITEMS = {
     269741: "procs only on attacks against Furbolg",
     17705: "an extra attack, built by hand (forever_items.rs thrash_blade)",
 }
+# Items built by hand under Forever's rules: the row's own condition is one the generic listener
+# cannot read, and a module of src/prepare models it.
+HAND_BUILT = {
+    17705: "an extra attack, built by hand (forever_items.rs thrash_blade)",
+    17774: "built by hand under Forever's rules (forever_tank_procs.rs mark_of_the_chosen)",
+}
 GROUP_A_KINDS = {
     "NewSpellDataProc": "Proc",
     "NewSpellDataDamageProc": "Damage",
@@ -403,7 +409,9 @@ def chance_on_hit_items(source):
             item = items.get(item_id)
             if item is None or chance_on_hit_entry(item, fields["spell"]) is None:
                 continue
-            if fields["constructor"] == "NewProcStatBonusEffectWithVariants":
+            if item_id in HAND_BUILT:
+                result = HAND_BUILT[item_id]
+            elif fields["constructor"] == "NewProcStatBonusEffectWithVariants":
                 result = classify_unclassified(fields, item, spells)
             else:
                 result = classify_rateless(fields, item, spells)
