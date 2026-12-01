@@ -521,6 +521,8 @@ ENGINE_EFFECT = [
         "Equip: Adds 1 Frost damage to your melee attacks.",
         # Totem of Rage 22395.
         "Equip: Increases the damage of your Shock spells by 2%.",
+        # Totem of Tides 22345.
+        "Equip: Reduces the Mana cost of Riptide by 5%.",
         # Maw of Min'loth 274608.
         "Equip: When struck in melee combat, has a 10% chance of stealing 40 life from the target "
         "enemy. (Proc chance: 10%, 3s cooldown)",

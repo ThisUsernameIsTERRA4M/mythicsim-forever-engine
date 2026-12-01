@@ -1727,6 +1727,14 @@ the Go goldens and exporter uses. The departures:
   damage casts the hit on the unit hit, with no roll, and the hit rolls the magic hit table as
   the gauntlets' Fire Strike does. An off hand weapon's hits never cast it. The reference's rules
   still refuse the item as unknown.
+- Totem of Tides (22345), which refused a Restoration Shaman's sims on 30 November 2026
+  (`tests/totem_of_tides_20261201.rs`): "Equip: Reduces the Mana cost of Riptide by 5%." Its row
+  is a client item row (a totem relic, item level 62) with the equip line left out
+  (`ENGINE_EFFECT`). Its equip spell 27797 (ItemEffect 103193; wago.tools `product=wowf`, client
+  1.60.1.71139) has one effect, SpellEffect 704732: a percent modifier of -5 (aura 108) on cost
+  (misc 14) on class mask word 2 bit 16, the bit of every rank of Riptide (408521, 1239242,
+  1239243). Under Forever's rules Riptide's ranks carry a bit of their own beside the heal mask
+  and take -0.05 in the additive cost percentage. The reference's rules do not know the item.
 - Totem of Rage (22395) and Maw of Min'loth (274608), which refused players' sims on 10 November
   2026 (`tests/forever_totem_of_rage_maw_of_minloth_20261111.rs`). `tools/rust_client_items.py`
   takes both rows with the equip line left out (`ENGINE_EFFECT`), and now writes a relic

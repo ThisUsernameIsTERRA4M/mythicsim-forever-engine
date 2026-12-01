@@ -248,6 +248,10 @@ pub(crate) fn apply_agentless_totem_effect(sim: &mut Sim, unit: UnitId, item: i3
             totem_of_rage(sim, unit);
             true
         }
+        TOTEM_OF_TIDES if sim.rules == Rules::Forever => {
+            totem_of_tides(sim, unit);
+            true
+        }
         RAGE_OF_THE_STORM
             if sim.rules == Rules::Forever && rage_of_the_storm_applies(sim, unit) =>
         {
@@ -262,6 +266,31 @@ pub(crate) fn apply_agentless_totem_effect(sim: &mut Sim, unit: UnitId, item: i3
 /// Forever's rules register it.
 pub(crate) const TOTEM_OF_RAGE: i32 = 22395;
 
+/// Totem of Tides (22345), Isalien's totem, which the Go reference has neither a row nor an
+/// effect for, so only Forever's rules register it (its row is a client item row).
+pub(crate) const TOTEM_OF_TIDES: i32 = 22345;
+
+/// Totem of Tides under Forever's rules: "Equip: Reduces the Mana cost of Riptide by 5%."
+/// (Wowhead's Forever tooltip, 1 December 2026). The live client's equip spell (27797,
+/// ItemEffect 103193; wago.tools `product=wowf`, client 1.60.1.71139):
+///
+/// - SpellEffect 704732: `A_ADD_PCT_MODIFIER` (108) of -5 on `SPELLMOD_COST` (misc 14), class
+///   mask words 0, 0, 16, 0, the bit every rank of Riptide (408521, 1239242, 1239243) carries.
+///
+/// So Riptide's mana cost takes -5% in the additive cost percentage, as Moonglow's does a
+/// Druid's spells. A character without Riptide gains nothing.
+fn totem_of_tides(sim: &mut Sim, unit: UnitId) {
+    sim.add_static_mod(
+        unit,
+        SpellModConfig {
+            kind: SpellModType::PowerCostPctAdd,
+            class_mask: masks::RIPTIDE,
+            float_value: -0.05,
+            ..SpellModConfig::default()
+        },
+    );
+}
+
 /// Rage of the Storm (280604), the Enhancement Shaman's two-hand mace. The Go reference has its
 /// row and no effect for it, so only Forever's rules register one.
 pub(crate) const RAGE_OF_THE_STORM: i32 = 280604;
@@ -269,7 +298,9 @@ pub(crate) const RAGE_OF_THE_STORM: i32 = 280604;
 /// Whether the shaman package registers an effect for the item on this character under Forever's
 /// rules alone.
 pub(crate) fn forever_item(sim: &Sim, unit: UnitId, item: i32) -> bool {
-    item == TOTEM_OF_RAGE || (item == RAGE_OF_THE_STORM && rage_of_the_storm_applies(sim, unit))
+    item == TOTEM_OF_RAGE
+        || item == TOTEM_OF_TIDES
+        || (item == RAGE_OF_THE_STORM && rage_of_the_storm_applies(sim, unit))
 }
 
 /// Whether Rage of the Storm's equip effect is registered for this character. The weapon has no

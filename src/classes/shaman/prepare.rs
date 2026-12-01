@@ -37,6 +37,12 @@ static CLASS_SPELLS: &[ClassSpellName] = &[
         mask: masks::HEAL,
         name: "heal",
     },
+    // Riptide's ranks carry their own bit beside the heal mask, for Totem of Tides' cost
+    // modifier; they are heals like the rest.
+    ClassSpellName {
+        mask: masks::HEAL | masks::RIPTIDE,
+        name: "heal",
+    },
     ClassSpellName {
         mask: masks::FLAME_SHOCK_DIRECT,
         name: "flame_shock_direct",

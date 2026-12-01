@@ -30,6 +30,9 @@ pub(crate) const LAVA_BURST: i64 = 1 << 25;
 /// MythicSim's healer sims (Rust only): every heal rank a Restoration shaman registers. Past
 /// Go's bits, so no mask of Go's names it.
 pub(crate) const HEAL: i64 = 1 << 40;
+/// Riptide's ranks (MythicSim's healer sims, Rust only), which Totem of Tides' cost modifier
+/// names: the client's class mask word 2 bit 16 (SpellClassOptions of 408521, 1239242, 1239243).
+pub(crate) const RIPTIDE: i64 = 1 << 41;
 
 pub(crate) const FLAME_SHOCK: i64 = FLAME_SHOCK_DIRECT | FLAME_SHOCK_DOT;
 pub(crate) const FIRE: i64 = FLAME_SHOCK | FIRE_NOVA | LAVA_BURST;
