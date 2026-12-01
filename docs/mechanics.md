@@ -926,6 +926,16 @@ the Go goldens and exporter uses. The departures:
   so the action never loops on it. The reference builds no action for a set of units, so a cleave
   rotation asking for its curse on every target cast nothing (a player's Demonology five target
   sim, 30 November 2026). `AllPlayers` is still dropped in both rule sets.
+- Hellfire never burns the Warlock to death (`hellfire_health_floor`, Forever preparation). Each
+  tick burns the Warlock's own health bar, which nothing refills in combat but the Warlock's own
+  heals (Classic regenerates no health in combat; only the Troll's Regeneration keeps a tenth of
+  it). A tick the health left cannot survive ends the channel before it is dealt, as a player
+  stops channelling rather than die, and Hellfire is not cast again while the bar holds a tick or
+  less. Life Tap's cost is left to the raid's healing, as every sim assumed when Life Tap spent
+  past zero: it is booked in the damage taken metrics and leaves the bar where it was. The
+  reference burns and taps past zero (Go, community #735), so a back to back Hellfire rotation
+  channelled for whole fights at 0 health (a player's five target Demonology sim, 30 November
+  2026: about 208 self damage a second against about 4,900 health).
 - The Paladin tree and Holy Binding of live server hotfix push 113554 (30 October 2026, applied
   to client 1.60.1.70707 by DBCache, which wago.tools' tables do not carry), from upstream
   wowsims/forever #772 and #773's regenerated rows and Wowhead's Forever talent data (Forever

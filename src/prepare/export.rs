@@ -1284,6 +1284,9 @@ pub(crate) fn export_state(
         // A Warlock's assigned curse on every target curses each target that lacks it
         // (docs/mechanics.md); the reference builds no action for a set of units.
         prepared["player"]["assigned_curse_all_targets"] = json!(true);
+        // Hellfire burns the Warlock's own bar and stops before a tick would kill; the raid's
+        // healing covers Life Tap (docs/mechanics.md). The reference burns and taps past zero.
+        prepared["player"]["hellfire_health_floor"] = json!(true);
         // A healer sim counts only the share of each heal real healers do not overheal
         // (docs/mechanics.md); the reference counts every heal in full.
         let overheal = super::overheal::export(&player_message, &prepared["player"]["spells"]);

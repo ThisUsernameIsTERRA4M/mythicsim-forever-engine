@@ -1055,6 +1055,13 @@ pub struct Player {
     /// False is the Go reference, which builds no action for a set of units.
     #[serde(default, skip_serializing_if = "is_false")]
     pub assigned_curse_all_targets: bool,
+    /// Forever's rule: Hellfire burns the Warlock's own health bar and never kills: a tick that
+    /// would take the last of it ends the channel first, and Hellfire is not cast while the
+    /// health left would not survive a tick. Life Tap's cost is the raid healers' to cover, as
+    /// every sim already assumes, so it is booked without lowering the bar. False is the Go
+    /// reference, which burns and taps past zero.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub hellfire_health_floor: bool,
     /// MythicSim's healer sims under Forever's rules: each heal's share that real healers
     /// overheal, measured on foreverlogs.gg (`prepare::overheal`). Only the rest counts as
     /// healing; the share counts as overhealing. Empty is the Go reference, which counts every

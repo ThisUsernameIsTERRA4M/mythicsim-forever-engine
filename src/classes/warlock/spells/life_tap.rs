@@ -61,7 +61,11 @@ impl LifeTap {
     pub(crate) fn apply<A: Agent>(&self, fight: &mut Fight<A>) {
         let health = (self.base_amount + fight.player_spirit(self.spirit)) * self.mana_multiplier;
         let mana = health * (1.0 + self.mana_bonus);
-        fight.remove_health(health);
+        if fight.hellfire_health_floor {
+            fight.book_covered_health(health);
+        } else {
+            fight.remove_health(health);
+        }
         fight.add_mana(mana, self.metrics);
         if let Some((share, metrics)) = self.pet {
             fight.add_mana(mana * share, metrics);
