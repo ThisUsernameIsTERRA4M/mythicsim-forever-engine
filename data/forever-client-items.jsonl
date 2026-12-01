@@ -393,6 +393,7 @@
 {"id":18320,"name":"Demondash Spaulders","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":9,"1":14,"2":14,"30":258},"ilvl":58}}}
 {"id":18584,"name":"Warglaive of Azzinoth (Left)","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":1,"scaling_options":{"0":{"weapon_damage_min":85,"weapon_damage_max":95,"stats":{"1":60,"2":50,"3":40,"35":50,"39":60},"ilvl":100}},"unique":true}
 {"id":20133,"name":"Skyfury Gauntlets","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":12,"4":14,"5":14,"20":10,"21":14,"30":249},"ilvl":62}},"class_allowlist":["ClassShaman"]}
+{"id":22345,"name":"Totem of Tides","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeTotem","scaling_options":{"0":{"ilvl":62}}}
 {"id":22395,"name":"Totem of Rage","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeTotem","scaling_options":{"0":{"ilvl":57}}}
 {"id":23200,"name":"Totem of Sustaining","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeTotem","scaling_options":{"0":{"ilvl":65}}}
 {"id":217727,"name":"Ward of the Dead","type":"ItemTypeTrinket","scaling_options":{"0":{"ilvl":1}},"unique":true}

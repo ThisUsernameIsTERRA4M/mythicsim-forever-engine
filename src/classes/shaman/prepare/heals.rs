@@ -97,7 +97,7 @@ impl Shaman {
                     sim,
                     unit,
                     hotfix_113554::row(sim.rules, id),
-                    masks::HEAL,
+                    masks::HEAL | masks::RIPTIDE,
                     HealShape::SINGLE,
                     Some(timer),
                 ));
