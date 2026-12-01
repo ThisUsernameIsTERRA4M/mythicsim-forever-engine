@@ -37,6 +37,15 @@
 //!   (9784) deals a roll of 10 with a variance of 0.4, Mithril Shield Spike (9782) 18 with a
 //!   variance of 0.22 and Thorium Shield Spike (16624) 25 with a variance of 0.4, every time the
 //!   wearer blocks, as the Girdle's does.
+//! - Mark of the Chosen (17774), trigger 21969, buff 21970: "Has a 2% chance when struck in combat
+//!   of increasing all stats by 21 for 1min." Each landed hit taken that deals damage rolls the
+//!   row's ProcChance of 2, at most once in its 120 sec proc recovery (wowf client 1.60.1.71139,
+//!   SpellAuraOptions 132914: ProcChance 2, ProcCategoryRecovery 120000, no cumulative aura), and
+//!   raises Strength, Agility, Stamina, Intellect and Spirit by 21 for 60 sec. The row's
+//!   ProcTypeMask, 172712, names the melee, ranged and harmful taken bits beside
+//!   TAKE_HELPFUL_SPELL, a beneficial spell cast on the wearer, which no fight produces; the
+//!   decoder files that bit as unsupported and the chance on hit list leaves the item out, so the
+//!   item is registered here by hand through the generic stat proc.
 //!
 //! A character no target attacks is never struck and never blocks: it wears each as a plain item,
 //! and the listeners are inert. A tank with no mana bar gains nothing from Zealot Plate, which
@@ -51,7 +60,9 @@ use super::env::Environment;
 use super::export_items::{aura_named, outcome_names, spell_position};
 use super::resolve_aura::{aura_config, label};
 use super::resolve_proc::{chance, proc_trigger};
-use super::shared_items::{spell_data_proc_damage_spell, spell_data_proc_heal_spell, EffectSource};
+use super::shared_items::{
+    spell_data_proc_damage_spell, spell_data_proc_heal_spell, EffectSource, ProcKind, SpellDataProc,
+};
 use super::sim::AuraId;
 use super::spelldata::must_find;
 use super::stats::{Stat, Stats};
@@ -60,6 +71,13 @@ use super::stats::{Stat, Stats};
 pub(crate) const ZEALOT_PLATE: i32 = 274_651;
 /// Girdle of Extracted Answers.
 pub(crate) const GIRDLE_OF_EXTRACTED_ANSWERS: i32 = 276_742;
+
+/// Mark of the Chosen, the equip spell its effect names and the buff it applies.
+pub(crate) const MARK_OF_THE_CHOSEN: i32 = 17_774;
+const MARK_OF_THE_CHOSEN_TRIGGER: i32 = 21_969;
+const MARK_OF_THE_CHOSEN_BUFF: i32 = 21_970;
+/// The label of the item's listener, and the name its buff goes by.
+pub(crate) const MARK_OF_THE_CHOSEN_LABEL: &str = "Mark of the Chosen";
 
 /// Krol'dok Resolve and the heal it casts.
 const KROLDOK_RESOLVE: i32 = 1_324_298;
@@ -93,13 +111,17 @@ const OGRE_DOMINANCE_AURA: &str = "Ogre Dominance";
 
 /// The item effects of this module, applied under Forever's rules.
 pub(crate) fn has_item_effect(item: i32) -> bool {
-    matches!(item, ZEALOT_PLATE | GIRDLE_OF_EXTRACTED_ANSWERS)
+    matches!(
+        item,
+        ZEALOT_PLATE | GIRDLE_OF_EXTRACTED_ANSWERS | MARK_OF_THE_CHOSEN
+    )
 }
 
 /// Applies the equip effect of one of [`has_item_effect`]'s items, answering whether it is one.
 pub(crate) fn apply_item(env: &mut Environment, item: i32) -> bool {
     match item {
         ZEALOT_PLATE => zealot_plate(env),
+        MARK_OF_THE_CHOSEN => mark_of_the_chosen(env),
         GIRDLE_OF_EXTRACTED_ANSWERS => shield_spike(
             env,
             SHIELD_SPIKE,
@@ -194,6 +216,23 @@ fn zealot_plate(env: &mut Environment) {
     listener.action_id = source.action_id();
     listener.trigger_immediately = true;
     source.register_trigger(env, &listener);
+}
+
+/// Mark of the Chosen: a stat proc whose listener hears the hits the wearer takes. The row's
+/// ProcTypeMask also names TAKE_HELPFUL_SPELL, a beneficial spell cast on the wearer, which no
+/// fight produces, so the bit is read as the harmless extra it is and the melee and ranged bits
+/// beside it decide the shape. The row's 2% chance and 120 sec proc recovery (wowf client
+/// 1.60.1.71139, SpellAuraOptions 132914) gate each landed hit that deals damage, and the buff
+/// (21970) gives 21 to every stat for 60 sec, the item effect's stats.
+fn mark_of_the_chosen(env: &mut Environment) {
+    let cfg = SpellDataProc {
+        name: MARK_OF_THE_CHOSEN_LABEL,
+        item_id: MARK_OF_THE_CHOSEN,
+        trigger_spell_id: MARK_OF_THE_CHOSEN_TRIGGER,
+        buff_spell_id: MARK_OF_THE_CHOSEN_BUFF,
+        ..SpellDataProc::EMPTY
+    };
+    super::shared_items::apply(env, ProcKind::Proc, &cfg);
 }
 
 /// Girdle of Extracted Answers and the shield spike enchants: the spell that deals the row's

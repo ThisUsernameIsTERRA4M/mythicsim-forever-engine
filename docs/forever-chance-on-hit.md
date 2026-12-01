@@ -212,7 +212,6 @@ all unregistered, so before this a sim wearing one ran as if it had no effect.
 | --- | --- | --- | --- | --- |
 | Martyr's Chain (3416) | 28 | 1292746 | ProcTypeMask DEATH; no callback in the proc mask | Dying inflicts 420 Holy damage to all enemies within 15 yds. |
 | The Hammer of Grace (11923) | 57 | 1300891 | ProcTypeMask DEATH; no callback in the proc mask; the heal lands on implicit target 22, not the wearer | Dying heals all party members within 40 yds for 1176. |
-| Mark of the Chosen (17774) | 48 | 21970 | ProcTypeMask TAKE_HELPFUL_SPELL | Has a 2% chance when struck in combat of increasing all stats by 21 for 1min. |
 | Shard of the Scale (17064) | 71 | 1305426 | a chance on hit of an armor piece the client states no trigger for | Restores 235 Mana when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec. |
 | Black Grasp of the Destroyer (22194) | 70 | 18350 | a chance on hit of an armor piece the client states no trigger for | On successful melee or ranged attack gain 8 mana and if possible drain 8 mana from the target. |
 | Invulnerable Mail (12641) | 63 | 16621 | a chance on hit of an armor piece the client states no trigger for | When struck in combat has a {UNK: H}% chance to make you invulnerable to melee damage for 3s. This effect can only occur once every 10 sec. |
@@ -251,9 +250,11 @@ all unregistered, so before this a sim wearing one ran as if it had no effect.
 | Galvanic Icon (206386) | 1 | 408953 | a scripted dummy aura the client does not describe |  |
 | Sulfurous Icon (206388) | 1 | 408953 | a scripted dummy aura the client does not describe |  |
 | Voltaic Icon (225838) | 1 | 408953 | a scripted dummy aura the client does not describe |  |
+| Thrash Blade (17705) | 53 | 21919 | an extra attack, built by hand (forever_items.rs thrash_blade) | Grants an extra attack on your next swing. |
 | Crest of Retribution (13375) | 60 | 17496 | an outcome the proc mask has no bit for | Deals 22 Physical damage every time you block. |
 | Unearthed Barrier (286982) | 32 | 1324685 | an outcome the proc mask has no bit for | Deals 22 Nature damage every time you block. Damage is doubled in swamps. |
 | Debt Collector (273827) | 31 | 1292598 | an outcome the proc mask has no bit for | Grants 6 health and 2 mana every 5 sec for 15s when one of your spells is resisted. |
+| Mark of the Chosen (17774) | 48 | 21970 | built by hand under Forever's rules (forever_tank_procs.rs mark_of_the_chosen) | Has a 2% chance when struck in combat of increasing all stats by 21 for 1min. |
 | Sprinter's Sword (18410) | 57 | 22863 | changes run speed | Increases run speed by 35% for 10s. |
 | Gutgore Ripper (17071) | 69 | 21151 | deals damage and debuffs the target | Sends a shadowy bolt at the enemy causing 75 Shadow damage and lowering all stats by 25 for 30s. |
 | Brain Hacker (1263) | 60 | 17148 | deals damage and debuffs the target | Wounds the target's head, dealing 250 Physical damage, and increasing the casting time of all spells by 30% for 30s. |
@@ -273,7 +274,6 @@ all unregistered, so before this a sim wearing one ran as if it had no effect.
 | Serenity (12781) | 57 | 16908 | dispels the target | Dispels a magic effect on the current foe. |
 | Demonfork (12621) | 59 | 16603 | drains health from the target | Transfers 10 health every 1.0 seconds from the target to the caster for 5s. |
 | Spire of Hakkar (10844) | 54 | 1299943 | drains health from the target | Harmful spell casts have a chance to steal 112 life from the target enemy over 8s. |
-| Thrash Blade (17705) | 53 | 21919 | an extra attack, built by hand (forever_items.rs thrash_blade) | Grants an extra attack on your next swing. |
 | Reforged Spear (275645) | 59 | 1297357 | heals the wielder | Heals the wielder for 182 damage over 14s. |
 | Julie's Dagger (6660) | 55 | 8348 | heals the wielder | Heals wielder of 78 damage over 12s. |
 | Lifeforce Dirk (10750) | 54 | 1300356 | its spell is not in the client data | Heals wielder of 42 damage. |

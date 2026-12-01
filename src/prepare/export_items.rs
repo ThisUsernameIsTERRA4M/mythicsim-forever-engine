@@ -733,7 +733,7 @@ struct SpellDataStatProc {
     parsed: bool,
 }
 
-const SPELL_DATA_STAT_PROCS: [SpellDataStatProc; 10] = [
+const SPELL_DATA_STAT_PROCS: [SpellDataStatProc; 11] = [
     SpellDataStatProc {
         label: "Draconic Infused Emblem",
         trigger: 1318931,
@@ -795,6 +795,16 @@ const SPELL_DATA_STAT_PROCS: [SpellDataStatProc; 10] = [
         parsed: false,
     },
     SpellDataStatProc {
+        // Under Forever's rules only (`forever_tank_procs`): equip, when struck in combat, a 2%
+        // chance to give 21 to all stats for 60 sec (120 sec recovery).
+        label: super::forever_tank_procs::MARK_OF_THE_CHOSEN_LABEL,
+        trigger: 21969,
+        buff: 21970,
+        item: 17774,
+        enchant: 0,
+        parsed: false,
+    },
+    SpellDataStatProc {
         label: "Enchant Weapon - Grand Sorcerer",
         trigger: 1231163,
         buff: 1231162,
@@ -821,7 +831,10 @@ const SPELL_DATA_STAT_PROCS: [SpellDataStatProc; 10] = [
 ];
 
 /// The stat procs only Forever's rules describe: the reference's exporter has no entry for them.
-const FOREVER_ONLY_STAT_PROCS: [&str; 1] = ["Guardian's Dualblade"];
+const FOREVER_ONLY_STAT_PROCS: [&str; 2] = [
+    "Guardian's Dualblade",
+    super::forever_tank_procs::MARK_OF_THE_CHOSEN_LABEL,
+];
 
 /// Whether the exporter describes a spell data stat proc under the environment's rules.
 fn describes_stat_proc(env: &Environment, proc: &SpellDataStatProc) -> bool {
