@@ -301,6 +301,15 @@ impl WarlockAgent {
                     .map(|(_, _, kind)| *kind)
             },
         )?;
+        // Forever's `hellfire_health_floor`: a Hellfire the health left cannot survive a tick of
+        // is not cast, so the cast asks the class condition (`extra_cast_condition`).
+        if fight.hellfire_health_floor {
+            for state in fight.spells.iter_mut() {
+                if matches!(state.behavior, SpellBehavior::Class(WarlockSpell::Hellfire)) {
+                    state.has_extra_cast_condition = true;
+                }
+            }
+        }
         let spirit = prepared
             .player
             .stats
@@ -984,6 +993,8 @@ impl Agent for WarlockAgent {
                 .as_ref()
                 .expect("Conflagrate is bound")
                 .can_cast(fight),
+            // Forever: a Hellfire the Warlock's health cannot survive a tick of is not cast.
+            WarlockSpell::Hellfire if fight.hellfire_health_floor => hellfire::survives_tick(fight),
             _ => true,
         }
     }

@@ -2125,6 +2125,9 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) channel_clip_walks_rotation: bool,
     /// Forever's rule that a Warlock's assigned curse on `AllTargets` curses every target.
     pub(crate) assigned_curse_all_targets: bool,
+    /// Forever's rule that Hellfire never burns the Warlock to death and Life Tap's cost is
+    /// covered by the raid's healing.
+    pub(crate) hellfire_health_floor: bool,
     /// Forever's rule that a rotation with a Move keeps looking through the global cooldown:
     /// set only while the rule is on and the rotation holds a Move.
     pub(crate) rotation_with_moves_looks_through_gcd: bool,
@@ -4433,6 +4436,7 @@ impl<A: Agent> Fight<A> {
             prepull_swap_stays_in_hand: player.prepull_swap_stays_in_hand,
             channel_clip_walks_rotation: player.channel_clip_walks_rotation,
             assigned_curse_all_targets: player.assigned_curse_all_targets,
+            hellfire_health_floor: player.hellfire_health_floor,
             rotation_with_moves_looks_through_gcd: player.rotation_with_moves_looks_through_gcd,
             off_hand_waits_from_attack_start: player.off_hand_waits_from_attack_start,
             autocast_skips_unready_cooldowns: player.autocast_skips_unready_cooldowns,
@@ -5853,6 +5857,23 @@ impl<A: Agent> Fight<A> {
         }
         self.player.health = new;
         self.changed(reads::RESOURCES);
+    }
+
+    /// Health the raid's healers give back at once: booked as spent in the damage taken
+    /// metrics, with the bar left where it was (Forever's Life Tap, `hellfire_health_floor`).
+    pub(crate) fn book_covered_health(&mut self, amount: f64) {
+        assert!(amount >= 0.0, "negative health removal");
+        let resource = &mut self.resources[self.damage_taken_health];
+        resource.events += 1;
+        resource.gain += -amount;
+        if self.log.is_some() {
+            let health = self.player.health;
+            let line = format!(
+                "Spent {amount:.3} health from {}, covered by the raid's healing ({health:.3} kept).",
+                log::action_string(&self.resources[self.damage_taken_health].id),
+            );
+            self.player_log(&line);
+        }
     }
 
     /// Go `RandomFloat(label)`.
