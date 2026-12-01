@@ -82,7 +82,7 @@ fn rogue_effects(rogue: &Rogue, env: &Environment) -> Vec<Value> {
     // eviscerate.go: the rolled base, the bonus a combo point, and 3% of attack power a point, a
     // Go literal.
     if rogue.spells.eviscerate.is_some() {
-        let row = data.eviscerate.highest();
+        let row = data.eviscerate.highest_for(env.rules);
         let damage = row.damage_effect();
         effects.push(json!({
             "kind": "eviscerate", "spell_id": row.id,

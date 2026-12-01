@@ -132,7 +132,7 @@ impl Rogue {
 
     /// Go `registerEviscerate`.
     pub(super) fn register_eviscerate(&mut self, sim: &mut Sim, unit: UnitId) {
-        let rank = spell_data().eviscerate.highest();
+        let rank = spell_data().eviscerate.highest_for(sim.rules);
         let spell = sim.register_spell(
             unit,
             SpellConfig {

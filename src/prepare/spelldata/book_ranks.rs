@@ -8,6 +8,9 @@
 //! book ranks and a request that names one (a rotation written against the old top rank) is
 //! read as the rank below. The Go reference keeps them, as the pinned exporter does.
 //!
+//! Eviscerate IX (31016) is the one rank here that no book teaches: no level 60 Forever
+//! spellbook lists it (see its row below), so it is left out the same way.
+//!
 //! Deadly Poison V (book 21302) is no ladder: the rogue export states rank IV's tick under
 //! Forever's rules. Multi-Shot V (book 21304) has no row in Forever, whose Multi-Shot has one
 //! rank. Feint V (book 21303) is never simmed.
@@ -34,6 +37,12 @@ pub(crate) const BOOK_RANKS: &[(i32, i32)] = &[
     (25299, 9841),
     // Rogue: Backstab IX.
     (25300, 11281),
+    // Rogue: Eviscerate IX. No book teaches it and the client lists it as a trainer rank
+    // (SkillLineAbility 14489, acquire method 0, supersedes 11300), but no Forever trainer
+    // does: of 53 level 60 rogue exports in MythicSim's prod sims on 2 Dec 2026, 45 list
+    // Eviscerate VIII (11300) in their spellbook and none lists rank IX. It is read the same
+    // way as a book rank.
+    (31016, 11300),
     // Mage: Frostbolt XI, Fireball XII, Arcane Missiles VIII and its missile.
     (25304, 10181),
     (25306, 10151),
