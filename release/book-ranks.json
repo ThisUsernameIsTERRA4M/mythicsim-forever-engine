@@ -86,6 +86,13 @@
       "name": "Backstab"
     },
     {
+      "below": 11300,
+      "belowRank": "Rank 8",
+      "book": 31016,
+      "bookRank": "Rank 9",
+      "name": "Eviscerate"
+    },
+    {
       "below": 10181,
       "belowRank": "Rank 10",
       "book": 25304,
