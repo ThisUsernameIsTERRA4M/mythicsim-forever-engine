@@ -25,7 +25,7 @@
       },
       "doAtValue": {
         "const": {
-          "val": "-1.5s"
+          "val": "-1.0s"
         }
       }
     }
