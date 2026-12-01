@@ -945,8 +945,12 @@ fn item_swap_limits(
     if slots.as_slice() != ["ItemSlotMainHand"] && !off_hand && !rogue {
         reasons.push(format!("an item swap of slots {slots:?} is unsupported"));
     }
-    // The target's swings read the player's block from tables the reset's shield built.
-    if off_hand && prepared.enemy.is_some() {
+    // The target's swings read the player's block from tables the reset's shield built. Only a
+    // class that can wear a shield has a block to read: a Druid's off hand swap (the Manual Crowd
+    // Pummeler opener into a weapon and a held off hand item) leaves the tables as they are.
+    let can_wear_shield =
+        ["ClassWarrior", "ClassPaladin", "ClassShaman"].contains(&prepared.player.class.as_str());
+    if off_hand && can_wear_shield && prepared.enemy.is_some() {
         reasons
             .push("an off hand swap while the target swings at the player is unsupported".into());
     }

@@ -45,7 +45,9 @@ and shield, or back) prepares in Rust though the exporter refuses it. The off ha
 Wall fall without a shield (`deactivateWithoutShield`). A callback registered for both hands is
 exported once, since running it twice changes nothing. The gate follows the shield casts' and the
 rage on a block's `can_block` and Two-Handed Weapon Specialization's damage, and refuses such a
-swap while the target swings at the player, whose block tables the reset's shield built.
+swap while the target swings at the player, whose block tables the reset's shield built. A class
+that cannot wear a shield has no block to read, so a Druid's off hand swap (the Manual Crowd
+Pummeler opener into a one-hander and a held off hand item) passes while it tanks.
 [fixtures/warrior/item-swap](../fixtures/warrior/item-swap/manifest.json) holds Go's DPS for every
 iteration of three such requests.
 
