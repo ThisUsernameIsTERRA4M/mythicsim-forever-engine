@@ -163,6 +163,19 @@ pub(crate) const FEROCIOUS_BITE_LIVE_20261104: FerociousBiteRow = FerociousBiteR
     energy_dummy: 330.0,
 };
 
+/// Ferocious Bite rank 4 (22829), the rank Forever's rules cast at 60 since 3 December 2026 (rank 5
+/// is read as rank 4, `spelldata::book_ranks`), as Wowhead's Forever tooltip states it that day: a
+/// roll of 87 (was 70, SpellEffect 699984) spread over 64 (the tooltip's 215 to 279 at one combo
+/// point is 87 plus 160 plus or minus 32), 160 more a combo point (was 128) and 310 for the energy
+/// dummy (was 250, SpellEffect 1277239), "3.1 additional damage". Read the same way, rank 5's
+/// tooltip gives exactly [`FEROCIOUS_BITE_LIVE_20261104`].
+pub(crate) const FEROCIOUS_BITE_IV_LIVE_20261203: FerociousBiteRow = FerociousBiteRow {
+    base_points: 87.0,
+    spread: 64.0,
+    points_per_combo_point: 160.0,
+    energy_dummy: 310.0,
+};
+
 /// See [`FEROCIOUS_BITE_LIVE_20261104`].
 pub(crate) struct FerociousBiteRow {
     pub(crate) base_points: f64,
@@ -527,6 +540,14 @@ fn build() -> HashMap<i32, &'static Spell> {
         roll.points_per_resource = bite.points_per_combo_point;
         effect(row, 1277241).base_points = bite.energy_dummy;
     });
+    patch(22829, &|row| {
+        let bite = FEROCIOUS_BITE_IV_LIVE_20261203;
+        let roll = effect(row, 699984);
+        roll.base_points = bite.base_points;
+        roll.variance = bite.spread / bite.base_points;
+        roll.points_per_resource = bite.points_per_combo_point;
+        effect(row, 1277239).base_points = bite.energy_dummy;
+    });
 
     // Warrior (notes of 2 November): Defensive Stance's threat bonus 30% to 80% (Defensive Stance
     // Passive, SpellEffect 686475), and Slam's 18 sec cooldown to 15 on every rank.
@@ -739,6 +760,19 @@ mod tests {
         assert_eq!(hotfixed(9904).unwrap().effect_n(2).base_points, 42.0);
         assert_eq!(hotfixed(31018).unwrap().effect_n(1).base_points, 102.0);
         assert_eq!(hotfixed(31018).unwrap().effect_n(2).base_points, 330.0);
+        // Rank 4's tooltip on 3 December 2026: 215 to 279 at one combo point, 160 more a point.
+        let bite4 = hotfixed(22829).unwrap();
+        let roll = bite4.effect_n(1);
+        let (low, high) = (
+            roll.base_points * (1.0 - roll.variance / 2.0),
+            roll.base_points * (1.0 + roll.variance / 2.0),
+        );
+        assert_eq!(
+            ((low + 160.0).round(), (high + 160.0).round()),
+            (215.0, 279.0)
+        );
+        assert_eq!(roll.points_per_resource, 160.0);
+        assert_eq!(bite4.effect_n(2).base_points, 310.0);
     }
 
     /// Starfire's rows reproduce Wowhead's live tooltips of 4 November, which show each rank at its

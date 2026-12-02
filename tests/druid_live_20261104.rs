@@ -116,15 +116,17 @@ fn rake_reproduces_its_live_tooltip() {
     assert_eq!(number(&rake["attack_power_share"]), 0.05);
 }
 
-/// Ferocious Bite's tooltip reads 245-321, 426-502, 607-683, 788-864 and 969-1045 damage at 1 to 5
-/// combo points and 3.3 damage for each extra point of Energy; the frozen row gives 787-847 at five
-/// points and 2.7 an Energy. The roll is the row's average and spread, the combo points add 181
-/// each.
+/// Forever's rules cast Ferocious Bite rank 4 since 3 December 2026 (rank 5 is read as rank 4, no
+/// Forever druid knows it): its tooltip reads 215-279, 375-439, 535-599, 695-759 and 855-919 damage
+/// at 1 to 5 combo points and 3.1 damage for each extra point of Energy. The roll is the row's
+/// average and spread, the combo points add 160 each. The Go reference keeps rank 5's frozen row
+/// (787-847 at five points, 2.7 an Energy); rank 5's live tooltip (245-321 to 969-1045, 3.3 an
+/// Energy) is checked on the row in `hotfix_113554`.
 #[test]
 fn ferocious_bite_reproduces_its_live_tooltip() {
     let forever = prepared(&druid("feral-druid", FERAL_CAT), Rules::Forever);
     let bite = effect(&forever, "ferocious_bite");
-    let roll = &spell(&forever, 31018)["damage_effect"];
+    let roll = &spell(&forever, 22829)["damage_effect"];
     let (average, variance) = (number(&roll["average"]), number(&roll["variance"]));
     let (low, high) = (
         average * (1.0 - variance / 2.0),
@@ -132,11 +134,11 @@ fn ferocious_bite_reproduces_its_live_tooltip() {
     );
     let per_point = number(&bite["damage_per_combo_point"]);
     for (points, from, to) in [
-        (1.0, 245.0, 321.0),
-        (2.0, 426.0, 502.0),
-        (3.0, 607.0, 683.0),
-        (4.0, 788.0, 864.0),
-        (5.0, 969.0, 1045.0),
+        (1.0, 215.0, 279.0),
+        (2.0, 375.0, 439.0),
+        (3.0, 535.0, 599.0),
+        (4.0, 695.0, 759.0),
+        (5.0, 855.0, 919.0),
     ] {
         assert_eq!(
             (low + per_point * points).round(),
@@ -149,9 +151,9 @@ fn ferocious_bite_reproduces_its_live_tooltip() {
             "{points} combo points, high"
         );
     }
-    close(number(&bite["damage_per_energy"]), 3.3);
+    close(number(&bite["damage_per_energy"]), 3.1);
     close(number(&bite["attack_power_per_combo_point"]), 0.037);
-    assert_eq!(number(&spell(&forever, 31018)["damage_multiplier"]), 1.0);
+    assert_eq!(number(&spell(&forever, 22829)["damage_multiplier"]), 1.0);
 
     let reference = prepared(&production("feral-druid"), Rules::GoReference);
     let bite = effect(&reference, "ferocious_bite");

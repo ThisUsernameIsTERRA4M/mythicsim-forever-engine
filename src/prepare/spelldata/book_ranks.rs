@@ -8,8 +8,9 @@
 //! book ranks and a request that names one (a rotation written against the old top rank) is
 //! read as the rank below. The Go reference keeps them, as the pinned exporter does.
 //!
-//! Eviscerate IX (31016) is the one rank here that no book teaches: no level 60 Forever
-//! spellbook lists it (see its row below), so it is left out the same way.
+//! Eviscerate IX (31016), Ferocious Bite V (31018) and Flame Shock VI (29228) are the ranks here
+//! that no book teaches: no level 60 Forever spellbook lists them (see their rows below), so they
+//! are left out the same way.
 //!
 //! Deadly Poison V (book 21302) is no ladder: the rogue export states rank IV's tick under
 //! Forever's rules. Multi-Shot V (book 21304) has no row in Forever, whose Multi-Shot has one
@@ -43,6 +44,14 @@ pub(crate) const BOOK_RANKS: &[(i32, i32)] = &[
     // Eviscerate VIII (11300) in their spellbook and none lists rank IX. It is read the same
     // way as a book rank.
     (31016, 11300),
+    // Druid: Ferocious Bite V and Shaman: Flame Shock VI, the same as Eviscerate IX. The client
+    // lists both as level 60 trainer ranks (data/forever-trainer-spells.jsonl), but in the level
+    // 60 exports of MythicSim's prod sims on 3 December 2026, 67 of 71 druid spellbooks list
+    // Ferocious Bite IV (22829) and none lists rank V, and 99 of 99 shaman spellbooks list Flame
+    // Shock V (10448) and none lists rank VI. Upstream's Go engine reads Ferocious Bite V only
+    // when Ahn'Qiraj is open, as it does Eviscerate IX.
+    (31018, 22829),
+    (29228, 10448),
     // Mage: Frostbolt XI, Fireball XII, Arcane Missiles VIII and its missile.
     (25304, 10181),
     (25306, 10151),

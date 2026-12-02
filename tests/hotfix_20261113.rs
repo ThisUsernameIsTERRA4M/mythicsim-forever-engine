@@ -201,11 +201,11 @@ const TOTEM_CASES: [Heard; 6] = [
         &[(17364, 1)],
         &[(17364, 2)],
     ),
-    // Shred, Rake and Ferocious Bite, which need no weapon.
+    // Shred, Rake and Ferocious Bite (rank IV under Forever's rules), which need no weapon.
     (
         "fixtures/mage/prepared-v2/production-feral-druid.request.json",
         CAT_TALENTS,
-        &[(9830, 0), (9904, 0), (31018, 0)],
+        &[(9830, 0), (9904, 0), (22829, 0)],
         &[],
     ),
     // Lacerate's weapon hit and Swipe.

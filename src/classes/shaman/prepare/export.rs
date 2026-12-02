@@ -174,7 +174,7 @@ impl Shaman {
         }));
         // shocks.go registerFlameShockSpell: the dot snapshots its tick and rolls the family
         // table's outcome.
-        let flame_shock = rules_row(sim.rules, data.flame_shock.highest());
+        let flame_shock = rules_row(sim.rules, data.flame_shock.highest_for(sim.rules));
         let tick = flame_shock.periodic_effect();
         effects.push(json!({
             "kind": "flame_shock", "spell_id": flame_shock.id,

@@ -337,7 +337,7 @@ impl Shaman {
         unit: UnitId,
         shock_timer: crate::prepare::sim::TimerId,
     ) {
-        let rank = rules_row(sim.rules, spell_data().flame_shock.highest());
+        let rank = rules_row(sim.rules, spell_data().flame_shock.highest_for(sim.rules));
         let tick = rank.periodic_effect();
 
         let mut config = self.new_shock_spell_config(rank, school::FIRE, shock_timer);
