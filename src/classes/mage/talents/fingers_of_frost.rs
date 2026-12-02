@@ -5,7 +5,11 @@
 //! end (community #776): the next cast takes the bonus and a charge, the bolt's own impact
 //! neither. Cone of Cold and Improved Blizzard's ticks land at once and roll on their hits. A
 //! consuming spell that travels spends its charge when it lands (MythicSim patch 139), so an
-//! instant Ice Lance while a Frostbolt flies on the last charge still sees it.
+//! instant Ice Lance while a Frostbolt flies on the last charge still sees it. Since the hotfixes
+//! of 1 December 2026, under Forever's rules, a chill that strikes several enemies at once rolls
+//! once: a Cone of Cold once a cast and Improved Blizzard once a wave of Blizzard.
+
+use std::cell::Cell;
 
 use crate::{
     classes::mage::masks::{is_class, DAMAGING},
@@ -25,6 +29,10 @@ pub(crate) struct FingersOfFrost {
     shatter_mod: ModId,
     /// Go `launcher`: the bolt whose launch granted the charges, which spends none.
     launcher: Option<SpellId>,
+    /// Forever's rules: a chill rolls once for all the enemies it strikes at once.
+    once_per_wave: bool,
+    /// The chill spell and time of the last wave that rolled, so its other enemies roll nothing.
+    wave_rolled: Cell<Option<(SpellId, i64)>>,
 }
 
 pub(crate) fn bind<A: Agent>(
@@ -33,6 +41,7 @@ pub(crate) fn bind<A: Agent>(
     trigger: &str,
     (proc_chance, frostfire_bolt_bonus): (f64, f64),
     shatter_crit: f64,
+    once_per_wave: bool,
 ) -> Result<FingersOfFrost, String> {
     let find = |label: &str| {
         fight.trackers[Side::Player.index()]
@@ -58,10 +67,17 @@ pub(crate) fn bind<A: Agent>(
         frostfire_bolt_bonus,
         shatter_mod,
         launcher: None,
+        once_per_wave,
+        wave_rolled: Cell::new(None),
     })
 }
 
 impl FingersOfFrost {
+    /// A new iteration: no wave has rolled yet.
+    pub(crate) fn reset(&self) {
+        self.wave_rolled.set(None);
+    }
+
     /// Go's `IsTargetFrozen`.
     pub(crate) fn frozen<A: Agent>(&self, fight: &Fight<A>) -> bool {
         fight.aura(self.aura).active
@@ -122,6 +138,15 @@ impl FingersOfFrost {
         let state = &fight.spells[spell];
         if state.flags.proc || !is_class(state.class_spell.as_deref(), CHILL) || !result.landed() {
             return false;
+        }
+        // A Cone of Cold strikes its enemies, and a Blizzard wave chills them, all at one time:
+        // the first landed one rolls for the wave.
+        if self.once_per_wave {
+            let wave = Some((spell, fight.now));
+            if self.wave_rolled.get() == wave {
+                return false;
+            }
+            self.wave_rolled.set(wave);
         }
         if self.proc_chance != 1.0 && fight.random_for_aura(self.trigger) > self.proc_chance {
             return false;

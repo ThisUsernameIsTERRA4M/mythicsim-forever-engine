@@ -308,7 +308,15 @@ fn calibrate_level(
         .copied()
         .unwrap_or(0.0);
     Ok((
-        levels::calibrate(sheet, &engine, &used, k_agi, k_int, slopes),
+        levels::calibrate(
+            sheet,
+            &engine,
+            &used,
+            k_agi,
+            k_int,
+            slopes,
+            character::health_per_stamina(rules),
+        ),
         first,
     ))
 }

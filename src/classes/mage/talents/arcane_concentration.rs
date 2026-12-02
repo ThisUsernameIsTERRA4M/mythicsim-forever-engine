@@ -7,10 +7,13 @@
 //! Missile Barrage up keeps the Clearcasting. Forever's rules also roll once as an Arcane
 //! Missiles channel starts and once on each Flamestrike ground tick, as the combat logs show.
 //! Since the hotfixes of 9 November 2026 the talent's chance is split across an Arcane Missiles
-//! cast and its missiles: the start and each missile roll an equal share of it.
+//! cast and its missiles: the start and each missile roll an equal share of it. Since the
+//! hotfixes of 1 December 2026 a Blizzard cast rolls once under Forever's rules, however many
+//! enemies it hits, at the share of the chance its rank keeps for its level.
 
 use std::cell::Cell;
 
+use crate::contracts::prepared_v2::SpellLevelShare;
 use crate::core::fight::{Agent, AuraRef, Fight, SpellId, SpellResult};
 
 /// Go `MageSpellsAllDamaging`, shared with Fingers of Frost.
@@ -29,6 +32,11 @@ pub(crate) struct ArcaneConcentration {
     /// The share of the talent's chance that the start of the last Arcane Missiles channel and
     /// each of its missiles roll: one over the start and the channel's missiles together.
     missile_share: Cell<f64>,
+    /// Forever's rules: the share of the chance a Blizzard cast of each rank rolls, once a cast.
+    /// Empty, each enemy a Blizzard cast hits rolls the full chance.
+    blizzard_shares: Vec<SpellLevelShare>,
+    /// The time of the last Blizzard cast that rolled, so its other enemies roll nothing.
+    blizzard_rolled_at: Cell<Option<i64>>,
 }
 
 pub(crate) fn bind<A: Agent>(
@@ -37,6 +45,7 @@ pub(crate) fn bind<A: Agent>(
     trigger: &str,
     proc_chance: f64,
     missiles: bool,
+    blizzard_shares: &[SpellLevelShare],
 ) -> Result<ArcaneConcentration, String> {
     Ok(ArcaneConcentration {
         clearcasting: fight.player_aura(clearcasting)?,
@@ -49,10 +58,17 @@ pub(crate) fn bind<A: Agent>(
             None
         },
         missile_share: Cell::new(1.0),
+        blizzard_shares: blizzard_shares.to_vec(),
+        blizzard_rolled_at: Cell::new(None),
     })
 }
 
 impl ArcaneConcentration {
+    /// A new iteration: no Blizzard cast has rolled yet.
+    pub(crate) fn reset(&self) {
+        self.blizzard_rolled_at.set(None);
+    }
+
     /// Clearcasting OnGain and OnExpire: Go's integer spell cost percentage.
     pub(crate) fn on_gain<A: Agent>(&self, fight: &mut Fight<A>) {
         fight.player.spell_cost_percent_modifier -= 100;
@@ -115,10 +131,27 @@ impl ArcaneConcentration {
         if state.flags.proc || !damaging || !result.landed() {
             return;
         }
-        let share = if state.class_spell.as_deref() == Some("arcane_missiles_tick") {
-            self.missile_share.get()
-        } else {
-            1.0
+        let share = match state.class_spell.as_deref() {
+            Some("arcane_missiles_tick") => self.missile_share.get(),
+            Some("blizzard") if !self.blizzard_shares.is_empty() => {
+                // The cast's dummy hits every enemy in the area at once; the first that lands
+                // rolls for the cast.
+                if self.blizzard_rolled_at.get() == Some(fight.now) {
+                    return;
+                }
+                self.blizzard_rolled_at.set(Some(fight.now));
+                let id = state.id.spell_id;
+                let share = self
+                    .blizzard_shares
+                    .iter()
+                    .find(|rank| rank.spell_id == id)
+                    .map_or(1.0, |rank| rank.share);
+                if share <= 0.0 {
+                    return;
+                }
+                share
+            }
+            _ => 1.0,
         };
         self.roll(fight, share);
     }

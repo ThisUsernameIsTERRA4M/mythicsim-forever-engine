@@ -219,12 +219,32 @@ pub(crate) fn add_rating_conversions(sim: &mut Sim, unit: UnitId) {
     }
 }
 
-/// Go `Character.addUniversalStatDependencies`.
-pub(crate) fn add_character_universal_stat_dependencies(sim: &mut Sim, unit: UnitId) {
+/// The health each point of Stamina above the first 20 gives the reference's characters and
+/// every pet.
+pub(crate) const REFERENCE_HEALTH_PER_STAMINA: f64 = 10.0;
+
+/// The health each point of a player's Stamina above the first 20 gives. Blizzard's WoW Forever
+/// hotfixes of 1 December 2026: "Stamina now provides 15 health per point (was 10 health per
+/// point) of Stamina above 20 points of Stamina", for every class and in every content. The
+/// reference keeps 10.
+pub(crate) fn health_per_stamina(rules: Rules) -> f64 {
+    match rules {
+        Rules::Forever => 15.0,
+        Rules::GoReference => REFERENCE_HEALTH_PER_STAMINA,
+    }
+}
+
+/// Go `Character.addUniversalStatDependencies`, with `per_stamina` health for each point of
+/// Stamina above the first 20 ([`health_per_stamina`]).
+pub(crate) fn add_character_universal_stat_dependencies(
+    sim: &mut Sim,
+    unit: UnitId,
+    per_stamina: f64,
+) {
     add_rating_conversions(sim, unit);
-    sim.add_stat(unit, Stat::Health, 20.0 - 10.0 * 20.0);
+    sim.add_stat(unit, Stat::Health, 20.0 - per_stamina * 20.0);
     let sdm = &mut sim.unit_mut(unit).sdm;
-    sdm.add_stat_dependency(Stat::Stamina, Stat::Health, 10.0);
+    sdm.add_stat_dependency(Stat::Stamina, Stat::Health, per_stamina);
     sdm.add_stat_dependency(Stat::Agility, Stat::Armor, 2.0);
 }
 
@@ -372,7 +392,7 @@ impl Sim {
         self.unit_mut(id).rotation_timer = Some(rotation);
 
         self.add_stats(id, &base_stats);
-        add_character_universal_stat_dependencies(self, id);
+        add_character_universal_stat_dependencies(self, id, health_per_stamina(self.rules));
 
         if let Some(bonus) = player.message("bonus_stats") {
             // Go: a stats array makes the bonus FromUnitStatsProto, stats and percent pseudo stats.

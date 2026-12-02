@@ -12,7 +12,7 @@ use crate::contracts::request::Message;
 use crate::prepare::dbcenums;
 use crate::prepare::export::action_id;
 use crate::prepare::hotfix_113554;
-use crate::prepare::levels::character_level;
+use crate::prepare::levels::{character_level, spell_level_share};
 use crate::prepare::sim::{Duration, Rules, Sim, SpellId, UnitId, MILLISECOND, SECOND};
 use crate::prepare::spell::DefenseType;
 use crate::prepare::spelldata::{Ladder, Spell as Row};
@@ -133,6 +133,17 @@ pub(super) fn effects(talents: &Message, sim: &Sim, unit: UnitId) -> Vec<Value> 
             // Notes of 2 November 2026: "Arcane Missles did not proc Clearcasting" is fixed, and
             // Clearcasting "is no longer consumed on Arcane Missiles if Missile Barrage is active".
             effect["missiles"] = json!(true);
+            // Hotfixes of 1 December 2026: "Fixed an issue where Blizzard was still rolling for
+            // Clearcasting activations at lower ranks and rolling twice on max rank." A cast
+            // rolls once at the share its rank keeps for its level.
+            let mut shares = Vec::new();
+            data.blizzard.each(|_, row| {
+                shares.push(json!({
+                    "spell_id": row.id,
+                    "share": spell_level_share(character_level(), i32::from(row.spell_level)),
+                }));
+            });
+            effect["blizzard_shares"] = json!(shares);
         }
         effects.push(effect);
     }
@@ -189,6 +200,11 @@ pub(super) fn effects(talents: &Message, sim: &Sim, unit: UnitId) -> Vec<Value> 
         });
         if manaflare {
             effect["frostfire_bolt_chance_bonus"] = json!(super::items::MANAFLARE_REGALIA_CHANCE);
+        }
+        if sim.rules == Rules::Forever {
+            // Hotfixes of 1 December 2026: "Fingers of Frost no longer rolls 1 time for every
+            // target struck by an Area of Effect. It now rolls 1 time per wave of Blizzard."
+            effect["once_per_wave"] = json!(true);
         }
         effects.push(effect);
     }

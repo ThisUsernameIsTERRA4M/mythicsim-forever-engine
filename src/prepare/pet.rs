@@ -141,7 +141,12 @@ impl Sim {
         self.unit_mut(pet).rotation_timer = Some(rotation);
         let base = self.pet_data(pet).base_stats;
         self.add_stats(pet, &base);
-        super::character::add_character_universal_stat_dependencies(self, pet);
+        // A pet's health takes no part in a fight, and the hotfix of 1 December 2026 names players.
+        super::character::add_character_universal_stat_dependencies(
+            self,
+            pet,
+            super::character::REFERENCE_HEALTH_PER_STAMINA,
+        );
         self.unit_mut(pet).pseudo_stats.in_front_of_target = owner_in_front;
         pet
     }
