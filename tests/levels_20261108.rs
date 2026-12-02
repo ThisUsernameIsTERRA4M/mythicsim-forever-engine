@@ -85,7 +85,8 @@ fn a_level_20_mage_presses_the_frostbolt_it_knows() {
 
 /// The sheet's health and mana are the character's, buffs and all: the calibration solves the
 /// level's base health and mana so the engine's sheet is the exported one, less what the sheet's
-/// extra attributes give (10 health a point of Stamina, 15 mana a point of Intellect). The
+/// extra attributes give (15 health a point of Stamina under Forever's rules since the hotfixes
+/// of 1 December 2026, 15 mana a point of Intellect). The
 /// sheet was read with buffs up; the engine sims the character solo.
 #[test]
 fn the_sheet_sets_health_and_mana() {
@@ -94,7 +95,7 @@ fn the_sheet_sets_health_and_mana() {
     let prepared = prepare(&request).unwrap();
     let stats = &prepared["player"]["stats"];
     for (stat, field, attribute, index, per_point) in [
-        ("Health", "health", "Stamina", 2, 10.0),
+        ("Health", "health", "Stamina", 2, 15.0),
         ("Mana", "mana", "Intellect", 3, 15.0),
     ] {
         let engine = stats[stat].as_f64().unwrap();
