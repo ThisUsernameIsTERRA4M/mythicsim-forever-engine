@@ -175,7 +175,7 @@ impl Druid {
         let highest = |ids: &[i32]| Ladder::ranked(ids).highest().id;
         let wanted = STARFIRE_RANKS.contains(&id)
             || WRATH_RANKS.contains(&id)
-            || id == highest(&BITE_RANKS)
+            || id == Ladder::ranked(&BITE_RANKS).highest_for(sim.rules).id
             || id == highest(&MAUL_RANKS)
             || id == super::bear::primal_bite_rank(sim.rules).id
             || id == highest(&MOONFIRE_RANKS);

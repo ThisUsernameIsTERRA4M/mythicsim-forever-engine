@@ -93,6 +93,20 @@
       "name": "Eviscerate"
     },
     {
+      "below": 22829,
+      "belowRank": "Rank 4",
+      "book": 31018,
+      "bookRank": "Rank 5",
+      "name": "Ferocious Bite"
+    },
+    {
+      "below": 10448,
+      "belowRank": "Rank 5",
+      "book": 29228,
+      "bookRank": "Rank 6",
+      "name": "Flame Shock"
+    },
+    {
       "below": 10181,
       "belowRank": "Rank 10",
       "book": 25304,

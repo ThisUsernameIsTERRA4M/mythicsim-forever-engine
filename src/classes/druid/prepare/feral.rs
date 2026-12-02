@@ -99,7 +99,7 @@ pub(super) fn rip_attack_power_share_per_combo_point(rules: Rules) -> f64 {
 /// spellbook or level gives it. Taken as the top rank at every level, a level 58 cat's Rip (rank
 /// 6, level 60) and a level 30 cat's Rake (rank 4, level 54) were unlearned and never cast.
 pub(super) fn cat_rank(rules: Rules, ranks: &[i32]) -> &'static Spell {
-    hotfix_113554::row(rules, Ladder::ranked(ranks).highest().id)
+    hotfix_113554::row(rules, Ladder::ranked(ranks).highest_for(rules).id)
 }
 
 /// Rend and Tear's damage multiplier at a rank: 2% a rank in the client rows, 3% a rank under
