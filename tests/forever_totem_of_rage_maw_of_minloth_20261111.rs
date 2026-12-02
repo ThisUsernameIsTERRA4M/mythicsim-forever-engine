@@ -27,7 +27,8 @@ const MAW_OF_MINLOTH: i64 = 274608;
 /// The leech the shield's equip aura casts.
 const MAW_LEECH: i64 = 1295065;
 /// The top ranks of Earth Shock, Flame Shock and Frost Shock.
-const SHOCKS: [i64; 3] = [10414, 29228, 10473];
+// Flame Shock is rank V under Forever's rules (rank VI is read as rank V, book_ranks).
+const SHOCKS: [i64; 3] = [10414, 10448, 10473];
 
 const OFF_HAND: usize = 15;
 const RANGED: usize = 16;
@@ -140,7 +141,7 @@ fn the_totem_adds_two_percent_to_the_shocks_alone() {
     }
     // Earth Shock, Flame Shock's hit and its ticks, Frost Shock.
     raised.sort_unstable();
-    assert_eq!(raised, [10414, 10473, 29228, 29228]);
+    assert_eq!(raised, [10414, 10448, 10448, 10473]);
 }
 
 /// In a fight the Flame Shock this shaman casts deals more with the totem, by the share the 2%
@@ -151,12 +152,12 @@ fn flame_shock_hits_harder_with_the_totem() {
     let (_, with) = run(&shaman(json!({ "id": TOTEM_OF_RAGE })));
     let additive = spells(&prepared)
         .iter()
-        .find(|spell| spell["action_id"]["spell_id"] == 29228)
+        .find(|spell| spell["action_id"]["spell_id"] == 10448)
         .unwrap()["damage_multiplier_additive"]
         .as_f64()
         .unwrap();
-    let before = total(&without, 29228, "damage");
-    let after = total(&with, 29228, "damage");
+    let before = total(&without, 10448, "damage");
+    let after = total(&with, 10448, "damage");
     assert!(before > 0.0);
     let ratio = after / before;
     let expected = (additive + 0.02) / additive;

@@ -165,7 +165,9 @@ fn chain_lightning_by_rank() {
 
 /// The shocks at Classic Era values, as Wowhead's Forever tooltips state the rows on 4 November
 /// 2026: Earth Shock rank 7 531 base (301 before), Flame Shock rank 6 292 and 320 over 12 sec
-/// (166 and 176), Frost Shock rank 4 506 base (283 before).
+/// (166 and 176), Frost Shock rank 4 506 base (283 before). Since 3 December 2026 Forever's rules
+/// cast Flame Shock rank 5 (rank 6 is read as rank 5, no Forever shaman knows it): 245 and 64 a
+/// tick, its row in the same notes.
 #[test]
 fn shocks_are_classic_era() {
     let request = request("production-elemental-shaman");
@@ -174,7 +176,9 @@ fn shocks_are_classic_era() {
 
     assert_eq!(averages(&forever, "earth_shock"), [(10414, 531.0)]);
     assert_eq!(averages(&reference, "earth_shock"), [(10414, 301.0)]);
-    assert_eq!(averages(&forever, "flame_shock_direct"), [(29228, 292.0)]);
+    // Rank 5's 245 grows with the caster's level past the rank's own (52), as Frost Shock's does:
+    // 253 at 60.
+    assert_eq!(averages(&forever, "flame_shock_direct"), [(10448, 253.0)]);
     assert_eq!(averages(&reference, "flame_shock_direct"), [(29228, 166.0)]);
     // Frost Shock keeps Forever's level scaling on top of the Classic rank: 509 at level 60
     // against Classic's 506.
@@ -189,11 +193,16 @@ fn shocks_are_classic_era() {
             .unwrap()["tick_base"]
             .clone()
     };
-    assert_eq!(tick(&forever), 80.0);
+    assert_eq!(tick(&forever), 64.0);
     assert_eq!(tick(&reference), 44.0);
-    // Cost, cooldown and coefficient are unchanged.
+    // Cost, cooldown and coefficient are unchanged; Flame Shock's cost is rank 5's own (rank 6
+    // costs 410).
     for shock in ["earth_shock", "flame_shock_direct", "frost_shock"] {
-        assert_eq!(base_costs(&forever, shock), base_costs(&reference, shock));
+        if shock == "flame_shock_direct" {
+            assert_eq!(base_costs(&forever, shock), [345.0]);
+        } else {
+            assert_eq!(base_costs(&forever, shock), base_costs(&reference, shock));
+        }
         assert_eq!(
             spells(&forever, shock)[0]["bonus_coefficient"],
             spells(&reference, shock)[0]["bonus_coefficient"]

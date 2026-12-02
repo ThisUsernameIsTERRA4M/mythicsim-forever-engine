@@ -121,7 +121,13 @@ fn dodged_bites(rules: Rules) -> Vec<String> {
     lines
         .iter()
         .enumerate()
-        .filter(|(_, line)| line.contains("{SpellID: 31018} Dodge"))
+        // Forever's rules read the rotation's Ferocious Bite V as rank IV (book_ranks).
+        .filter(|(_, line)| {
+            line.contains(match rules {
+                Rules::Forever => "{SpellID: 22829} Dodge",
+                Rules::GoReference => "{SpellID: 31018} Dodge",
+            })
+        })
         .map(|(at, _)| {
             lines[at - 2..]
                 .iter()
