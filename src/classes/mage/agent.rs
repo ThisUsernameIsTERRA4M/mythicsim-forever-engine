@@ -317,6 +317,7 @@ impl MageAgent {
                     proc_chance,
                     frostfire_bolt_chance_bonus,
                     shatter_crit,
+                    once_per_wave,
                     ..
                 } => {
                     let bound = fingers_of_frost::bind(
@@ -325,6 +326,7 @@ impl MageAgent {
                         trigger_aura,
                         (*proc_chance, *frostfire_bolt_chance_bonus),
                         *shatter_crit,
+                        *once_per_wave,
                     )?;
                     fight.agent.fingers_of_frost = Some(bound);
                 }
@@ -333,6 +335,7 @@ impl MageAgent {
                     trigger_aura,
                     proc_chance,
                     missiles,
+                    blizzard_shares,
                     ..
                 } => {
                     let bound = arcane_concentration::bind(
@@ -341,6 +344,7 @@ impl MageAgent {
                         trigger_aura,
                         *proc_chance,
                         *missiles,
+                        blizzard_shares,
                     )?;
                     fight.agent.arcane_concentration = Some(Rc::new(bound));
                 }
@@ -847,6 +851,12 @@ impl Agent for MageAgent {
 
     fn reset(fight: &mut Fight<Self>) {
         fight.agent.gems.reset();
+        if let Some(concentration) = &fight.agent.arcane_concentration {
+            concentration.reset();
+        }
+        if let Some(fingers) = &fight.agent.fingers_of_frost {
+            fingers.reset();
+        }
     }
 
     fn on_dot_gain(fight: &mut Fight<Self>, _dot: DotId, behavior: MageSpell) {

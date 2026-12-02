@@ -1571,6 +1571,34 @@ the Go goldens and exporter uses. The departures:
     times as much damage to Dragonkin." is the row's second effect, a dummy of 2 (SpellEffect
     1324263, client 1.60.1.70938), applied as Lightcrest Hammer's against Undead is
     (`CREATURE_TYPE_DAMAGE_ITEMS`).
+- Blizzard's WoW Forever hotfixes of 1 December 2026 (`tests/forever_hotfixes_20261201.rs`):
+  - "Stamina now provides 15 health per point (was 10 health per point) of Stamina above 20
+    points of Stamina." A player's health is 20 plus 15 a point above 20; a levelling sheet's
+    base health is solved at the same rate. Pets keep 10: their health plays no part in a fight.
+    The health matters where the fight reads it, such as Hellfire's health floor.
+  - "Fixed an issue where Blizzard was still rolling for Clearcasting activations at lower ranks
+    and rolling twice on max rank." A Blizzard cast rolls Arcane Concentration once, on the first
+    enemy its dummy lands on, however many it hits, at the share of the chance its rank keeps for
+    its level: all of it down to 12 levels under the mage, none from 32 under, a straight line
+    between. Level 60 combat logs settle the ends (rank 6 gained Clearcasting on 8.76% of casts
+    at 5 points, rank 1 on none); the line between is not measured. The reference rolls the
+    whole chance on each enemy.
+  - "Fingers of Frost no longer rolls 1 time for every target struck by an Area of Effect. It
+    now rolls 1 time per wave of Blizzard." Improved Blizzard's chills of one wave, and a Cone of
+    Cold's hits, roll once, on the first enemy they land on.
+  - "Fixed an issue where succubus and incubus were not getting the correct spell critical
+    strike chance." The Succubus keeps no spell crit of her own (the 25 November hotfix had left
+    1.2% of her 6.2%): her spell crit is her master's, which Forever's developers gave on their
+    tracker on 14 October 2026 as the intended chance for every demon.
+  - Already modelled, no change: Frostfire Bolt takes Arcane Blast's spell damage once (the
+    stacks add generic spell damage, not one bonus per school); a Pyroblast spends every Heating
+    Up stack, so a second one back to back has none; Windfury Totem's strike carries the
+    totem's attack power (since the hotfixes of 13 November); every physical periodic effect,
+    item bleeds such as Barman Shanker's Rend included, ignores armor.
+  - Not modelled: health from bandages, food and healing potions and mana from drinks (heals
+    on the player are not simulated and drinks are seated), enemy damage in dungeons (the
+    request sets the target's damage), item class lists and unique categories (the application
+    picks the gear) and the Plated Armorfish food, which the consumable table lacks.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

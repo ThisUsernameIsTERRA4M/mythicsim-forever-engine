@@ -1339,6 +1339,14 @@ pub struct ManaGem {
     pub mana: f64,
 }
 
+/// The share of a proc's chance a rank of a spell keeps for its level (1.0 for all of it).
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SpellLevelShare {
+    pub spell_id: i32,
+    pub share: f64,
+}
+
 /// A Go `Weapon`.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -3647,6 +3655,12 @@ pub enum Effect {
         /// cast finds Missile Barrage up beside is kept. The Go reference does neither.
         #[serde(default, skip_serializing_if = "is_false")]
         missiles: bool,
+        /// Forever's rules, from Blizzard's hotfixes of 1 December 2026: a Blizzard cast rolls
+        /// once, however many enemies it hits, at the share of the talent's chance its rank
+        /// keeps for its level. Empty, each enemy the cast hits rolls the full chance, as in the
+        /// Go reference.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        blizzard_shares: Vec<SpellLevelShare>,
     },
     MissileBarrage {
         trigger_aura: String,
@@ -3676,6 +3690,11 @@ pub enum Effect {
         duration_ns: i64,
         trigger_aura: String,
         aura: String,
+        /// Forever's rules, from Blizzard's hotfixes of 1 December 2026: a chill that strikes
+        /// several enemies at once (a Cone of Cold, a Blizzard wave) rolls once, not once for
+        /// each enemy, as the Go reference does.
+        #[serde(default, skip_serializing_if = "is_false")]
+        once_per_wave: bool,
     },
     WintersChill {
         talent_rank: i32,

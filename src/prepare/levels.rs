@@ -233,6 +233,15 @@ pub(crate) fn character_level() -> i32 {
     CURRENT.with(|current| current.borrow().level)
 }
 
+/// The share of a proc's chance a spell keeps for its level under Forever's rules: all of it down
+/// to 12 levels under its caster, none from 32 levels under, and a straight line between.
+/// Forever combat logs of level 60 mages settle the two ends for Arcane Concentration's roll at a
+/// Blizzard cast: rank 6 (spell level 60) gained Clearcasting on 8.76% of casts with 5 points
+/// (10%), rank 1 (spell level 20) on none.
+pub(crate) fn spell_level_share(caster_level: i32, spell_level: i32) -> f64 {
+    (f64::from(spell_level + 32 - caster_level) / 20.0).clamp(0.0, 1.0)
+}
+
 /// Which of a ladder's ranks the character knows, highest first wins.
 ///
 /// With a spellbook the character knows the ranks it lists. A ladder none of whose ranks the
@@ -601,9 +610,10 @@ pub(crate) struct Slopes {
 /// through. With `k` crit per agility, the engine's crit `C_e` at its agility `A_e` used
 /// `k_used`; the sheet's `C_s` at `A_s` is `C_e + (k - k_used) A_e + k (A_s - A_e)`, so
 /// `k = (C_s - C_e + k_used A_e) / A_s`. The constant part of crit (base and gear) rides in the
-/// engine's own `C_e`. Health is 10 per stamina above the first 20 and mana 15 per intellect,
-/// so base health is the base used plus what the sheet has over the engine, less what its extra
-/// stamina explains. A share of maximum health or mana scales what the sheet has over the
+/// engine's own `C_e`. Health is `health_per_stamina` per stamina above the first 20
+/// (`character::health_per_stamina`, 15 under Forever's rules since 1 December 2026) and mana
+/// 15 per intellect, so base health is the base used plus what the sheet has over the engine,
+/// less what its extra stamina explains. A share of maximum health or mana scales what the sheet has over the
 /// engine, so that difference is divided by its [`Slopes`] first: solved without it, a level 10
 /// arcane mage's base mana went negative and the level 60 base stood, 1300 mana over its sheet.
 pub(crate) fn calibrate(
@@ -613,6 +623,7 @@ pub(crate) fn calibrate(
     k_agi: f64,
     k_int: f64,
     slopes: Slopes,
+    health_per_stamina: f64,
 ) -> Calibration {
     let solve = |sheet_crit: f64, engine_crit: f64, used_k: f64, stat: Stat| -> Option<f64> {
         let sheet_stat = sheet.attribute(stat);
@@ -641,7 +652,7 @@ pub(crate) fn calibrate(
         base_health: (sheet.health > 0.0)
             .then(|| {
                 used[Stat::Health] + (sheet.health - engine[Stat::Health]) / slopes.health
-                    - 10.0 * (sheet.attribute(Stat::Stamina) - engine[Stat::Stamina])
+                    - health_per_stamina * (sheet.attribute(Stat::Stamina) - engine[Stat::Stamina])
             })
             .filter(|health| *health > 0.0),
         base_mana: (sheet.mana > 0.0 && used[Stat::Mana] > 0.0)
@@ -1045,7 +1056,7 @@ mod tests {
             health: 1.05,
             mana: 1.1,
         };
-        let solved = calibrate(&sheet, &engine, &used, 0.0, 0.0, slopes);
+        let solved = calibrate(&sheet, &engine, &used, 0.0, 0.0, slopes, 10.0);
         assert!(
             (solved.base_mana.unwrap() - 300.0).abs() < 1e-9,
             "{solved:?}"
@@ -1065,6 +1076,7 @@ mod tests {
                 health: 1.0,
                 mana: 1.0,
             },
+            10.0,
         );
         assert!(
             (unscaled.base_mana.unwrap() - 230.0).abs() < 1e-9,

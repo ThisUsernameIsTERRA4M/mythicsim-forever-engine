@@ -37,11 +37,15 @@ pub(super) enum Summon {
     Felhunter,
 }
 
-/// The crit the Succubus loses under Forever's rules since the hotfixes of 25 November 2026:
-/// "Fixed an issue where Succubus and Incubus had 5% higher critical strike chance than
-/// intended." Her 6.2% of her own was measured from Lash of Pain while that was live (community
-/// #790), so 1.2% is left. The Go reference keeps 6.2%.
-const SUCCUBUS_CRIT_HOTFIX: f64 = 5.0;
+/// The Succubus' spell crit of her own under Forever's rules. The hotfixes of 25 November 2026
+/// took 5% of her 6.2% (measured from Lash of Pain, community #790): "Fixed an issue where
+/// Succubus and Incubus had 5% higher critical strike chance than intended." The hotfixes of
+/// 1 December 2026 took the rest: "Fixed an issue where succubus and incubus were not getting
+/// the correct spell critical strike chance." Forever's developers on their tracker (14 October
+/// 2026) give the intended chance: a warlock's demon mirrors its master's spell crit exactly,
+/// as both its melee and its spell crit, with no base crit of its own. The master's part is
+/// [`pet_stat_inheritance`]'s, so nothing of her own is left. The Go reference keeps 6.2%.
+const SUCCUBUS_FOREVER_SPELL_CRIT: f64 = 0.0;
 
 impl Summon {
     /// `proto.WarlockOptions_Summon_name`.
@@ -74,8 +78,8 @@ impl Summon {
                 (Stat::Mana, 1066.0),
             ]),
             // The Succubus' Lash of Pain crits about 6% whatever its master's crit: demons carry
-            // their own base crit (community #790), measured while she had 5% too much
-            // ([`SUCCUBUS_CRIT_HOTFIX`]).
+            // their own base crit (community #790), which Forever's rules take away
+            // ([`SUCCUBUS_FOREVER_SPELL_CRIT`]).
             Summon::Succubus => Stats::from_pairs(&[
                 (Stat::Strength, 129.0),
                 (Stat::Agility, 85.0),
@@ -106,7 +110,7 @@ impl Summon {
     fn base_stats_at(self, share: Option<f64>, rules: Rules) -> Stats {
         let mut stats = self.base_stats();
         if self == Summon::Succubus && rules == Rules::Forever {
-            stats[Stat::SpellCritPercent] -= SUCCUBUS_CRIT_HOTFIX;
+            stats[Stat::SpellCritPercent] = SUCCUBUS_FOREVER_SPELL_CRIT;
         }
         if let Some(share) = share {
             stats[Stat::Strength] *= share;
@@ -496,14 +500,14 @@ impl Warlock {
 mod tests {
     use super::*;
 
-    /// Under Forever's rules the Succubus keeps 1.2% crit of her own, 5% less than the 6.2% read
-    /// while the bug the hotfixes of 25 November 2026 fixed was live; the reference keeps 6.2%.
-    /// No other demon carries crit of its own.
+    /// Under Forever's rules the Succubus has no spell crit of her own since the hotfixes of 1
+    /// December 2026 (the 25 November ones had left her 1.2% of the 6.2% read before them); the
+    /// reference keeps 6.2%. No other demon carries crit of its own.
     #[test]
-    fn the_succubus_loses_five_percent_crit_under_forevers_rules() {
+    fn the_succubus_has_no_crit_of_her_own_under_forevers_rules() {
         let crit =
             |summon: Summon, rules| summon.base_stats_at(None, rules)[Stat::SpellCritPercent];
-        assert!((crit(Summon::Succubus, Rules::Forever) - 1.2).abs() < 1e-12);
+        assert_eq!(crit(Summon::Succubus, Rules::Forever), 0.0);
         assert_eq!(crit(Summon::Succubus, Rules::GoReference), 6.2);
         for summon in [Summon::Imp, Summon::Voidwalker, Summon::Felhunter] {
             assert_eq!(crit(summon, Rules::Forever), 0.0);
