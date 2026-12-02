@@ -123,8 +123,16 @@ SEAL_SPELL_LINE = re.compile(
 # other class versions of the Royal Seal, whose rows hold the rest of the line (18465, 18467,
 # 18471), with Verdant Footpads (13954), whose row held Nature damage for its Undead line. Many
 # reference items state a creature type bonus their rows never held (Tigerbane's "+9 Attack Power
-# against Beasts" beside its "+10 Attack Power"); they are left for a change of their own.
-VERSUS_ITEMS = {10787, 10796, 13954, 18465, 18467, 18471, 18473}
+# against Beasts" beside its "+10 Attack Power"); they are left for a change of their own. The
+# Argent Dawn trinkets, Seal of the Dawn (13209, "+78 Attack Power against Undead") and Rune of
+# the Dawn (19812, "Increases damage done to Undead by magical spells and effects by up to 46"),
+# hold no stat in their rows, so without a bonus row they simmed as empty trinkets (a Combat
+# Rogue's player report, 3 December 2026).
+VERSUS_ITEMS = {10787, 10796, 13209, 13954, 18465, 18467, 18471, 18473, 19812}
+# The second sentence of the Argent Dawn trinkets' equip line, which says nothing a sim reads:
+# "Equip: +78 Attack Power against Undead.  Allows the acquisition of Scourgestones on behalf of
+# the Argent Dawn."
+SCOURGESTONE_SENTENCE = re.compile(r"\.\s+Allows the acquisition of Scourgestones on behalf of the Argent Dawn\.?$")
 # "+N Stat" lines the reference rows hold that client items do not carry.
 EXTRA_STAT_LINES = {"Ranged Attack Power": RANGED_ATTACK_POWER}
 # A rating stat the reference row may carry as a percent pseudo stat instead (Eye of the Beast's
@@ -229,6 +237,8 @@ def read_tooltip(response):
     for line in lines:
         if SET_BONUS.match(line) or client.SET_LINE.match(line):
             continue
+        if line.startswith("Equip:"):
+            line = SCOURGESTONE_SENTENCE.sub(".", line)
         if match := re.fullmatch(r"Item Level (\d+)", line):
             out["ilvl"] = int(match.group(1))
         elif match := re.fullmatch(r"(\d+) Armor", line):

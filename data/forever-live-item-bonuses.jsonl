@@ -1,7 +1,9 @@
 {"id":10787,"name":"Atal'ai Gloves","spell_damage_versus":{"MobTypeHumanoid":14}}
 {"id":10796,"name":"Drakestone","spell_damage_versus":{"MobTypeDragonkin":11}}
+{"id":13209,"name":"Seal of the Dawn","melee_attack_power_versus":{"MobTypeUndead":78}}
 {"id":13954,"name":"Verdant Footpads","spell_damage_versus":{"MobTypeUndead":21}}
 {"id":18465,"name":"Royal Seal of Eldre'Thalas","melee_attack_power_versus":{"MobTypeHumanoid":45}}
 {"id":18467,"name":"Royal Seal of Eldre'Thalas","spell_damage_versus":{"MobTypeDemon":18}}
 {"id":18471,"name":"Royal Seal of Eldre'Thalas","spell_damage_versus":{"MobTypeDemon":18}}
 {"id":18473,"name":"Royal Seal of Eldre'Thalas","melee_attack_power_versus":{"MobTypeDemon":45}}
+{"id":19812,"name":"Rune of the Dawn","spell_damage_versus":{"MobTypeUndead":46}}
