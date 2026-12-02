@@ -624,8 +624,9 @@ fn a_tanks_swap_that_changes_defense_runs() {
 }
 
 /// A Tauren Bear's Manual Crowd Pummeler opener with Hibernal Armor (a Droptimizer candidate):
-/// Bear Form's health bonus is 1302 on the reset and 1301.999999999999 on the swapped set, a
-/// rounding step the runtime follows, so the request runs.
+/// Bear Form's health bonus on the swapped set is the reset's, give or take a rounding step the
+/// runtime follows (1302 on the reset and 1301.999999999999 on the swap at 10 health a Stamina;
+/// the same 1302 at Forever's 15 since 1 December 2026), so the request runs.
 #[test]
 fn a_bears_swap_that_rounds_the_health_bonus_runs() {
     let (value, _) = run("feral-bear-druid-swap-health-bonus");
@@ -642,10 +643,7 @@ fn a_bears_swap_that_rounds_the_health_bonus_runs() {
                 .as_str()
                 .is_some_and(|path| path.ends_with("/health_bonus"))
         })
-        .expect("the swapped set states its own health bonus")["value"]
-        .as_f64()
-        .unwrap();
-    assert_ne!(reset.to_bits(), swapped.to_bits());
+        .map_or(reset, |change| change["value"].as_f64().unwrap());
     assert!((reset - swapped).abs() < 1e-9, "{reset} against {swapped}");
 }
 
@@ -655,21 +653,21 @@ fn a_bears_swap_that_rounds_the_health_bonus_runs() {
 fn a_bears_swap_that_changes_the_health_bonus_is_refused() {
     let mut value = prepared("feral-bear-druid-swap-health-bonus", Rules::Forever);
     let effects = value["effects"].as_array_mut().unwrap();
+    let bear = effects
+        .iter()
+        .position(|effect| effect["kind"] == "bear_form")
+        .unwrap();
+    let path = format!("/effects/{bear}/health_bonus");
+    let changed = effects[bear]["health_bonus"].as_f64().unwrap() + 10.0;
     let swap = effects
         .iter_mut()
         .find(|effect| effect["kind"] == "item_swap")
         .unwrap();
-    let change = swap["swapped"]
-        .as_array_mut()
-        .unwrap()
-        .iter_mut()
-        .find(|change| {
-            change["path"]
-                .as_str()
-                .is_some_and(|path| path.ends_with("/health_bonus"))
-        })
-        .unwrap();
-    change["value"] = json!(change["value"].as_f64().unwrap() + 10.0);
+    let swapped = swap["swapped"].as_array_mut().unwrap();
+    match swapped.iter_mut().find(|change| change["path"] == path) {
+        Some(change) => change["value"] = json!(changed),
+        None => swapped.push(json!({"path": path, "value": changed})),
+    }
     let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
     let refusal = format!("{:?}", check_prepared(&prepared).unwrap_err());
     assert!(refusal.contains("health_bonus"), "{refusal}");
