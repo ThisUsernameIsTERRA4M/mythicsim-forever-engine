@@ -98,6 +98,16 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 ///
 /// - Waveslicer (18324), 1302166: 910 procs in 9,170 hits of 4 shamans and a paladin, 1.92, every
 ///   wearer 1.81 to 2.06.
+///
+/// From 483 public Forever dungeon reports on foreverlogs.gg (reports 2703 to 3185, 24 November to
+/// 3 December 2026, client 1.60.1.71139), every landed auto attack and melee ability of the rogues
+/// and warriors who wore it, priced on the wearer's main hand speed for abilities and on the
+/// harmonic mean of both hands for auto attacks:
+///
+/// - Highborne Research Tablet (260205, a trinket), Ancient Power 1265634: 3,311 landed procs in
+///   30,801 hits on 13 players, 2.75 (2.66 to 2.85), 10.7% of landed hits; 11 of 13 wearers 2.5
+///   to 3.5. Its client row states no rate (`ProcChance` 100); a player report of 3 December 2026
+///   had it under Hand of Justice at 1.08.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -108,6 +118,7 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (647, 1.2),
     (13285, 2.05),
     (18324, 1.95),
+    (260205, 2.75),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured
