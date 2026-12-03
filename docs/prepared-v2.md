@@ -293,6 +293,7 @@ the spell itself. `rotation` is the request's APL in protojson form.
 | `rain_of_fire` | sim/warlock/rain_of_fire.go | The channel, an area dot on the warlock whose every tick casts the triggered tick spell: a fixed amount rolled to hit and to crit on each target. The cast itself rolls a hit on every target and deals no damage |
 | `hellfire` | sim/warlock/hellfire.go | The channel, an area dot on the warlock whose every tick rolls a fixed amount on each target and then burns the warlock for it; the channel does not stop at low health, as in Go since #735 |
 | `fel_energy` | sim/warlock/talents_demonology.go | The Voidwalker sacrifice's share of maximum mana and period, from its periodic action |
+| `fel_stamina` | Forever rules | The Felhunter sacrifice's share of maximum health and period (Fel Stamina 18790, 3% every 4 sec) |
 | `decimation` | sim/warlock/talents_demonology.go | The trigger spells, the 35% execute phase, and the aura's damage and Soul Fire cast time modifiers with the spells each names |
 | `demonic_brand` | sim/warlock/talents_demonology.go | The trigger spells, the target brand and its charges, the demon's marker and consumer auras, and the brand hit's roll and spell power share, Go literals |
 | `black_book` | Forever rules | The Black Book's use: the demon aura (Blessing of the Black Book, 23720) it activates on the demon out and the damage done multiplier of its row for every school (2). The use waits for a demon out; the row's armor is read by nothing, as nothing swings at the demon |

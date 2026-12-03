@@ -99,6 +99,8 @@ pub(crate) enum WarlockAura {
     DemonicBrandConsumer,
     /// The Voidwalker's sacrifice.
     FelEnergy,
+    /// The Felhunter's sacrifice under Forever's rules.
+    FelStamina,
     /// Bane of Havoc on a target.
     HavocBane,
     /// The warlock's permanent listener that copies damage onto the baned target.
@@ -109,6 +111,7 @@ pub(crate) enum WarlockAura {
 
 /// [`Agent::on_periodic`] tags of Warlock periodic actions.
 const FEL_ENERGY_TICK: u32 = 1;
+const FEL_STAMINA_TICK: u32 = 2;
 
 /// Warlock state that Go keeps in the `Warlock` struct and its closures.
 #[derive(Default)]
@@ -161,6 +164,8 @@ pub(crate) struct WarlockAgent {
     black_book: Option<(AuraRef, f64)>,
     /// Fel Energy's period, share of maximum mana and mana metrics.
     fel_energy: Option<(i64, f64, usize)>,
+    /// Fel Stamina's period, share of maximum health and health metrics.
+    fel_stamina: Option<(i64, f64, usize)>,
 }
 
 /// Aura labels claimed by implemented class effects, as (unit, label, kind).
@@ -205,6 +210,9 @@ fn class_auras(prepared: &PreparedV2) -> Vec<(&'static str, String, WarlockAura)
             }
             Effect::FelEnergy { aura, .. } => {
                 auras.push(("player", aura.clone(), WarlockAura::FelEnergy))
+            }
+            Effect::FelStamina { aura, .. } => {
+                auras.push(("player", aura.clone(), WarlockAura::FelStamina))
             }
             Effect::BlackBook { aura, .. } => {
                 auras.push(("pet", aura.clone(), WarlockAura::BlackBook))
@@ -625,6 +633,19 @@ impl WarlockAgent {
                     });
                     fight.agent.fel_energy = Some((*period_ns, *mana_fraction, metrics));
                 }
+                Effect::FelStamina {
+                    spell_id,
+                    health_fraction,
+                    period_ns,
+                    ..
+                } => {
+                    let metrics =
+                        fight.new_health_metrics(crate::contracts::prepared_v2::ActionId {
+                            spell_id: *spell_id,
+                            ..Default::default()
+                        });
+                    fight.agent.fel_stamina = Some((*period_ns, *health_fraction, metrics));
+                }
                 Effect::Decimation {
                     aura,
                     execute_phase,
@@ -873,6 +894,10 @@ impl Agent for WarlockAgent {
             let (_, fraction, metrics) = fight.agent.fel_energy.expect("bound");
             let max_mana = fight.player.powers.max_mana;
             fight.add_mana(max_mana * fraction, metrics);
+        } else if tag == FEL_STAMINA_TICK {
+            let (_, fraction, metrics) = fight.agent.fel_stamina.expect("bound");
+            let max_health = fight.player_max_health();
+            fight.gain_health(max_health * fraction, metrics);
         }
     }
 
@@ -1077,6 +1102,10 @@ impl Agent for WarlockAgent {
                 // Go StartPeriodicAction at the regeneration priority, first tick a period on.
                 let (period, _, _) = fight.agent.fel_energy.expect("bound");
                 fight.start_class_periodic(FEL_ENERGY_TICK, period, 0, PRIORITY_REGEN);
+            }
+            WarlockAura::FelStamina => {
+                let (period, _, _) = fight.agent.fel_stamina.expect("bound");
+                fight.start_class_periodic(FEL_STAMINA_TICK, period, 0, PRIORITY_REGEN);
             }
             _ => {}
         }

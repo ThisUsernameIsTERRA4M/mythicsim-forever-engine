@@ -168,7 +168,12 @@ impl Warlock {
                 self.apply_fel_energy(sim, unit);
                 return;
             }
-            // The Felhunter's health is survival only; it is left out until the sim needs it.
+            // Forever's Demonic Sacrifice tooltip: "Felhunter: Restores 3% of your total Health
+            // every 4 sec." The health holds up Hellfire under its health floor.
+            "Felhunter" if sim.rules == crate::prepare::sim::Rules::Forever => {
+                self.apply_fel_stamina(sim, unit);
+                return;
+            }
             _ => return,
         };
 
@@ -209,6 +214,21 @@ impl Warlock {
                         ..PeriodicActionOptions::default()
                     });
                 })),
+                ..AuraConfig::default()
+            },
+        );
+        sim.make_permanent(aura);
+    }
+
+    /// The Felhunter's sacrifice, Fel Stamina (18790): 3% of total health every 4 s.
+    fn apply_fel_stamina(&self, sim: &mut Sim, unit: UnitId) {
+        let row = spell_data().demonic_sacrifice_triggered.by_id(18790);
+        let aura = sim.register_aura(
+            unit,
+            AuraConfig {
+                label: "Demonic Sacrifice".to_string(),
+                action_id: Some(spell_action(row.id)),
+                duration: row.duration(),
                 ..AuraConfig::default()
             },
         );
