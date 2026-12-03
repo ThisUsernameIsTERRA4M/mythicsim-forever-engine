@@ -36,6 +36,7 @@ const EFFECTS: &[&str] = &[
     "drain_life",
     "demonic_brand",
     "fel_energy",
+    "fel_stamina",
     "firebolt",
     "hellfire",
     "immolate",
@@ -192,6 +193,20 @@ fn limits(prepared: &PreparedV2, reachable: &[&Spell]) -> Vec<String> {
         .any(|effect| matches!(effect, Effect::FelEnergy { .. }));
     if fel_energy && !described {
         reasons.push("Fel Energy restores mana without an effect".into());
+    }
+    let fel_stamina = prepared.player.auras.iter().any(|aura| {
+        aura.active
+            && aura
+                .action_id
+                .as_ref()
+                .is_some_and(|id| id.spell_id == 18790)
+    });
+    let described = prepared
+        .effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::FelStamina { .. }));
+    if fel_stamina && !described {
+        reasons.push("Fel Stamina restores health without an effect".into());
     }
     for effect in &prepared.effects {
         if let Effect::Decimation { execute_phase, .. } = effect {

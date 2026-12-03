@@ -4061,6 +4061,14 @@ pub enum Effect {
         mana_fraction: f64,
         period_ns: i64,
     },
+    /// Fel Stamina, the Felhunter's sacrifice under Forever's rules: its permanent aura
+    /// restores a share of maximum health every period.
+    FelStamina {
+        aura: String,
+        spell_id: i32,
+        health_fraction: f64,
+        period_ns: i64,
+    },
     /// The Imp's Firebolt: a damage roll between Go's literal bounds at level 60.
     Firebolt {
         min_damage: f64,
@@ -5954,6 +5962,7 @@ impl Effect {
             Effect::BaneOfHavoc { .. } => "bane_of_havoc",
             Effect::Firebolt { .. } => "firebolt",
             Effect::FelEnergy { .. } => "fel_energy",
+            Effect::FelStamina { .. } => "fel_stamina",
             Effect::DemonicBrand { .. } => "demonic_brand",
             Effect::WarlockPet { .. } => "warlock_pet",
             Effect::LashOfPain { .. } => "lash_of_pain",

@@ -474,6 +474,20 @@ impl Warlock {
                     "period_ns": nanos(row.effect_n(1).period()),
                 }));
             }
+            // Forever's Felhunter sacrifice, Fel Stamina (18790): a share of maximum health
+            // every period, from the permanent aura's gain.
+            if aura
+                .action_id
+                .as_ref()
+                .is_some_and(|action| action.spell_id == 18790)
+            {
+                let row = data.demonic_sacrifice_triggered.by_id(18790);
+                effects.push(json!({
+                    "kind": "fel_stamina", "aura": aura.label, "spell_id": row.id,
+                    "health_fraction": row.effect_n(1).percent(),
+                    "period_ns": nanos(row.effect_n(1).period()),
+                }));
+            }
         }
         let decimation = talents.i32("decimation");
         if decimation > 0 {
