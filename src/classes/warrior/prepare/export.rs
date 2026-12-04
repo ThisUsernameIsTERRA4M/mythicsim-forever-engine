@@ -365,12 +365,15 @@ impl Warrior {
             let blocked = blocked_for_good(sim, sunder);
             // Patch 185: each cast sets the flat threat to the client's value plus a share of the
             // spell's melee attack power.
-            // Forever's rules: `spells/sunder_armor.rs`.
-            let forever_cast = sim.rules == Rules::Forever;
-            effects.push(json!({"kind": "sunder_armor", "spell_id": sunder_row.id,
-                "aura": sim.aura(sunder).label, "blocked": blocked, "forever_cast": forever_cast,
+            let mut effect = json!({"kind": "sunder_armor", "spell_id": sunder_row.id,
+                "aura": sim.aura(sunder).label, "blocked": blocked,
                 "flat_threat": sunder_row.find_effect(dbcenums::E_THREAT, 0, 0).average(level),
-                "threat_per_attack_power": SUNDER_THREAT_PER_ATTACK_POWER}));
+                "threat_per_attack_power": SUNDER_THREAT_PER_ATTACK_POWER});
+            // Forever's rules: `spells/sunder_armor.rs`.
+            if sim.rules == Rules::Forever {
+                effect["forever_cast"] = json!(true);
+            }
+            effects.push(effect);
             // The armor category the stacks bid in, with the target's armor at each stack
             // count, read from separate reset simulations.
             if !blocked && sim.aura(sunder).exclusive_effects.len() == 1 {
