@@ -359,10 +359,7 @@ pub(crate) fn stat_auras_effect_reading(
         // Spirit regeneration follows Intellect and Spirit, which mana.go UpdateManaRegenRates
         // rereads when a stat aura changes either.
         let character = fresh.sim.character(player);
-        let spirit_regen = fresh.sim.unit(player).stats[Stat::Spirit].mul_add(
-            character.spirit_regen_per_spirit,
-            character.spirit_regen_base,
-        );
+        let spirit_regen = character.spirit_regen(fresh.sim.unit(player).stats[Stat::Spirit]);
         combo.insert(SPIRIT_REGEN_KEY.to_string(), json!(spirit_regen));
         if mask > 0 && spirit_regen != spirit_regens[0] {
             changed_spirit_regen = true;

@@ -1101,10 +1101,7 @@ pub(crate) fn export_state(
     let character = env.sim.character(player);
     let unit = env.sim.unit(player);
     // mana.go 174 and 201: Go computes the spirit regen once, fused, and fuses the not-casting sum.
-    let spirit_regen = unit.stats[Stat::Spirit].mul_add(
-        character.spirit_regen_per_spirit,
-        character.spirit_regen_base,
-    );
+    let spirit_regen = character.spirit_regen(unit.stats[Stat::Spirit]);
     let mp5 = unit.stats[Stat::MP5] / 5.0;
     let pseudo = &unit.pseudo_stats;
     let casting = {
