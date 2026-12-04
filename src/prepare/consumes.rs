@@ -1086,7 +1086,9 @@ impl Sim {
                 },
                 ..CastConfig::default()
             },
-            // Explosives always have 1% resist chance, so just give them hit cap.
+            // Go: "Explosives always have 1% resist chance, so just give them hit cap." The 1% is
+            // the reference's least chance to miss; under Forever's rules there is none, so they
+            // never miss (docs/mechanics.md).
             bonus_hit_percent: 100.0,
             damage_multiplier: 1.0,
             threat_multiplier: 1.0,

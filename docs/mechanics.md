@@ -120,7 +120,9 @@ the Go goldens and exporter uses. The departures:
   Firebolt missed 2 of 1,660 at its own level, and Imp and Succubus spells missed none of 139 on
   mobs 4 or more levels below. The player's and its pets' prepared attack tables carry
   `spell_miss_floor` 0; an enemy's spells at the player keep 1%, which no log covers. Forever
-  class guides also say the guaranteed 1% miss is gone.
+  class guides also say the guaranteed 1% miss is gone. Explosives (sapper charges, dynamite,
+  bombs) carry Go's 100% bonus hit, so under Forever's rules they never miss, where the reference
+  leaves them its 1%; no log of them was read.
 - Spell Piercing is rolled a hit, from public Forever logs on forever.warcraftlogs.com. Piercing
   past the target's resistance is the partial resist roll turned over: a hit gains a tenth or two
   tenths of its damage around an average of piercing / (piercing + 8 x caster level + 19), and
