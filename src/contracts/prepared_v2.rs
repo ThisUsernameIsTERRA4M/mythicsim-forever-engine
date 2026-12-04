@@ -4774,6 +4774,10 @@ pub enum Effect {
         spell_id: i32,
         aura: String,
         blocked: bool,
+        /// Forever's rules: the cast goes through whatever holds the target's armor category and
+        /// stacks the debuff only where it may; the raid's Sunder Armor is the same debuff.
+        #[serde(default)]
+        forever_cast: bool,
         /// The client's flat threat, which patch 185 sets the spell's to at each cast with
         /// `threat_per_attack_power` of the spell's melee attack power added.
         flat_threat: f64,
