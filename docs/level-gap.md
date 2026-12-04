@@ -155,6 +155,8 @@ What they settle:
 Seen and left alone: the fight floors spell miss at 1%. Level 60 casters in these logs missed
 0.13% of 2,374 casts on mobs 1 above them and 0.6% of 5,399 on mobs of their level, which a 1%
 floor cannot give. Changing it would move every caster board, so it is its own question.
+Settled 4 December 2026: Forever has no floor for a player's or a pet's spells
+([mechanics.md](mechanics.md)).
 
 Report codes:
 

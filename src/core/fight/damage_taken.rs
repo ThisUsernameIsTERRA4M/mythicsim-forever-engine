@@ -282,6 +282,7 @@ impl<A: Agent> Fight<A> {
             defender.table.base_spell_miss_chance,
             binary_hit,
             self.spell_hit_chance(spell),
+            defender.table.spell_miss_floor,
         );
         let target = Side::Player.index();
         if !self.proc(1.0 - miss, "Magical Hit Roll") {

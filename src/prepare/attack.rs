@@ -299,6 +299,12 @@ pub(crate) struct AttackTable {
     pub mob_type_bonus_stats: std::collections::BTreeMap<String, super::stats::Stats>,
 }
 
+/// Forever's rules (docs/mechanics.md): a player's spell has no least chance to miss. Go's
+/// `SpellChanceToMiss` keeps 1% (`REFERENCE_SPELL_MISS_FLOOR`). On 399 public dungeon reports
+/// (forever.warcraftlogs.com, 4 December 2026) level 60 casters' damage spells missed none of
+/// 7,360 casts on mobs 4 or more levels below them, and 0.15% of 20,398 at their own level.
+pub(crate) const FOREVER_SPELL_MISS_FLOOR: f64 = 0.0;
+
 /// Go `NewAttackTable`.
 pub(crate) fn new_attack_table(
     attacker_level: i32,
