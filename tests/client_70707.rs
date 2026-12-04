@@ -45,10 +45,11 @@ fn trueshot_aura_is_rank_5() {
             .as_f64()
             .unwrap()
     };
-    // Trueshot Aura rank 5 is 100 since the live hotfix cache of 3 November (tests/
-    // hotfix_20261103.rs), 25 above the reference's rank 4 at 75; 26 fewer from the raid's Grace
+    // Trueshot Aura rank 5 is 90 since hotfix push 114597 of 4 December 2026 (100 from the live
+    // hotfix cache of 3 November, tests/hotfix_20261103.rs), 15 above the reference's rank 4 at
+    // 75; 26 fewer from the raid's Grace
     // of Air Totem, rank II (77 Agility) under Forever's rules for rank III's 89, as rank III is
     // an Ahn'Qiraj 20 book: those 12 Agility are 14 at the hunter's multipliers, 28 ranged Attack
     // Power, on the bare character (26 with the production gear's totals).
-    assert_eq!(rap(&reference) - rap(&forever), 28.0 - 25.0);
+    assert_eq!(rap(&reference) - rap(&forever), 28.0 - 15.0);
 }

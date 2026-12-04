@@ -231,12 +231,15 @@ fn defensive_stance_reaches_rend() {
 #[test]
 fn hunter_shots_match_the_logs_with_mark_and_aspect() {
     // fixture, sheet ranged attack power, Hawk's ranged attack power, Mark's, Arcane Shot's base,
-    // Serpent Sting's tick
+    // Serpent Sting's tick. Hotfix push 114597 (4 December 2026) later lowered Hunter's Mark
+    // ranks 1 and 2 to 15 and 35 (were 26 and 59) and Arcane Shot ranks 2 and 3 to 25 and 35
+    // (were 35 and 50), so the engine reads those now; the log comparisons below keep the rows
+    // of the logs' time.
     for (name, sheet, hawk, mark, arcane_base, sting_base) in [
-        ("marksmanship-hunter-L17", 130.0, 20.0, 26.0, 35.0, 7.0),
+        ("marksmanship-hunter-L17", 130.0, 20.0, 15.0, 25.0, 7.0),
         // Level 22: 181 since gear attack power counts for ranged too (Catacomb Cloak's "Equip:
         // +3 Attack Power.", 178 before), which brings the shots below nearer the logs.
-        ("marksmanship-hunter-L22", 181.0, 35.0, 59.0, 50.0, 14.0),
+        ("marksmanship-hunter-L22", 181.0, 35.0, 35.0, 35.0, 14.0),
     ] {
         let prepared = prepared(name);
         assert_eq!(stat(&prepared, "RangedAttackPower"), sheet, "{name}");

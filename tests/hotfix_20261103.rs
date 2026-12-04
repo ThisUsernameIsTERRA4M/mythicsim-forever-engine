@@ -75,7 +75,8 @@ fn hunter_shots_take_the_hotfix() {
 
     assert_eq!(effect(&forever, "aimed_shot")["flat_bonus"], 350.0);
     assert_eq!(effect(&reference, "aimed_shot")["flat_bonus"], 166.0);
-    assert_eq!(effect(&forever, "arcane_shot")["base_damage"], 280.0);
+    // 280 from this cache, 196 since hotfix push 114597 of 4 December 2026.
+    assert_eq!(effect(&forever, "arcane_shot")["base_damage"], 196.0);
     assert_eq!(effect(&forever, "arcane_shot")["rap_coefficient"], 0.15);
     assert_eq!(effect(&reference, "arcane_shot")["base_damage"], 217.0);
     assert_eq!(effect(&reference, "arcane_shot")["rap_coefficient"], 0.1);
@@ -112,10 +113,11 @@ fn aspect_of_the_hawk_rank_6_is_110() {
     );
 }
 
-/// Trueshot Aura rank 5 gives 100 ranged Attack Power (was 50); the reference reads rank 4 at
-/// 75. Measured on a party that gains the aura against the same party without it.
+/// Trueshot Aura rank 5 gave 100 ranged Attack Power from this cache (was 50), and 90 since
+/// hotfix push 114597 of 4 December 2026; the reference reads rank 4 at 75. Measured on a party
+/// that gains the aura against the same party without it.
 #[test]
-fn trueshot_aura_is_100() {
+fn trueshot_aura_is_90() {
     let without = request("production-arms-warrior");
     let mut with = without.clone();
     with["raid"]["parties"][0]["buffs"]["trueshotAura"] = Value::Bool(true);
@@ -126,7 +128,7 @@ fn trueshot_aura_is_100() {
     };
     assert_eq!(
         rap(&with, Rules::Forever) - rap(&without, Rules::Forever),
-        100.0
+        90.0
     );
     assert_eq!(
         rap(&with, Rules::GoReference) - rap(&without, Rules::GoReference),
