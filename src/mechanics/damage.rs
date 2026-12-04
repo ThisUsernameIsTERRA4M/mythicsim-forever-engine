@@ -139,18 +139,20 @@ pub(crate) fn spell_piercing_tenths(average: f64, roll: f64) -> u32 {
     last
 }
 
-/// Go `SpellChanceToMiss`.
+/// Go `SpellChanceToMiss`, with the least chance to miss as the caster's table gives it: Go's
+/// 1%, or none for a player's spell under Forever's rules (`AttackTable::spell_miss_floor`).
 pub(crate) fn spell_chance_to_miss(
     base_spell_miss_chance: f64,
     binary_hit_chance: Option<f64>,
     spell_hit_chance: f64,
+    spell_miss_floor: f64,
 ) -> f64 {
     let mut base_hit = 1.0 - base_spell_miss_chance;
     if let Some(binary) = binary_hit_chance {
         base_hit *= binary;
     }
     let hit = base_hit + spell_hit_chance;
-    (1.0 - hit).max(0.01)
+    (1.0 - hit).max(spell_miss_floor)
 }
 
 /// Go `Spell.CritDamageMultiplier`: multiplicative modifiers scale the base, additive

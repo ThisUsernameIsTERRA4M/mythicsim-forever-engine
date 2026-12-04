@@ -736,6 +736,12 @@ pub(crate) fn export_pets(
                 "damage_taken_multiplier": table.damage_taken_multiplier,
             }),
         );
+        // Forever's rules (docs/mechanics.md): a pet's spell, like its owner's, has no least
+        // chance to miss.
+        if env.sim.rules == super::sim::Rules::Forever {
+            exported["attack_table"]["spell_miss_floor"] =
+                json!(super::attack::FOREVER_SPELL_MISS_FLOOR);
+        }
         exported.insert(
             "melee".into(),
             export_melee_of(env, pet, false, unrepresented),

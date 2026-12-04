@@ -171,6 +171,17 @@ fn is_zero_f64(value: &f64) -> bool {
     *value == 0.0
 }
 
+/// Go `SpellChanceToMiss`: a spell always keeps 1% to miss.
+pub const REFERENCE_SPELL_MISS_FLOOR: f64 = 0.01;
+
+fn reference_spell_miss_floor() -> f64 {
+    REFERENCE_SPELL_MISS_FLOOR
+}
+
+fn is_reference_spell_miss_floor(value: &f64) -> bool {
+    *value == REFERENCE_SPELL_MISS_FLOOR
+}
+
 fn is_zero_i64(value: &i64) -> bool {
     *value == 0
 }
@@ -753,6 +764,13 @@ pub struct MetricsAction {
 #[serde(deny_unknown_fields)]
 pub struct AttackTable {
     pub base_spell_miss_chance: f64,
+    /// The least chance a spell cast with this table has to miss: Go's 1% unless the prepared
+    /// unit says otherwise. Forever's rules give a player's spells none (docs/mechanics.md).
+    #[serde(
+        default = "reference_spell_miss_floor",
+        skip_serializing_if = "is_reference_spell_miss_floor"
+    )]
+    pub spell_miss_floor: f64,
     pub spell_crit_suppression: f64,
     pub bonus_spell_crit_percent: f64,
     pub crit_multiplier: f64,

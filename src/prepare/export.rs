@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use crate::contracts::prepared_v2::{ActionId, CONTRACT, SCHEMA_VERSION};
 use crate::contracts::request::Message;
 
-use super::attack::Weapon;
+use super::attack::{Weapon, FOREVER_SPELL_MISS_FLOOR};
 use super::env::Environment;
 use super::sim::{AuraId, Cooldown, Rules, Sim, TimerId, UnitId};
 use super::spell::SpellFlag;
@@ -1223,6 +1223,9 @@ pub(crate) fn export_state(
     // Forever's beta logs show no partial resists from the target's level (docs/mechanics.md);
     // the reference keeps them.
     if env.rules == Rules::Forever {
+        // Forever's rules (docs/mechanics.md): a player's spell has no least chance to miss,
+        // where the reference keeps 1%, so 17% hit caps it against a level 63 boss.
+        prepared["player"]["attack_table"]["spell_miss_floor"] = json!(FOREVER_SPELL_MISS_FLOOR);
         prepared["target"]["no_level_partial_resist"] = json!(true);
         // A target the reference has no column for reads Forever's tables (`level_gap`); the
         // gate lets its level through on this mark alone.

@@ -746,12 +746,12 @@ impl<A: Agent> Fight<A> {
             Outcome::ExpectedMagicHit => {
                 let binary_hit =
                     binary.then(|| binary_resist_hit(self.resist(spell, result.target, true)));
+                let table = &self.unit_config(self.caster(spell)).table;
                 let miss = spell_chance_to_miss(
-                    self.unit_config(self.caster(spell))
-                        .table
-                        .base_spell_miss_chance,
+                    table.base_spell_miss_chance,
                     binary_hit,
                     self.spell_hit_chance(spell),
+                    table.spell_miss_floor,
                 );
                 result.damage *= 1.0 - miss;
             }
@@ -771,6 +771,7 @@ impl<A: Agent> Fight<A> {
                     self.config.table.base_spell_miss_chance,
                     binary_hit,
                     self.spell_hit_chance(spell),
+                    self.config.table.spell_miss_floor,
                 );
                 if self.proc(1.0 - miss, "Magical Hit Roll") {
                     self.outcome_tick(spell, result, true);
@@ -805,12 +806,12 @@ impl<A: Agent> Fight<A> {
         count_hits: bool,
     ) {
         let binary_hit = binary.then(|| binary_resist_hit(self.resist(spell, result.target, true)));
+        let table = &self.unit_config(self.caster(spell)).table;
         let miss = spell_chance_to_miss(
-            self.unit_config(self.caster(spell))
-                .table
-                .base_spell_miss_chance,
+            table.base_spell_miss_chance,
             binary_hit,
             self.spell_hit_chance(spell),
+            table.spell_miss_floor,
         );
         let target = result.target.index();
         if self.proc(1.0 - miss, "Magical Hit Roll") {
