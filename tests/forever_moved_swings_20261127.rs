@@ -16,8 +16,10 @@ use forever_engine::{
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
-/// The fight of the production run (seed 42, fight 777) that stopped it.
-const SEED: i64 = 818;
+/// A fight with the production run's case. Seed 818, that run's fight (seed 42, fight 777), lost
+/// it when spells and explosives stopped missing at the hit cap under Forever's rules (4 December
+/// 2026); on 10736 the Go reference's rule still stops with "cannot wait negative time".
+const SEED: i64 = 10736;
 const VANISH: &str = "Casting {SpellID: 1856}";
 const ACID_SPIT: &str = "Casting {SpellID: 9591}";
 const WHELP: &str = "Emerald Dragon Whelp]";
@@ -93,7 +95,7 @@ fn the_whelp_swings_on_time_when_vanish_restarts_the_rogues_attacks() {
         "no Vanish between two whelp swings: {vanishes:?} {swings:?}"
     );
     // The whelp swings every two seconds, or two seconds after an Acid Spit ends. A swing the
-    // pass forgot landed with the Rogue's next swing instead, 0.22 seconds late on this seed.
+    // pass forgot landed with the Rogue's next swing instead, 0.22 seconds late on seed 818.
     // The log keeps hundredths of a second.
     for pair in swings.windows(2) {
         let (previous, swing) = (pair[0], pair[1]);
