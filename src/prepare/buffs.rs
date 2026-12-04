@@ -380,15 +380,21 @@ pub(crate) fn tristate(effect: i32, regular: i32, improved: i32) -> i32 {
 /// client, as (effect position, amount) pairs a debuff reads under Forever's rules. The Go
 /// reference keeps the data's amounts.
 ///
-/// Client 1.60.1.70630 raises Hunter's Mark rank 4 (14325, SpellEffect 690991, aura 127: ranged
-/// Attack Power for every attacker) from 71 to 143. The live hotfix cache of 3 November 2026
-/// raises Trueshot Aura rank 5 (20906, SpellEffect 697683) from 50 to 100 ranged Attack Power.
+/// Client 1.60.1.70630 raised Hunter's Mark rank 4 (14325, SpellEffect 690991, aura 127: ranged
+/// Attack Power for every attacker) from 71 to 143, and the live hotfix cache of 3 November 2026
+/// raised Trueshot Aura rank 5 (20906, SpellEffect 697683) from 50 to 100 ranged Attack Power.
+/// Live hotfix push 114597 (4 December 2026) sets every rank of both: Hunter's Mark 15, 35, 60
+/// and 90, Trueshot Aura 15, 30, 45, 65 and 90
+/// ([`super::hotfix_113554::HUNTERS_MARK_114597`], [`super::hotfix_113554::TRUESHOT_AURA_114597`]).
 fn forever_amounts(spell: i32) -> Vec<(i32, f64)> {
-    match spell {
-        14325 => vec![(2, 143.0)],
-        20906 => vec![(1, 100.0)],
-        _ => Vec::new(),
+    use super::hotfix_113554::{HUNTERS_MARK_114597, TRUESHOT_AURA_114597};
+    if let Some((_, amount)) = HUNTERS_MARK_114597.iter().find(|(id, _)| *id == spell) {
+        return vec![(2, *amount)];
     }
+    if let Some((_, amount)) = TRUESHOT_AURA_114597.iter().find(|(id, _)| *id == spell) {
+        return vec![(1, *amount)];
+    }
+    Vec::new()
 }
 
 /// Buffs whose reference row is not the rank a level 60 caster has under Forever's rules, as the

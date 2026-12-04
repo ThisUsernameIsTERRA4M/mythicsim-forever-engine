@@ -19,12 +19,11 @@ use crate::prepare::spelldata::{spell::TickOutcomeKind, Ladder, Spell as Row};
 use super::pet::{creature_auto_attack_dps, pet_crit_offset_now};
 use super::spell_data::spell_data;
 use super::spells::{
-    arcane_shot_rap_coefficient, serpent_sting_rap_per_tick, volley_rap_per_tick,
-    EXPLOSIVE_TRAP_RANGE, HAWK_CRIT_HOTFIX_20261125, HAWK_CRIT_SHARE,
+    arcane_shot_rap_coefficient, serpent_sting_rap_per_tick, summon_hawk_rap_share,
+    volley_rap_per_tick, EXPLOSIVE_TRAP_RANGE, HAWK_CRIT_HOTFIX_20261125, HAWK_CRIT_SHARE,
     HAWK_DAMAGE_PER_RANGED_ATTACK_POWER, HAWK_LOGGED_UNLEASHED_FURY_RANK,
     HAWK_MELEE_HOTFIX_20261110, HAWK_SWING_SECONDS, HAWK_SWING_SHARE_OF_CREATURE_DPS,
-    HAWK_SWING_SPREAD, SUMMON_HAWK_RAP_SHARE, SUMMON_HAWK_SWING_SHARE, TRAP_ATTACK_POWER_SHARE,
-    VOLLEY_TICK_DAMAGE,
+    HAWK_SWING_SPREAD, SUMMON_HAWK_SWING_SHARE, TRAP_ATTACK_POWER_SHARE, VOLLEY_TICK_DAMAGE,
 };
 use super::{masks, Hunter};
 
@@ -188,7 +187,7 @@ impl Hunter {
         // then a hawk dot in a free slot or the one with the least time left. The hawk swings
         // once on arrival and then every tick for a share of the rank's base.
         if self.summon_hawk.is_some() {
-            let rank = data.summon_hawk.highest();
+            let rank = row(data.summon_hawk.highest());
             let hawks: Vec<usize> = sim
                 .unit(unit)
                 .spellbook
@@ -204,7 +203,8 @@ impl Hunter {
             let mut effect = json!({
                 "kind": "summon_hawk", "spell_id": rank.id,
                 "base_damage": rank.damage_effect().average(character_level()),
-                "attack_power_share": SUMMON_HAWK_RAP_SHARE, "swing_share": SUMMON_HAWK_SWING_SHARE,
+                "attack_power_share": summon_hawk_rap_share(sim.rules, rank),
+                "swing_share": SUMMON_HAWK_SWING_SHARE,
                 "always_hits": rank.always_hits(), "hawk_spells": hawks,
                 "hawk_duration_ns": data.summon_hawk_triggered.by_id(1293248).duration(),
             });
