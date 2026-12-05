@@ -35,6 +35,20 @@ pub(super) struct HolyShockRank {
     pub heal: f64,
 }
 
+/// A Holy Shock rank's heal: push 114623's under Forever's rules
+/// ([`hotfix::HOLY_SHOCK_HEALS_114623`]), the table's in the reference.
+pub(super) fn holy_shock_heal(rules: crate::prepare::sim::Rules, rank: &HolyShockRank) -> f64 {
+    if rules == crate::prepare::sim::Rules::Forever {
+        if let Some(&(_, heal)) = hotfix::HOLY_SHOCK_HEALS_114623
+            .iter()
+            .find(|(id, _)| *id == rank.heal_id)
+        {
+            return heal;
+        }
+    }
+    rank.heal
+}
+
 /// Go `HolyShockRanks`.
 pub(super) const HOLY_SHOCK_RANKS: [HolyShockRank; 4] = [
     HolyShockRank {
@@ -616,8 +630,16 @@ impl Paladin {
                 class_spell_mask: masks::HOLY_SHIELD_PROC,
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.2,
-                // Go `HolyShieldSpellPowerFromRow` (MythicSim patch 170): the row's 0.08.
-                bonus_coefficient: rank.effect(dbcenums::A_PROC_TRIGGER_DAMAGE, 0).coeff(),
+                // Go `HolyShieldSpellPowerFromRow` (MythicSim patch 170): the row's 0.08, 0.065
+                // under Forever's rules since push 114696.
+                bonus_coefficient: match sim.rules {
+                    crate::prepare::sim::Rules::Forever => {
+                        f64::from(hotfix::HOLY_SHIELD_COEFFICIENT_114696)
+                    }
+                    crate::prepare::sim::Rules::GoReference => {
+                        rank.effect(dbcenums::A_PROC_TRIGGER_DAMAGE, 0).coeff()
+                    }
+                },
                 ..SpellConfig::default()
             },
         );

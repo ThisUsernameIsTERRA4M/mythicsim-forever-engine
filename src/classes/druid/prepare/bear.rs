@@ -73,6 +73,36 @@ pub(super) fn lacerate_rank(rules: Rules) -> &'static Spell {
     }
 }
 
+/// The bear's threat multipliers under the class tuning of 4 December 2026 (Blizzard's "Class
+/// Tuning Incoming - December 4, 7"): Maul 1.2 (was 1.75), Lacerate's weapon hit 1.5 and its
+/// bleed 2.3 (both 3.33), Primal Bite 2.1 (the post's "was 3"; the reference keeps Go's 1.5).
+/// Threat is the server's and no client row states it; live hotfix push 114696 (5 December 2026)
+/// carries the rest of the post's Druid lines and rewrites the Spell rows of every Maul, Lacerate
+/// and Primal Bite rank with them.
+pub(super) struct BearThreat {
+    pub(super) maul: f64,
+    pub(super) lacerate_hit: f64,
+    pub(super) lacerate_bleed: f64,
+    pub(super) primal_bite: f64,
+}
+
+pub(super) fn bear_threat(rules: Rules) -> BearThreat {
+    match rules {
+        Rules::Forever => BearThreat {
+            maul: 1.2,
+            lacerate_hit: 1.5,
+            lacerate_bleed: 2.3,
+            primal_bite: 2.1,
+        },
+        Rules::GoReference => BearThreat {
+            maul: 1.75,
+            lacerate_hit: 3.33,
+            lacerate_bleed: 3.33,
+            primal_bite: 1.5,
+        },
+    }
+}
+
 /// Swipe's share of attack power on each hit. The client rows state none for any rank. A Tauren
 /// druid's combat log of levels 22 to 25 (client 1.60.1.70862, 7 November 2026) fits 0.0301 on
 /// 457 rank 2 hits, 3% as rank 5's, and rank 1 takes the same; ranks 3 and 4 carry it,
@@ -357,7 +387,7 @@ impl Druid {
                 cost: rage_cost(rank, rank.miss_refund()),
                 cast: gcd_cast(rank),
                 damage_multiplier: 1.0,
-                threat_multiplier: 3.33,
+                threat_multiplier: bear_threat(sim.rules).lacerate_bleed,
                 max_range: MAX_MELEE_RANGE,
                 dot: DotConfig {
                     aura: AuraConfig {
@@ -399,7 +429,7 @@ impl Druid {
                 flags: SpellFlag::MELEE_METRICS,
                 rank: rank.rank_number(),
                 damage_multiplier: 1.0,
-                threat_multiplier: 3.33,
+                threat_multiplier: bear_threat(sim.rules).lacerate_hit,
                 max_range: MAX_MELEE_RANGE,
                 ..SpellConfig::default()
             },
@@ -434,7 +464,7 @@ impl Druid {
                 cost: rage_cost(rank, rank.miss_refund()),
                 cast,
                 damage_multiplier: 1.0,
-                threat_multiplier: 1.5,
+                threat_multiplier: bear_threat(sim.rules).primal_bite,
                 max_range: MAX_MELEE_RANGE,
                 ..SpellConfig::default()
             },
@@ -467,7 +497,7 @@ impl Druid {
                     ..CastConfig::default()
                 },
                 damage_multiplier: 1.0,
-                threat_multiplier: 1.75,
+                threat_multiplier: bear_threat(sim.rules).maul,
                 max_range: MAX_MELEE_RANGE,
                 ..SpellConfig::default()
             },

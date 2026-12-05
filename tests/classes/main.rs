@@ -1,5 +1,6 @@
 //! Class and spec integration tests.
 
+mod class_tuning_20261204;
 mod dark_inspiration;
 mod druid;
 mod external_cooldown;

@@ -600,8 +600,11 @@ impl Paladin {
 
         let judgement = SpellConfig {
             // Measured in game on client 70425 (MythicSim patch 143); the rows carry 0.429.
-            // Go `SealOfFurySpellPowerFromRows` (MythicSim patch 168): the judgement's row.
-            bonus_coefficient: judgement_rank.damage_effect().coeff(),
+            // Go `SealOfFurySpellPowerFromRows` (MythicSim patch 168): the judgement's row,
+            // push 114696's under Forever's rules.
+            bonus_coefficient: crate::prepare::hotfix_113554::row(sim.rules, judgement_rank.id)
+                .damage_effect()
+                .coeff(),
             ..judgement_config(
                 judgement_rank,
                 masks::JUDGEMENT_OF_FURY,
@@ -640,8 +643,11 @@ impl Paladin {
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,
                 // Measured in game on client 70425 (MythicSim patch 143); the rows carry 0.10.
-                // Go `SealOfFurySpellPowerFromRows` (MythicSim patch 168): the proc's row.
-                bonus_coefficient: proc_rank.damage_effect().coeff(),
+                // Go `SealOfFurySpellPowerFromRows` (MythicSim patch 168): the proc's row,
+                // push 114696's under Forever's rules.
+                bonus_coefficient: crate::prepare::hotfix_113554::row(sim.rules, proc_rank.id)
+                    .damage_effect()
+                    .coeff(),
                 ..SpellConfig::default()
             },
         );

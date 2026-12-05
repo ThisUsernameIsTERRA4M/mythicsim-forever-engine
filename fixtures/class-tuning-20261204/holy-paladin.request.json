@@ -1,0 +1,345 @@
+{
+  "raid": {
+    "buffs": {
+      "giftOfTheWild": true,
+      "prayerOfSpirit": true,
+      "arcaneBrilliance": true,
+      "prayerOfFortitude": true
+    },
+    "debuffs": {},
+    "parties": [
+      {
+        "buffs": {
+          "moonkinAura": true,
+          "windfuryTotem": true,
+          "graceOfAirTotem": true,
+          "leaderOfThePack": true,
+          "manaSpringTotem": "TristateEffectRegular",
+          "strengthOfEarthTotem": true
+        },
+        "players": [
+          {
+            "name": "holy-paladin",
+            "race": "RaceHuman",
+            "buffs": {
+              "greaterBlessingOfKings": true,
+              "greaterBlessingOfWisdom": true
+            },
+            "class": "ClassPaladin",
+            "rotation": {
+              "type": "TypeAPL",
+              "priorityList": [
+                {
+                  "action": {
+                    "autocastOtherCooldowns": {}
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "target": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "rank": 3,
+                        "spellId": 10310
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpLe",
+                        "lhs": {
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "const": {
+                            "val": "5%"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "target": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 1328548
+                      }
+                    },
+                    "condition": {
+                      "or": {
+                        "vals": [
+                          {
+                            "not": {
+                              "val": {
+                                "auraIsActive": {
+                                  "auraId": {
+                                    "spellId": 1328548
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "auraRemainingTime": {
+                                  "auraId": {
+                                    "spellId": 1328548
+                                  }
+                                }
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "5s"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 20216
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "target": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "rank": 4,
+                        "spellId": 25903
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "target": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "rank": 9,
+                        "spellId": 25292
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpGe",
+                        "lhs": {
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "const": {
+                            "val": "30%"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "target": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "rank": 6,
+                        "spellId": 19943
+                      }
+                    }
+                  }
+                }
+              ],
+              "prepullActions": [
+                {
+                  "action": {
+                    "castFriendlySpell": {
+                      "target": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 1328548
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "const": {
+                      "val": "-3s"
+                    }
+                  }
+                }
+              ]
+            },
+            "equipment": {
+              "items": [
+                {
+                  "id": 252561,
+                  "enchant": 1509
+                },
+                {
+                  "id": 13141,
+                  "enchant": 8219
+                },
+                {
+                  "id": 19050
+                },
+                {
+                  "id": 18510
+                },
+                {
+                  "id": 226973,
+                  "enchant": 1893
+                },
+                {
+                  "id": 13969,
+                  "enchant": 1901
+                },
+                {
+                  "id": 271945,
+                  "enchant": 8492
+                },
+                {
+                  "id": 18405
+                },
+                {
+                  "id": 18386,
+                  "enchant": 1509
+                },
+                {
+                  "id": 226983,
+                  "enchant": 8492
+                },
+                {
+                  "id": 16058
+                },
+                {
+                  "id": 18103
+                },
+                {
+                  "id": 18717,
+                  "enchant": 8212
+                },
+                {
+                  "id": 272436
+                }
+              ]
+            },
+            "consumables": {
+              "potId": 13444,
+              "foodId": 18254,
+              "flaskId": 13511,
+              "potions": [
+                13444
+              ],
+              "mhImbueId": 25123,
+              "conjuredId": 12662,
+              "conjuredItems": [
+                12662
+              ],
+              "battleElixirId": 250328,
+              "guardianElixirId": 250338,
+              "spellPowerElixirId": 250333
+            },
+            "holyPaladin": {
+              "options": {
+                "classOptions": {}
+              }
+            },
+            "profession1": "Engineering",
+            "talentsString": "50320215002121251-503220005002",
+            "reactionTimeMs": 200,
+            "distanceFromTarget": 20
+          }
+        ]
+      }
+    ]
+  },
+  "encounter": {
+    "targets": [
+      {
+        "id": 213336,
+        "name": "Level 60",
+        "level": 63,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          805,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3731,
+          0,
+          127393,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "canCrush": true,
+        "parryHaste": true,
+        "swingSpeed": 2,
+        "damageSpread": 0.3333,
+        "minBaseDamage": 3000
+      }
+    ],
+    "duration": 120,
+    "noHitSuppression": true,
+    "durationVariation": 15,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "executeProportion45": 0.45,
+    "executeProportion90": 0.9
+  },
+  "simOptions": {
+    "iterations": 10000,
+    "randomSeed": "1179698553",
+    "debugFirstIteration": true
+  }
+}

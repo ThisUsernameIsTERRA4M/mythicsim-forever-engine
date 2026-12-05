@@ -4,9 +4,9 @@
       "casts": 4052.0,
       "crit_ticks": 0.0,
       "crits": 487.0,
-      "healing": 7820376.664199001,
+      "healing": 8343892.8881990025,
       "hits": 3565.0,
-      "overhealing": 892164.1827250199,
+      "overhealing": 951887.9587250198,
       "shielding": 0.0,
       "ticks": 0.0
     },
@@ -14,9 +14,9 @@
       "casts": 14267.0,
       "crit_ticks": 0.0,
       "crits": 2033.0,
-      "healing": 8653906.345237605,
+      "healing": 9241775.678197606,
       "hits": 12234.0,
-      "overhealing": 650368.8351060188,
+      "overhealing": 694549.102146019,
       "shielding": 0.0,
       "ticks": 0.0
     },
@@ -24,13 +24,13 @@
       "casts": 2483.0,
       "crit_ticks": 0.0,
       "crits": 874.0,
-      "healing": 2086138.302679874,
+      "healing": 2545005.3849198697,
       "hits": 1609.0,
-      "overhealing": 146936.30948012794,
+      "overhealing": 179256.4272401279,
       "shielding": 0.0,
       "ticks": 0.0
     }
   },
-  "hps": 343.28583121410026,
+  "hps": 372.34156831232707,
   "seconds_oom": 64.65490066642997
 }

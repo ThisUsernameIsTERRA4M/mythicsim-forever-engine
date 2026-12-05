@@ -778,7 +778,7 @@ impl Druid {
                 name: "Natural Reaction".to_string(),
                 callback: CallbackMask::ON_SPELL_HIT_TAKEN,
                 outcome: HitOutcome::DODGE,
-                proc_chance: Ladder::talent(417051, 5)
+                proc_chance: crate::prepare::hotfix_113554::talent(sim.rules, 417051, 5)
                     .effect_at(2)
                     .fraction_at(self.tal.natural_reaction),
                 ..ProcTrigger::default()

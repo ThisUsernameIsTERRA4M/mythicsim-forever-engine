@@ -101,6 +101,13 @@ pub(super) fn damage_effect(sim: &Sim, spell: SpellId) -> Option<Value> {
         return None;
     }
     let row = damage_rows().get(&action.spell_id)?;
+    // Push 114696's Judgement of Fury rows under Forever's rules.
+    let row = match sim.rules {
+        crate::prepare::sim::Rules::Forever => {
+            crate::prepare::hotfix_113554::hotfixed(row.id).unwrap_or(row)
+        }
+        crate::prepare::sim::Rules::GoReference => row,
+    };
     let effect = row.damage_effect();
     if effect.is_nil() {
         return None;
@@ -331,13 +338,16 @@ impl Paladin {
                     .seal_of_fury_triggered
                     .by_id(rank.effect_n(3).base_value() as i32);
                 let proc_rank = rank.refs()[0];
+                // Push 114696's proc damage and absorb share under Forever's rules.
+                let proc_row = crate::prepare::hotfix_113554::row(sim.rules, proc_rank.id);
+                let seal_row = crate::prepare::hotfix_113554::row(sim.rules, rank.id);
                 ranks.push(json!({
                     "seal_spell_id": rank.id,
                     "aura": Self::seal_aura_label("Seal of Fury", &label, rank),
                     "judgement_spell_id": judge_rank.id, "proc_spell_id": proc_rank.id,
-                    "proc_damage": proc_rank.damage_effect().average(character_level()),
+                    "proc_damage": proc_row.damage_effect().average(character_level()),
                     "shield_aura": format!("Seal of Fury Shield{label} Rank {}", rank.rank_number()),
-                    "shield_share": rank.effect_n(2).percent(),
+                    "shield_share": seal_row.effect_n(2).percent(),
                 }));
             });
             let mut fury = json!({"kind": "seal_of_fury", "ranks": ranks,

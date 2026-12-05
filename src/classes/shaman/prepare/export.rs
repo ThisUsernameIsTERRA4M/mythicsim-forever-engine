@@ -298,7 +298,7 @@ impl Shaman {
             let aura = sim.aura(trigger);
             if talent("maelstrom_weapon") > 0 {
                 if let Some(dpm) = aura.dpm.clone() {
-                    effects.push(json!({
+                    let mut maelstrom = json!({
                         "kind": "maelstrom_weapon", "trigger_aura": aura.label,
                         "aura": "Maelstrom Weapon",
                         "per_stack": super::talents::maelstrom_per_stack(
@@ -317,7 +317,16 @@ impl Shaman {
                                 && !spell.flags.matches(SpellFlag::PROC)
                                 && !totem_strike
                         }),
-                    }));
+                    });
+                    // Push 114623: each stack raises Lightning Bolt's damage (Forever's rules).
+                    let damage = super::talents::maelstrom_bolt_damage_per_stack(
+                        sim.rules,
+                        talent("maelstrom_weapon"),
+                    );
+                    if damage != 0.0 {
+                        maelstrom["damage_per_stack"] = json!(damage);
+                    }
+                    effects.push(maelstrom);
                 }
             }
         }

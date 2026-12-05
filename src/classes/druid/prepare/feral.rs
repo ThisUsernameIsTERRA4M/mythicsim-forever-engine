@@ -425,7 +425,7 @@ impl Druid {
             return;
         }
         let unit = self.unit;
-        let ladder = Ladder::talent(16929, 3);
+        let ladder = crate::prepare::hotfix_113554::talent(sim.rules, 16929, 3);
         let per_defense = ladder.effect_at(1).fraction_at(self.tal.thick_hide);
         let per_level = ladder.effect_at(2).value_at(self.tal.thick_hide);
 
@@ -621,7 +621,7 @@ impl Druid {
             return;
         }
         let unit = self.unit;
-        let ladder = Ladder::talent(417051, 5);
+        let ladder = crate::prepare::hotfix_113554::talent(sim.rules, 417051, 5);
         // unit.go 289: `unit.stats[stat] += amount` fuses the multiply into the add.
         let rate = crate::prepare::character::constants::DODGE_RATING_PER_DODGE_PERCENT;
         let value = ladder

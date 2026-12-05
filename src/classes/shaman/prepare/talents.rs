@@ -12,6 +12,7 @@ use crate::prepare::character::constants::{
 };
 use crate::prepare::character::{cooldown_type, MajorCooldown};
 use crate::prepare::dbcenums;
+use crate::prepare::hotfix_113554;
 use crate::prepare::sim::{
     school_array_index, AuraConfig, Cooldown, Duration, EventCallbacks, Sim, UnitId, MILLISECOND,
     NEVER_EXPIRES, SECOND,
@@ -113,7 +114,9 @@ impl Shaman {
     /// Call of Thunder, which the development notes of 2 November 2026 put in Lava Burst's talent
     /// slot (a saved talent string keeps its positions, so a point there now means this talent):
     /// +5% critical strike chance for Lightning Bolt and Chain Lightning, and so for Lightning
-    /// Overload's copies, which are the same spells. One rank, no client row yet. The Go
+    /// Overload's copies, which are the same spells. One rank. Since live hotfix push 114623 (5
+    /// December 2026) it also takes 50% off both spells' mana cost
+    /// ([`hotfix_113554::CALL_OF_THUNDER_COST_PERCENT_114623`]); the copies cost nothing. The Go
     /// reference keeps Lava Burst.
     fn apply_call_of_thunder(&self, sim: &mut Sim, unit: UnitId) {
         if sim.rules != Rules::Forever || !self.has_talent("lava_burst") {
@@ -129,6 +132,13 @@ impl Shaman {
                 | masks::CHAIN_LIGHTNING_OVERLOAD,
             CALL_OF_THUNDER_CRIT_PERCENT,
         );
+        static_mod(
+            sim,
+            unit,
+            SpellModType::PowerCostPctAdd,
+            masks::LIGHTNING_BOLT | masks::CHAIN_LIGHTNING,
+            hotfix_113554::CALL_OF_THUNDER_COST_PERCENT_114623 / 100.0,
+        );
     }
 
     /// Elemental Mastery, the tier 7 Elemental talent of client 70425: for 15 sec, Lightning
@@ -139,7 +149,9 @@ impl Shaman {
             return;
         }
         let data = spell_data();
-        let rank = data.elemental_mastery.highest();
+        // Lightning Mastery's 2 min cooldown under Forever's rules since push 114623 (3 min
+        // before).
+        let rank = hotfix_113554::row(sim.rules, data.elemental_mastery.highest().id);
         let cast_time = millis(
             rank.effect(
                 dbcenums::A_ADD_FLAT_MODIFIER,
@@ -820,6 +832,16 @@ impl Shaman {
         let max_stacks = 5;
         let per_stack = maelstrom_per_stack(sim.rules, points);
 
+        // Since live hotfix push 114623 (5 December 2026) the talent also gives spell hit by rank
+        // under Forever's rules; Go fuses the product into `AddStat`. Each stack's Lightning Bolt
+        // damage is the runtime's (`maelstrom_bolt_damage_per_stack`).
+        if sim.rules == Rules::Forever {
+            let hit = hotfix_113554::MAELSTROM_SPELL_HIT_114623[(points - 1) as usize];
+            let stats = &mut sim.unit_mut(unit).stats;
+            stats[Stat::SpellHitRating] =
+                SPELL_HIT_RATING_PER_HIT_PERCENT.mul_add(hit, stats[Stat::SpellHitRating]);
+        }
+
         // NewLegacyPPMManager: an item swap rebuilds it. The development notes of 2 November 2026
         // doubled the chance to 20 PPM; since the hotfixes of 10 November 2026 it "activates
         // 6/7/8/9/10 times per minute" by rank.
@@ -1142,4 +1164,16 @@ pub(crate) fn maelstrom_per_stack(rules: Rules, points: i32) -> f64 {
     crate::prepare::hotfix_113554::talent(rules, 408498, 5)
         .effect_at(1)
         .fraction_at(points)
+}
+
+/// What one Maelstrom Weapon stack adds to Lightning Bolt's damage, as a fraction, at these
+/// points: push 114623's 3/6/9/12/15% under Forever's rules, nothing under the reference's.
+pub(crate) fn maelstrom_bolt_damage_per_stack(rules: Rules, points: i32) -> f64 {
+    match rules {
+        Rules::Forever => {
+            crate::prepare::hotfix_113554::MAELSTROM_BOLT_DAMAGE_114623[(points - 1) as usize]
+                / 100.0
+        }
+        Rules::GoReference => 0.0,
+    }
 }

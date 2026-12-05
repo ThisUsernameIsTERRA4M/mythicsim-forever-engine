@@ -1794,6 +1794,30 @@ the Go goldens and exporter uses. The departures:
     scripted dummy with the same 20 a Combo Point, and its rank curve (4 to 20) is unchanged.
     Wowhead's Forever tooltip and talent text still read 4% a rank a Combo Point for 25 Energy,
     which the engine models, so it stays as it is until a tooltip shows otherwise.
+- The Druid, Paladin, Priest and Shaman lines of the same post, live as hotfix pushes 114623
+  (Holy Paladin, Shadow Priest, Shaman) and 114696 (Druid, Protection Paladin) on client
+  1.60.1.71309, 5 December 2026 (`prepare::hotfix_113554`,
+  `tests/classes/class_tuning_20261204.rs`). Wowhead's Forever tooltips agree. The reference keeps
+  the frozen rows.
+  - Druid: Natural Reaction's dodge 2/4/6/8/10% (was 1 to 5%) and Thick Hide's armor a point of
+    defense skill beyond five times the level 1/2/3 (was 0.67/1.33/2; the post calls it armor per
+    level, the client's text reads the effect as this engine models it). Lacerate's weapon damage
+    a stack 20% on every rank (was 10%). The threat multipliers are server side, so the post's
+    exact values apply with the rest of the Druid push: Maul 1.2 (was 1.75), Lacerate's hit 1.5
+    and its bleed 2.3 (both 3.33), Primal Bite 2.1 (the reference's 1.5).
+  - Paladin: Righteous Fury raises all threat 80% (was 33%), Improved Righteous Fury cuts damage
+    taken 4/8/12% (was 3/6/9%). Seal of Fury's proc (rank 7 29, was 35; coefficient 0.082, was
+    0.10), Judgement of Fury (rank 7 125 and 3.03 a level, were 153 and 3.69; coefficient 0.352,
+    was 0.429) and Holy Shield (62, 90, 125 and 181, were 75, 110, 153 and 221; coefficient 0.065,
+    was 0.08) on every rank. Seal of Fury's shield absorbs 100% of the Holy damage (was 50%).
+  - Holy Paladin: Holy Shock heals 137, 187, 276 and 384 by rank (were 114, 156, 230 and 320) and
+    Oath of Light's three bonuses are half as much again (600, 175 and 345 at level 60).
+  - Shadow Priest: Shadow Weaving 3% a stack (was 2%). Improved Mind Flay 18/35% a tick (was
+    10/20%): the post says 18/25%, the live curve's second point is 35, which the engine follows.
+  - Shaman: Call of Thunder also takes 50% off Lightning Bolt's and Chain Lightning's mana cost,
+    Lightning Mastery's cooldown is 2 min (was 3). Maelstrom Weapon also gives 1/3/5/7/9% spell
+    hit by rank, and each stack raises the next Lightning Bolt's damage 3/6/9/12/15% by rank, an
+    additive percent modifier the bolt spends with the stacks.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

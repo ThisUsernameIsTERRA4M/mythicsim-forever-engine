@@ -854,8 +854,9 @@ fn a_druids_own_thorns_strikes_back() {
     // of Tarnished Elven Ring (10 Agility, was 15), which the bear wears twice. 995 since the
     // 11 November live rows of Truestrike Shoulders and Blackmist Armguards. 998 since Windfury
     // Totem's proc is a weapon strike (15 November 2026). 1027 since Forever's Spirit
-    // regeneration for every class (5 December 2026).
-    assert_eq!(action(&player, 9910, 0).0, 1027.0);
+    // regeneration for every class (5 December 2026). 1023 since the Druid tuning of 4 December
+    // (hotfix push 114696), which moves the bear's fights.
+    assert_eq!(action(&player, 9910, 0).0, 1023.0);
     assert!(action(&player, 9910, 2).1 > 0.0);
     // Off the target's threat nothing hits the druid, so the shield never strikes.
     let (_, player) = run("balance-druid-thorns");

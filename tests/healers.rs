@@ -497,6 +497,34 @@ fn forever_healer_sims_count_healing_less_overhealing() {
     ] {
         reference["player"]["mana"][key] = forever["player"]["mana"][key].clone();
     }
+    // Holy Shock heals 20% more under Forever's rules since hotfix push 114623 (6 December 2026):
+    // the reference heals as Forever does here too.
+    let heals = |prepared: &Value| -> usize {
+        prepared["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|effect| effect["kind"] == "paladin_heals")
+            .unwrap()
+    };
+    let (live, frozen) = (heals(&forever), heals(&reference));
+    let live_ranks = forever["effects"][live]["ranks"].clone();
+    for rank in reference["effects"][frozen]["ranks"]
+        .as_array_mut()
+        .unwrap()
+    {
+        if rank["heal"] == "holy_shock_heal" {
+            let same = live_ranks
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|live| live["spell_id"] == rank["spell_id"])
+                .unwrap();
+            for key in ["min", "max"] {
+                rank[key] = same[key].clone();
+            }
+        }
+    }
     let (forever, reference) = (sim(&forever), sim(&reference));
     let totals = |result: &Value, spell: i64, key: &str| -> f64 {
         player(result)["actions"]
@@ -781,8 +809,9 @@ fn base_healing(result: &Value, spell: i64) -> Vec<f64> {
 /// The 31/18 Holy Paladin on push 113554's tree with Oath of Light (1328548) and Boundless Light
 /// 2/2, on 284 healing power, sworn on the heal target before the pull and again when under five
 /// seconds are left. The Oath adds its flat bonus to the heal's base amount, before healing power
-/// (the Greater Blessing of Light's 400 and 115 are the same numbers): Holy Light 400, Flash of
-/// Light 115 and Holy Shock 229, the rows' 6.67, 1.92 and 3.83 a level at level 60. While the
+/// (the Greater Blessing of Light's 400 and 115 were the same numbers): Holy Light 600, Flash of
+/// Light 175 and Holy Shock 345 since hotfix push 114623, the rows' 10, 2.92 and 5.75 a level at
+/// level 60 (400, 115 and 229 before). While the
 /// Oath is up a heal reaches its holder, the tank, with the tank's share of the party's hits
 /// (`party_damage::tank_share`, 5 in 9), and only those heals carry the bonus: the rest are a
 /// plain roll.
@@ -796,12 +825,12 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
             // Sworn three seconds before the pull for 8% of the paladin's base mana, 120.
             "Casting {SpellID: 1328548} (Cost = 120.000, Cast Time = 0s, GCD = 1.5s",
             "Aura gained: {SpellID: 1328548}",
-            // Holy Shock rank 4 (25903) heals 320 and has no roll: 320 + 229 + 0.429 x 284, then
-            // Healing Light's 12%.
-            "{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:670.8, AfterCasterMods:751.3",
+            // Holy Shock rank 4 (25903) heals 384 since push 114623 (320 before) and has no roll:
+            // 384 + 345 + 0.429 x 284, then Healing Light's 12%.
+            "{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:850.8, AfterCasterMods:952.9",
         ],
     );
-    // Without the Oath's cast the same heal is 320 + 0.429 x 284.
+    // Without the Oath's cast the same heal is 384 + 0.429 x 284.
     let mut bare = request_value("holy-paladin");
     let rotation = rotation_of(&mut bare);
     rotation["prepullActions"] = json!([]);
@@ -810,7 +839,7 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
     logs(
         "holy-paladin (no Oath)",
         &bare,
-        &["{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:441.8, AfterCasterMods:494.9"],
+        &["{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:505.8, AfterCasterMods:566.5"],
     );
     assert!(!bare["logs"].as_str().unwrap().contains("1328548"));
 
@@ -825,7 +854,8 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         .iter()
         .find(|effect| effect["kind"] == "paladin_heals")
         .unwrap();
-    for (spell, coefficient, bonus) in [(10329, 0.714, 400.0), (19943, 0.429, 115.0)] {
+    // The Oath's bonuses since hotfix push 114623 (400 and 115 before).
+    for (spell, coefficient, bonus) in [(10329, 0.714, 600.0), (19943, 0.429, 175.0)] {
         let rank = heals["ranks"]
             .as_array()
             .unwrap()
@@ -921,5 +951,6 @@ fn an_oath_sworn_on_another_unit_bonuses_nothing() {
         .as_str()
         .unwrap()
         .contains("Aura gained: {SpellID: 1328548}"));
-    assert_eq!(base_healing(&elsewhere, 25903)[0], 441.8);
+    // 505.8 since push 114623's Holy Shock rank 4 heal of 384 (320 before, 441.8).
+    assert_eq!(base_healing(&elsewhere, 25903)[0], 505.8);
 }

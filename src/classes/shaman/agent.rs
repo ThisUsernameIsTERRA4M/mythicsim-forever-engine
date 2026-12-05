@@ -1109,6 +1109,7 @@ impl ShamanAgent {
                     trigger_aura,
                     aura,
                     per_stack,
+                    damage_per_stack,
                     chances,
                     ..
                 } => {
@@ -1128,6 +1129,7 @@ impl ShamanAgent {
                         trigger_aura,
                         aura,
                         *per_stack,
+                        *damage_per_stack,
                         bolts,
                     )?);
                 }

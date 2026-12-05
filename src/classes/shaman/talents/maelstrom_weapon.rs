@@ -1,6 +1,7 @@
 //! Maelstrom Weapon (talent 408498), from Go sim/shaman/talents_enhancement.go
 //! `applyMaelstromWeapon`: landed melee hits stack a buff, one spell batch window later, whose
-//! stacks cut Lightning Bolt's cast time and cost; a completed Lightning Bolt spends it.
+//! stacks cut Lightning Bolt's cast time and cost; a completed Lightning Bolt spends it. Under
+//! Forever's rules since live hotfix push 114623 each stack also raises the bolt's damage.
 
 use crate::core::fight::{Agent, AuraRef, Fight, ModId, ModKind, SpellId, SpellResult};
 
@@ -11,6 +12,8 @@ pub(crate) struct MaelstromWeapon {
     per_stack: f64,
     cast_mod: ModId,
     cost_mod: ModId,
+    /// The damage modifier and its value a stack, when the stacks raise the bolt's damage.
+    damage: Option<(ModId, f64)>,
 }
 
 /// The trigger's chance for each spellbook position, absent for a spell it never hears.
@@ -22,12 +25,21 @@ pub(crate) fn bind<A: Agent>(
     trigger: &str,
     aura: &str,
     per_stack: f64,
+    damage_per_stack: f64,
     bolts: Vec<SpellId>,
 ) -> Result<MaelstromWeapon, String> {
     let trigger = fight.player_aura(trigger)?;
     let aura = fight.player_aura(aura)?;
     // Go AddDynamicMod order: cast time, then cost.
     let cast_mod = fight.register_mod(ModKind::CastTimePercent, 0.0, 0, bolts.clone());
+    // The buff's damage effect (1377257) is a percent modifier, which adds to the bolt's
+    // additive damage multiplier as the other percent damage talents do.
+    let damage = (damage_per_stack != 0.0).then(|| {
+        (
+            fight.register_mod(ModKind::DamageDoneFlat, 0.0, 0, bolts.clone()),
+            damage_per_stack,
+        )
+    });
     let cost_mod = fight.register_mod(ModKind::PowerCostPercentAdd, 0.0, 0, bolts);
     Ok(MaelstromWeapon {
         trigger,
@@ -35,6 +47,7 @@ pub(crate) fn bind<A: Agent>(
         per_stack,
         cast_mod,
         cost_mod,
+        damage,
     })
 }
 
@@ -46,11 +59,18 @@ impl MaelstromWeapon {
         fight.update_mod_value(self.cost_mod, value);
         fight.activate_mod(self.cast_mod);
         fight.activate_mod(self.cost_mod);
+        if let Some((damage, per_stack)) = self.damage {
+            fight.update_mod_value(damage, per_stack * f64::from(new));
+            fight.activate_mod(damage);
+        }
     }
 
     pub(crate) fn on_expire<A: Agent>(&self, fight: &mut Fight<A>) {
         fight.deactivate_mod(self.cast_mod);
         fight.deactivate_mod(self.cost_mod);
+        if let Some((damage, _)) = self.damage {
+            fight.deactivate_mod(damage);
+        }
     }
 
     /// OnCastComplete: a Lightning Bolt spends the buff.

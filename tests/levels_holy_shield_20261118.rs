@@ -98,7 +98,8 @@ fn shield_metrics(result: &Value, id: i64) -> (f64, f64, f64) {
 }
 
 /// The reported character: level 35, a spellbook that lists rank 1, a rotation that casts rank 4.
-/// It has rank 1 alone, at push 113554's 75 damage and 100 mana, and casts it.
+/// It has rank 1 alone, at push 114696's 62 damage (push 113554's 75 before) and 100 mana, and
+/// casts it.
 #[test]
 fn a_level_35_paladin_casts_holy_shield_rank_1_for_a_rotation_naming_rank_4() {
     let request = request();
@@ -113,13 +114,13 @@ fn a_level_35_paladin_casts_holy_shield_rank_1_for_a_rotation_naming_rank_4() {
     let ranks = shield_ranks(&prepared);
     assert_eq!(ranks.len(), 1, "{ranks:?}");
     assert_eq!(ranks[0]["spell_id"], RANK_1);
-    assert_eq!(ranks[0]["damage"], 75.0);
+    assert_eq!(ranks[0]["damage"], 62.0);
 
     let result = simulate(&prepared);
     let (casts, hits, damage) = shield_metrics(&result, RANK_1);
     assert!(casts > 0.0, "rank 1 is never cast");
     assert!(hits > 0.0, "rank 1 never blocks for damage");
-    assert_eq!(damage / hits, 75.0, "every block deals rank 1's 75");
+    assert_eq!(damage / hits, 62.0, "every block deals rank 1's 62");
     assert_eq!(shield_metrics(&result, RANK_4), (0.0, 0.0, 0.0));
 }
 
@@ -128,9 +129,10 @@ fn a_level_35_paladin_casts_holy_shield_rank_1_for_a_rotation_naming_rank_4() {
 #[test]
 fn without_a_spellbook_holy_shield_follows_forever_levels() {
     for (level, rank, damage, cost) in [
-        (35, RANK_1, 75.0, 100),
-        (45, RANK_2, 110.0, 150),
-        (55, RANK_3, 153.0, 195),
+        // Push 114696's damage (75, 110 and 153 before).
+        (35, RANK_1, 62.0, 100),
+        (45, RANK_2, 90.0, 150),
+        (55, RANK_3, 125.0, 195),
     ] {
         let mut request = request();
         player(&mut request)
