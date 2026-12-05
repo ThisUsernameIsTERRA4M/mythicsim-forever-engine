@@ -33,7 +33,11 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
 /// `Player.level`, `Player.character_sheet` and `Player.known_spells` carry a levelling
 /// character: its level (0 reads as 60), the character sheet the MythicSim addon exports for it
 /// ([`FOREVER_MESSAGES`]) and the spell ids its spellbook says it has trained.
-const FOREVER_FIELDS: [ForeverField; 6] = [
+///
+/// `MageOptions.staff_imbue_id` is the Mage's staff imbue scroll, by item id: Scroll of Imbue
+/// Accuracy (277494) or Scroll of Imbue Precision (277502), 0 for none
+/// (`src/classes/mage/prepare/staff_imbues.rs`).
+const FOREVER_FIELDS: [ForeverField; 7] = [
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -76,6 +80,13 @@ const FOREVER_FIELDS: [ForeverField; 6] = [
             FieldKind::Int32,
         )
     },
+    ForeverField::scalar(
+        "proto.MageOptions",
+        "staff_imbue_id",
+        "staffImbueId",
+        1006,
+        FieldKind::Int32,
+    ),
 ];
 
 /// Messages Forever has that the reference schema lacks, with their fields.
