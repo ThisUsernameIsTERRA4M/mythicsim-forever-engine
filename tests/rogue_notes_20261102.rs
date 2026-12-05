@@ -116,6 +116,28 @@ fn poison_attack_power_shares_double() {
     assert_eq!(share(&reference, "deadly_poison"), 0.0045);
 }
 
+/// The reference keeps Go's attack power shares on Eviscerate, Garrote and Rupture, which
+/// Forever's rules raise with live hotfix push 114623 (5 December 2026).
+#[test]
+fn the_reference_keeps_its_attack_power_shares() {
+    let combat = prepared(&request("production-combat-rogue"), Rules::GoReference);
+    assert_eq!(
+        effects(&combat, "eviscerate")[0]["attack_power_per_combo_point"],
+        0.03
+    );
+    let subtlety = prepared(&request("production-subtlety-rogue"), Rules::GoReference);
+    assert_eq!(effects(&subtlety, "garrote")[0]["attack_power_share"], 0.03);
+    assert_eq!(
+        effects(&subtlety, "rupture")[0]["attack_power_shares"],
+        json!([0.0, 0.01, 0.02, 0.03, 0.03, 0.03])
+    );
+    let forever = prepared(&request("production-subtlety-rogue"), Rules::Forever);
+    assert_eq!(
+        effects(&forever, "garrote")[0]["attack_power_share"],
+        0.0347
+    );
+}
+
 /// Mutilate deals 90% of weapon damage with each hand (was 75%); the flat damage it adds is
 /// multiplied by the same share, so the additional amount grows with it. Live hotfix push 114623
 /// (5 December 2026) raises the share to 100% (`tests/classes/rogue/tuning_20261204.rs`).

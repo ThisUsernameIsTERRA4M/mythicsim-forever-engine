@@ -88,53 +88,26 @@ fn eviscerate_deals_eleven_percent_more() {
 /// logs after the push read Eviscerate at 0.0325 of attack power a Combo Point (0.0288 before),
 /// Garrote at 0.0347 a tick (0.0286), Rupture at 0.034 a tick from three Combo Points, Instant
 /// Poison at 0.011 (0.0089) and Deadly Poison at 0.0118 a tick and stack (0.0087). The reference
-/// keeps Go's literals.
+/// keeps Go's literals (`the_reference_keeps_its_attack_power_shares` in the tests of the notes
+/// of 2 November).
 #[test]
 fn attack_power_shares_rise_with_the_base_damage() {
-    let share = |spec: &str, rules: Rules, kind: &str, field: &str| {
-        number(effect(&prepare(&request(spec), rules), kind), field)
-    };
-    for (spec, kind, field, pushed, frozen) in [
-        (
-            "combat",
-            "eviscerate",
-            "attack_power_per_combo_point",
-            0.0325,
-            0.03,
-        ),
-        ("subtlety", "garrote", "attack_power_share", 0.0347, 0.03),
-        (
-            "assassination",
-            "instant_poison",
-            "attack_power_share",
-            0.011,
-            0.005,
-        ),
+    for (spec, kind, field, pushed) in [
+        ("combat", "eviscerate", "attack_power_per_combo_point", 0.0325),
+        ("subtlety", "garrote", "attack_power_share", 0.0347),
+        ("assassination", "instant_poison", "attack_power_share", 0.011),
         (
             "assassination",
             "deadly_poison",
             "attack_power_share",
             0.0118,
-            0.0045,
         ),
     ] {
-        assert_eq!(share(spec, Rules::Forever, kind, field), pushed, "{kind}");
-        assert_eq!(
-            share(spec, Rules::GoReference, kind, field),
-            frozen,
-            "{kind}"
-        );
+        assert_eq!(number(effect(&forever(spec), kind), field), pushed, "{kind}");
     }
-    let rupture = |rules| {
-        effect(&prepare(&request("subtlety"), rules), "rupture")["attack_power_shares"].clone()
-    };
     assert_eq!(
-        rupture(Rules::Forever),
+        effect(&forever("subtlety"), "rupture")["attack_power_shares"],
         json!([0.0, 0.0113, 0.0227, 0.034, 0.034, 0.034])
-    );
-    assert_eq!(
-        rupture(Rules::GoReference),
-        json!([0.0, 0.01, 0.02, 0.03, 0.03, 0.03])
     );
 }
 
@@ -166,10 +139,18 @@ fn raised_shares_deal_more_damage() {
         ),
         (
             "assassination",
+            "instant_poison",
+            "attack_power_share",
+            json!(0.01),
+            vec![11340],
+        ),
+        // The poison's ticks are booked under rank V's dot, 25347.
+        (
+            "assassination",
             "deadly_poison",
             "attack_power_share",
             json!(0.009),
-            vec![11354],
+            vec![25347],
         ),
     ] {
         let prepared = forever(spec);
