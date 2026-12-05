@@ -755,7 +755,8 @@ fn hammer_of_the_righteous_cleaves() {
     // the Righteous among them (hotfixes of 13 November 2026). 949 since the totem's proc is a
     // weapon strike (Forever's rules of 15 November 2026). 948 since a spell has no least chance
     // to miss under Forever's rules (4 December 2026): an explosive's hit cap no longer leaves 1%.
-    assert_eq!(casts, 948.0);
+    // 958 since seal damage rolls no weapon proc under Forever's rules (5 December 2026).
+    assert_eq!(casts, 958.0);
     assert!(damage > 0.0);
 }
 

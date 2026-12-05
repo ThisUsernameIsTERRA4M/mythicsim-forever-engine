@@ -83,6 +83,21 @@ pub(super) fn judgement_proc_mask(sim: &Sim) -> ProcMask {
     }
 }
 
+/// The flags of the damage Seal of Righteousness and Seal of Fury deal on a melee hit. Under
+/// Forever's rules neither triggers a weapon proc (a chance on hit or a weapon enchant): in public
+/// Forever combat logs (dungeon zone 3000, 5 December 2026) Shadow Oil's Shadow Bolt followed
+/// 321 of 2,261 landed white swings (14.2%, its 15% on swings) for six Paladins, three of them
+/// with 573 landed Seal of Righteousness or Seal of Fury hits in the same fights. Had those hits
+/// rolled the oil too, it would have fired on about 6.6% of all of them. Seal of Command's hit
+/// (20424, Not a Proc) is untouched. The Go reference lets the weapon procs hear them.
+pub(super) fn seal_damage_flags(rules: Rules) -> SpellFlag {
+    let flags = SpellFlag::MELEE_METRICS | SpellFlag::PASSIVE_SPELL | SpellFlag::PROC;
+    match rules {
+        Rules::Forever => flags | SpellFlag::SUPPRESS_WEAPON_PROCS,
+        Rules::GoReference => flags,
+    }
+}
+
 /// Judgement of Command's proc mask, a main hand special under both rules. Blizzard's WoW
 /// Forever hotfixes of 13 November 2026: "Judgement of Command now activates on-hit effects and
 /// counts as a melee attack." The developers' note keeps the rest ranged: "All other judgements
@@ -213,8 +228,8 @@ impl Paladin {
                 defense_type: DefenseType::Melee,
                 proc_mask: ProcMask::MELEE_MH_SPECIAL,
                 // The damage spells are procs, so auras without Can Proc From Procs never
-                // hear them.
-                flags: SpellFlag::MELEE_METRICS | SpellFlag::PASSIVE_SPELL | SpellFlag::PROC,
+                // hear them, and under Forever's rules weapon procs don't either.
+                flags: seal_damage_flags(sim.rules),
                 class_spell_mask: masks::SEAL_OF_RIGHTEOUSNESS_PROC,
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,
@@ -620,7 +635,7 @@ impl Paladin {
                 defense_type: DefenseType::Melee,
                 proc_mask: ProcMask::MELEE_MH_SPECIAL,
                 // The damage spells carry the same flags as Seal of Righteousness's.
-                flags: SpellFlag::MELEE_METRICS | SpellFlag::PASSIVE_SPELL | SpellFlag::PROC,
+                flags: seal_damage_flags(sim.rules),
                 class_spell_mask: masks::SEAL_OF_FURY_PROC,
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,
