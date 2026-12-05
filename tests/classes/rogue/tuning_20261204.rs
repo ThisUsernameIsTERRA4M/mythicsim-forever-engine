@@ -93,9 +93,19 @@ fn eviscerate_deals_eleven_percent_more() {
 #[test]
 fn attack_power_shares_rise_with_the_base_damage() {
     for (spec, kind, field, pushed) in [
-        ("combat", "eviscerate", "attack_power_per_combo_point", 0.0325),
+        (
+            "combat",
+            "eviscerate",
+            "attack_power_per_combo_point",
+            0.0325,
+        ),
         ("subtlety", "garrote", "attack_power_share", 0.0347),
-        ("assassination", "instant_poison", "attack_power_share", 0.011),
+        (
+            "assassination",
+            "instant_poison",
+            "attack_power_share",
+            0.011,
+        ),
         (
             "assassination",
             "deadly_poison",
@@ -103,7 +113,11 @@ fn attack_power_shares_rise_with_the_base_damage() {
             0.0118,
         ),
     ] {
-        assert_eq!(number(effect(&forever(spec), kind), field), pushed, "{kind}");
+        assert_eq!(
+            number(effect(&forever(spec), kind), field),
+            pushed,
+            "{kind}"
+        );
     }
     assert_eq!(
         effect(&forever("subtlety"), "rupture")["attack_power_shares"],
