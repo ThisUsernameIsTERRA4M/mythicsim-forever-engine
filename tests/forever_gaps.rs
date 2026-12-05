@@ -782,8 +782,9 @@ fn seal_of_justice_judges_justice() {
     // ability's main hand strike rolls Windfury Totem (hotfixes of 13 November 2026). 3282 since
     // the totem's proc is a weapon strike (15 November 2026). 3269 since a spell has no least
     // chance to miss under Forever's rules (4 December 2026), so the fixture's sapper charges,
-    // at the hit cap, never miss.
-    assert_eq!(action(&player, 20164, 0).0, 3269.0);
+    // at the hit cap, never miss. 3273 since every class regenerates a quarter of its Spirit a
+    // second up to 50 Spirit and 6.25 and an eighth above (Forever rules, 5 December 2026).
+    assert_eq!(action(&player, 20164, 0).0, 3273.0);
     // 756 since the 9 November live rows of Bloodmail Gauntlets, Bloodmail Boots and Songstone of
     // Ironforge (754 before). 759 since Windfury Totem's Forever rules. 751 since Judgement of
     // Wisdom pays only on landed hits. 748 since the 11 November live rows of Truestrike
@@ -822,8 +823,9 @@ fn warrior_strikes_and_freezing_trap_run() {
         // since Judgement of Wisdom pays only on landed hits. 212 since the 11 November live row
         // of Truestrike Shoulders. 213 since Windfury Totem's proc is a weapon strike (15
         // November 2026). 214 since the Aimed Shot precast leaves its travel time before the
-        // pull and lands on it (25 November 2026).
-        ("hunter-freezing-trap", 1499, 214.0),
+        // pull and lands on it (25 November 2026). 212 since Forever's Spirit regeneration for
+        // every class (5 December 2026).
+        ("hunter-freezing-trap", 1499, 212.0),
     ] {
         let (_, player) = run(name);
         assert_eq!(action(&player, spell_id, 0).0, casts, "{name}");
@@ -849,8 +851,9 @@ fn a_druids_own_thorns_strikes_back() {
     // ranks below their Ahn'Qiraj 20 books (993 before). 993 again since the 9 November live row
     // of Tarnished Elven Ring (10 Agility, was 15), which the bear wears twice. 995 since the
     // 11 November live rows of Truestrike Shoulders and Blackmist Armguards. 998 since Windfury
-    // Totem's proc is a weapon strike (15 November 2026).
-    assert_eq!(action(&player, 9910, 0).0, 998.0);
+    // Totem's proc is a weapon strike (15 November 2026). 1027 since Forever's Spirit
+    // regeneration for every class (5 December 2026).
+    assert_eq!(action(&player, 9910, 0).0, 1027.0);
     assert!(action(&player, 9910, 2).1 > 0.0);
     // Off the target's threat nothing hits the druid, so the shield never strikes.
     let (_, player) = run("balance-druid-thorns");
@@ -863,7 +866,8 @@ fn a_druids_own_thorns_strikes_back() {
     // counted once (1.3%, not 1.3% and 1% spell hit). 1651 since Blessed Band of Light gives no
     // hit (hotfixes of 13 November 2026), which moved the rolls after a missed spell. 1655 since
     // the 25 November Balance changes (Starlight Wrath's faster Starfire, Eclipse's Wrath crit).
-    assert_eq!(action(&player, 9910, 0).0, 1655.0);
+    // 1742 since Forever's Spirit regeneration for every class (5 December 2026).
+    assert_eq!(action(&player, 9910, 0).0, 1742.0);
     assert_eq!(action(&player, 9910, 2).1, 0.0);
 }
 
