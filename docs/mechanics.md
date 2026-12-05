@@ -598,6 +598,16 @@ the Go goldens and exporter uses. The departures:
     client names the talent Unsealed Wrath (1310735). The totem's extra main hand attack neither
     stores the active seal nor spends the other Echoes; every other landed auto still does. The
     talent exists only under Forever's rules.
+- Seal of Righteousness's and Seal of Fury's damage on hit trigger no weapon proc (a chance on hit
+  or a weapon enchant, the oils included) under Forever's rules: both carry Suppress Weapon Procs
+  (`seal_damage_flags`). In public Forever combat logs (dungeon zone 3000, read 5 December 2026)
+  Shadow Oil's Shadow Bolt followed 321 of 2,261 landed white swings (14.2%) for six Paladins in
+  the fights where each had it on. Three of them also landed 573 Seal of Righteousness or Seal of
+  Fury hits in those fights, and their rate per swing matched the others'; counted as rolls, the
+  seal hits would put it at about 6.6%. The reference rolled every weapon proc on each seal hit,
+  so a Retribution Paladin fired its oil about 2.5 times as often as the game (Shadow Oil was
+  worth +10% over Frost Oil). Seal of Command's hit (20424) carries Not a Proc and is untouched.
+  The Go reference lets weapon procs hear them (`tests/forever_seal_damage_weapon_procs_20261205.rs`).
 - The hotfixes of 13 November 2026 (Blizzard's hotfix post; Forever preparation only, the
   reference keeps its own; `tests/hotfix_20261113.rs`):
   - Shaman: "Windfury Totem is now correctly activated by all melee abilities even if it doesn't
