@@ -132,10 +132,14 @@ impl Shaman {
                 | masks::CHAIN_LIGHTNING_OVERLOAD,
             CALL_OF_THUNDER_CRIT_PERCENT,
         );
+        // The cut multiplies the cost Convection leaves: a Lightning Bolt (220 mana) of a
+        // shaman with Convection 5/5 costs 220 x 0.9 x 0.5 = 99 in combat logs of 5 December
+        // 2026 (226 casts read exactly 99), not the 88 an added -60% would give; Convection 3/5
+        // reads 103 and none 110.
         static_mod(
             sim,
             unit,
-            SpellModType::PowerCostPctAdd,
+            SpellModType::PowerCostPct,
             masks::LIGHTNING_BOLT | masks::CHAIN_LIGHTNING,
             hotfix_113554::CALL_OF_THUNDER_COST_PERCENT_114623 / 100.0,
         );

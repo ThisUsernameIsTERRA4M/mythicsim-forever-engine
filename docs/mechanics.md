@@ -1759,9 +1759,12 @@ the Go goldens and exporter uses. The departures:
   - Shadow Priest: Shadow Weaving 3% a stack (was 2%). Improved Mind Flay 18/35% a tick (was
     10/20%): the post says 18/25%, the live curve's second point is 35, which the engine follows.
   - Shaman: Call of Thunder also takes 50% off Lightning Bolt's and Chain Lightning's mana cost,
-    Lightning Mastery's cooldown is 2 min (was 3). Maelstrom Weapon also gives 1/3/5/7/9% spell
-    hit by rank, and each stack raises the next Lightning Bolt's damage 3/6/9/12/15% by rank, an
-    additive percent modifier the bolt spends with the stacks.
+    multiplying what Convection leaves (a 220 mana bolt with Convection 5/5 costs 99 in combat
+    logs of 5 December, 226 casts), and Lightning Mastery's cooldown is 2 min (was 3; logs read
+    gaps from 120.2 s). Maelstrom Weapon also gives 1/3/5/7/9% spell hit by rank, and each stack
+    raises the next Lightning Bolt's damage 3/6/9/12/15% by rank, a multiplier on top of the
+    bolt's other percent talents that the bolt spends with the stacks (logs read five stacks at
+    1.749 times the same shamans' bolts before the push, with Concussion 5/5, not 1.714).
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

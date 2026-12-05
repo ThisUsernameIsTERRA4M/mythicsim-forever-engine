@@ -32,11 +32,13 @@ pub(crate) fn bind<A: Agent>(
     let aura = fight.player_aura(aura)?;
     // Go AddDynamicMod order: cast time, then cost.
     let cast_mod = fight.register_mod(ModKind::CastTimePercent, 0.0, 0, bolts.clone());
-    // The buff's damage effect (1377257) is a percent modifier, which adds to the bolt's
-    // additive damage multiplier as the other percent damage talents do.
+    // The buff's damage effect (1377257) multiplies the bolt's damage on top of its other
+    // percent talents: combat logs of 5 December 2026 read a five-stack bolt at 1.749 times the
+    // same shaman's bolts before the push (379 bolts, 11 shamans with Concussion 5/5), where
+    // adding the 75% to Concussion's 5% would read 1.714.
     let damage = (damage_per_stack != 0.0).then(|| {
         (
-            fight.register_mod(ModKind::DamageDoneFlat, 0.0, 0, bolts.clone()),
+            fight.register_mod(ModKind::DamageDonePercent, 0.0, 0, bolts.clone()),
             damage_per_stack,
         )
     });
