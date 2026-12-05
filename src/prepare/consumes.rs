@@ -20,8 +20,8 @@ use super::env::Environment;
 use super::items::slot;
 use super::major_cooldown::COOLDOWN_PRIORITY_LOW;
 use super::sim::{
-    AuraConfig, AuraId, BuildPhase, Cooldown, Duration, EffectId, Sim, SpellId, TimerId, UnitId,
-    UnitType, NEVER_EXPIRES, SECOND,
+    AuraConfig, AuraId, BuildPhase, Cooldown, Duration, EffectId, Rules, Sim, SpellId, TimerId,
+    UnitId, UnitType, NEVER_EXPIRES, SECOND,
 };
 use super::spell::{school, Cast, CastConfig, DefenseType, ProcMask, SpellConfig, SpellFlag};
 use super::stats::{Stat, Stats};
@@ -503,8 +503,9 @@ enum Hand {
 }
 
 /// Go imbue_swap.go `staticImbueStats`: the stats a stone or oil `registerStaticImbue` adds as
-/// plain stats gives.
-fn static_imbue_stats(imbue_id: i32) -> Stats {
+/// plain stats gives, under `rules`.
+fn static_imbue_stats(imbue_id: i32, rules: Rules) -> Stats {
+    let forever = rules == Rules::Forever;
     match imbue_id {
         25123 => Stats::from_pairs(&[(Stat::HealingPower, 30.0), (Stat::MP5, 15.0)]),
         25122 | 20749 => Stats::from_pairs(&[
@@ -512,7 +513,15 @@ fn static_imbue_stats(imbue_id: i32) -> Stats {
             (Stat::HealingPower, 36.0),
             (Stat::SpellCritPercent, 1.0),
         ]),
+        // Forever rules: Wizard Oil's healing (enchant 2627, spell 25111) and Lesser Mana Oil
+        // (enchant 2625, spell 25115), as in register_static_imbue.
+        25121 if forever => {
+            Stats::from_pairs(&[(Stat::SpellDamage, 24.0), (Stat::HealingPower, 24.0)])
+        }
         25121 => Stats::from_pairs(&[(Stat::SpellDamage, 24.0)]),
+        25120 | 20747 if forever => {
+            Stats::from_pairs(&[(Stat::HealingPower, 20.0), (Stat::MP5, 10.0)])
+        }
         22756 | 18262 => Stats::from_pairs(&[
             (Stat::PhysicalCritPercent, 2.0),
             (Stat::RangedCritPercent, -2.0),
@@ -558,7 +567,7 @@ fn register_per_weapon_main_hand_imbue(env: &mut Environment, consumables: &Mess
         let flat = imbue_flat_weapon_damage(id);
         let mut known = flat != 0.0;
         let mut auras = Vec::new();
-        let stats = static_imbue_stats(id);
+        let stats = static_imbue_stats(id, env.sim.rules);
         if !stats.is_zero() {
             known = true;
             let mut action = ActionId::item(id);
@@ -630,8 +639,23 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
             env.sim.add_stat(unit, Stat::HealingPower, 36.0);
             env.sim.add_stat(unit, Stat::SpellCritPercent, 1.0);
         }
-        // Wizard Oil: 24 in the client (enchant 2627, spell 25111), reverted 2026-09-24.
-        25121 => env.sim.add_stat(unit, Stat::SpellDamage, 24.0),
+        // Wizard Oil: 24 in the client (enchant 2627, spell 25111), reverted 2026-09-24. Forever
+        // rules: the enchant's spell raises healing done by 24 as well (aura 135 beside aura 13,
+        // client 1.60.1.71139), as Brilliant Wizard Oil's does by 36; the reference adds the
+        // spell damage alone.
+        25121 => {
+            env.sim.add_stat(unit, Stat::SpellDamage, 24.0);
+            if env.sim.rules == Rules::Forever {
+                env.sim.add_stat(unit, Stat::HealingPower, 24.0);
+            }
+        }
+        // Forever rules: Lesser Mana Oil (use spell 25120, item 20747), which the reference does
+        // not register: enchant 2625's spell 25115 restores 10 mana every 5 seconds (aura 85) and
+        // raises healing done by 20 (aura 135), client 1.60.1.71139.
+        25120 | 20747 if env.sim.rules == Rules::Forever => {
+            env.sim.add_stat(unit, Stat::HealingPower, 20.0);
+            env.sim.add_stat(unit, Stat::MP5, 10.0);
+        }
         // Elemental Sharpening Stone (18262: the item id Forever saved before the merge).
         22756 | 18262 => {
             // RangedCritPercent is the ranged offset from PhysicalCritPercent, so the
