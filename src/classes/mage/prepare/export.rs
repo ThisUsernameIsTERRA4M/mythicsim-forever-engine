@@ -147,8 +147,8 @@ pub(super) fn effects(talents: &Message, sim: &Sim, unit: UnitId) -> Vec<Value> 
         }
         effects.push(effect);
     }
-    // Manaflare Regalia's 5 piece bonus (spell 1301488), which each talent below carries when the
-    // talent is taken: a talent not taken leaves its part with nothing to change.
+    // Manaflare Regalia's 5 piece bonus (spell 1301488, hotfix push 114670): Fingers of Frost's
+    // chance and Combustion's crits below, when the talent is taken.
     let manaflare = sim
         .get_aura(unit, super::items::MANAFLARE_REGALIA_5_AURA)
         .is_some();
@@ -163,7 +163,7 @@ pub(super) fn effects(talents: &Message, sim: &Sim, unit: UnitId) -> Vec<Value> 
             .effect(dbcenums::A_PROC_TRIGGER_SPELL, 0)
             .value_at(missile_barrage)
             / 100.0;
-        let mut effect = json!({
+        let effect = json!({
             "kind": "missile_barrage", "trigger_aura": "Missile Barrage Trigger",
             "aura": "Missile Barrage",
             "arcane_blast_chance": arcane_blast_chance,
@@ -181,26 +181,24 @@ pub(super) fn effects(talents: &Message, sim: &Sim, unit: UnitId) -> Vec<Value> 
                     .wrapping_mul(MILLISECOND)
             ),
         });
-        if manaflare {
-            effect["frostfire_bolt_chance_bonus"] = json!(super::items::MANAFLARE_REGALIA_CHANCE);
-        }
         effects.push(effect);
     }
     // talents_frost.go registerFingersOfFrost
     let fingers = talents.i32("fingers_of_frost");
     if fingers > 0 {
         let shatter = talents.i32("shatter");
+        let mut proc_chance = data.fingers_of_frost.effect_at(2).fraction_at(fingers);
+        if manaflare {
+            proc_chance += super::items::MANAFLARE_REGALIA_FINGERS_OF_FROST;
+        }
         let mut effect = json!({
             "kind": "fingers_of_frost", "talent_rank": fingers, "shatter_rank": shatter,
-            "proc_chance": data.fingers_of_frost.effect_at(2).fraction_at(fingers),
+            "proc_chance": proc_chance,
             "max_stacks": data.fingers_of_frost.effect_at(1).value_at(fingers) as i32,
             "shatter_crit": data.shatter.value_at(shatter),
             "duration_ns": nanos(data.fingers_of_frost_triggered.highest().duration()),
             "trigger_aura": "Fingers of Frost Trigger", "aura": "Fingers of Frost",
         });
-        if manaflare {
-            effect["frostfire_bolt_chance_bonus"] = json!(super::items::MANAFLARE_REGALIA_CHANCE);
-        }
         if sim.rules == Rules::Forever {
             // Hotfixes of 1 December 2026: "Fingers of Frost no longer rolls 1 time for every
             // target struck by an Area of Effect. It now rolls 1 time per wave of Blizzard."
@@ -352,17 +350,17 @@ pub(super) fn effects(talents: &Message, sim: &Sim, unit: UnitId) -> Vec<Value> 
     // combustion.go
     if talents.bool("combustion") {
         let buff = data.combustion_triggered.highest();
-        let mut effect = json!({
+        let mut max_crits = i32::from(data.combustion.highest().proc_charges);
+        if manaflare {
+            max_crits += super::items::MANAFLARE_REGALIA_COMBUSTION_CRITS;
+        }
+        effects.push(json!({
             "kind": "combustion", "spell_id": data.combustion.highest().id, "aura": "Combustion",
             "crit_per_stack": buff
                 .effect(dbcenums::A_ADD_FLAT_MODIFIER, dbcenums::SPELLMOD_CRITICAL_CHANCE)
                 .average(character_level()),
-            "max_crits": i32::from(data.combustion.highest().proc_charges),
-        });
-        if manaflare {
-            effect["frostfire_bolt_crit"] = json!(super::items::MANAFLARE_REGALIA_CRIT);
-        }
-        effects.push(effect);
+            "max_crits": max_crits,
+        }));
     }
     // talents_fire.go registerHotStreak
     if talents.bool("heating_up") {

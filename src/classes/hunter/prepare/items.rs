@@ -592,11 +592,12 @@ impl Hunter {
 ///   haste aura (342) and a casting speed aura (65) of 1. The sim's attack speed multiplier is
 ///   the melee and the ranged one together (`total_ranged_haste_multiplier` multiplies it in
 ///   beside the ranged speed multiplier), so Auto Shot and the ranged haste read the 1%.
-/// - (3) "Reduces the cooldown of your Frost Trap and Freezing Trap abilities by 3 sec." Spell
-///   1301012: a cooldown mod (107, misc 11) of -3000 ms on mask 67371008 of family 9's third
-///   word, which is Freezing Trap (1499, 14310, 14311) and Frost Trap (13809). Applied to
-///   Freezing Trap, the one of the two this engine registers; its cooldown is the one the three
-///   traps share under Forever's rules (`hotfix_113554`).
+/// - (3) "Reduces the cooldown of your Trap abilities by 3 sec." Spell 1301012 after hotfix push
+///   114670 (client 1.60.1.71139, the Wowhead Forever tooltip of 5 December 2026; before it the
+///   bonus named Frost Trap and Freezing Trap alone): a cooldown mod (107, misc 11) of -3000 ms on
+///   mask 128 of family 9's first word, which every trap carries. Applied to the three traps this
+///   engine registers (Explosive, Freezing and Immolation Trap), whose cooldown is the one they
+///   share under Forever's rules (`hotfix_113554`).
 /// - (4) "+36 Attack Power against Beasts." Spell 1301078: melee attack power versus a creature
 ///   type (102, mask 1) of 36. It is melee only, as the aura is, so ranged attacks never read it.
 /// - (5) "Reduces the cooldown of your Aimed Shot and Multi-Shot abilities by 1 sec." Spell
@@ -626,14 +627,14 @@ fn wildstalker_armor_2(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1300945);
 }
 
-/// Tier 1 Hunter: reduces the cooldown of your Frost Trap and Freezing Trap abilities by 3 sec.
+/// Tier 1 Hunter: reduces the cooldown of your Trap abilities by 3 sec.
 fn wildstalker_armor_3(env: &mut Environment, aura: AuraId) {
     let sim = &mut env.sim;
     sim.attach_spell_mod(
         aura,
         SpellModConfig {
             time_value: -3 * SECOND,
-            ..mod_config(SpellModType::CooldownFlat, masks::FREEZING_TRAP)
+            ..mod_config(SpellModType::CooldownFlat, masks::TRAPS)
         },
     );
     sim.expose_to_apl(aura, 1301012);

@@ -176,29 +176,51 @@ fn the_hunters_five_piece_takes_a_second_off_aimed_shot_and_multi_shot() {
     }
 }
 
-#[test]
-fn the_warriors_five_pieces_take_thirty_seconds_off_recklessness_and_shield_wall() {
-    // Shield Wall's own cooldown is the row's less the talents' mods, so only the difference is
-    // the bonus's.
-    for (case, class_spell) in [(&ARMS, "recklessness"), (&PROTECTION, "shield_wall")] {
-        let (before, after) = cooldowns(case, class_spell);
-        assert!(before > 30.0, "{class_spell} {before}");
-        assert_eq!(after, before - 30.0, "{class_spell}");
-    }
+/// A spell's cooldown in seconds with four pieces and with five, found by its spell ID: Bloodrage
+/// and Barkskin carry no class spell name.
+fn cooldowns_by_id(case: &Case, spell_id: i64) -> (f64, f64) {
+    let read = |pieces| {
+        let prepared = with_pieces(case, pieces).unwrap_or_else(|err| panic!("{err}"));
+        prepared["player"]["spells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|spell| spell["action_id"]["spell_id"] == spell_id && spell["action_id"]["tag"] == 0)
+            .unwrap_or_else(|| panic!("no spell {spell_id}"))["cd"]["duration_ns"]
+            .as_f64()
+            .unwrap()
+            / 1e9
+    };
+    (read(4), read(5))
 }
 
+/// Hotfix push 114670: the Arms and Fury 5 piece takes 30 sec off Bloodrage, and the Protection 5
+/// piece 60 sec off Last Stand.
 #[test]
-fn the_shamans_five_pieces_shorten_stormstrike_and_lava_burst() {
+fn the_warriors_five_pieces_shorten_bloodrage_and_last_stand() {
+    assert_eq!(cooldowns_by_id(&ARMS, 2687), (60.0, 30.0));
+    // Last Stand's own cooldown is the row's less the talents' mods, so only the difference is
+    // the bonus's.
+    let (before, after) = cooldowns(&PROTECTION, "last_stand");
+    assert!(before > 60.0, "{before}");
+    assert_eq!(after, before - 60.0);
+    // Recklessness keeps its cooldown.
+    let (before, after) = cooldowns(&ARMS, "recklessness");
+    assert_eq!(before, after);
+}
+
+/// Hotfix push 114670: the Elemental 5 piece takes 30 sec off Lightning Mastery.
+#[test]
+fn the_shamans_five_pieces_shorten_stormstrike_and_lightning_mastery() {
     assert_eq!(cooldowns(&ENHANCEMENT, "stormstrike_cast"), (8.0, 7.5));
-    // The notes of 2 November 2026 remove Lava Burst under Forever's rules, where no spell is
-    // registered for the bonus to shorten: the bonus is its status aura alone. Should the spell
-    // return, its mask is the bonus's.
-    let prepared = with_pieces(&ELEMENTAL, 5).unwrap();
-    assert!(prepared["player"]["spells"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .all(|spell| spell["class_spell"] != "lava_burst"));
+    let (before, after) = cooldowns(&ELEMENTAL, "elemental_mastery");
+    assert_eq!(after, before - 30.0, "{before}");
+}
+
+/// Hotfix push 114670: the Guardian 5 piece takes 20 sec off Barkskin.
+#[test]
+fn the_guardians_five_piece_takes_twenty_seconds_off_barkskin() {
+    assert_eq!(cooldowns_by_id(&GUARDIAN, 22812), (60.0, 40.0));
 }
 
 #[test]
@@ -251,33 +273,18 @@ const MAGE_MISSILE_BARRAGE_ALONE: &str = "0000002-0-0";
 const MAGE_COMBUSTION_ALONE: &str = "0-00000000000000001-0";
 const MAGE_FINGERS_ALONE: &str = "0-0-0000000000000002";
 
+/// Hotfix push 114670: five points on Fingers of Frost's chance and a fourth Combustion crit,
+/// with Missile Barrage left as it was (the bonus no longer names Frostfire Bolt).
 #[test]
-fn the_mages_five_piece_adds_ten_points_to_each_frostfire_bolt_part() {
+fn the_mages_five_piece_adds_fingers_of_frost_chance_and_a_combustion_crit() {
     let five = with_pieces_and_talents(&MAGE, 5, Some(MAGE_ALL_THREE)).unwrap();
     let four = with_pieces_and_talents(&MAGE, 4, Some(MAGE_ALL_THREE)).unwrap();
-    let barrage = effect(&five, "missile_barrage").unwrap();
-    // The half share the bolt takes is the effect's own and stays as it was.
-    assert_eq!(barrage["frostfire_bolt_chance_bonus"], json!(0.1));
-    assert_eq!(
-        barrage["bolt_chance"],
-        effect(&four, "missile_barrage").unwrap()["bolt_chance"]
-    );
-    assert_eq!(
-        effect(&five, "fingers_of_frost").unwrap()["frostfire_bolt_chance_bonus"],
-        json!(0.1)
-    );
-    assert_eq!(
-        effect(&five, "combustion").unwrap()["frostfire_bolt_crit"],
-        json!(10.0)
-    );
-    for kind in ["missile_barrage", "fingers_of_frost", "combustion"] {
-        let effect = effect(&four, kind).unwrap();
-        assert!(
-            effect.get("frostfire_bolt_chance_bonus").is_none(),
-            "{kind}"
-        );
-        assert!(effect.get("frostfire_bolt_crit").is_none(), "{kind}");
-    }
+    let field = |prepared: &Value, kind: &str, name: &str| effect(prepared, kind).unwrap()[name].clone();
+    let chance = |prepared: &Value| field(prepared, "fingers_of_frost", "proc_chance").as_f64().unwrap();
+    assert!((chance(&five) - chance(&four) - 0.05).abs() < 1e-12);
+    assert_eq!(field(&four, "combustion", "max_crits"), json!(3));
+    assert_eq!(field(&five, "combustion", "max_crits"), json!(4));
+    assert_eq!(effect(&five, "missile_barrage"), effect(&four, "missile_barrage"));
 }
 
 /// A part whose talent is not taken does nothing, and the request is not refused.
@@ -296,58 +303,26 @@ fn the_mages_five_piece_does_nothing_for_a_talent_not_taken() {
                 "{talents}"
             );
         }
-        let present = effect(&prepared, kind).unwrap();
-        assert!(
-            present.get("frostfire_bolt_chance_bonus").is_some()
-                || present.get("frostfire_bolt_crit").is_some()
-        );
     }
 }
 
-/// The prepare layer's Combustion aura carries the Frostfire Bolt crit with it: gained with the
-/// aura and removed when it expires, for the set's wearer alone.
+/// Hotfix push 114670: Arcane Power's 3 min cooldown is 2 min with five pieces.
 #[test]
-fn the_mages_five_piece_adds_frostfire_bolt_crit_while_combustion_is_up() {
-    use crate::classes::mage::prepare::masks;
-    use crate::contracts::request::Request;
-    use crate::prepare::env::Environment;
-
-    let crit = |pieces: usize| {
-        EXTRA_PIECES.with(|extra| {
-            *extra.borrow_mut() = (0..pieces)
-                .map(|_| (MAGE.id, MAGE.set.to_string(), 0))
-                .collect();
-        });
-        let bytes = request(&MAGE, Some(MAGE_ALL_THREE))
-            .to_string()
-            .into_bytes();
-        let parsed = Request::from_json(&bytes).expect("parsed");
-        let env = Environment::with_rules(
-            parsed.message(),
-            crate::classes::prepare_agent,
-            Rules::Forever,
-        );
-        EXTRA_PIECES.with(|extra| extra.borrow_mut().clear());
-        let mut env = env.expect("prepared");
-        let unit = env.player;
-        let bolt = env
-            .sim
-            .unit(unit)
-            .spellbook
+fn the_mages_five_piece_takes_a_minute_off_arcane_power() {
+    let cooldown = |pieces| {
+        let prepared = with_pieces(&MAGE, pieces).unwrap();
+        prepared["player"]["spells"]
+            .as_array()
+            .unwrap()
             .iter()
-            .copied()
-            .find(|id| env.sim.spell(*id).class_spell_mask & masks::FROSTFIRE_BOLT != 0)
-            .expect("Frostfire Bolt");
-        let aura = env.sim.get_aura(unit, "Combustion").expect("Combustion");
-        let before = env.sim.spell(bolt).bonus_crit_percent;
-        env.sim.activate(aura);
-        let during = env.sim.spell(bolt).bonus_crit_percent;
-        env.sim.deactivate(aura);
-        let after = env.sim.spell(bolt).bonus_crit_percent;
-        assert_eq!(before, after);
-        during - before
+            .find(|spell| spell["action_id"]["spell_id"] == 12042)
+            .expect("Arcane Power")["cd"]["duration_ns"]
+            .as_f64()
+            .unwrap()
+            / 1e9
     };
-    assert_eq!(crit(5) - crit(4), 10.0);
+    assert_eq!(cooldown(4), 180.0);
+    assert_eq!(cooldown(5), 120.0);
 }
 
 #[test]
@@ -366,31 +341,6 @@ fn the_priests_five_piece_leaves_devouring_plague_no_cooldown() {
     // 24 sec less 60 sec is below zero, which the export floors.
     assert!(cooldown(4).iter().all(|cd| *cd == 24.0));
     assert!(cooldown(5).iter().all(|cd| *cd == 0.0));
-}
-
-/// Hotfix push 113531 removed Berserk from Forever's Druid tree, so a Guardian reaches the bonus
-/// with no Berserk to shorten: five pieces register the status aura and nothing else, and refuse
-/// nothing. The cooldown itself is `berserk_cooldown`'s (`classes::druid::prepare::items`).
-#[test]
-fn the_guardians_five_piece_leaves_the_export_as_it_was() {
-    let (four, five) = (
-        with_pieces(&GUARDIAN, 4).unwrap(),
-        with_pieces(&GUARDIAN, 5).unwrap(),
-    );
-    let berserk = |prepared: &Value| {
-        prepared["player"]["spells"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|spell| spell["action_id"]["spell_id"] == 417141)
-    };
-    assert!(!berserk(&four) && !berserk(&five));
-    assert_eq!(four["player"]["spells"], five["player"]["spells"]);
-    assert!(five["player"]["auras"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|aura| aura["label"] == "Grovekeeper Rage 5P"));
 }
 
 /// The five piece bonuses that are applied are reached: each set registers its status aura.

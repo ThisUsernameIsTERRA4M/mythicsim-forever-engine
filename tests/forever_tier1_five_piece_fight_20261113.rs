@@ -1,4 +1,4 @@
-//! The fight side of four Tier 1 5 piece bonuses (ItemSets 2100, 2098 and 2105, client
+//! The fight side of three Tier 1 5 piece bonuses (ItemSets 2100, 2098 and 2105, client
 //! 1.60.1.70425). No request reaches five pieces (an item goes to the slot its type names), so the
 //! unit tests of `src/prepare/client_set_effects/tests.rs` read what the export writes with the
 //! pieces counted beside the equipment, and these tests set those fields in a prepared export and
@@ -6,9 +6,9 @@
 //!
 //! - Demonheart Raiment: Life Tap's mana is 20% more with the health it spends unchanged
 //!   (`mana_bonus`).
-//! - Manaflare Regalia: for Frostfire Bolt alone, ten points more chance to trigger Missile Barrage
-//!   and Fingers of Frost (`frostfire_bolt_chance_bonus`) and ten more crit while Combustion is up
-//!   (`frostfire_bolt_crit`). A bonus of 1 (or 100) makes each roll certain, so a count is exact.
+//! - Manaflare Regalia (hotfix push 114670): Combustion lasts until four crits, not three
+//!   (`max_crits`). Its crit per stack set to 100 makes every Fire hit under it crit, so the buff
+//!   ends on a known cast.
 //! - Raiments of Conviction: a Devouring Plague cooldown below zero is no cooldown.
 
 use forever_engine::{prepare_json_with, simulate_prepared, Rules};
@@ -18,10 +18,8 @@ use std::{fs, path::Path};
 const LIFE_TAP: i64 = 11689;
 const DEVOURING_PLAGUE: i64 = 19280;
 const COMBUSTION: i64 = 11129;
-const FROSTBOLT: i64 = 25304;
+const COMBUSTION_BUFF: i64 = 28682;
 const FROSTFIRE_BOLT: i64 = 1237313;
-const MISSILE_BARRAGE: i64 = 44404;
-const FINGERS_OF_FROST: i64 = 400669;
 /// Missile Barrage, Combustion and Fingers of Frost in the client's order (Arcane's seventh
 /// talent, Fire's seventeenth and Frost's sixteenth).
 const MAGE_TALENTS: &str = "0000002-00000000000000001-0000000000000002";
@@ -144,49 +142,27 @@ fn mage(spells: &[i64], seconds: i64, iterations: i64) -> Value {
     prepared(&request)
 }
 
-/// With no other chance, a Frostfire Bolt rolls Missile Barrage and Fingers of Frost at the
-/// set's ten points alone, and a Frostbolt at none.
+/// With every Fire hit under the buff a crit, Combustion ends on the cast that spends its last
+/// charge: a fourth crit keeps it up one Frostfire Bolt longer than the row's three.
 #[test]
-fn the_bonus_chances_are_for_frostfire_bolt_only() {
-    let certain = |spells: &[i64]| {
-        let mut prepared = mage(spells, 10, 10);
-        let barrage = effect_mut(&mut prepared, "missile_barrage");
-        barrage["arcane_blast_chance"] = json!(0.0);
-        barrage["bolt_chance"] = json!(0.0);
-        barrage["frostfire_bolt_chance_bonus"] = json!(1.0);
-        let fingers = effect_mut(&mut prepared, "fingers_of_frost");
-        fingers["proc_chance"] = json!(0.0);
-        fingers["frostfire_bolt_chance_bonus"] = json!(1.0);
+fn combustion_lasts_until_the_set_s_fourth_crit() {
+    let uptime = |max_crits: i64| {
+        let mut prepared = mage(&[COMBUSTION, FROSTFIRE_BOLT], 30, 5);
+        let combustion = effect_mut(&mut prepared, "combustion");
+        combustion["crit_per_stack"] = json!(100.0);
+        combustion["max_crits"] = json!(max_crits);
         let player = simulate(prepared);
-        (
-            procs(&player, MISSILE_BARRAGE),
-            procs(&player, FINGERS_OF_FROST),
-        )
+        player["auras"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|aura| aura["id"]["spellId"].as_i64() == Some(COMBUSTION_BUFF))
+            .and_then(|aura| aura["uptimeSecondsAvg"].as_f64())
+            .expect("Combustion's buff")
     };
-    let (barrage, fingers) = certain(&[FROSTFIRE_BOLT]);
-    assert!(barrage > 0.0 && fingers > 0.0, "{barrage} {fingers}");
-    assert_eq!(certain(&[FROSTBOLT]), (0.0, 0.0));
-}
-
-/// While Combustion is up Frostfire Bolt gains the crit: at 100 every hit under the buff crits,
-/// and without it they do not all.
-#[test]
-fn frostfire_bolt_gains_crit_while_combustion_is_up() {
-    let run = |bonus: Option<f64>| {
-        let mut prepared = mage(&[COMBUSTION, FROSTFIRE_BOLT], 9, 20);
-        if let Some(bonus) = bonus {
-            effect_mut(&mut prepared, "combustion")["frostfire_bolt_crit"] = json!(bonus);
-        }
-        let player = simulate(prepared);
-        let target = action(&player, FROSTFIRE_BOLT);
-        let count = |range: &str| target[range]["count"].as_i64().unwrap_or(0);
-        (count("critRange"), count("hitRange"))
-    };
-    let (crits, hits) = run(Some(100.0));
-    assert!(crits > 0);
-    assert_eq!(hits, 0, "every hit under Combustion crits");
-    let (_, plain_hits) = run(None);
-    assert!(plain_hits > 0);
+    let (three, four) = (uptime(3), uptime(4));
+    assert!(three > 0.0, "{three}");
+    assert!(four > three, "{three} {four}");
 }
 
 /// A Devouring Plague cooldown below zero, as an unfloored 60 sec off a 24 sec one would give, is

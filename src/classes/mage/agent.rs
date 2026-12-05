@@ -315,7 +315,6 @@ impl MageAgent {
                     aura,
                     trigger_aura,
                     proc_chance,
-                    frostfire_bolt_chance_bonus,
                     shatter_crit,
                     once_per_wave,
                     ..
@@ -324,7 +323,7 @@ impl MageAgent {
                         &mut fight,
                         aura,
                         trigger_aura,
-                        (*proc_chance, *frostfire_bolt_chance_bonus),
+                        *proc_chance,
                         *shatter_crit,
                         *once_per_wave,
                     )?;
@@ -353,7 +352,6 @@ impl MageAgent {
                     arcane_blast_chance,
                     missile_chance,
                     bolt_chance,
-                    frostfire_bolt_chance_bonus,
                     rng_label,
                     cost_percent_add,
                     tick_length_delta_ns,
@@ -362,12 +360,7 @@ impl MageAgent {
                     let bound = missile_barrage::bind(
                         &mut fight,
                         aura,
-                        (
-                            *arcane_blast_chance,
-                            *missile_chance,
-                            *bolt_chance,
-                            *frostfire_bolt_chance_bonus,
-                        ),
+                        (*arcane_blast_chance, *missile_chance, *bolt_chance),
                         rng_label,
                         *cost_percent_add,
                         *tick_length_delta_ns,
@@ -435,7 +428,6 @@ impl MageAgent {
                     aura,
                     crit_per_stack,
                     max_crits,
-                    frostfire_bolt_crit,
                 } => {
                     let spell = fight
                         .spells
@@ -448,7 +440,6 @@ impl MageAgent {
                         aura,
                         *crit_per_stack,
                         *max_crits,
-                        *frostfire_bolt_crit,
                     )?;
                     fight.agent.combustion = Some(Rc::new(bound));
                 }

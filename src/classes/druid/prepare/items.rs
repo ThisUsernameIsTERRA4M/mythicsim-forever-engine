@@ -398,27 +398,25 @@ pub(crate) static ITEM_SETS: &[ItemSet] = &[
 /// 273888, Mitts 273889, Mantle 273890, Sandals 273891), the Druid's damage and tank Tier 1 of the
 /// Forever client, which the reference does not register. The bonuses are the ItemSetSpell
 /// spells of `data/spells.jsonl` (client 1.60.1.70425), beside the line the Wowhead Forever
-/// tooltips gave them on 13 November 2026.
+/// tooltips gave them on 13 November 2026. Hotfix push 114670 (client 1.60.1.71139, the tooltips
+/// of 5 December 2026) moved Grovekeeper Rage's 3 piece to Challenging Roar and its 5 piece to
+/// Barkskin.
 ///
 /// Grovekeeper Rage:
 ///
 /// - (2) "Increased Defense +7." Spell 1300942: a skill aura (30) of 7 on Defense (skill 95).
-/// - (3) "Your Rebirth spell is now castable in Bear Form and Dire Bear Form and its cast time is
-///   reduced by 2.0 sec while you are in Bear Form or Dire Bear Form." Spell 1301005: a cast time
-///   mod (107, misc 10) of -2000 ms and an aura (275) that lets Rebirth be cast in the form, on
-///   Rebirth (20484 to 20747). Applied with no effect: nothing registers Rebirth (a resurrection,
-///   which no rotation casts).
+/// - (3) "Reduces the cooldown on your Challenging Roar ability by 300 sec." Spell 1301005: a
+///   cooldown mod (107, misc 11) of -300000 ms on mask [0, 0, 1] of family 7, which is
+///   Challenging Roar (5209). Applied with no effect: nothing registers Challenging Roar (an area
+///   taunt, which no rotation casts).
 /// - (4) "Reduces the chance for your melee attacks to be Dodged or Parried by 1.2%." Spell
 ///   1301076: a rating aura (189) of 12 on Expertise (mask 8388608).
-/// - (5) "Reduces the cooldown of your Berserk ability by 15.0 sec." Spell 1301249: a cooldown
-///   mod (107, misc 11) of -15000 ms on mask [0, 0, 64] of family 7, which is Berserk (417141).
-///   The Feral Berserk this engine registers (`apply_berserk`, a 180 sec cooldown) carries no
-///   class spell mask, and a new mask would be a new class spell name in the prepared export, so
-///   no mod is attached: `apply_berserk` reads the bonus's status aura (`berserk_cooldown`) and
-///   registers Berserk with 165 sec. The bonus does nothing without the Berserk talent, which
-///   registers no spell. Hotfix push 113531 removed Berserk from Forever's Druid tree, and the
-///   client sets exist under Forever's rules alone, so no request registers Berserk today and the
-///   bonus is its status aura until the talent returns.
+/// - (5) "Reduces the cooldown of your Barkskin ability by 20 sec." Spell 1301249: a cooldown mod
+///   (107, misc 11) of -20000 ms on mask [0, 262144] of family 7, which is Barkskin (22812, a 1
+///   min cooldown). The tooltip reads "Requires Cat Form", which the row's empty stance mask does
+///   not hold, so the bonus applies in any form. Barkskin carries no class spell mask here, and a
+///   new mask would be a new class spell name in the prepared export, so no mod is attached:
+///   `register_barkskin` reads the bonus's status aura ([`barkskin_cooldown`]).
 ///
 /// Grovekeeper Eclipse:
 ///
@@ -502,9 +500,8 @@ fn grovekeeper_rage_2(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1300942);
 }
 
-/// Tier 1 Guardian: your Rebirth spell is now castable in Bear Form and Dire Bear Form and its
-/// cast time is reduced by 2.0 sec while you are in Bear Form or Dire Bear Form. Rebirth is not a
-/// spell this engine registers, so the bonus is the status aura alone.
+/// Tier 1 Guardian: reduces the cooldown on your Challenging Roar ability by 300 sec. Challenging
+/// Roar is not a spell this engine registers, so the bonus is the status aura alone.
 fn grovekeeper_rage_3(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1301005);
 }
@@ -516,18 +513,22 @@ fn grovekeeper_rage_4(env: &mut Environment, aura: AuraId) {
 }
 
 /// The label of the Rage 5 piece bonus's status aura (`make_set_bonus_status_aura`), which
-/// [`berserk_cooldown`] reads.
+/// [`barkskin_cooldown`] reads.
 const GROVEKEEPER_RAGE_5_AURA: &str = "Grovekeeper Rage 5P";
 
-/// Berserk's cooldown: 180 sec, less the 15 sec (the row's -15000 ms) of the Grovekeeper Rage 5
-/// piece bonus when the druid wears it. `apply_berserk` registers the spell with it.
-pub(super) fn berserk_cooldown(sim: &Sim, unit: UnitId) -> i64 {
-    let bonus = sim.get_aura(unit, GROVEKEEPER_RAGE_5_AURA).is_some();
-    (180 - if bonus { 15 } else { 0 }) * SECOND
+/// Barkskin's cooldown from the row's `base`, less the 20 sec (the row's -20000 ms) of the
+/// Grovekeeper Rage 5 piece bonus when the druid wears it. `register_barkskin` registers the spell
+/// with it.
+pub(super) fn barkskin_cooldown(sim: &Sim, unit: UnitId, base: i64) -> i64 {
+    if sim.get_aura(unit, GROVEKEEPER_RAGE_5_AURA).is_some() {
+        (base - 20 * SECOND).max(0)
+    } else {
+        base
+    }
 }
 
-/// Tier 1 Guardian: reduces the cooldown of your Berserk ability by 15.0 sec. The status aura
-/// marks it; `apply_berserk` shortens Berserk's cooldown when it registers the spell.
+/// Tier 1 Guardian: reduces the cooldown of your Barkskin ability by 20 sec. The status aura marks
+/// it; `register_barkskin` shortens Barkskin's cooldown when it registers the spell.
 fn grovekeeper_rage_5(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1301249);
 }
@@ -629,11 +630,11 @@ mod tests {
         env.expect("prepared")
     }
 
-    /// The 5 piece bonus takes 15 sec off Berserk's 180, and four pieces take none.
+    /// The 5 piece bonus takes 20 sec off Barkskin's 60, and four pieces take none.
     #[test]
-    fn the_five_piece_bonus_shortens_berserks_cooldown() {
+    fn the_five_piece_bonus_shortens_barkskins_cooldown() {
         let (four, five) = (environment(4), environment(5));
-        assert_eq!(berserk_cooldown(&four.sim, four.player), 180 * SECOND);
-        assert_eq!(berserk_cooldown(&five.sim, five.player), 165 * SECOND);
+        assert_eq!(barkskin_cooldown(&four.sim, four.player, 60 * SECOND), 60 * SECOND);
+        assert_eq!(barkskin_cooldown(&five.sim, five.player, 60 * SECOND), 40 * SECOND);
     }
 }
