@@ -31,7 +31,11 @@ fn sum(action: &Value, keys: &[&str]) -> f64 {
         .as_array()
         .unwrap()
         .iter()
-        .map(|t| keys.iter().map(|k| t[*k].as_f64().unwrap_or(0.0)).sum::<f64>())
+        .map(|t| {
+            keys.iter()
+                .map(|k| t[*k].as_f64().unwrap_or(0.0))
+                .sum::<f64>()
+        })
         .sum()
 }
 
@@ -55,7 +59,10 @@ fn seal_damage_does_not_roll_shadow_oil() {
             bolts += sum(action, &["hits", "crits", "misses"]);
         }
     }
-    assert!(seal_hits > swings, "the reference should hit with its seals: {seal_hits} seal hits, {swings} swings");
+    assert!(
+        seal_hits > swings,
+        "the reference should hit with its seals: {seal_hits} seal hits, {swings} swings"
+    );
     // 15% of the swings plus Holy Strike's few hits: about 17% of the swings. Before the fix
     // the seal hits rolled it too, about 42% of the swings.
     let per_swing = bolts / swings;
