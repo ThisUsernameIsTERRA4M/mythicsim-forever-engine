@@ -5,6 +5,8 @@
 //!   cooldown category 2 with an 8 sec category cooldown: after Strider Kick neither shot is
 //!   ready for 8 sec, and after either shot Strider Kick waits the shot's 6 sec.
 //! - "Damage on all ranks of Arcane Shot reduced by approximately 30%." Rank 8: 196 (was 280).
+//!   The share of ranged attack power falls from 0.15 to 0.105 with it: one level 60 Hunter's
+//!   188 normal hits (30 before, 158 after, 340 to 346 after on 1,364 ranged attack power).
 //! - "Hunter's Mark now grants 90 Ranged Attack Power at max rank (was 143)."
 //! - "Trueshot Aura now grants 90 Ranged Attack Power at max rank (was 100)."
 //! - "Lone Wolf now increases damage done while the Hunter has no pet by 15% (was 20%)."
@@ -80,6 +82,8 @@ fn arcane_shot_and_lone_wolf_take_the_live_rows() {
     let arcane = effect(&prepared, "arcane_shot");
     assert_eq!(arcane["spell_id"], 14287);
     assert_eq!(arcane["base_damage"], 196.0);
+    // 196 + 0.105 x 1,364 = 339 and 0.15 would give 401, against logged hits of 340 to 346.
+    assert_eq!(arcane["rap_coefficient"], 0.105);
     // Marksmanship plays without a pet and takes Lone Wolf: 15% (was 20%).
     let multiplier = prepared["player"]["pseudo_stats"]["damage_dealt_multiplier"]
         .as_f64()

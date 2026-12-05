@@ -107,11 +107,14 @@ pub(super) const ARCANE_SHOT_RAP_COEFFICIENT: f64 = 0.10;
 pub(super) const SERPENT_STING_RAP_PER_TICK: f64 = 0.035;
 
 /// Arcane Shot's share of ranged attack power under these rules. Blizzard's development notes of
-/// 2 November 2026 raise it from 0.10 to 0.15 (no row states it; wowsims/forever #824 takes the
-/// same number). The Go reference keeps 0.10.
+/// 2 November 2026 raised it from 0.10 to 0.15 (no row states it), and the hotfix of 4 December
+/// 2026 ("Damage on all ranks of Arcane Shot reduced by approximately 30%") cut it to 0.105: one
+/// level 60 Hunter's combat log has the normal hit at 340 to 346 on 1,364 ranged attack power
+/// after the hotfix, which a share of 0.105 on the new base fits and 0.15 does not. The one share
+/// serves every rank. The Go reference keeps 0.10.
 pub(super) fn arcane_shot_rap_coefficient(rules: Rules) -> f64 {
     match rules {
-        Rules::Forever => 0.15,
+        Rules::Forever => 0.105,
         Rules::GoReference => ARCANE_SHOT_RAP_COEFFICIENT,
     }
 }

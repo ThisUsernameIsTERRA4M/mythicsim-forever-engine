@@ -1699,7 +1699,8 @@ the Go goldens and exporter uses. The departures:
   wowf (`prepare::hotfix_113554`, `tests/forever_hunter_tuning_20261204.rs`). The reference keeps
   the frozen rows.
   - Arcane Shot ranks 1 to 8 deal 18, 25, 35, 60, 84, 122, 154 and 196 (were 25 to 280, "about
-    30%" less). Its 15% share of ranged Attack Power is unchanged.
+    30%" less). Its share of ranged Attack Power falls from 15% to
+    10.5%: one level 60 Hunter's 188 normal hits (30 before, 158 after) sit at 340 to 346 after.
   - Summon Hawk's dive bomb deals 24, 35, 64 and 81 by rank (were 32, 47, 85 and 108) plus 4% of
     ranged Attack Power (was 5%, the row's fourth effect). No row states the hawk's own swings,
     so they keep the 10 November rate.
