@@ -1,0 +1,504 @@
+{
+  "raid": {
+    "buffs": {
+      "giftOfTheWild": true,
+      "prayerOfSpirit": true,
+      "arcaneBrilliance": true,
+      "prayerOfFortitude": true
+    },
+    "debuffs": {
+      "faerieFire": true,
+      "exposeArmor": true,
+      "sunderArmor": true,
+      "giftOfArthas": true,
+      "curseOfElements": true,
+      "judgementOfWisdom": true,
+      "curseOfRecklessness": true
+    },
+    "parties": [
+      {
+        "buffs": {
+          "battleShout": "TristateEffectRegular",
+          "moonkinAura": true,
+          "windfuryTotem": true,
+          "graceOfAirTotem": true,
+          "leaderOfThePack": true,
+          "manaSpringTotem": "TristateEffectRegular"
+        },
+        "players": [
+          {
+            "name": "enhancement-shaman",
+            "race": "RaceWindshaperSkyborne",
+            "buffs": {
+              "greaterBlessingOfKings": true,
+              "greaterBlessingOfMight": true,
+              "greaterBlessingOfWisdom": true
+            },
+            "class": "ClassShaman",
+            "itemSwap": {
+              "items": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {
+                  "id": 19323,
+                  "enchant": 7662
+                },
+                {},
+                {}
+              ]
+            },
+            "rotation": {
+              "type": "TypeAPL",
+              "priorityList": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 9449
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "itemSwap": {
+                      "swapSet": "Swap1"
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "not": {
+                              "val": {
+                                "spellIsReady": {
+                                  "spellId": {
+                                    "itemId": 9449
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "not": {
+                              "val": {
+                                "auraIsActive": {
+                                  "auraId": {
+                                    "spellId": 13494
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 25361
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpLe",
+                        "lhs": {
+                          "totemRemainingTime": {
+                            "totemType": "Earth"
+                          }
+                        },
+                        "rhs": {
+                          "const": {
+                            "val": "0s"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "autocastOtherCooldowns": {}
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 17364
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 15208
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpGe",
+                        "lhs": {
+                          "auraNumStacks": {
+                            "auraId": {
+                              "spellId": 408505
+                            }
+                          }
+                        },
+                        "rhs": {
+                          "const": {
+                            "val": "5"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10587
+                      }
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "totemRemainingTime": {
+                                  "totemType": "Fire"
+                                }
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "0s"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "cmp": {
+                              "op": "OpGe",
+                              "lhs": {
+                                "remainingTime": {}
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "20s"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 29228
+                      }
+                    },
+                    "condition": {
+                      "not": {
+                        "val": {
+                          "dotIsActive": {
+                            "spellId": {
+                              "tag": 1,
+                              "spellId": 29228
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10414
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 408345
+                      }
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "auraIsKnown": {
+                              "auraId": {
+                                "spellId": 16246
+                              }
+                            }
+                          },
+                          {
+                            "auraIsActive": {
+                              "auraId": {
+                                "spellId": 16246
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 408345
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpGe",
+                        "lhs": {
+                          "currentMana": {}
+                        },
+                        "rhs": {
+                          "math": {
+                            "op": "OpMul",
+                            "lhs": {
+                              "remainingTime": {}
+                            },
+                            "rhs": {
+                              "const": {
+                                "val": "20"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "prepullActions": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 25361
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "const": {
+                      "val": "-4.5s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10587
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "const": {
+                      "val": "-1.5s"
+                    }
+                  }
+                }
+              ]
+            },
+            "equipment": {
+              "items": [
+                {
+                  "id": 252605,
+                  "enchant": 2543
+                },
+                {
+                  "id": 15411,
+                  "enchant": 856
+                },
+                {
+                  "id": 19050
+                },
+                {
+                  "id": 18496,
+                  "enchant": 7667
+                },
+                {
+                  "id": 252483,
+                  "enchant": 1891
+                },
+                {
+                  "id": 12966,
+                  "enchant": 1885
+                },
+                {
+                  "id": 14615,
+                  "enchant": 931
+                },
+                {
+                  "id": 18405
+                },
+                {
+                  "id": 252486,
+                  "enchant": 2543
+                },
+                {
+                  "id": 14616,
+                  "enchant": 1887
+                },
+                {
+                  "id": 19325
+                },
+                {
+                  "id": 272406
+                },
+                {
+                  "id": 9449,
+                  "enchant": 7662
+                },
+                {
+                  "id": 23199
+                }
+              ]
+            },
+            "consumables": {
+              "potId": 250937,
+              "foodId": 20452,
+              "flaskId": 13512,
+              "potions": [
+                250937
+              ],
+              "zanzaId": 8410,
+              "mhImbueId": 3595,
+              "conjuredId": 12662,
+              "goblinSapper": true,
+              "conjuredItems": [
+                12662
+              ],
+              "mhImbueSwapId": 3594,
+              "battleElixirId": 250328,
+              "schoolElixirId": 250343,
+              "strengthBuffId": 12451,
+              "guardianElixirId": 250338,
+              "attackPowerBuffId": 12460,
+              "dragonbreathChili": true,
+              "spellPowerElixirId": 13454
+            },
+            "profession1": "Engineering",
+            "talentsString": "053303102-053030310051002251-03",
+            "enableItemSwap": true,
+            "reactionTimeMs": 200,
+            "enhancementShaman": {
+              "options": {
+                "imbueOh": "NoImbue",
+                "syncType": "Auto",
+                "classOptions": {
+                  "imbueMh": "WindfuryWeapon",
+                  "imbueMhSwap": "WindfuryWeapon"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "encounter": {
+    "targets": [
+      {
+        "id": 213336,
+        "name": "Level 60",
+        "level": 63,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          805,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3731,
+          0,
+          127393,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "canCrush": true,
+        "parryHaste": true,
+        "swingSpeed": 2,
+        "damageSpread": 0.3333,
+        "minBaseDamage": 3000
+      }
+    ],
+    "duration": 120,
+    "noHitSuppression": true,
+    "durationVariation": 15,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "executeProportion45": 0.45,
+    "executeProportion90": 0.9
+  },
+  "simOptions": {
+    "iterations": 10000,
+    "randomSeed": "1179746067",
+    "debugFirstIteration": true
+  }
+}

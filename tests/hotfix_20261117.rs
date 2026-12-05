@@ -178,11 +178,11 @@ fn time_of(line: &str) -> Option<f64> {
         .and_then(|(time, _)| time.parse::<f64>().ok())
 }
 
-/// Every charge the log shows spent follows a white swing that did not crit, and at least one
-/// strike that did not crit landed beside a white crit, where it spent a charge before the
+/// Every charge the log shows spent follows a white swing that did not crit; answers how many
+/// strikes that did not crit landed beside a white crit, where they spent a charge before the
 /// hotfix. The request wields a two-hand weapon, so no off hand swing shares a moment with the
 /// strike.
-fn assert_only_white_swings_spend(result: &Value, strike_tag: i64) {
+fn only_white_swings_spend(result: &Value, strike_tag: i64) -> usize {
     let logged = logged(result, strike_tag);
     assert!(!logged.spent.is_empty(), "no Flurry charge was spent");
     for &spent in &logged.spent {
@@ -205,11 +205,22 @@ fn assert_only_white_swings_spend(result: &Value, strike_tag: i64) {
                     .any(|swing| swing.crit && same_moment(swing.time, strike.time))
         })
         .count();
-    assert!(
-        exposed > 0,
-        "no strike beside a white crit in {} strikes",
-        logged.strikes.len()
-    );
+    exposed
+}
+
+/// [`only_white_swings_spend`] over the first iteration's log of a few seeds, until one fight has
+/// a strike beside a white crit (the case the rule decides); every fight's spends are checked.
+/// Tuning moves the rolls, so no single seed is pinned.
+fn assert_only_white_swings_spend(request: impl Fn() -> Value, strike_tag: i64) {
+    for seed in 42..72 {
+        let mut request = request();
+        request["simOptions"]["randomSeed"] = json!(seed.to_string());
+        let prepared = prepare(&request, Rules::Forever);
+        if only_white_swings_spend(&run(&prepared), strike_tag) > 0 {
+            return;
+        }
+    }
+    panic!("no strike beside a white crit in the first fight of seeds 42 to 71");
 }
 
 /// The prepared `flurry` effect carries the rule under Forever's rules only.
@@ -225,8 +236,7 @@ fn flurry_carries_the_rule_under_forevers_rules_only() {
 /// follows a white swing that did not crit.
 #[test]
 fn the_partys_totem_strike_spends_no_flurry_charge() {
-    let prepared = prepare(&request(Rules::Forever, 1, true), Rules::Forever);
-    assert_only_white_swings_spend(&run(&prepared), PARTY_STRIKE);
+    assert_only_white_swings_spend(|| request(Rules::Forever, 1, true), PARTY_STRIKE);
 }
 
 /// The shaman's own totem's strike follows the same rule.
@@ -234,7 +244,7 @@ fn the_partys_totem_strike_spends_no_flurry_charge() {
 fn the_own_totems_strike_spends_no_flurry_charge() {
     let prepared = prepare(&own_totem_request(1, true), Rules::Forever);
     assert_eq!(flurry(&prepared)["totem_strike_spends_none"], json!(true));
-    assert_only_white_swings_spend(&run(&prepared), OWN_STRIKE);
+    assert_only_white_swings_spend(|| own_totem_request(1, true), OWN_STRIKE);
 }
 
 /// Without the rule the strike spends charges, so Flurry is up less.

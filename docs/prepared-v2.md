@@ -255,7 +255,7 @@ the spell itself. `rotation` is the request's APL in protojson form.
 | `elemental_devastation` | sim/shaman/talents_elemental.go | The melee crit a spell crit grants, whether a spell flagged Proc can trigger it, which the client rank does not allow, and the class spells that never do: Fire Nova (community #789) |
 | `flurry` | sim/shaman/talents_enhancement.go | Melee speed, charges and the charge cooldown, a Go literal, and whether a spell flagged Proc can trigger it, which the client rank does not allow |
 | `improved_stormstrike` | sim/shaman/talents_enhancement.go | Proc chance and the casting spirit regeneration rate it adds without refreshing rates, as Go does; the reset aura, which finishes Stormstrike's cooldown on a dodge or parry of a target's swing |
-| `maelstrom_weapon` | sim/shaman/talents_enhancement.go | Per stack cast time and cost, and the proc manager's chance per spell |
+| `maelstrom_weapon` | sim/shaman/talents_enhancement.go | Per stack cast time and cost, Lightning Bolt damage per stack (Forever's rules), and the proc manager's chance per spell |
 | `rage_of_the_farseer` | sim/shaman/talents_enhancement.go | The cooldown and its melee speed |
 | `elemental_mastery` | sim/shaman/talents_elemental.go | The major cooldown's aura, the cast time it takes off Lightning Bolt and Lava Burst and the cooldown it takes off Chain Lightning (client 70425) |
 | `rockbiter_weapon` | sim/shaman/weapon_imbues.go | Gain and loss log lines of the permanent aura |

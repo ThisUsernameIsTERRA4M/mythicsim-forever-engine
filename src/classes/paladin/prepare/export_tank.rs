@@ -14,7 +14,7 @@ use crate::prepare::spelldata::Spell as Row;
 use super::export::{heal_modifiers, GREATER_BLESSING_OF_LIGHT_CATEGORY};
 use super::hotfix_113554 as hotfix;
 use super::spell_data::spell_data;
-use super::talent_spells::HOLY_SHOCK_RANKS;
+use super::talent_spells::{holy_shock_heal, HOLY_SHOCK_RANKS};
 use super::util::{spell_action, tagged_action};
 use super::Paladin;
 
@@ -45,7 +45,7 @@ impl Paladin {
             });
         }
         if sim.rules == Rules::Forever {
-            // Push 113554's effect 1367626: +33% to all threat while the aura holds.
+            // Effect 1367626: +80% to all threat while the aura holds (+33% before push 114696).
             righteous_fury["all_threat_multiplier"] =
                 json!(1.0 + hotfix::RIGHTEOUS_FURY_ALL_THREAT);
         }
@@ -199,12 +199,14 @@ impl Paladin {
         effects
     }
 
-    /// A Holy Shield rank's damage: push 113554's under Forever's rules, where each rank has
-    /// the damage of the rank below (hotfix_113554.rs), the row's in the reference.
+    /// A Holy Shield rank's damage: push 114696's under Forever's rules
+    /// ([`hotfix::HOLY_SHIELD_DAMAGE_114696`], after push 113554 gave each rank the damage of the
+    /// rank below), the row's in the reference.
     pub(super) fn holy_shield_damage(sim: &Sim, rank: &Row) -> f64 {
         if sim.rules == Rules::Forever {
-            if let Some(&(_, damage, _)) =
-                hotfix::HOLY_SHIELD.iter().find(|(id, _, _)| *id == rank.id)
+            if let Some(&(_, damage)) = hotfix::HOLY_SHIELD_DAMAGE_114696
+                .iter()
+                .find(|(id, _)| *id == rank.id)
             {
                 return damage;
             }
@@ -234,9 +236,10 @@ impl Paladin {
         data.flash_of_light
             .each(|_, rank| roll("flash_of_light", rank));
         for rank in &HOLY_SHOCK_RANKS {
+            let heal = holy_shock_heal(sim.rules, rank);
             ranks.push(json!({
                 "spell_id": rank.heal_id, "heal": "holy_shock_heal",
-                "min": rank.heal, "max": rank.heal,
+                "min": heal, "max": heal,
             }));
         }
         let blessing = data.greater_blessing_of_light.highest();

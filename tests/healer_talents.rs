@@ -224,13 +224,14 @@ fn oath_of_light_bonuses_the_tanks_share_of_heals() {
     let oath = effect(&prepared, "oath_of_light");
     // The tank is hit 1.0 a second and the other four 0.2 each.
     assert!((oath["holder_share"].as_f64().unwrap() - 1.0 / 1.8).abs() < 1e-12);
-    assert_eq!(oath["holy_light"], 400.0);
-    assert_eq!(oath["flash_of_light"], 115.0);
-    assert_eq!(oath["holy_shock"], 229.0);
+    // Half as much again since hotfix push 114623 (400, 115 and 229 before).
+    assert_eq!(oath["holy_light"], 600.0);
+    assert_eq!(oath["flash_of_light"], 175.0);
+    assert_eq!(oath["holy_shock"], 345.0);
     assert_eq!(oath["boundless_light_crit"], 30.0);
 
-    // A share of every Holy Light carries the 400: more a cast than without the Oath's cast,
-    // and less than the full 400 on every heal would give.
+    // A share of every Holy Light carries the 600: more a cast than without the Oath's cast,
+    // and less than the full 600 on every heal would give.
     let swore = healing_a_cast(&prepared, HOLY_LIGHT);
     let mut bare_request = request.clone();
     let rotation = &mut bare_request["raid"]["parties"][0]["players"][0]["rotation"];
@@ -241,7 +242,8 @@ fn oath_of_light_bonuses_the_tanks_share_of_heals() {
         .retain(|line| line["action"]["castSpell"]["spellId"]["spellId"] != 1328548);
     let bare = healing_a_cast(&self::prepared(&bare_request, Rules::Forever), HOLY_LIGHT);
     let gain = swore / bare;
-    assert!((1.08..1.18).contains(&gain), "Holy Light gain {gain}");
+    // 1.23 on the bonuses of push 114623 (between 1.08 and 1.18 on the 400 before).
+    assert!((1.15..1.30).contains(&gain), "Holy Light gain {gain}");
 }
 
 const MANA_TIDE_TOTEM: i64 = 1325256;

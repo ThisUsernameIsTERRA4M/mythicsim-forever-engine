@@ -271,7 +271,8 @@ impl Priest {
     }
 
     /// The raid debuff version of Shadow Weaving is a Classic mechanic; in Forever the stacks
-    /// raise the Shadow damage the priest deals, 2% a stack to five.
+    /// raise the Shadow damage the priest deals, 2% a stack to five (3% under Forever's rules
+    /// since push 114623; the export reads the stack's row).
     fn apply_shadow_weaving(&mut self, sim: &mut Sim, unit: UnitId) {
         let points = self.talents.i32("shadow_weaving");
         if points == 0 {

@@ -268,15 +268,16 @@ fn retribution_reads_the_reworked_talents() {
     assert!((ratio - 1.15).abs() < 1e-9, "{ratio}");
 }
 
-/// Righteous Fury adds 33% to all threat under Forever's rules; Swift Judgement is a second
-/// Judgement on a 60 sec cooldown; Shieldsworn takes 4 sec off Holy Strike's cooldown; Holy
-/// Shield Rank 3 deals Rank 2's old 153 for Rank 2's old 195 mana; Redoubt, Shield
-/// Specialization, Improved Righteous Fury and Iron Creed read their 113554 curves.
+/// Righteous Fury adds 33% to all threat under Forever's rules, 80% since hotfix push 114696;
+/// Swift Judgement is a second Judgement on a 60 sec cooldown; Shieldsworn takes 4 sec off Holy
+/// Strike's cooldown; Holy Shield Rank 3 deals Rank 2's old 153 for Rank 2's old 195 mana (125
+/// since push 114696); Redoubt, Shield Specialization, Improved Righteous Fury (push 114696's
+/// curve since) and Iron Creed read their 113554 curves.
 #[test]
 fn protection_reads_the_reworked_talents() {
     let forever = prepared(PROTECTION, PROT_113554, Rules::Forever);
     let fury = effect(&forever, "righteous_fury").unwrap();
-    assert_eq!(fury["all_threat_multiplier"], 1.33);
+    assert_eq!(fury["all_threat_multiplier"], 1.8);
 
     assert!(effect(&forever, "swift_judgement").is_none());
     assert_eq!(
@@ -301,7 +302,7 @@ fn protection_reads_the_reworked_talents() {
         .iter()
         .find(|rank| rank["spell_id"] == HOLY_SHIELD_3)
         .unwrap();
-    assert_eq!(rank["damage"], 153.0);
+    assert_eq!(rank["damage"], 125.0);
     assert_eq!(spell(&forever, HOLY_SHIELD_3)["cost"]["base_cost"], 195);
 
     let specialization = effect(&forever, "shield_specialization").unwrap();
@@ -317,7 +318,7 @@ fn protection_reads_the_reworked_talents() {
             .as_f64()
             .unwrap()
     };
-    assert!((multiplier("Righteous Fury") - 0.91).abs() < 1e-9);
+    assert!((multiplier("Righteous Fury") - 0.88).abs() < 1e-9);
     assert!((multiplier("Iron Creed") - 0.94).abs() < 1e-9);
 
     // The reference keeps the old talent and numbers.

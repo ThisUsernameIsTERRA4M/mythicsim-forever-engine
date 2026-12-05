@@ -386,7 +386,9 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
         if ramp > 0 {
             let mut effect = json!({
                 "kind": "improved_mind_flay",
-                "ramp_per_tick": data.improved_mind_flay.fraction_at(ramp),
+                // 18/35% under Forever's rules since push 114623 (10/20% before).
+                "ramp_per_tick": crate::prepare::hotfix_113554::talent(sim.rules, 1225139, 2)
+                    .fraction_at(ramp),
             });
             if sim.rules == Rules::Forever {
                 effect["compounding"] = json!(true);
@@ -473,8 +475,9 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
             "callbacks": callback_names(trigger.callback), "outcome": outcome_names(trigger.outcome),
             "trigger_immediately": trigger.trigger_immediately, "proc_chance": trigger.proc_chance,
             "trigger_spells": proc_trigger_spells(env, &trigger),
-            // The debuff on each target, multiplying this priest's Shadow damage on it.
-            "damage_per_stack": stack
+            // The debuff on each target, multiplying this priest's Shadow damage on it: 3% a
+            // stack under Forever's rules since push 114623 (2% before).
+            "damage_per_stack": crate::prepare::hotfix_113554::row(sim.rules, stack.id)
                 .effect(dbcenums::A_MOD_SCHOOL_MASK_DAMAGE_FROM_CASTER, 32)
                 .average(character_level()) / 100.0,
         }));

@@ -6,11 +6,16 @@
 //! The rows here are the frozen rows with the hotfixed columns changed, each change naming its
 //! SpellEffect or Spell column. They come from wowsims/forever #769 (push 113531) and #770 (push
 //! 113554), which regenerated the store from Raidbots' `forever` DBCache.bin, and agree with
-//! Wowhead's Forever tooltips. Paladin and Priest rows are not here.
+//! Wowhead's Forever tooltips. Paladin and Priest rows of those pushes are not here.
 //!
 //! The live hotfix cache of 3 November 2026 (still client 1.60.1.70707), which carries the Hunter
 //! part of Blizzard's development notes of 2 November, is here too: wowsims/forever #824
 //! regenerated the store from it (`--cdn --dbcache --carry-hotfixes`).
+//!
+//! The class tuning of 4 December 2026 (Blizzard's "Class Tuning Incoming - December 4, 7") is
+//! here too, from the live hotfix pushes wago.tools carries for product wowf: 114597 (Hunter),
+//! 114623 (Rogue, Shadow Priest, Holy Paladin and Shaman) and 114696 (Druid and Protection
+//! Paladin), on client 1.60.1.71309.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -241,6 +246,24 @@ const TALENT_CURVES_20261102: &[(i32, &[&[f64]])] = &[
         &[&[4.0, 8.0, 12.0, 16.0, 20.0], &[4.0, 8.0, 12.0, 16.0, 20.0]],
     ),
     (13715, &[&[50.0, 100.0]]),
+    // Priest: Improved Mind Flay 18/35% a tick (was 10/20%), live hotfix push 114623's curve
+    // 83151 (TraitDefinition 135355). Blizzard's post of 4 December says "18/25%"; the live
+    // curve's second rank is 35, which this follows.
+    (1225139, &[&[18.0, 35.0]]),
+    // Druid (live hotfix push 114696, 5 December 2026): Natural Reaction's dodge 2/4/6/8/10%
+    // (was 1 to 5%, curve 85359 of TraitDefinition 134415; its second effect keeps its curve) and
+    // Thick Hide's first effect 1/2/3 base Armor (curve 85346 of TraitDefinition 134403: 100,
+    // 200, 300 hundredths, was 67, 133, 200; its second effect keeps 1/2/3). The post calls the
+    // first effect Armor "per level"; the client's text reads it a point of defense skill beyond
+    // five times the level (`${$m1/100}.2`), as the druid's preparation does.
+    (
+        417051,
+        &[
+            &[2.0, 4.0, 6.0, 8.0, 10.0],
+            &[20.0, 40.0, 60.0, 80.0, 100.0],
+        ],
+    ),
+    (16929, &[&[100.0, 200.0, 300.0], &[1.0, 2.0, 3.0]]),
 ];
 
 /// A talent's ladder under `rules`: the curve of [`TALENT_CURVES_20261102`] under Forever's rules
@@ -579,6 +602,91 @@ pub(crate) const BOOT_KNIFE_FINISHER_COST_114623: i32 = 10;
 /// How long Boot Knife's finisher discount lasts since push 114623, in milliseconds.
 pub(crate) const BOOT_KNIFE_DURATION_MS_114623: i32 = 10_000;
 
+/// Shadow Weaving's Shadow damage a stack since push 114623: 3% (SpellEffect 692763 of 15258, was
+/// 2), "increases the Priest's Shadow damage by 3% per stack (was 2% per stack)".
+pub(crate) const SHADOW_WEAVING_PERCENT_114623: f64 = 3.0;
+
+/// Lightning Mastery's (16166) cooldown since push 114623: 2 min (SpellCooldowns 55129, was 3
+/// min). Wowhead's Forever tooltip reads "2 min cooldown".
+pub(crate) const LIGHTNING_MASTERY_COOLDOWN_MS_114623: i32 = 120_000;
+
+/// Call of Thunder's (16120) new second effect since push 114623, SpellEffect 1377281: a percent
+/// cost modifier of -50 on Lightning Bolt and Chain Lightning (mask word 0, 3). Wowhead's Forever
+/// tooltip reads "reduces their Mana cost by 50%".
+pub(crate) const CALL_OF_THUNDER_COST_PERCENT_114623: f64 = -50.0;
+
+/// Maelstrom Weapon's (408498) spell hit chance by rank since push 114623: its new fourth effect
+/// (SpellEffect 1377255, A_MOD_SPELL_HIT_CHANCE), TraitDefinition 134202's curve 129214.
+pub(crate) const MAELSTROM_SPELL_HIT_114623: [f64; 5] = [1.0, 3.0, 5.0, 7.0, 9.0];
+
+/// Lightning Bolt's damage a Maelstrom Weapon stack by rank since push 114623: the talent's new
+/// fifth effect (1377256, curve 129216), which the buff (408505) carries as its new third effect
+/// (1377257, a percent damage modifier on Lightning Bolt's mask). Wowhead's Forever tooltips read
+/// "increase its damage by 15%" at rank 5.
+pub(crate) const MAELSTROM_BOLT_DAMAGE_114623: [f64; 5] = [3.0, 6.0, 9.0, 12.0, 15.0];
+
+/// Every Lacerate rank's weapon share a stack since live hotfix push 114696 (client 1.60.1.71309,
+/// 5 December 2026), the Druid part of Blizzard's "Class Tuning Incoming - December 4, 7": 20%
+/// (was 10%), as (spell, SpellEffect). Ranks 1 and 2 are push 113531's rows the build adds.
+/// Wowhead's Forever tooltips read "plus 20% weapon damage per existing application".
+pub(crate) const LACERATE_WEAPON_SHARE_ROWS_114696: [(i32, i32); 5] = [
+    (1_328_617, 1_367_721),
+    (1_328_616, 1_367_719),
+    (414_644, 1_083_927),
+    (1_235_826, 1_231_460),
+    (1_235_827, 1_231_462),
+];
+/// Lacerate's weapon share a stack in percent since push 114696.
+pub(crate) const LACERATE_WEAPON_SHARE_PERCENT_114696: f64 = 20.0;
+
+/// The Seal of Fury damage rows of push 114696, the Paladin part of the same post: "Damage from
+/// Seal of Fury, Judgement of Fury, and Holy Shield reduced by approximately 18%". Each rank's
+/// melee proc, as (spell, SpellEffect, base points): 6, 9, 14, 19, 25, 32 and 35 before. The
+/// spell power coefficient is [`SEAL_OF_FURY_COEFFICIENT_114696`] on every rank. Wowhead's
+/// Forever tooltips read "an additional 11 Holy damage" (rank 3) and 29 (rank 7).
+pub(crate) const SEAL_OF_FURY_PROC_ROWS_114696: [(i32, i32, f64); 7] = [
+    (1_311_647, 1_342_090, 5.0),
+    (1_311_654, 1_342_102, 7.0),
+    (20231, 697_987, 11.0),
+    (20415, 698_046, 16.0),
+    (20416, 698_189, 21.0),
+    (20417, 698_190, 26.0),
+    (20418, 698_100, 29.0),
+];
+/// Seal of Fury's proc coefficient since push 114696 (0.10 before).
+pub(crate) const SEAL_OF_FURY_COEFFICIENT_114696: f32 = 0.082;
+
+/// Judgement of Fury's rows of push 114696, as (spell, SpellEffect, base points, points per
+/// level): 23, 36.9, 54, 74, 96, 123 and 153 with 1.71, 2.16, 2.52, 2.79, 3.42, 3.69 and 3.69 a
+/// level before. The variance is unchanged. Wowhead's Forever Seal of Fury tooltips read 54 to 59
+/// at rank 3's level 31 and 138 to 149 at rank 7's level 64.
+pub(crate) const JUDGEMENT_OF_FURY_ROWS_114696: [(i32, i32, f64, f32); 7] = [
+    (1_311_650, 1_342_095, 19.0, 1.4),
+    (1_311_655, 1_342_103, 30.0, 1.77),
+    (20183, 698_124, 44.0, 2.07),
+    (20411, 698_084, 61.0, 2.29),
+    (20412, 699_059, 79.0, 2.8),
+    (20413, 699_060, 101.0, 3.03),
+    (20414, 698_155, 125.0, 3.03),
+];
+/// Judgement of Fury's coefficient since push 114696 (0.429 before).
+pub(crate) const JUDGEMENT_OF_FURY_COEFFICIENT_114696: f32 = 0.352;
+
+/// Each Seal of Fury rank's absorb share since push 114696, as (spell, SpellEffect): its second
+/// effect, 100% of the Holy damage dealt (was 50%). Wowhead's Forever tooltips read "an absorb
+/// shield equal to 100% of the Holy damage dealt".
+pub(crate) const SEAL_OF_FURY_SHIELD_ROWS_114696: [(i32, i32); 7] = [
+    (1_311_649, 1_342_093),
+    (1_311_656, 1_342_107),
+    (20163, 1_340_834),
+    (20419, 1_340_937),
+    (20421, 1_340_976),
+    (20422, 1_340_950),
+    (20423, 1_340_945),
+];
+/// Seal of Fury's absorb share in percent since push 114696.
+pub(crate) const SEAL_OF_FURY_SHIELD_PERCENT_114696: f64 = 100.0;
+
 fn build() -> HashMap<i32, &'static Spell> {
     let mut rows: HashMap<i32, Spell> = HashMap::new();
     let mut patch = |id: i32, change: &dyn Fn(&mut Spell)| {
@@ -820,6 +928,40 @@ fn build() -> HashMap<i32, &'static Spell> {
         bleeds.class_flags.mask[0] |= 256;
     });
 
+    // Priest and Shaman (the same push): Shadow Weaving's stack and Lightning Mastery's
+    // cooldown. Improved Mind Flay's curve is in `TALENT_CURVES_20261102`; Call of Thunder's
+    // cost cut and Maelstrom Weapon's new effects are the Shaman's preparation.
+    patch(15258, &|row| {
+        effect(row, 692763).base_points = SHADOW_WEAVING_PERCENT_114623
+    });
+    patch(16166, &|row| {
+        row.cooldown_ms = LIGHTNING_MASTERY_COOLDOWN_MS_114623
+    });
+
+    // Paladin (live hotfix push 114696, the class tuning of 4 December 2026): Seal of Fury's
+    // proc and Judgement of Fury on every rank, and the seal's absorb share. Holy Shield, Holy
+    // Shock, Oath of Light and Righteous Fury are the Paladin's (`paladin::hotfix_113554`).
+    for (spell, id, points) in SEAL_OF_FURY_PROC_ROWS_114696 {
+        patch(spell, &|row| {
+            let damage = effect(row, id);
+            damage.base_points = points;
+            damage.sp_coef = f64::from(SEAL_OF_FURY_COEFFICIENT_114696);
+        });
+    }
+    for (spell, id, points, per_level) in JUDGEMENT_OF_FURY_ROWS_114696 {
+        patch(spell, &|row| {
+            let damage = effect(row, id);
+            damage.base_points = points;
+            damage.ppl = f64::from(per_level);
+            damage.sp_coef = f64::from(JUDGEMENT_OF_FURY_COEFFICIENT_114696);
+        });
+    }
+    for (spell, id) in SEAL_OF_FURY_SHIELD_ROWS_114696 {
+        patch(spell, &|row| {
+            effect(row, id).base_points = SEAL_OF_FURY_SHIELD_PERCENT_114696
+        });
+    }
+
     // Shaman (notes of 2 November, rows as Wowhead states them on 4 November): Lightning Bolt,
     // Chain Lightning and the shocks, then Lightning Overload's copies at half of their primary,
     // then Chain Lightning's cast time and coefficient from the notes and its mana from the live
@@ -886,6 +1028,14 @@ fn build() -> HashMap<i32, &'static Spell> {
         }
         row.effects[0].base_points = tick;
         rows.insert(id, row);
+    }
+    // Druid (live hotfix push 114696): every Lacerate rank's weapon share a stack, the two low
+    // ranks above included.
+    for (spell, id) in LACERATE_WEAPON_SHARE_ROWS_114696 {
+        let row = rows
+            .entry(spell)
+            .or_insert_with(|| must_find(spell).clone());
+        effect(row, id).base_points = LACERATE_WEAPON_SHARE_PERCENT_114696;
     }
 
     rows.into_iter()
@@ -1309,6 +1459,90 @@ mod tests {
         assert_eq!(ranks(Rules::Forever, 18427, 3), vec![0.1, 0.2, 0.3]);
         assert_eq!(ranks(Rules::GoReference, 18427, 3), vec![0.02, 0.04, 0.06]);
         assert_eq!(ranks(Rules::Forever, 13715, 2), vec![0.5, 1.0]);
+    }
+
+    /// The Druid, Paladin, Priest and Shaman rows of pushes 114623 and 114696 (5 December 2026)
+    /// under Forever's rules; the reference keeps the frozen rows.
+    #[test]
+    fn class_rows_114623_114696() {
+        let effect_of = |rules, spell, id| {
+            row(rules, spell)
+                .effects
+                .iter()
+                .find(|effect| effect.id == id)
+                .unwrap_or_else(|| panic!("{spell} has {id}"))
+                .clone()
+        };
+        // Seal of Fury's proc and Judgement of Fury, every rank, and the absorb share.
+        for (spell, id, points) in SEAL_OF_FURY_PROC_ROWS_114696 {
+            let live = effect_of(Rules::Forever, spell, id);
+            assert_eq!(live.base_points, points, "{spell}");
+            assert_eq!(live.sp_coef, f64::from(SEAL_OF_FURY_COEFFICIENT_114696));
+            assert_ne!(effect_of(Rules::GoReference, spell, id).base_points, points);
+        }
+        for (spell, id, points, per_level) in JUDGEMENT_OF_FURY_ROWS_114696 {
+            let live = effect_of(Rules::Forever, spell, id);
+            let frozen = effect_of(Rules::GoReference, spell, id);
+            assert_eq!(
+                (live.base_points, live.ppl),
+                (points, f64::from(per_level)),
+                "{spell}"
+            );
+            assert_eq!(live.variance, frozen.variance, "{spell}");
+            assert_ne!(frozen.base_points, points, "{spell}");
+        }
+        // Rank 7 at level 60: 125 and 3.03 a level past 58, Wowhead's 138 to 149 at 64.
+        assert_eq!(
+            effect_of(Rules::Forever, 20414, 698_155)
+                .average(60)
+                .round(),
+            131.0
+        );
+        for (spell, id) in SEAL_OF_FURY_SHIELD_ROWS_114696 {
+            assert_eq!(effect_of(Rules::Forever, spell, id).base_points, 100.0);
+            assert_eq!(effect_of(Rules::GoReference, spell, id).base_points, 50.0);
+        }
+        // Lacerate's weapon share a stack on all five ranks.
+        for (spell, id) in LACERATE_WEAPON_SHARE_ROWS_114696 {
+            assert_eq!(effect_of(Rules::Forever, spell, id).base_points, 20.0);
+        }
+        // Shadow Weaving 3% a stack and Lightning Mastery's 2 min cooldown.
+        assert_eq!(effect_of(Rules::Forever, 15258, 692_763).base_points, 3.0);
+        assert_eq!(
+            effect_of(Rules::GoReference, 15258, 692_763).base_points,
+            2.0
+        );
+        assert_eq!(row(Rules::Forever, 16166).cooldown_ms, 120_000);
+        assert_eq!(row(Rules::GoReference, 16166).cooldown_ms, 180_000);
+        // The curves: Improved Mind Flay 18/35% (the post's 18/25%), Natural Reaction 2 to 10%
+        // dodge with its Rage chance unchanged, Thick Hide 1/2/3 a defense point.
+        let ranks = |rules, id, count, effect| {
+            (1..=count)
+                .map(|n| talent(rules, id, count).effect_at(effect).value_at(n))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(ranks(Rules::Forever, 1_225_139, 2, 1), vec![18.0, 35.0]);
+        assert_eq!(ranks(Rules::GoReference, 1_225_139, 2, 1), vec![10.0, 20.0]);
+        assert_eq!(
+            ranks(Rules::Forever, 417_051, 5, 1),
+            vec![2.0, 4.0, 6.0, 8.0, 10.0]
+        );
+        assert_eq!(
+            ranks(Rules::Forever, 417_051, 5, 2),
+            ranks(Rules::GoReference, 417_051, 5, 2)
+        );
+        assert_eq!(
+            ranks(Rules::Forever, 16929, 3, 1),
+            vec![100.0, 200.0, 300.0]
+        );
+        assert_eq!(
+            ranks(Rules::GoReference, 16929, 3, 1),
+            vec![67.0, 133.0, 200.0]
+        );
+        assert_eq!(
+            ranks(Rules::Forever, 16929, 3, 2),
+            ranks(Rules::GoReference, 16929, 3, 2)
+        );
     }
 
     #[test]

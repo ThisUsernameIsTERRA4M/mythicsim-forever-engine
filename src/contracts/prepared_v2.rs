@@ -4299,6 +4299,10 @@ pub enum Effect {
         trigger_aura: String,
         aura: String,
         per_stack: f64,
+        /// What each stack adds to Lightning Bolt's damage, a fraction (Forever's rules since
+        /// live hotfix push 114623). Zero, as the reference exports it, adds nothing.
+        #[serde(default, skip_serializing_if = "is_zero_f64")]
+        damage_per_stack: f64,
         max_stacks: i32,
         /// The proc manager's chance for each spell the trigger hears.
         chances: Vec<SpellChance>,
