@@ -80,7 +80,7 @@ pub(crate) enum WarriorSpell {
     Charge,
     DeathWish,
     Recklessness,
-    /// The warrior's own Sunder Armor, castable only while no other aura holds its category.
+    /// The warrior's own Sunder Armor, castable whatever holds the target's armor category.
     SunderArmor,
     /// A stance cast or a spell a stance gates, which the gate keeps from ever casting.
     StanceLocked(StanceLock),
@@ -190,7 +190,6 @@ pub(crate) struct WarriorAgent {
     charge: Option<Charge>,
     death_wish: Option<DeathWish>,
     recklessness: Option<AuraRef>,
-    sunder_blocked: bool,
     /// The warrior's own Sunder Armor and the target's armor category it bids in.
     sunder: Option<SunderArmor>,
     deep_wounds: Option<DeepWounds>,
@@ -1085,24 +1084,38 @@ impl WarriorAgent {
                     aura,
                     flat_threat,
                     threat_per_attack_power,
+                    forever_cast,
                     ..
                 } => {
-                    fight.agent.sunder_blocked = *blocked;
                     let index = fight.trackers[Side::Target.index()].find(aura);
                     let category = fight.armor_category.as_ref().map(|(category, _)| *category);
-                    if let (Some(index), Some(category), false) = (index, category, *blocked) {
+                    if let Some(index) = index {
                         let aura = AuraRef {
                             side: Side::Target,
                             index,
                         };
-                        let member = fight.exclusive[category]
-                            .members
-                            .iter()
-                            .any(|member| member.aura == aura);
-                        if member {
+                        // The category the stacks bid in, unless a stronger permanent member
+                        // holds it for good.
+                        let category = category.filter(|&category| {
+                            !*blocked
+                                && fight.exclusive[category]
+                                    .members
+                                    .iter()
+                                    .any(|member| member.aura == aura)
+                        });
+                        let raid = fight.shared_sunder.map(|(_, raid)| AuraRef {
+                            side: Side::Target,
+                            index: raid,
+                        });
+                        // Without the category, a warrior's own stacks that could land would
+                        // change no armor: the gate refuses that rotation. The reference never
+                        // casts a blocked Sunder Armor.
+                        if category.is_some() || (*blocked && *forever_cast) {
                             fight.agent.sunder = Some(SunderArmor {
                                 aura,
                                 category,
+                                raid,
+                                forever: *forever_cast,
                                 flat_threat: *flat_threat,
                                 threat_per_attack_power: *threat_per_attack_power,
                             });
@@ -1623,14 +1636,12 @@ impl Agent for WarriorAgent {
             }
             // hamstring.go: Battle or Berserker Stance.
             WarriorSpell::Hamstring => matches!(stance, Stance::Berserker | Stance::Battle),
-            // sunder_armor.go CanApplySunderAura: the warrior's own stacks, or an empty category.
-            WarriorSpell::SunderArmor => {
-                !fight.agent.sunder_blocked
-                    && fight
-                        .agent
-                        .sunder
-                        .is_some_and(|sunder| sunder_armor::condition(fight, sunder))
-            }
+            // sunder_armor.go CanApplySunderAura: the warrior's own stacks, or an empty
+            // category; under Forever's rules whatever holds it (`spells/sunder_armor.rs`).
+            WarriorSpell::SunderArmor => fight
+                .agent
+                .sunder
+                .is_some_and(|sunder| sunder_armor::condition(fight, sunder)),
             WarriorSpell::StanceLocked(lock) => lock.allows(stance),
             // shield_wall.go: Defensive Stance and a shield.
             WarriorSpell::ShieldWall => {

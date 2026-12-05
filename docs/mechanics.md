@@ -163,6 +163,29 @@ the Go goldens and exporter uses. The departures:
   6,750 armor-seconds of its 2,250 armor unapplied as Sunder Armor's ramp: the Marksmanship
   production request sims 609.87 against 609.86. With both, Expose Armor stays up from the pull.
   Forever preparation writes `external_expose_armor`.
+- A warrior's own Sunder Armor, from public Forever logs on forever.warcraftlogs.com (zone 3000,
+  about 400 reports read on 5 December 2026), after a Protection Warrior reported on Discord that
+  the sim never cast it with the raid's Expose Armor or Sunder Armor set. The reference casts it
+  only while its own debuff is up or the target's armor category is empty, so either raid debuff
+  kept it off for the whole fight. In 28 reports with both debuffs, Expose Armor landing took
+  Sunder Armor off at the same timestamp, and warriors then cast Sunder Armor 73 times on targets
+  under Expose Armor (27 in M4wXA3RK1HncBb7F, 14 in XWMrfv6DBc9kQpZJ): each cast went through, the
+  hit rolled (parries and dodges logged among them), and none applied, stacked or refreshed the
+  debuff. A cast on a debuff at 5 stacks refreshes it (1,812 refreshes in the same reports).
+  Under Forever's rules the cast is always available: it spends its rage, rolls the hit, adds its
+  threat and fires on-hit effects, and stacks the debuff only where it may (the warrior's own
+  debuff, an empty category, or the raid's Sunder Armor, which stands for other warriors' casts
+  of the same debuff). The rotation reads the raid's Sunder Armor stacks for the warrior's spell,
+  so a line that sunders below 5 stacks waits once the raid's ramp is full
+  (`tests/forever_sunder_armor_20261205.rs`).
+- Iceblade Hacker's and Warblade of Caer Darrow's Frost hit also follows a landed hit that deals
+  no damage. In 19 reports with a warrior wielding Iceblade Hacker (vKn6Q14ABjqCzZR9,
+  RBqfjA3ayXzhKvnC among them) the Frost hit lands about 420 ms after the hit that casts it:
+  2,149 of 2,666 landed Sunder Armor casts (80.6%) had one on the same target 380 to 460 ms
+  later, as Revenge (80.3%), Cleave (78.3%) and Shield Slam (76.7%) did, against 4.5% in a control
+  window 180 to 260 ms after, 4 of 124 (3.2%) after a Sunder Armor that missed or was avoided,
+  and 2.3% after Thunder Clap, a spell hit. The reference casts it only off hits that dealt
+  damage.
 - The armor debuff weapon procs share the target's minor armor reduction with Faerie Fire and
   Curse of Recklessness: Puncture Armor (Bashguuder and Rivenspike, 17315; Digmaster 5000 and
   Vibroblade, 1293005) and Annihilator's Armor Shatter (16928) never land on a target under either,

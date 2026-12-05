@@ -810,8 +810,9 @@ fn warrior_strikes_and_freezing_trap_run() {
         // 78 since the notes of 2 November (Two-Handed Weapon Specialization 6%, Slam on 15 sec)
         // changed the rage a fight has (77 after #183 and #184).
         // 77 since the 11 November live rows of Truestrike Shoulders and Battleborn Armbraces.
-        // 78 since Windfury Totem's proc is a weapon strike (15 November 2026).
-        ("arms-warrior-mocking-blow", 20560, 78.0),
+        // 78 since Windfury Totem's proc is a weapon strike (15 November 2026). 79 since a
+        // warrior's Sunder Armor is cast under the raid's Expose Armor (5 December 2026).
+        ("arms-warrior-mocking-blow", 20560, 79.0),
         ("protection-warrior-disarm", 676, 129.0),
         ("warrior-intercept", 20617, 50.0),
         ("arms-warrior-revenge", 25288, 0.0),

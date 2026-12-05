@@ -224,6 +224,14 @@ fn the_oil_leaves_the_potion_alone() {
         }
         // The fixture's talents are the old tree's; Forever's rules read the client's order.
         crate::warrior_trees_20261104::forever_request(&mut request);
+        // Under Forever's rules its Sunder Armor line (one stack, no Expose Armor check) casts
+        // every global cooldown under the raid's Expose Armor, and the Rage it spends ties the
+        // Rage potion's timing to the oil's half second swing delay. The line has no part in
+        // what this test checks.
+        request["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|line| line["action"]["castSpell"]["spellId"]["spellId"] != 11597);
         request
     };
     let casts = |result: &Value| -> f64 {

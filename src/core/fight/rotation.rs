@@ -427,7 +427,12 @@ impl<A: Agent> Fight<A> {
     fn rotation_aura(&self, side: Side, id: &ActionId) -> Option<FoundAura<AuraRef>> {
         let source = if side.is_target() { Side::Target } else { side };
         let tracker = &self.trackers[source.index()];
-        let found = tracker.find_by_id(id).map(|index| FoundAura {
+        // One Sunder Armor debuff in the game: the warrior's spell reads the raid's stacks.
+        let shared = |index: usize| match self.shared_sunder {
+            Some((own, raid)) if source == Side::Target && index == own => raid,
+            _ => index,
+        };
+        let found = tracker.find_by_id(id).map(shared).map(|index| FoundAura {
             aura: AuraRef { side, index },
             max_stacks: tracker.auras[index].max_stacks,
         });
