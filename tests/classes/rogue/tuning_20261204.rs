@@ -184,14 +184,26 @@ fn raised_shares_deal_more_damage() {
     }
 }
 
-/// Aggression 3/3 adds 30% to Sinister Strike and Eviscerate (was 15%), beside Coup de Grace's
-/// 20% on Eviscerate.
+/// Aggression 3/3 adds 30% to Sinister Strike and Eviscerate (was 15%), and Coup de Grace's 20%
+/// multiplies Eviscerate beside it: 1.3 x 1.2 = 1.56, not 1.5. A free fit of 8,488 Eviscerates
+/// by 138 level 60 rogues with both talents at 3/3 (Forever combat logs after the push) reads
+/// the factor at 1.55 on the base alone and 1.60 on base and Combo Points together. The
+/// reference adds the two.
 #[test]
 fn aggression_raises_sinister_strike_and_eviscerate_thirty_percent() {
     let prepared = forever("combat");
     let additive = |id| number(spell(&prepared, by_id(id)), "damage_multiplier_additive");
+    let multiplier = |prepared: &Value, id| {
+        spell(prepared, by_id(id))["damage_multiplier"]
+            .as_f64()
+            .unwrap_or(1.0)
+    };
     assert!((additive(11294) - 1.3).abs() < 1e-12, "{}", additive(11294));
-    assert!((additive(11300) - 1.5).abs() < 1e-12, "{}", additive(11300));
+    assert!((additive(11300) - 1.3).abs() < 1e-12, "{}", additive(11300));
+    // Sinister Strike has Aggression alone, so whatever else multiplies the rogue's strikes is
+    // on both and the ratio is Coup de Grace's.
+    let coup_de_grace = multiplier(&prepared, 11300) / multiplier(&prepared, 11294);
+    assert!((coup_de_grace - 1.2).abs() < 1e-12, "{coup_de_grace}");
 }
 
 /// Dual Wield Specialization 2/2 doubles the off hand's damage (was 50% more), so the off hand

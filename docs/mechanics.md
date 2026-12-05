@@ -1772,6 +1772,13 @@ the Go goldens and exporter uses. The departures:
     APdxy2JfRpQCY9bt, 7DNvQcVtpnBhm1L3, HpdFhbwKXTvxBWPz and rB8C9MP2pgRmyWvk.
   - Mutilate's hand strikes deal 100% weapon damage (were 90% under the notes of 2 November) and
     50% more against a poisoned target (was 20%).
+  - Coup de Grace multiplies Eviscerate beside Aggression (1.2 x 1.3 = 1.56 at 3/3 of each),
+    where the reference adds the two (1.5), from the same logs. A free fit of 8,488 Eviscerates
+    by 138 rogues with both at 3/3 reads the factor at 1.55 on the base alone (1.51 to 1.58) and
+    1.60 on the base and the Combo Points together (1.57 to 1.63). And the share only reads the
+    same across talents when the two multiply: 0.0320 on 5 rogues with Coup de Grace alone,
+    0.0314 on the 29 whose Aggression was still 15% and 0.0325 on the 118 with 30%, against
+    0.0372 and 0.0426 for the last two if the talents added.
   - Aggression raises Sinister Strike and Eviscerate 10/20/30% (was 5/10/15%), Hemorrhage deals
     145% weapon damage, 210% with a dagger (were 100% and 145%), and its debuff raises the rogue's
     Rupture and Garrote 40% (was 15%).

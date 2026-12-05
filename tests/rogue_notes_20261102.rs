@@ -93,6 +93,13 @@ fn additive(prepared: &Value, class_spell: &str) -> f64 {
         .unwrap()
 }
 
+/// Eviscerate's whole talent factor: what the talents add, times what multiplies it.
+fn factor(prepared: &Value, class_spell: &str) -> f64 {
+    let spell = spell(prepared, class_spell);
+    spell["damage_multiplier_additive"].as_f64().unwrap()
+        * spell["damage_multiplier"].as_f64().unwrap_or(1.0)
+}
+
 fn close(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-9
 }
@@ -265,10 +272,12 @@ fn aggression_is_five_ten_fifteen_without_backstab() {
             &with_talents(request.clone(), &old(rank)),
             Rules::GoReference,
         );
-        // Improved Eviscerate (Coup de Grace) adds 20% to Eviscerate in both.
+        // Improved Eviscerate (Coup de Grace) adds 20% to Eviscerate in the reference, beside
+        // Aggression; under Forever's rules it multiplies (level 60 logs of 5 December 2026).
         assert!(close(additive(&f, "sinister_strike"), 1.0 + forever));
         assert!(close(additive(&r, "sinister_strike"), 1.0 + reference));
-        assert!(close(additive(&f, "eviscerate"), 1.2 + forever));
+        assert!(close(additive(&f, "eviscerate"), 1.0 + forever));
+        assert!(close(factor(&f, "eviscerate"), 1.2 * (1.0 + forever)));
         assert!(close(additive(&r, "eviscerate"), 1.2 + reference));
         // Backstab loses it under Forever's rules: nothing else raises it here.
         let backstab_f = additive(&f, "backstab");
@@ -290,7 +299,7 @@ fn coup_de_grace_is_seven_thirteen_twenty() {
         for rules in [Rules::Forever, Rules::GoReference] {
             let prepared = prepared(&request, rules);
             assert!(
-                close(additive(&prepared, "eviscerate"), 1.0 + bonus),
+                close(factor(&prepared, "eviscerate"), 1.0 + bonus),
                 "rank {rank}"
             );
         }
