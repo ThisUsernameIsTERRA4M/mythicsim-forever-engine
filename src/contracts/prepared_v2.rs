@@ -1073,6 +1073,11 @@ pub struct Player {
     /// False is the Go reference, which builds no action for a set of units.
     #[serde(default, skip_serializing_if = "is_false")]
     pub assigned_curse_all_targets: bool,
+    /// Forever's rule: a multidot of a Warlock's bane skips a target that holds the Warlock's
+    /// other bane, so Bane of Doom on one target and Bane of Agony on the rest stay apart. False
+    /// is the Go reference, whose multidot casts the bane there and fades the other one.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub multidot_keeps_other_bane: bool,
     /// Forever's rule: Hellfire burns the Warlock's own health bar and never kills: a tick that
     /// would take the last of it ends the channel first, and Hellfire is not cast while the
     /// health left would not survive a tick. Life Tap's cost is the raid healers' to cover, as

@@ -2778,6 +2778,9 @@ impl<A: Agent> Fight<A> {
         let mut previous: Option<Side> = None;
         for position in 0..max_dots.max(0) as usize {
             let target = Side::target(position);
+            if self.multidot_spares(spell, target) {
+                continue;
+            }
             let (active, left) = remaining(self, target);
             if (!active || left < overlap) && self.can_cast_or_queue(spell) {
                 ready.push(target);
@@ -2929,6 +2932,12 @@ impl<A: Agent> Fight<A> {
         (hardcast.expires < self.now || can_move) && self.player.channeled_dot.is_none()
     }
 
+    /// Forever's `multidot_keeps_other_bane`: a multidot of `spell` passes over a target that
+    /// holds another effect of the caster's the cast would fade, the Warlock's other bane.
+    fn multidot_spares(&self, spell: SpellId, target: Side) -> bool {
+        self.multidot_keeps_other_bane && A::multidot_spares_target(self, spell, target)
+    }
+
     /// Go `APLActionMultidot.IsReady`: the overlap, then the first target in unit index order
     /// whose dot is down or ends within it and which the spell can be cast or queued on.
     fn multidot_ready(&mut self, item: usize) -> Option<Side> {
@@ -2952,7 +2961,10 @@ impl<A: Agent> Fight<A> {
             let aura = self.aura(aura_ref);
             let active = self.aura_reads_up(aura_ref);
             let remaining = if active { aura.expires - self.now } else { 0 };
-            if (!active || remaining < overlap) && self.can_cast_or_queue(spell) {
+            if (!active || remaining < overlap)
+                && !self.multidot_spares(spell, target)
+                && self.can_cast_or_queue(spell)
+            {
                 return Some(target);
             }
         }

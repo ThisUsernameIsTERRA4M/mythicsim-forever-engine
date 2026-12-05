@@ -979,6 +979,14 @@ the Go goldens and exporter uses. The departures:
   so the action never loops on it. The reference builds no action for a set of units, so a cleave
   rotation asking for its curse on every target cast nothing (a player's Demonology five target
   sim, 30 November 2026). `AllPlayers` is still dropped in both rule sets.
+- A multidot of a Warlock's bane leaves the Warlock's other bane alone
+  (`multidot_keeps_other_bane`, Forever preparation). A target carries one bane of each Warlock,
+  so casting Bane of Agony where the Warlock's Bane of Doom sits fades the Doom (`takeBaneSlot`),
+  and in both rule sets a cast that names the target still does. A `multidot` or `strictMultidot`
+  of a bane, though, passes over a target holding the Warlock's other bane, so Bane of Doom on
+  the main target and a multidot of Bane of Agony put Agony on every other target and keep the
+  Doom. The reference's multidot reads only its own dot, so a cleave rotation cast Agony over its
+  Doom about 13 seconds in, and the Doom never dealt its hit (WizardXeze, 5 December 2026).
 - Hellfire never burns the Warlock to death (`hellfire_health_floor`, Forever preparation). Each
   tick burns the Warlock's own health bar, which nothing refills in combat but the Warlock's own
   heals (Classic regenerates no health in combat; only the Troll's Regeneration keeps a tenth of

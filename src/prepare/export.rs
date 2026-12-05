@@ -1284,6 +1284,9 @@ pub(crate) fn export_state(
         // A Warlock's assigned curse on every target curses each target that lacks it
         // (docs/mechanics.md); the reference builds no action for a set of units.
         prepared["player"]["assigned_curse_all_targets"] = json!(true);
+        // A multidot of a Warlock's bane skips a target holding the Warlock's other bane
+        // (docs/mechanics.md); the reference casts it there, which fades the other bane.
+        prepared["player"]["multidot_keeps_other_bane"] = json!(true);
         // Hellfire burns the Warlock's own bar and stops before a tick would kill; the raid's
         // healing covers Life Tap (docs/mechanics.md). The reference burns and taps past zero.
         prepared["player"]["hellfire_health_floor"] = json!(true);

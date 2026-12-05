@@ -167,6 +167,12 @@ pub(crate) trait Agent: Sized {
     fn spell_covers_target(_fight: &Fight<Self>, _spell: SpellId, _target: Side) -> bool {
         false
     }
+    /// Whether `target` holds another effect of the caster's that a cast of `spell` would fade,
+    /// so a multidot of `spell` (Forever's `multidot_keeps_other_bane`) skips it: the Warlock's
+    /// other bane.
+    fn multidot_spares_target(_fight: &Fight<Self>, _spell: SpellId, _target: Side) -> bool {
+        false
+    }
 
     fn extra_cast_condition(_fight: &Fight<Self>, _spell: SpellId, _behavior: Self::Spell) -> bool {
         true
@@ -2155,6 +2161,8 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) channel_clip_walks_rotation: bool,
     /// Forever's rule that a Warlock's assigned curse on `AllTargets` curses every target.
     pub(crate) assigned_curse_all_targets: bool,
+    /// Forever's rule that a multidot of a Warlock's bane skips a target holding the other bane.
+    pub(crate) multidot_keeps_other_bane: bool,
     /// Forever's rule that Hellfire never burns the Warlock to death and Life Tap's cost is
     /// covered by the raid's healing.
     pub(crate) hellfire_health_floor: bool,
@@ -4467,6 +4475,7 @@ impl<A: Agent> Fight<A> {
             prepull_swap_stays_in_hand: player.prepull_swap_stays_in_hand,
             channel_clip_walks_rotation: player.channel_clip_walks_rotation,
             assigned_curse_all_targets: player.assigned_curse_all_targets,
+            multidot_keeps_other_bane: player.multidot_keeps_other_bane,
             hellfire_health_floor: player.hellfire_health_floor,
             rotation_with_moves_looks_through_gcd: player.rotation_with_moves_looks_through_gcd,
             off_hand_waits_from_attack_start: player.off_hand_waits_from_attack_start,

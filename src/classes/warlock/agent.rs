@@ -1005,6 +1005,22 @@ impl Agent for WarlockAgent {
         slot.is_some_and(|aura| fight.aura(aura).active)
     }
 
+    /// A multidot of a bane leaves the Warlock's other bane where it is: Bane of Doom on one
+    /// target and Bane of Agony on the others (Forever's `multidot_keeps_other_bane`).
+    fn multidot_spares_target(fight: &Fight<Self>, spell: SpellId, target: Side) -> bool {
+        let SpellBehavior::Class(WarlockSpell::BaneOfAgony | WarlockSpell::BaneOfDoom) =
+            fight.spells[spell].behavior
+        else {
+            return false;
+        };
+        let (Some(position), Some(dot)) = (target.target_position(), fight.spells[spell].dot)
+        else {
+            return false;
+        };
+        let own = fight.dots[fight.dot_on(dot, target)].aura;
+        fight.agent.bane_slot[position].is_some_and(|held| held != own && fight.aura(held).active)
+    }
+
     fn extra_cast_condition(fight: &Fight<Self>, _spell: SpellId, behavior: WarlockSpell) -> bool {
         match behavior {
             // items.go: a demon out and enabled.
