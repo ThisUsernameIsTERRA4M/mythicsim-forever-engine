@@ -1,7 +1,8 @@
 //! Shadow Oil, a MythicSim Rust-only weapon imbue beyond the Go reference pin (client 70707,
 //! temporary enchantment 25 of item 3824, use spell 3594): the twin of Frost Oil that casts the
 //! Shadow Bolt of spell 350026 on a landed hit of the oiled hand, at the flat 15% its row
-//! states. No Go golden exists, so these tests pin the client row's numbers.
+//! states, at most once every 10 seconds (combat logs). No Go golden exists, so these tests pin
+//! the client row's numbers and the logged cooldown.
 
 use forever_engine::{contracts::prepared_v2::PreparedV2, prepare_json};
 use serde_json::{json, Value};
@@ -159,9 +160,14 @@ fn assert_listener(prepared: &Value, oiled: &str, other: &str, hand_prefix: &str
     assert!(effect(prepared, &format!("Shadow Oil ({other})")).is_none());
 }
 
-/// The Shadow Bolt follows about 15% of the landed hits of the oiled hand and none of the other
-/// hand's. The expected rate of the oiled hand is 0.15; if the bolt followed both hands it would
-/// read the 0.15 over the oiled hand's share of the hits.
+/// The fight length and iterations `simulate` runs, in seconds of combat over the whole run.
+const COMBAT_SECONDS: f64 = 600.0 * ITERATIONS as f64;
+
+/// The Shadow Bolt follows the landed hits of the oiled hand and none of the other hand's, at
+/// most once every 10 seconds: after each bolt the hand waits out the cooldown, then each
+/// landed hit has the row's 15% chance. With `h` landed hits of the oiled hand a second, the
+/// mean time between bolts is about 10 + 1 / (0.15 h) seconds. A bolt on every hand's hits, or
+/// no cooldown, misses that by far more than the margin.
 fn assert_rate(prepared: &Value, result: &Value, oiled: &str, other: &str) {
     let oiled_hits = landed_hits(prepared, result, oiled);
     let other_hits = landed_hits(prepared, result, other);
@@ -169,33 +175,56 @@ fn assert_rate(prepared: &Value, result: &Value, oiled: &str, other: &str) {
         oiled_hits > 3000.0 && other_hits > 3000.0,
         "{oiled_hits} {other_hits}"
     );
-    let rate = bolts(result) / oiled_hits;
+    let bolts = bolts(result);
     assert!(
-        (0.13..=0.17).contains(&rate),
-        "{} bolts of {oiled_hits} landed {oiled} hits is {rate}",
-        bolts(result)
+        bolts <= ITERATIONS as f64 * (600.0 / 10.0 + 1.0),
+        "{bolts} bolts is more than one every 10 seconds"
     );
-    let both = bolts(result) / (oiled_hits + other_hits);
+    let per_second = oiled_hits / COMBAT_SECONDS;
+    let expected_gap = 10.0 + 1.0 / (0.15 * per_second);
+    let gap = COMBAT_SECONDS / bolts;
     assert!(
-        both < 0.12,
-        "a rate of {both} over both hands' hits follows the other hand"
+        (gap / expected_gap - 1.0).abs() < 0.08,
+        "{bolts} bolts over {oiled_hits} landed {oiled} hits: a bolt every {gap:.2} s, \
+         {expected_gap:.2} s expected"
+    );
+    let without_cooldown = bolts / oiled_hits;
+    assert!(
+        without_cooldown < 0.12,
+        "a rate of {without_cooldown} of the oiled hand's hits has no cooldown"
     );
 }
 
+/// The oiled hand's trigger aura carries the 10 second cooldown, and Frost Oil's none.
+fn assert_cooldown(prepared: &Value, aura: &str, seconds: Option<i64>) {
+    let exported = prepared["player"]["auras"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|exported| exported["label"] == aura)
+        .unwrap_or_else(|| panic!("no aura {aura}"));
+    let duration = exported["icd"]
+        .as_object()
+        .map(|icd| icd["duration_ns"].as_i64().unwrap());
+    assert_eq!(duration, seconds.map(|s| s * 1_000_000_000), "{aura}");
+}
+
 #[test]
-fn shadow_oil_casts_a_shadow_bolt_on_15_percent_of_the_main_hand_hits() {
+fn shadow_oil_casts_a_shadow_bolt_on_15_percent_of_the_main_hand_hits_every_10_seconds_at_most() {
     for id in [SHADOW_OIL_USE_SPELL, SHADOW_OIL_ITEM] {
         let (prepared, result) = simulate(id, 0, 0.0);
         assert_listener(&prepared, "main hand", "off hand", "ProcMaskMeleeMH");
+        assert_cooldown(&prepared, "Shadow Oil (main hand)", Some(10));
         assert_rate(&prepared, &result, "ProcMaskMeleeMH", "ProcMaskMeleeOH");
     }
 }
 
 #[test]
-fn shadow_oil_casts_a_shadow_bolt_on_15_percent_of_the_off_hand_hits() {
+fn shadow_oil_casts_a_shadow_bolt_on_15_percent_of_the_off_hand_hits_every_10_seconds_at_most() {
     for id in [SHADOW_OIL_USE_SPELL, SHADOW_OIL_ITEM] {
         let (prepared, result) = simulate(0, id, 0.0);
         assert_listener(&prepared, "off hand", "main hand", "ProcMaskMeleeOH");
+        assert_cooldown(&prepared, "Shadow Oil (off hand)", Some(10));
         assert_rate(&prepared, &result, "ProcMaskMeleeOH", "ProcMaskMeleeMH");
     }
 }
@@ -243,7 +272,8 @@ fn shadow_oil_and_frost_oil_sit_on_different_hands() {
                 .sum::<f64>()
         })
         .sum();
-    let rate = |bolts: f64, hand: &str| bolts / landed_hits(&prepared, &result, hand);
-    assert!((0.13..=0.17).contains(&rate(bolts(&result), "ProcMaskMeleeMH")));
-    assert!((0.08..=0.12).contains(&rate(frost_bolts, "ProcMaskMeleeOH")));
+    assert_cooldown(&prepared, "Frost Oil (off hand)", None);
+    assert_rate(&prepared, &result, "ProcMaskMeleeMH", "ProcMaskMeleeOH");
+    let frost_rate = frost_bolts / landed_hits(&prepared, &result, "ProcMaskMeleeOH");
+    assert!((0.08..=0.12).contains(&frost_rate), "{frost_rate}");
 }
