@@ -6,6 +6,7 @@
 use super::aura_helpers::{CallbackMask, HitOutcome, ProcTrigger};
 use super::env::Environment;
 use super::shared_items::spell_data_proc_damage_spell_config;
+use super::sim::{Duration, SECOND};
 use super::spell::{ProcMask, SpellFlag};
 use super::spelldata::must_find;
 
@@ -20,6 +21,9 @@ pub(crate) struct ProcOil {
     pub item: i32,
     /// The spell the temporary enchantment casts, whose `ProcChance` is the enchantment's chance.
     pub bolt: i32,
+    /// The internal cooldown between two bolts of one oiled hand, in seconds (0 for none). The
+    /// client rows state none; it is what the game does, read from combat logs.
+    pub icd_seconds: Duration,
 }
 
 /// Every proc oil, in the order its effects are exported.
@@ -31,14 +35,21 @@ pub(crate) const PROC_OILS: [ProcOil; 2] = [
         use_spell: 3595,
         item: 3829,
         bolt: 350025,
+        icd_seconds: 0,
     },
     // MythicSim Rust-only, beyond the Go reference pin: the Shadow Bolt temporary enchantment 25
-    // casts (item 3824, use spell 3594, client 70707), at the 15% the client states for it.
+    // casts (item 3824, use spell 3594, client 70707), at the 15% the client states for it, at
+    // most once every 10 seconds. Public Forever combat logs (dungeon zone 3000, six Paladins
+    // with Shadow Oil, 5 December 2026): none of 262 gaps between two of its Shadow Bolts is
+    // under 10 seconds (shortest 10.09, median 23.0), while Frost Oil's Frostbolt has 224 of 356
+    // gaps under 10 seconds. Counting the landed hits after each cooldown ends fits the 15%
+    // (6.93 hits a proc against the 6.67 a 15% chance gives).
     ProcOil {
         name: "Shadow Oil",
         use_spell: 3594,
         item: 3824,
         bolt: 350026,
+        icd_seconds: 10,
     },
 ];
 
@@ -82,6 +93,7 @@ pub(crate) fn register_proc_oil(env: &mut Environment, oil: &ProcOil, hand: Proc
             is_weapon_proc: true,
             outcome: HitOutcome::LANDED,
             proc_chance: chance,
+            icd: oil.icd_seconds * SECOND,
             trigger_immediately: true,
             ..ProcTrigger::default()
         },

@@ -603,8 +603,10 @@ the Go goldens and exporter uses. The departures:
   (`seal_damage_flags`). In public Forever combat logs (dungeon zone 3000, read 5 December 2026)
   Shadow Oil's Shadow Bolt followed 321 of 2,261 landed white swings (14.2%) for six Paladins in
   the fights where each had it on. Three of them also landed 573 Seal of Righteousness or Seal of
-  Fury hits in those fights, and their rate per swing matched the others'; counted as rolls, the
-  seal hits would put it at about 6.6%. The reference rolled every weapon proc on each seal hit,
+  Fury hits in those fights, and their rate per swing matched the others'. Counted after each of
+  the oil's 10 second cooldowns ends (below), swings and abilities take 6.93 landed hits a bolt,
+  the 6.67 a 15% chance gives, and seal hits counted as rolls take 7.75. The reference rolled
+  every weapon proc on each seal hit,
   so a Retribution Paladin fired its oil about 2.5 times as often as the game (Shadow Oil was
   worth +10% over Frost Oil). Seal of Command's hit (20424) carries Not a Proc and is untouched.
   The Go reference lets weapon procs hear them (`tests/forever_seal_damage_weapon_procs_20261205.rs`).
@@ -1238,7 +1240,11 @@ the Go goldens and exporter uses. The departures:
   of the oiled hand, not procs per minute, with no proc manager, so `mhImbueId` and `ohImbueId`
   take 3594 or 3824 as they take 3595 or 3829, the oil on the main hand's swap weapon follows the
   item swap as Frost Oil does, and each oiled hand has its own listener (`Shadow Oil (main hand)`,
-  `Shadow Oil (off hand)`) with the bolt's row `ProcChance` as its chance. The Go reference has no
+  `Shadow Oil (off hand)`) with the bolt's row `ProcChance` as its chance. Each listener has a 10
+  second internal cooldown the client rows do not state: in public Forever combat logs (dungeon
+  zone 3000, six Paladins with Shadow Oil, read 5 December 2026) none of 262 gaps between two of
+  its Shadow Bolts is under 10 seconds (shortest 10.09, median 23.0), while Frost Oil's Frostbolt
+  has 224 of 356 gaps under 10 seconds, so Frost Oil keeps none. The Go reference has no
   Shadow Oil and ignores the id, so both rule sets register it, as with the ammo above
   (`src/prepare/proc_oil.rs`, `tests/classes/proc_oil.rs`).
 - Wizard Oil and Lesser Mana Oil, from the client 1.60.1.71139 data. Wizard Oil (item 20750, use

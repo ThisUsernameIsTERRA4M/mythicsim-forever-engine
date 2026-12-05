@@ -2687,7 +2687,7 @@ fn weapon_damage_proc_effects(env: &Environment, unrepresented: &mut Vec<String>
 /// hit of that weapon at a flat chance, at once on the unit hit. One listener for each oiled
 /// hand, over the spell `shared.SpellDataProcDamageSpell` builds from the row. Shadow Oil (a
 /// MythicSim Rust-only addition beyond the Go reference pin, client 70707 enchant 25) is its twin,
-/// casting its Shadow Bolt the same way.
+/// casting its Shadow Bolt the same way, at most once every 10 seconds.
 fn proc_oil_effects(env: &Environment, unrepresented: &mut Vec<String>) -> Vec<Value> {
     let mut effects = Vec::new();
     for oil in &super::proc_oil::PROC_OILS {
@@ -2700,7 +2700,12 @@ fn proc_oil_effects(env: &Environment, unrepresented: &mut Vec<String>) -> Vec<V
             let damage = must_find(oil.bolt);
             let position = spell_position(env, &ActionId::spell(damage.id));
             let a = env.sim.aura(aura);
-            let Some(position) = position.filter(|_| a.dpm.is_none() && a.icd.is_none()) else {
+            // The oil's own internal cooldown, if any, rides on the trigger aura, which the
+            // fight's damage proc callback reads before the roll.
+            let icd = a.icd.as_ref().map_or(0, |icd| icd.duration);
+            let Some(position) =
+                position.filter(|_| a.dpm.is_none() && icd == oil.icd_seconds * SECOND)
+            else {
                 unrepresented.push(format!("{label} is not a flat chance on hit for a spell"));
                 continue;
             };

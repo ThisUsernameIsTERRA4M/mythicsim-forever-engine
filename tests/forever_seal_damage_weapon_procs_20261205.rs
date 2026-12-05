@@ -3,7 +3,8 @@
 //! the sim rolled the oil on every seal hit as well as every swing, about 2.5 times as often as
 //! the game. Public Forever combat logs (dungeon zone 3000) show Shadow Oil's Shadow Bolt on
 //! 14.2% of landed white swings (321 of 2,261, six Paladins), the same for Paladins with Seal of
-//! Righteousness or Seal of Fury hits in those fights as for those without.
+//! Righteousness or Seal of Fury hits in those fights as for those without; counted after each of
+//! the oil's 10 second cooldowns, swings fit its 15% and seal hits do not.
 
 use forever_engine::{contracts::prepared_v2::PreparedV2, prepare_json, simulate_prepared};
 use serde_json::{json, Value};
@@ -63,11 +64,18 @@ fn seal_damage_does_not_roll_shadow_oil() {
         seal_hits > swings,
         "the reference should hit with its seals: {seal_hits} seal hits, {swings} swings"
     );
-    // 15% of the swings plus Holy Strike's few hits: about 17% of the swings. Before the fix
-    // the seal hits rolled it too, about 42% of the swings.
-    let per_swing = bolts / swings;
+    // After each bolt the oil waits out its 10 second cooldown, then each roll has 15%: with `h`
+    // rolls a second a bolt follows every 10 + 1 / (0.15 h) seconds, and a 120 second fight
+    // (15 either way) holds about (120 + 10) / (10 + 1 / (0.15 h)) of them. Rolled on the swings
+    // (and Holy Strike's few hits) the run lands near the first count; rolled on the seal hits
+    // as well, near the second.
+    let seconds = 60.0 * 120.0;
+    let expected = |rolls: f64| 60.0 * 130.0 / (10.0 + seconds / (0.15 * rolls));
+    let swings_only = expected(swings);
+    let with_seals = expected(swings + seal_hits);
     assert!(
-        (0.12..0.21).contains(&per_swing),
-        "Shadow Oil fired {bolts} times on {swings} landed swings ({per_swing:.3} a swing)"
+        bolts > swings_only * 0.9 && bolts < (swings_only + with_seals) / 2.0,
+        "Shadow Oil fired {bolts} times; about {swings_only:.0} on the swings alone, \
+         {with_seals:.0} with the seal hits"
     );
 }
