@@ -434,13 +434,8 @@ impl MageAgent {
                         .iter()
                         .position(|spell| spell.id.spell_id == *spell_id && spell.id.tag == 0)
                         .ok_or_else(|| format!("Combustion spell {spell_id} is not registered"))?;
-                    let bound = combustion::bind(
-                        &mut fight,
-                        spell,
-                        aura,
-                        *crit_per_stack,
-                        *max_crits,
-                    )?;
+                    let bound =
+                        combustion::bind(&mut fight, spell, aura, *crit_per_stack, *max_crits)?;
                     fight.agent.combustion = Some(Rc::new(bound));
                 }
                 Effect::Pyroblast {

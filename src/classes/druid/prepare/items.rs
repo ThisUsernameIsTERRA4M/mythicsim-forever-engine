@@ -634,7 +634,13 @@ mod tests {
     #[test]
     fn the_five_piece_bonus_shortens_barkskins_cooldown() {
         let (four, five) = (environment(4), environment(5));
-        assert_eq!(barkskin_cooldown(&four.sim, four.player, 60 * SECOND), 60 * SECOND);
-        assert_eq!(barkskin_cooldown(&five.sim, five.player, 60 * SECOND), 40 * SECOND);
+        assert_eq!(
+            barkskin_cooldown(&four.sim, four.player, 60 * SECOND),
+            60 * SECOND
+        );
+        assert_eq!(
+            barkskin_cooldown(&five.sim, five.player, 60 * SECOND),
+            40 * SECOND
+        );
     }
 }

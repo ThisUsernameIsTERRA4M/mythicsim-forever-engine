@@ -279,12 +279,20 @@ const MAGE_FINGERS_ALONE: &str = "0-0-0000000000000002";
 fn the_mages_five_piece_adds_fingers_of_frost_chance_and_a_combustion_crit() {
     let five = with_pieces_and_talents(&MAGE, 5, Some(MAGE_ALL_THREE)).unwrap();
     let four = with_pieces_and_talents(&MAGE, 4, Some(MAGE_ALL_THREE)).unwrap();
-    let field = |prepared: &Value, kind: &str, name: &str| effect(prepared, kind).unwrap()[name].clone();
-    let chance = |prepared: &Value| field(prepared, "fingers_of_frost", "proc_chance").as_f64().unwrap();
+    let field =
+        |prepared: &Value, kind: &str, name: &str| effect(prepared, kind).unwrap()[name].clone();
+    let chance = |prepared: &Value| {
+        field(prepared, "fingers_of_frost", "proc_chance")
+            .as_f64()
+            .unwrap()
+    };
     assert!((chance(&five) - chance(&four) - 0.05).abs() < 1e-12);
     assert_eq!(field(&four, "combustion", "max_crits"), json!(3));
     assert_eq!(field(&five, "combustion", "max_crits"), json!(4));
-    assert_eq!(effect(&five, "missile_barrage"), effect(&four, "missile_barrage"));
+    assert_eq!(
+        effect(&five, "missile_barrage"),
+        effect(&four, "missile_barrage")
+    );
 }
 
 /// A part whose talent is not taken does nothing, and the request is not refused.
