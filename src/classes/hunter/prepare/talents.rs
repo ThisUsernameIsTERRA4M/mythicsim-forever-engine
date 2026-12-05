@@ -549,15 +549,24 @@ impl Hunter {
         sim.add_stat(self.unit, Stat::SpellCritPercent, crit);
     }
 
-    /// 415370: 20% damage done to every school while no pet is out.
+    /// 415370: 20% damage done to every school while no pet is out; 15% under Forever's rules
+    /// since live hotfix push 114597 (4 December 2026).
     fn register_lone_wolf(&mut self, sim: &mut Sim) {
         if !self.flag("lone_wolf") || self.pet.is_some() {
             return;
         }
-        sim.unit_mut(self.unit).pseudo_stats.damage_dealt_multiplier *= spell_data()
-            .lone_wolf
-            .effect(dbcenums::A_MOD_DAMAGE_PERCENT_DONE, 127)
-            .multiplier_at(1);
+        let multiplier = match sim.rules {
+            Rules::Forever => {
+                1.0 + crate::prepare::hotfix_113554::row(sim.rules, 415370)
+                    .effect(dbcenums::A_MOD_DAMAGE_PERCENT_DONE, 127)
+                    .percent()
+            }
+            Rules::GoReference => spell_data()
+                .lone_wolf
+                .effect(dbcenums::A_MOD_DAMAGE_PERCENT_DONE, 127)
+                .multiplier_at(1),
+        };
+        sim.unit_mut(self.unit).pseudo_stats.damage_dealt_multiplier *= multiplier;
     }
 
     /// Only the Serpent Sting half is modelled: nothing dies mid fight to hand out the kill half.

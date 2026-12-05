@@ -1611,6 +1611,22 @@ the Go goldens and exporter uses. The departures:
     on the player are not simulated and drinks are seated), enemy damage in dungeons (the
     request sets the target's damage), item class lists and unique categories (the application
     picks the gear) and the Plated Armorfish food, which the consumable table lacks.
+- Blizzard's WoW Forever Hunter tuning of 4 December 2026 ("Class Tuning Incoming - December 4,
+  7"), live hotfix push 114597 on client 1.60.1.71139, whose rows wago.tools carries for product
+  wowf (`prepare::hotfix_113554`, `tests/forever_hunter_tuning_20261204.rs`). The reference keeps
+  the frozen rows.
+  - Arcane Shot ranks 1 to 8 deal 18, 25, 35, 60, 84, 122, 154 and 196 (were 25 to 280, "about
+    30%" less). Its 15% share of ranged Attack Power is unchanged.
+  - Summon Hawk's dive bomb deals 24, 35, 64 and 81 by rank (were 32, 47, 85 and 108) plus 4% of
+    ranged Attack Power (was 5%, the row's fourth effect). No row states the hawk's own swings,
+    so they keep the 10 November rate.
+  - Hunter's Mark grants 15, 35, 60 and 90 ranged Attack Power by rank (rank 4 was 143), and
+    Trueshot Aura 15, 30, 45, 65 and 90 (rank 5 was 100).
+  - Lone Wolf is 15% damage done with no pet out (was 20%).
+  - Volley's three ranks have a 30 sec cooldown on their own category 2521.
+  - Strider Kick joins Aimed Shot's and Multi-Shot's cooldown category 2 with an 8 sec category
+    cooldown, so it shares their timer: a cast of any of the three holds the other two for the
+    caster's own category cooldown, 8 sec after Strider Kick and 6 sec after either shot.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

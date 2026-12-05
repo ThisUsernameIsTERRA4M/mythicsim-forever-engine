@@ -42,10 +42,11 @@ fn effect<'a>(prepared: &'a Value, kind: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("no {kind} effect"))
 }
 
-/// Hunter's Mark rank 4 (14325, SpellEffect 690991, aura 127) gives every attacker 143 ranged
-/// Attack Power since 70630; the data and the Go reference have 71.
+/// Hunter's Mark rank 4 (14325, SpellEffect 690991, aura 127) gave every attacker 143 ranged
+/// Attack Power from 70630, and 90 since hotfix push 114597 (4 December 2026,
+/// tests/forever_hunter_tuning_20261204.rs); the data and the Go reference have 71.
 #[test]
-fn hunters_mark_gives_143_ranged_attack_power() {
+fn hunters_mark_gives_90_ranged_attack_power() {
     let request = request("production-beast-mastery-hunter");
     assert_eq!(request["raid"]["debuffs"]["huntersMark"], true);
     let power = |rules| {
@@ -53,7 +54,7 @@ fn hunters_mark_gives_143_ranged_attack_power() {
             .as_f64()
             .unwrap()
     };
-    assert_eq!(power(Rules::Forever), 143.0);
+    assert_eq!(power(Rules::Forever), 90.0);
     assert_eq!(power(Rules::GoReference), 71.0);
 
     let mut without = request.clone();

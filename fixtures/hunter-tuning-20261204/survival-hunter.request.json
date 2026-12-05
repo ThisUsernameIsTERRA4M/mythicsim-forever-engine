@@ -1,0 +1,1238 @@
+{
+  "raid": {
+    "buffs": {
+      "giftOfTheWild": true,
+      "prayerOfSpirit": true,
+      "arcaneBrilliance": true
+    },
+    "debuffs": {
+      "faerieFire": true,
+      "exposeArmor": true,
+      "huntersMark": true,
+      "sunderArmor": true,
+      "giftOfArthas": true,
+      "curseOfElements": true,
+      "judgementOfWisdom": true,
+      "curseOfRecklessness": true
+    },
+    "parties": [
+      {
+        "buffs": {
+          "battleShout": "TristateEffectRegular",
+          "moonkinAura": true,
+          "windfuryTotem": true,
+          "graceOfAirTotem": true,
+          "leaderOfThePack": true,
+          "manaSpringTotem": "TristateEffectRegular",
+          "strengthOfEarthTotem": true
+        },
+        "players": [
+          {
+            "name": "survival-hunter",
+            "race": "RaceNightElf",
+            "buffs": {
+              "greaterBlessingOfKings": true,
+              "greaterBlessingOfMight": true,
+              "greaterBlessingOfWisdom": true
+            },
+            "class": "ClassHunter",
+            "hunter": {
+              "options": {
+                "classOptions": {
+                  "ammo": "ThoriumHeadedArrow",
+                  "petType": "PetNone",
+                  "petUptime": 1,
+                  "quiverBonus": "Speed15",
+                  "petAttackSpeed": "OneTwo"
+                }
+              }
+            },
+            "rotation": {
+              "type": "TypeAPL",
+              "priorityList": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 12662
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "math": {
+                            "op": "OpSub",
+                            "lhs": {
+                              "maxMana": {}
+                            },
+                            "rhs": {
+                              "currentMana": {}
+                            }
+                          }
+                        },
+                        "rhs": {
+                          "const": {
+                            "val": "1350"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 13444
+                      }
+                    },
+                    "condition": {
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "math": {
+                            "op": "OpSub",
+                            "lhs": {
+                              "maxMana": {}
+                            },
+                            "rhs": {
+                              "currentMana": {}
+                            }
+                          }
+                        },
+                        "rhs": {
+                          "const": {
+                            "val": "1800"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 3045
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 20554
+                      }
+                    },
+                    "condition": {
+                      "not": {
+                        "val": {
+                          "auraIsActive": {
+                            "auraId": {
+                              "spellId": 3045
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "autocastOtherCooldowns": {}
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1259799
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 25295
+                      }
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "dotRemainingTime": {
+                                  "spellId": {
+                                    "spellId": 25295
+                                  }
+                                }
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "0.5"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 14287
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 2643
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "tag": 3,
+                        "spellId": 14266
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "move": {
+                      "rangeFromTarget": {
+                        "const": {
+                          "val": "5"
+                        }
+                      }
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "math": {
+                                  "op": "OpSub",
+                                  "lhs": {
+                                    "autoSwingTime": {
+                                      "autoType": "Ranged"
+                                    }
+                                  },
+                                  "rhs": {
+                                    "autoTimeToNext": {
+                                      "autoType": "RangedAuto"
+                                    }
+                                  }
+                                }
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "0.75s"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "or": {
+                              "vals": [
+                                {
+                                  "or": {
+                                    "vals": [
+                                      {
+                                        "cmp": {
+                                          "op": "OpLe",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 1317257
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "const": {
+                                              "val": "0.5s"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "and": {
+                                          "vals": [
+                                            {
+                                              "auraIsActive": {
+                                                "auraId": {
+                                                  "spellId": 1310726
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "cmp": {
+                                                "op": "OpLe",
+                                                "lhs": {
+                                                  "spellTimeToReady": {
+                                                    "spellId": {
+                                                      "spellId": 14271
+                                                    }
+                                                  }
+                                                },
+                                                "rhs": {
+                                                  "const": {
+                                                    "val": "0.5s"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "cmp": {
+                                          "op": "OpLe",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 14305
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "const": {
+                                              "val": "0.5s"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "cmp": {
+                                    "op": "OpLe",
+                                    "lhs": {
+                                      "autoTimeToNext": {
+                                        "autoType": "MainHandAuto"
+                                      }
+                                    },
+                                    "rhs": {
+                                      "const": {
+                                        "val": "1s"
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 14271
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1317257
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 14305
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 14268
+                      }
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "unitDistance": {}
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "5"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "math": {
+                                  "op": "OpSub",
+                                  "lhs": {
+                                    "autoSwingTime": {
+                                      "autoType": "MainHand"
+                                    }
+                                  },
+                                  "rhs": {
+                                    "autoTimeToNext": {
+                                      "autoType": "MainHandAuto"
+                                    }
+                                  }
+                                }
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "2s"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "or": {
+                              "vals": [
+                                {
+                                  "or": {
+                                    "vals": [
+                                      {
+                                        "cmp": {
+                                          "op": "OpGt",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 1317257
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "math": {
+                                              "op": "OpSub",
+                                              "lhs": {
+                                                "const": {
+                                                  "val": "8s"
+                                                }
+                                              },
+                                              "rhs": {
+                                                "math": {
+                                                  "op": "OpAdd",
+                                                  "lhs": {
+                                                    "math": {
+                                                      "op": "OpSub",
+                                                      "lhs": {
+                                                        "autoSwingTime": {
+                                                          "autoType": "MainHand"
+                                                        }
+                                                      },
+                                                      "rhs": {
+                                                        "autoTimeToNext": {
+                                                          "autoType": "MainHandAuto"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "rhs": {
+                                                    "const": {
+                                                      "val": "0.5s"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "cmp": {
+                                          "op": "OpGt",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 14271
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "math": {
+                                              "op": "OpSub",
+                                              "lhs": {
+                                                "const": {
+                                                  "val": "5s"
+                                                }
+                                              },
+                                              "rhs": {
+                                                "math": {
+                                                  "op": "OpAdd",
+                                                  "lhs": {
+                                                    "math": {
+                                                      "op": "OpSub",
+                                                      "lhs": {
+                                                        "autoSwingTime": {
+                                                          "autoType": "MainHand"
+                                                        }
+                                                      },
+                                                      "rhs": {
+                                                        "autoTimeToNext": {
+                                                          "autoType": "MainHandAuto"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "rhs": {
+                                                    "const": {
+                                                      "val": "0.5s"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "cmp": {
+                                          "op": "OpGt",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 14305
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "math": {
+                                              "op": "OpSub",
+                                              "lhs": {
+                                                "const": {
+                                                  "val": "18s"
+                                                }
+                                              },
+                                              "rhs": {
+                                                "math": {
+                                                  "op": "OpAdd",
+                                                  "lhs": {
+                                                    "math": {
+                                                      "op": "OpSub",
+                                                      "lhs": {
+                                                        "autoSwingTime": {
+                                                          "autoType": "MainHand"
+                                                        }
+                                                      },
+                                                      "rhs": {
+                                                        "autoTimeToNext": {
+                                                          "autoType": "MainHandAuto"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "rhs": {
+                                                    "const": {
+                                                      "val": "0.5s"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "not": {
+                                    "val": {
+                                      "or": {
+                                        "vals": [
+                                          {
+                                            "cmp": {
+                                              "op": "OpLe",
+                                              "lhs": {
+                                                "spellTimeToReady": {
+                                                  "spellId": {
+                                                    "spellId": 1317257
+                                                  }
+                                                }
+                                              },
+                                              "rhs": {
+                                                "gcdTimeToReady": {}
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "and": {
+                                              "vals": [
+                                                {
+                                                  "auraIsActive": {
+                                                    "auraId": {
+                                                      "spellId": 1310726
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "cmp": {
+                                                    "op": "OpLe",
+                                                    "lhs": {
+                                                      "spellTimeToReady": {
+                                                        "spellId": {
+                                                          "spellId": 14271
+                                                        }
+                                                      }
+                                                    },
+                                                    "rhs": {
+                                                      "gcdTimeToReady": {}
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "cmp": {
+                                              "op": "OpLe",
+                                              "lhs": {
+                                                "spellTimeToReady": {
+                                                  "spellId": {
+                                                    "spellId": 14305
+                                                  }
+                                                }
+                                              },
+                                              "rhs": {
+                                                "gcdTimeToReady": {}
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "not": {
+                              "val": {
+                                "and": {
+                                  "vals": [
+                                    {
+                                      "cmp": {
+                                        "op": "OpGt",
+                                        "lhs": {
+                                          "autoTimeToNext": {
+                                            "autoType": "OffHandAuto"
+                                          }
+                                        },
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0s"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "cmp": {
+                                        "op": "OpLe",
+                                        "lhs": {
+                                          "autoTimeToNext": {
+                                            "autoType": "OffHandAuto"
+                                          }
+                                        },
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0.5s"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "move": {
+                      "rangeFromTarget": {
+                        "const": {
+                          "val": "11"
+                        }
+                      }
+                    },
+                    "condition": {
+                      "and": {
+                        "vals": [
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "unitDistance": {}
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "5"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "math": {
+                                  "op": "OpSub",
+                                  "lhs": {
+                                    "autoSwingTime": {
+                                      "autoType": "MainHand"
+                                    }
+                                  },
+                                  "rhs": {
+                                    "autoTimeToNext": {
+                                      "autoType": "MainHandAuto"
+                                    }
+                                  }
+                                }
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "2s"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "or": {
+                              "vals": [
+                                {
+                                  "or": {
+                                    "vals": [
+                                      {
+                                        "cmp": {
+                                          "op": "OpGt",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 1317257
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "math": {
+                                              "op": "OpSub",
+                                              "lhs": {
+                                                "const": {
+                                                  "val": "8s"
+                                                }
+                                              },
+                                              "rhs": {
+                                                "math": {
+                                                  "op": "OpAdd",
+                                                  "lhs": {
+                                                    "math": {
+                                                      "op": "OpSub",
+                                                      "lhs": {
+                                                        "autoSwingTime": {
+                                                          "autoType": "MainHand"
+                                                        }
+                                                      },
+                                                      "rhs": {
+                                                        "autoTimeToNext": {
+                                                          "autoType": "MainHandAuto"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "rhs": {
+                                                    "const": {
+                                                      "val": "0.5s"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "cmp": {
+                                          "op": "OpGt",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 14271
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "math": {
+                                              "op": "OpSub",
+                                              "lhs": {
+                                                "const": {
+                                                  "val": "5s"
+                                                }
+                                              },
+                                              "rhs": {
+                                                "math": {
+                                                  "op": "OpAdd",
+                                                  "lhs": {
+                                                    "math": {
+                                                      "op": "OpSub",
+                                                      "lhs": {
+                                                        "autoSwingTime": {
+                                                          "autoType": "MainHand"
+                                                        }
+                                                      },
+                                                      "rhs": {
+                                                        "autoTimeToNext": {
+                                                          "autoType": "MainHandAuto"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "rhs": {
+                                                    "const": {
+                                                      "val": "0.5s"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "cmp": {
+                                          "op": "OpGt",
+                                          "lhs": {
+                                            "spellTimeToReady": {
+                                              "spellId": {
+                                                "spellId": 14305
+                                              }
+                                            }
+                                          },
+                                          "rhs": {
+                                            "math": {
+                                              "op": "OpSub",
+                                              "lhs": {
+                                                "const": {
+                                                  "val": "18s"
+                                                }
+                                              },
+                                              "rhs": {
+                                                "math": {
+                                                  "op": "OpAdd",
+                                                  "lhs": {
+                                                    "math": {
+                                                      "op": "OpSub",
+                                                      "lhs": {
+                                                        "autoSwingTime": {
+                                                          "autoType": "MainHand"
+                                                        }
+                                                      },
+                                                      "rhs": {
+                                                        "autoTimeToNext": {
+                                                          "autoType": "MainHandAuto"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "rhs": {
+                                                    "const": {
+                                                      "val": "0.5s"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "not": {
+                                    "val": {
+                                      "or": {
+                                        "vals": [
+                                          {
+                                            "cmp": {
+                                              "op": "OpLe",
+                                              "lhs": {
+                                                "spellTimeToReady": {
+                                                  "spellId": {
+                                                    "spellId": 1317257
+                                                  }
+                                                }
+                                              },
+                                              "rhs": {
+                                                "gcdTimeToReady": {}
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "and": {
+                                              "vals": [
+                                                {
+                                                  "auraIsActive": {
+                                                    "auraId": {
+                                                      "spellId": 1310726
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "cmp": {
+                                                    "op": "OpLe",
+                                                    "lhs": {
+                                                      "spellTimeToReady": {
+                                                        "spellId": {
+                                                          "spellId": 14271
+                                                        }
+                                                      }
+                                                    },
+                                                    "rhs": {
+                                                      "gcdTimeToReady": {}
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "cmp": {
+                                              "op": "OpLe",
+                                              "lhs": {
+                                                "spellTimeToReady": {
+                                                  "spellId": {
+                                                    "spellId": 14305
+                                                  }
+                                                }
+                                              },
+                                              "rhs": {
+                                                "gcdTimeToReady": {}
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "not": {
+                              "val": {
+                                "and": {
+                                  "vals": [
+                                    {
+                                      "cmp": {
+                                        "op": "OpGt",
+                                        "lhs": {
+                                          "autoTimeToNext": {
+                                            "autoType": "OffHandAuto"
+                                          }
+                                        },
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0s"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "cmp": {
+                                        "op": "OpLe",
+                                        "lhs": {
+                                          "autoTimeToNext": {
+                                            "autoType": "OffHandAuto"
+                                          }
+                                        },
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0.5s"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              "prepullActions": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 25296
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "const": {
+                      "val": "-10s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 20904
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "const": {
+                      "val": "-1.75s"
+                    }
+                  }
+                }
+              ]
+            },
+            "equipment": {
+              "items": [
+                {
+                  "id": 252605,
+                  "enchant": 1508
+                },
+                {
+                  "id": 15411,
+                  "enchant": 904
+                },
+                {
+                  "id": 271956
+                },
+                {
+                  "id": 13340,
+                  "enchant": 7667
+                },
+                {
+                  "id": 252483,
+                  "enchant": 1891
+                },
+                {
+                  "id": 19587,
+                  "enchant": 7656
+                },
+                {
+                  "id": 22343,
+                  "enchant": 8206
+                },
+                {
+                  "id": 272397
+                },
+                {
+                  "id": 22748,
+                  "enchant": 1508
+                },
+                {
+                  "id": 13402,
+                  "enchant": 1887
+                },
+                {
+                  "id": 19325
+                },
+                {
+                  "id": 272408
+                },
+                {
+                  "id": 12784,
+                  "enchant": 1900
+                },
+                {
+                  "id": 12651,
+                  "enchant": 664
+                }
+              ]
+            },
+            "bonusStats": {
+              "stats": [
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "consumables": {
+              "potId": 13444,
+              "flaskId": 13512,
+              "potions": [
+                13444
+              ],
+              "zanzaId": 8412,
+              "alcoholId": 21151,
+              "mhImbueId": 16138,
+              "conjuredId": 12662,
+              "conjuredItems": [
+                12662
+              ],
+              "battleElixirId": 250328,
+              "strengthBuffId": 12451,
+              "guardianElixirId": 250338,
+              "attackPowerBuffId": 12460,
+              "dragonbreathChili": true,
+              "spellPowerElixirId": 13454
+            },
+            "profession1": "Engineering",
+            "talentsString": "-00531500114-530200230050022151",
+            "reactionTimeMs": 200,
+            "distanceFromTarget": 11
+          }
+        ]
+      }
+    ]
+  },
+  "encounter": {
+    "targets": [
+      {
+        "id": 213336,
+        "name": "Level 60",
+        "level": 63,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          805,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3731,
+          0,
+          127393,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "canCrush": true,
+        "parryHaste": true,
+        "swingSpeed": 2,
+        "damageSpread": 0.3333,
+        "minBaseDamage": 3000
+      }
+    ],
+    "duration": 120,
+    "noHitSuppression": true,
+    "durationVariation": 15,
+    "executeProportion20": 0.2,
+    "executeProportion25": 0.25,
+    "executeProportion35": 0.35,
+    "executeProportion45": 0.45,
+    "executeProportion90": 0.9
+  },
+  "simOptions": {
+    "iterations": 10000,
+    "randomSeed": "1179722310",
+    "debugFirstIteration": true
+  }
+}

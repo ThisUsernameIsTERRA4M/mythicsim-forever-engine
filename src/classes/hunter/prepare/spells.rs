@@ -127,6 +127,16 @@ pub(super) fn serpent_sting_rap_per_tick(rules: Rules) -> f64 {
 }
 /// Summon Hawk's attack power share of the dive bomb.
 pub(super) const SUMMON_HAWK_RAP_SHARE: f64 = 0.05;
+
+/// Summon Hawk's attack power share under these rules: under Forever's the rank row's fourth
+/// effect, a dummy stating it in percent, which live hotfix push 114597 (4 December 2026) cut from
+/// 5 to 4 on every rank. The reference keeps [`SUMMON_HAWK_RAP_SHARE`].
+pub(super) fn summon_hawk_rap_share(rules: Rules, rank: &Row) -> f64 {
+    match rules {
+        Rules::Forever => hotfix_113554::row(rules, rank.id).effect_n(4).percent(),
+        Rules::GoReference => SUMMON_HAWK_RAP_SHARE,
+    }
+}
 /// Summon Hawk's swing damage as a share of the rank's dive bomb base (`swingDamage`).
 pub(super) const SUMMON_HAWK_SWING_SHARE: f64 = 0.35;
 /// A hawk's fixed swing under Forever's rules, as a share of the creature auto attack dps over
@@ -199,7 +209,7 @@ impl Hunter {
         self.register_mongoose_bite_spell(sim);
         self.register_lacerating_strikes_spell(sim);
         self.register_wing_clip_spell(sim);
-        self.register_strider_kick_spell(sim);
+        self.register_strider_kick_spell(sim, multi_shot_timer);
 
         self.register_explosive_trap_spell(sim);
         self.register_immolation_trap_spell(sim);
@@ -451,9 +461,17 @@ impl Hunter {
         ));
     }
 
-    /// Go `registerVolleySpell`.
+    /// Go `registerVolleySpell`. Under Forever's rules Volley has a 30 sec cooldown since live
+    /// hotfix push 114597 (4 December 2026), on its own category 2521; the reference has none.
     fn register_volley_spell(&mut self, sim: &mut Sim) {
-        let rank = spell_data().volley.highest();
+        let rank = hotfix_113554::row(sim.rules, spell_data().volley.highest().id);
+        let cd = match longest_cooldown(rank) {
+            0 => Cooldown::default(),
+            duration => Cooldown {
+                timer: Some(sim.category_timer(self.unit, i32::from(rank.category))),
+                duration,
+            },
+        };
         self.volley = Some(sim.register_spell(
             self.unit,
             SpellConfig {
@@ -471,6 +489,7 @@ impl Hunter {
                         ..Cast::default()
                     },
                     ignore_haste: true,
+                    cd,
                     ..CastConfig::default()
                 },
                 damage_multiplier: 1.0,
@@ -729,13 +748,21 @@ impl Hunter {
         ));
     }
 
-    /// Go `registerStriderKickSpell`.
-    fn register_strider_kick_spell(&mut self, sim: &mut Sim) {
+    /// Go `registerStriderKickSpell`. Under Forever's rules Strider Kick shares Aimed Shot's and
+    /// Multi-Shot's cooldown since live hotfix push 114597 (4 December 2026): its row joins their
+    /// category 2 with an 8 sec category cooldown, so it goes on the Multi-Shot timer, and a cast
+    /// of any of the three holds the others for the caster's own cooldown (8 sec after Strider
+    /// Kick, 6 sec after Aimed Shot or Multi-Shot). The reference keeps a timer of its own.
+    fn register_strider_kick_spell(
+        &mut self,
+        sim: &mut Sim,
+        multi_shot_timer: crate::prepare::sim::TimerId,
+    ) {
         if !self.flag("strider_kick") {
             return;
         }
         let unit = self.unit;
-        let rank = spell_data().strider_kick.highest();
+        let rank = hotfix_113554::row(sim.rules, spell_data().strider_kick.highest().id);
         // The client row's third effect, `StriderKickSpeedsUp` (the fork's patch 120): 30% movement
         // speed for the spell's 3 sec, an active movement speed effect.
         let speed = rank.effect(dbcenums::A_MOD_INCREASE_SPEED, 0).percent();
@@ -749,7 +776,10 @@ impl Hunter {
             },
         );
         sim.new_active_movement_speed_effect(aura, speed);
-        let timer = sim.new_timer(unit);
+        let timer = match sim.rules {
+            Rules::Forever => multi_shot_timer,
+            Rules::GoReference => sim.new_timer(unit),
+        };
         self.strider_kick = Some(sim.register_spell(
             unit,
             SpellConfig {

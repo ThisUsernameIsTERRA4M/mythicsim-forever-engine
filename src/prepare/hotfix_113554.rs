@@ -409,6 +409,78 @@ pub(crate) const LIGHTS_VIGIL_RANGE_LIVE_20261106: f32 = 40.0;
 /// Every rank of Slam, whose cooldown the notes of 2 November cut from 18 to 15 sec.
 pub(crate) const SLAM_RANKS: [i32; 5] = [1240193, 1464, 8820, 11604, 11605];
 
+/// The Hunter rows of live hotfix push 114597 (client 1.60.1.71139, 4 December 2026), Blizzard's
+/// "Class Tuning Incoming - December 4, 7": Arcane Shot "reduced by approximately 30%" on every
+/// rank and Summon Hawk "reduced by approximately 25%", as (spell, SpellEffect, base points).
+/// wago.tools carries the push's rows for product wowf; the Wowhead Forever news of the day
+/// quotes the same top ranks (Arcane Shot 196, was 280; Summon Hawk 81, was 108).
+pub(crate) const HUNTER_DAMAGE_ROWS_114597: [(i32, i32, f64); 12] = [
+    // Arcane Shot ranks 1 to 8: 25, 35, 50, 85, 120, 175, 220, 280 before.
+    (3044, 680797, 18.0),
+    (14281, 691213, 25.0),
+    (14282, 691984, 35.0),
+    (14283, 692127, 60.0),
+    (14284, 690859, 84.0),
+    (14285, 690933, 122.0),
+    (14286, 690976, 154.0),
+    (14287, 691069, 196.0),
+    // Summon Hawk ranks 1 to 4, the dive bomb: 32, 47, 85, 108 before.
+    (1293241, 1313789, 24.0),
+    (1293525, 1314233, 35.0),
+    (1293526, 1314236, 64.0),
+    (1293527, 1314239, 81.0),
+];
+
+/// Summon Hawk's fourth effect, the dummy that states the dive bomb's ranged attack power share in
+/// percent, on every rank since push 114597: 4 (was 5), "attack power multiplier reduced to 0.04
+/// (was 0.05)". (spell, SpellEffect).
+pub(crate) const SUMMON_HAWK_SHARE_ROWS_114597: [(i32, i32); 4] = [
+    (1293241, 1314336),
+    (1293525, 1314337),
+    (1293526, 1314338),
+    (1293527, 1314335),
+];
+
+/// Summon Hawk's ranged attack power share in percent since push 114597.
+pub(crate) const SUMMON_HAWK_SHARE_PERCENT_114597: f64 = 4.0;
+
+/// Hunter's Mark's ranged Attack Power for every attacker (aura 127, the second effect) by rank
+/// since push 114597: 15, 35, 60 and 90 (rank 4 was 143, "with lower ranks reduced
+/// proportionately"; SpellEffect 680260, 691651, 691973 and 690991).
+pub(crate) const HUNTERS_MARK_114597: [(i32, f64); 4] =
+    [(1130, 15.0), (14323, 35.0), (14324, 60.0), (14325, 90.0)];
+
+/// Trueshot Aura's ranged Attack Power (its first effect) by rank since push 114597: 15, 30, 45,
+/// 65 and 90 (rank 5 was 100; SpellEffect 1323534, 1323538, 697417, 698474 and 697683).
+pub(crate) const TRUESHOT_AURA_114597: [(i32, f64); 5] = [
+    (1299346, 15.0),
+    (1299348, 30.0),
+    (19506, 45.0),
+    (20905, 65.0),
+    (20906, 90.0),
+];
+
+/// Lone Wolf's damage done while no pet is out since push 114597: 15% (was 20%), on both of
+/// 415370's effects (SpellEffect 1085262, the damage aura, and 1242020).
+pub(crate) const LONE_WOLF_PERCENT_114597: f64 = 15.0;
+
+/// Volley's three ranks, which push 114597 puts in cooldown category 2521 ("Volley") with a 30 sec
+/// category cooldown (SpellCategories 71055, 74356, 74656; SpellCooldowns 53390, 54871, 54981).
+pub(crate) const VOLLEY_RANKS: [i32; 3] = [1510, 14294, 14295];
+/// Volley's own cooldown category since push 114597.
+pub(crate) const VOLLEY_CATEGORY_114597: i16 = 2521;
+/// Volley's cooldown since push 114597.
+pub(crate) const VOLLEY_COOLDOWN_MS_114597: i32 = 30_000;
+
+/// Strider Kick (1317257) since push 114597: cooldown category 2, Aimed Shot's and Multi-Shot's
+/// (SpellCategories 188627, was no category), with an 8 sec category cooldown beside its own 8 sec
+/// (SpellCooldowns 101528, was 8 sec of its own only). A cast of any of the three puts the other
+/// two on the caster's category cooldown: 8 sec after Strider Kick, 6 sec after Aimed Shot or
+/// Multi-Shot.
+pub(crate) const STRIDER_KICK_CATEGORY_114597: i16 = 2;
+/// Strider Kick's category cooldown since push 114597.
+pub(crate) const STRIDER_KICK_CATEGORY_COOLDOWN_MS_114597: i32 = 8_000;
+
 fn build() -> HashMap<i32, &'static Spell> {
     let mut rows: HashMap<i32, Spell> = HashMap::new();
     let mut patch = |id: i32, change: &dyn Fn(&mut Spell)| {
@@ -512,6 +584,34 @@ fn build() -> HashMap<i32, &'static Spell> {
     for (spell, id, points) in HUNTER_SHOTS_20261103 {
         patch(spell, &|row| effect(row, id).base_points = points);
     }
+
+    // Hunter (live hotfix push 114597, the class tuning of 4 December 2026): Arcane Shot and
+    // Summon Hawk damage, Summon Hawk's attack power share, Lone Wolf 15%, Volley's 30 sec
+    // cooldown and Strider Kick in Aimed Shot's and Multi-Shot's cooldown category. Arcane Shot's
+    // rows replace the 3 November values above. Hunter's Mark and Trueshot Aura are buff amounts
+    // (`buffs::forever_amounts`).
+    for (spell, id, points) in HUNTER_DAMAGE_ROWS_114597 {
+        patch(spell, &|row| effect(row, id).base_points = points);
+    }
+    for (spell, id) in SUMMON_HAWK_SHARE_ROWS_114597 {
+        patch(spell, &|row| {
+            effect(row, id).base_points = SUMMON_HAWK_SHARE_PERCENT_114597
+        });
+    }
+    patch(415370, &|row| {
+        effect(row, 1085262).base_points = LONE_WOLF_PERCENT_114597;
+        effect(row, 1242020).base_points = LONE_WOLF_PERCENT_114597;
+    });
+    for id in VOLLEY_RANKS {
+        patch(id, &|row| {
+            row.category = VOLLEY_CATEGORY_114597;
+            row.category_cooldown_ms = VOLLEY_COOLDOWN_MS_114597;
+        });
+    }
+    patch(1317257, &|row| {
+        row.category = STRIDER_KICK_CATEGORY_114597;
+        row.category_cooldown_ms = STRIDER_KICK_CATEGORY_COOLDOWN_MS_114597;
+    });
 
     // Druid (the live client of 4 November, which carries the notes of 2 November): every Starfire
     // rank's base damage and damage per level ("about 40%" more), Rip, Rake and Ferocious Bite.
@@ -690,6 +790,10 @@ mod tests {
         assert_eq!(hotfixed(1322605).unwrap().cooldown_ms, 8000);
         assert!(hotfixed(25306).is_none());
         for (spell, id, points) in HUNTER_SHOTS_20261103 {
+            // Arcane Shot's rows moved again with push 114597 (`hunter_rows_114597`).
+            if HUNTER_DAMAGE_ROWS_114597.iter().any(|row| row.1 == id) {
+                continue;
+            }
             let row = hotfixed(spell).unwrap();
             let effect = row.effects.iter().find(|effect| effect.id == id).unwrap();
             assert_eq!(effect.base_points, points, "spell {spell}");
@@ -943,6 +1047,62 @@ mod tests {
 
         // The shocks' sums over 12 sec: Flame Shock rank 6's 320 is 80 on each of four ticks.
         assert_eq!(effect_of(29228, 704946).base_points * 4.0, 320.0);
+    }
+
+    /// Push 114597 (4 December 2026) under Forever's rules; the reference keeps the frozen rows.
+    #[test]
+    fn hunter_rows_114597() {
+        let points = |rules, spell, id| {
+            row(rules, spell)
+                .effects
+                .iter()
+                .find(|effect| effect.id == id)
+                .unwrap_or_else(|| panic!("{spell} has {id}"))
+                .base_points
+        };
+        for (spell, id, value) in HUNTER_DAMAGE_ROWS_114597 {
+            assert_eq!(points(Rules::Forever, spell, id), value, "{spell}");
+            assert_ne!(points(Rules::GoReference, spell, id), value, "{spell}");
+        }
+        // Arcane Shot's top rank is about 70% of the 3 November row, the hawk's about 75%.
+        assert_eq!(points(Rules::Forever, 14287, 691069), 196.0);
+        assert_eq!(points(Rules::Forever, 1293527, 1314239), 81.0);
+        for (spell, id) in SUMMON_HAWK_SHARE_ROWS_114597 {
+            assert_eq!(points(Rules::Forever, spell, id), 4.0, "{spell}");
+            assert_eq!(points(Rules::GoReference, spell, id), 5.0, "{spell}");
+        }
+        for id in [1085262, 1242020] {
+            assert_eq!(points(Rules::Forever, 415370, id), 15.0);
+            assert_eq!(points(Rules::GoReference, 415370, id), 20.0);
+        }
+        for id in VOLLEY_RANKS {
+            let volley = row(Rules::Forever, id);
+            assert_eq!(
+                (volley.category, volley.category_cooldown_ms),
+                (2521, 30_000)
+            );
+            assert_eq!(
+                must_find(id)
+                    .category_cooldown_ms
+                    .max(must_find(id).cooldown_ms),
+                0
+            );
+        }
+        let kick = row(Rules::Forever, 1317257);
+        assert_eq!(
+            (kick.category, kick.category_cooldown_ms, kick.cooldown_ms),
+            (2, 8000, 8000)
+        );
+        // Aimed Shot and Multi-Shot already sit in category 2 on a 6 sec category cooldown.
+        for id in [20904, 2643] {
+            let shot = row(Rules::Forever, id);
+            assert_eq!(
+                (shot.category, shot.category_cooldown_ms),
+                (2, 6000),
+                "{id}"
+            );
+        }
+        assert_eq!(must_find(1317257).category, 0);
     }
 
     #[test]
