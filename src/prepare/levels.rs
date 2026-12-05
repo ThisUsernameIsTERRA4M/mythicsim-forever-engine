@@ -98,6 +98,9 @@ pub(crate) struct Character {
     /// The spells a first preparation registered for the player and did not flag unlearned,
     /// with their class spell name: what a rotation can be pointed at ([`known_rank_of_name`]).
     pub registered: std::collections::BTreeMap<i32, String>,
+    /// The registered spells the rotation can press (the APL flag): a cast, never the tick or
+    /// proc row another spell casts ([`known_rank_of_name`]).
+    pub pressable: BTreeSet<i32>,
     /// The level a rank is learned at where the class states one in place of its row's
     /// ([`known_rank_at`]): a live hotfix that moved the rank, or a rank the store lacks.
     pub stated_levels: std::collections::BTreeMap<i32, i32>,
@@ -200,6 +203,7 @@ impl Character {
             unlearned: BTreeSet::new(),
             known_as: std::collections::BTreeMap::new(),
             registered: std::collections::BTreeMap::new(),
+            pressable: BTreeSet::new(),
             stated_levels: std::collections::BTreeMap::new(),
         }
     }
@@ -382,8 +386,20 @@ fn known_rank_of_name(id: i32, character: &Character) -> Option<i32> {
             (Some(kind), Some(other)) => kind == other,
             (None, Some(_)) => true,
         })
+        // A rank the player learns is a cast: it never stands for a row nobody learns that the
+        // rotation cannot press, the tick another spell casts. Blizzard's tick (1279976) is
+        // named "Blizzard", "Rank 1" like the channel, so a level 20 mage that had not trained
+        // Blizzard cast the tick, ready again at once, until the rotation gave up (4 Dec 2026).
+        .filter(|rank| {
+            !is_taught(id) || is_taught(rank.id) || character.pressable.contains(&rank.id)
+        })
         .max_by_key(|rank| (rank.spell_level, rank.id))
         .map(|rank| rank.id)
+}
+
+/// Whether a player learns `spell_id`: a rank the class trainer teaches or a talent's row.
+fn is_taught(spell_id: i32) -> bool {
+    trainer_rank(spell_id).is_some() || crate::prepare::spelldata::ladder::is_talent_row(spell_id)
 }
 
 /// The group buffs a class casts on its raid and what a levelling caster casts instead when it

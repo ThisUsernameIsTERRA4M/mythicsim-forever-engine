@@ -282,6 +282,17 @@ fn calibrate_level(
             Some((id, kind))
         })
         .collect();
+    first.pressable = player["spells"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|spell| {
+            spell["flags"]
+                .as_array()
+                .is_some_and(|flags| flags.iter().any(|flag| flag == "SpellFlagAPL"))
+        })
+        .filter_map(|spell| i32::try_from(spell["action_id"]["spell_id"].as_i64()?).ok())
+        .collect();
     let stats_of = |value: &serde_json::Value| {
         let mut stats = stats::Stats::default();
         for stat in stats::Stat::ALL {
