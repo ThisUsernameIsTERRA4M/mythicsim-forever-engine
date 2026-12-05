@@ -520,11 +520,11 @@ fn wushoolays_charm_of_spirits(sim: &mut Sim, unit: UnitId) {
 ///   registers Earthbind Totem (a slow, which no rotation casts).
 /// - (4) "Increases damage done by your spells and effects by up to 21 when fighting Elementals."
 ///   Spell 1301092: spell damage versus a creature type (59, mask 8) of 21.
-/// - (5) "Reduces the cooldown of your Lava Burst spell by 1 sec." Spell 1301711: a cooldown mod
-///   (107, misc 11) of -1000 ms on mask [0, 4096] of family 11, which is Lava Burst (408490 to
-///   1326047, a 10 sec cooldown in the rows). Applied on Lava Burst's mask, which moves nothing
-///   under Forever's rules: the notes of 2 November 2026 remove Lava Burst there and no spell is
-///   registered (`register_lava_burst_spell`), though this tooltip still names it.
+/// - (5) "Reduces the cooldown of your Lightning Mastery spell by 30 sec." Spell 1301711 after
+///   hotfix push 114670 (client 1.60.1.71139, the Wowhead Forever tooltip of 5 December 2026;
+///   before it the bonus took 1 sec off Lava Burst): a cooldown mod (107, misc 11) of -30000 ms
+///   on mask [0, 16384] of family 11, which is Lightning Mastery (16166, the talent the notes of 2
+///   November 2026 renamed from Elemental Mastery, a 3 min cooldown).
 pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[
     ClientItemSet {
         set: ItemSet {
@@ -610,15 +610,15 @@ fn spiritcallers_storm_4(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1301092);
 }
 
-/// Tier 1 Elemental: reduces the cooldown of your Lava Burst spell by 1 sec.
+/// Tier 1 Elemental: reduces the cooldown of your Lightning Mastery spell by 30 sec.
 fn spiritcallers_storm_5(env: &mut Environment, aura: AuraId) {
     let sim = &mut env.sim;
     sim.attach_spell_mod(
         aura,
         SpellModConfig {
-            class_mask: masks::LAVA_BURST,
+            class_mask: masks::ELEMENTAL_MASTERY,
             kind: SpellModType::CooldownFlat,
-            time_value: -SECOND,
+            time_value: -30 * SECOND,
             ..SpellModConfig::default()
         },
     );

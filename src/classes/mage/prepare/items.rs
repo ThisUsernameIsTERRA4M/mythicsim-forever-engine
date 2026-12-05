@@ -222,22 +222,16 @@ pub(crate) fn hazzarahs_charm(sim: &mut Sim, unit: UnitId) {
 ///   cooldown to move.
 /// - (4) "Increases damage done by your spells and effects by up to 21 when fighting Elementals."
 ///   Spell 1301079: spell damage versus a creature type (59, mask 8) of 21.
-/// - (5) "Your Frostfire Bolt spell has a 10% increased chance to trigger Missile Barrage, gains
-///   10% increased critical strike chance while your Combustion spell is active, and has a 10%
-///   increased chance to trigger Fingers of Frost." Spell 1301488: three dummy auras (4) of 10,
-///   which a server script reads. The tooltip does not say whether "10% increased" adds ten
-///   points or scales the chance by 1.1, so the model adds ten percentage points (0.10 to the
-///   chance, 10 to the crit), for Frostfire Bolt casts only:
-///   - Missile Barrage: a landed Frostfire Bolt rolls the half share it already takes plus 0.10.
-///   - Fingers of Frost: a Frostfire Bolt's launch roll is the talent's chance plus 0.10.
-///   - Combustion: Frostfire Bolt gains 10 crit while the Combustion aura is up, gained and
-///     removed with it, beside the aura's own Fire crit.
-///
-///   Each part applies only when its talent is taken, and a missing talent leaves that part with
-///   nothing to change, never an error. The bonus is its status aura here; the prepare layer
-///   (Combustion's mod) and the export (`frostfire_bolt_chance_bonus` on the Missile Barrage and
-///   Fingers of Frost effects, `frostfire_bolt_crit` on Combustion's) read that aura, and the
-///   fight applies them.
+/// - (5) "Reduces the cooldown on Arcane Power by 60 sec, causes Combustion to last until you
+///   have dealt 4 critical strikes, and increases your chance to trigger Fingers of Frost by 5%."
+///   Spell 1301488 after hotfix push 114670 (client 1.60.1.71139, the Wowhead Forever tooltip of
+///   5 December 2026; before it the bonus was three dummies for Frostfire Bolt): a cooldown mod
+///   (107, misc 11) of -60000 ms on mask [0, 524288] of family 3, which is Arcane Power; a charges
+///   mod (107, misc 4) of +1 on Combustion's mask, which raises its row's 3 crits to 4; and a flat
+///   mod of 5 on Fingers of Frost's proc, which adds five points to the talent's chance on every
+///   roll. Arcane Power's cooldown is a spell mod on the status aura. Combustion's crits and
+///   Fingers of Frost's chance are read by the export, which adds them to the talents' effects
+///   when the talent is taken; a talent not taken leaves its part with nothing to change.
 pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[ClientItemSet {
     set: ItemSet {
         id: 2098,
@@ -258,12 +252,14 @@ pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[ClientItemSet {
 /// Combustion registration and the export read.
 pub(super) const MANAFLARE_REGALIA_5_AURA: &str = "Manaflare Regalia 5P";
 
-/// The added chance of Missile Barrage and Fingers of Frost from a Frostfire Bolt: the dummy
-/// auras' 10 as ten percentage points.
-pub(super) const MANAFLARE_REGALIA_CHANCE: f64 = 0.10;
+/// The points the 5 piece bonus adds to Fingers of Frost's chance (effect 3's 5).
+pub(super) const MANAFLARE_REGALIA_FINGERS_OF_FROST: f64 = 0.05;
 
-/// The critical strike chance points Frostfire Bolt gains while Combustion is up.
-pub(super) const MANAFLARE_REGALIA_CRIT: f64 = 10.0;
+/// The crits the 5 piece bonus adds to Combustion's charges (effect 2's +1).
+pub(super) const MANAFLARE_REGALIA_COMBUSTION_CRITS: i32 = 1;
+
+/// The cooldown the 5 piece bonus takes off Arcane Power (effect 1's -60000 ms).
+const MANAFLARE_REGALIA_ARCANE_POWER: i64 = -60 * SECOND;
 
 /// Tier 1 Mage: improves your chance to hit by 1.0%.
 fn manaflare_regalia_2(env: &mut Environment, aura: AuraId) {
@@ -284,11 +280,21 @@ fn manaflare_regalia_4(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1301079);
 }
 
-/// Tier 1 Mage: Frostfire Bolt has a 10% increased chance to trigger Missile Barrage and Fingers
-/// of Frost, and gains 10% critical strike chance while Combustion is active. The status aura
-/// marks it; Combustion's registration, the export and the fight apply the three parts.
+/// Tier 1 Mage: reduces the cooldown on Arcane Power by 60 sec, causes Combustion to last until
+/// you have dealt 4 critical strikes, and increases your chance to trigger Fingers of Frost by
+/// 5%. The cooldown is a spell mod here; the export reads the status aura for the other two.
 fn manaflare_regalia_5(env: &mut Environment, aura: AuraId) {
-    env.sim.expose_to_apl(aura, 1301488);
+    let sim = &mut env.sim;
+    sim.attach_spell_mod(
+        aura,
+        SpellModConfig {
+            class_mask: masks::ARCANE_POWER,
+            kind: SpellModType::CooldownFlat,
+            time_value: MANAFLARE_REGALIA_ARCANE_POWER,
+            ..SpellModConfig::default()
+        },
+    );
+    sim.expose_to_apl(aura, 1301488);
 }
 
 #[cfg(test)]

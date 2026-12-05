@@ -2344,7 +2344,9 @@ the Go goldens and exporter uses. The departures:
   the item data, and each class's items module holds its sets beside its own, with every bonus's
   tooltip line and spell (`tests/forever_tier1_sets_20261113.rs`,
   `src/prepare/client_set_effects/tests.rs`). Under the reference's rules the pieces count for
-  nothing, as they do in Go.
+  nothing, as they do in Go. Hotfix push 114670 (client 1.60.1.71139, Wowhead Forever's tooltips
+  of 5 December 2026, before the raid opens on 9 December) rewrote nine bonuses, which the lines
+  below follow.
   - The crafted pieces themselves (273884 to 273951, four of each set: legs, hands, shoulders,
     feet) are armor alone at item level 61 in the reference rows. The hotfixes of 20 November 2026
     gave them their stats, and their live rows (`data/forever-live-items.jsonl`, written by
@@ -2361,28 +2363,29 @@ the Go goldens and exporter uses. The departures:
     Ceremonial Mallet's and Courier's Clasp's are, and is inert, not refused, against any other.
     The Hunter's melee attack power against Beasts is never read by ranged attacks.
   - The (3) and (5) bonuses that name a cooldown, cost or duration are spell mods on the class
-    mask the row names: Kidney Shot, Freezing Trap, Intimidating Shout, Recklessness, Shield Wall,
-    Stormstrike, Shifting Power, Aimed Shot and Multi-Shot, Eviscerate's cost and Insect Swarm's
-    duration. The Hunter's row mask is Aimed Shot's alone and the Rogue's Eviscerate's alone
+    mask the row names: Kidney Shot, every trap (Explosive, Freezing and Immolation Trap, one
+    shared cooldown), Intimidating Shout, Challenging Shout (-300 sec), Last Stand (-60 sec),
+    Lightning Mastery (-30 sec), Arcane Power (-60 sec), Stormstrike, Shifting Power, Aimed Shot
+    and Multi-Shot, Eviscerate's cost and Insect Swarm's duration. Bloodrage (Arms and Fury 5
+    piece, -30 sec) and Barkskin (Guardian 5 piece, -20 sec) carry no class spell mask here, so
+    their registrations read the bonus's status aura and shorten their own cooldown. The Hunter's row mask is Aimed Shot's alone and the Rogue's Eviscerate's alone
     (Multi-Shot carries 4096 and Envenom has no class flags); the tooltips name both spells, and
     the Hunter's mod follows the tooltip. A 3 piece bonus that names a spell nothing here
-    registers (Counterspell, Banish, Intervene, Shackle Undead, Earthbind Totem, Rebirth, Nature's
-    Grasp, Hibernate, the totems' radius) is its status aura alone. The Elemental 5 piece names
-    Lava Burst, which Forever's rules do not register (notes of 2 November 2026).
-  - Four 5 piece bonuses are modelled beyond a plain spell mod. No request reaches five pieces
+    registers (Counterspell, Banish, Shackle Undead, Earthbind Totem, Challenging Roar, Nature's
+    Grasp, Hibernate, the totems' radius) is its status aura alone, as is the Restoration Druid's
+    Rebirth range and cost.
+  - Three 5 piece bonuses are modelled beyond a plain spell mod. No request reaches five pieces
     yet, since an item goes to the slot its type names, so the unit tests count extra pieces.
     - Warlock, Demonheart Raiment: Life Tap generates 20% more mana at no more health. The health
       spent stays (base + Spirit) times Improved Life Tap's multiplier and the mana is that times
       1.20 (the two multiply). Demonic Energies' demon share is taken from the boosted mana. The
       Life Tap effect carries it as `mana_bonus`.
-    - Mage, Manaflare Regalia: for Frostfire Bolt alone, ten percentage points are added to
-      Missile Barrage's chance (after the half share the bolt takes) and to Fingers of Frost's
-      launch roll, and 10 crit while Combustion is up (`frostfire_bolt_chance_bonus` on both
-      effects, `frostfire_bolt_crit` on Combustion's). A talent not taken leaves its part with
-      nothing to change.
+    - Mage, Manaflare Regalia: besides Arcane Power's cooldown, Combustion lasts until four crits
+      (its row's three plus the bonus's charge, in the effect's `max_crits`) and Fingers of
+      Frost's chance gains five points on every roll (added to the effect's `proc_chance`). A
+      talent not taken leaves its part with nothing to change. Before the hotfix the bonus was
+      three Frostfire Bolt chances, now gone.
     - Shadow Priest, Raiments of Conviction: -60 sec on Devouring Plague, whose cooldown is 24 sec,
       so it has none. The spell mod keeps the negative sum, so it stays reversible, and the
       exported cooldown and the fight's rotation reads floor a cooldown at zero.
-    - Guardian Druid, Grovekeeper Rage: Berserk's cooldown is 165 sec. Berserk has no class spell
-      mask, so the registration reads the bonus's status aura rather than a mod. Without the
-      Berserk talent nothing is registered and the bonus does nothing.
+

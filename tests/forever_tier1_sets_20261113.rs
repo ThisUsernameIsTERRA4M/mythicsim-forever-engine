@@ -414,14 +414,16 @@ fn the_tank_sets_add_defense_and_expertise() {
     }
 }
 
-/// (3) Kidney Shot, Freezing Trap and Intimidating Shout are spells the engine registers, so the
-/// 3 piece bonus moves their cooldown; the others name a spell it does not.
+/// (3) Kidney Shot, the traps, Intimidating Shout and Challenging Shout (hotfix push 114670) are
+/// spells the engine registers, so the 3 piece bonus moves their cooldown; the others name a
+/// spell it does not.
 #[test]
 fn the_three_piece_bonus_moves_the_cooldown_of_a_spell_the_engine_has() {
     for (set, class_spell, before, after) in [
         (&ROGUE, "kidney_shot", 20.0, 17.0),
         (&HUNTER, "freezing_trap", 30.0, 27.0),
         (&ARMS, "intimidating_shout", 180.0, 150.0),
+        (&PROTECTION, "challenging_shout", 600.0, 300.0),
     ] {
         let two = prepare(&first(set, 2));
         let three = prepare(&first(set, 3));
@@ -430,18 +432,18 @@ fn the_three_piece_bonus_moves_the_cooldown_of_a_spell_the_engine_has() {
     }
 }
 
-/// The 3 piece bonuses of Counterspell, Banish, Intervene, Shackle Undead, Earthbind Totem,
-/// Rebirth, Nature's Grasp and Hibernate, and of the Air and Earth totems' radius, name nothing
-/// this engine registers, so they are a status aura alone: no spell of theirs is in the spellbook.
+/// The 3 piece bonuses of Counterspell, Banish, Shackle Undead, Earthbind Totem, Challenging Roar
+/// (hotfix push 114670), Nature's Grasp and Hibernate, and of the Air and Earth totems' radius,
+/// name nothing this engine registers, so they are a status aura alone: no spell of theirs is in
+/// the spellbook.
 #[test]
 fn the_other_three_piece_bonuses_name_no_spell_the_engine_has() {
     for (set, spells) in [
         (&MAGE, vec![2139]),
         (&WARLOCK, vec![710, 18647]),
-        (&PROTECTION, vec![]),
         (&SHADOW, vec![9484, 9485, 10955]),
         (&ELEMENTAL, vec![2484]),
-        (&GUARDIAN, vec![20484, 20739, 20742, 20747]),
+        (&GUARDIAN, vec![5209]),
         (&BALANCE, vec![16689, 16810, 16811, 16812]),
         (&FERAL, vec![2637, 18657, 18658]),
     ] {

@@ -146,6 +146,12 @@ impl Druid {
             multiplier,
         );
 
+        // Grovekeeper Rage's 5 piece bonus takes 20 sec off the cooldown.
+        let cooldown = super::items::barkskin_cooldown(
+            sim,
+            unit,
+            rank.cooldown().max(rank.category_cooldown()),
+        );
         let timer = sim.new_timer(unit);
         let spell = self.register_spell(
             sim,
@@ -158,7 +164,7 @@ impl Druid {
                 cast: CastConfig {
                     cd: Cooldown {
                         timer: Some(timer),
-                        duration: rank.cooldown().max(rank.category_cooldown()),
+                        duration: cooldown,
                     },
                     default_cast: Cast {
                         gcd: rank.gcd(),

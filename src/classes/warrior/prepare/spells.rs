@@ -341,10 +341,19 @@ impl Warrior {
         add_cooldown(sim, unit, spell, cooldown_type::SURVIVAL);
     }
 
-    /// Go `registerBloodrage`.
+    /// Go `registerBloodrage`. Battlegear of Glory's 5 piece bonus (hotfix push 114670) takes 30
+    /// sec off the cooldown: Bloodrage carries no class mask here, so the bonus's spell mod could
+    /// not reach it, and the registration reads the bonus's status aura instead.
     pub(super) fn register_bloodrage(&self, sim: &mut Sim, unit: UnitId) {
         let rank = spell_data().bloodrage.highest();
-        let cd = new_cooldown(sim, unit, cooldown_of(rank));
+        let mut duration = cooldown_of(rank);
+        if sim
+            .get_aura(unit, super::items::sets::BATTLEGEAR_OF_GLORY_5_AURA)
+            .is_some()
+        {
+            duration = (duration + super::items::sets::BATTLEGEAR_OF_GLORY_BLOODRAGE).max(0);
+        }
+        let cd = new_cooldown(sim, unit, duration);
         let spell = sim.register_spell(
             unit,
             SpellConfig {

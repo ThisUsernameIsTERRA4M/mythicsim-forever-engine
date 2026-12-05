@@ -450,7 +450,9 @@ pub(crate) static ITEM_SETS: &[ItemSet] = &[
 /// Pauldrons 273950, Sabatons 273951), the Warrior's Tier 1 of the Forever client, which the
 /// reference does not register. The bonuses are the ItemSetSpell spells of `data/spells.jsonl`
 /// (client 1.60.1.70425), beside the line the Wowhead Forever tooltips gave them on 13 November
-/// 2026.
+/// 2026. Hotfix push 114670 (client 1.60.1.71139, the tooltips of 5 December 2026) moved the
+/// Arms and Fury 5 piece to Bloodrage and the Protection 3 and 5 piece to Challenging Shout and
+/// Last Stand.
 ///
 /// Battlegear of Glory (Arms and Fury):
 ///
@@ -461,8 +463,10 @@ pub(crate) static ITEM_SETS: &[ItemSet] = &[
 ///   Shout (5246).
 /// - (4) "+36 Attack Power against Humanoids." Spell 1301095: melee attack power versus a
 ///   creature type (102, mask 64) of 36.
-/// - (5) "Reduces the cooldown of your Recklessness ability by 30 sec." Spell 1301721: a cooldown
-///   mod (107, misc 11) of -30000 ms on mask 16 of family 4, which is Recklessness (1719).
+/// - (5) "Reduces the cooldown of your Bloodrage ability by 30 sec." Spell 1301721: a cooldown
+///   mod (107, misc 11) of -30000 ms on mask 256 of family 4, which is Bloodrage (2687, a 1 min
+///   cooldown). Bloodrage carries no class mask in this engine, so its registration reads the
+///   status aura (`BATTLEGEAR_OF_GLORY_5_AURA`) and takes the 30 sec off itself.
 ///
 /// Battleplate of Glory (Protection):
 ///
@@ -470,14 +474,13 @@ pub(crate) static ITEM_SETS: &[ItemSet] = &[
 ///   row's family is 7 (the Druid's) and its tooltip reads "Requires Druid", though the spell is
 ///   named Tier 1 Warrior Protection; the effect has no class mask, so the family changes
 ///   nothing here.
-/// - (3) "Reduces the cooldown of your Intervene ability by 10 sec." Spell 1301071: a cooldown
-///   mod (107, misc 11) of -10000 ms on mask [0, 65536] of family 4. No spell of the client data
-///   carries that mask and nothing here registers Intervene (a spell on another player), so the
-///   bonus is the status aura alone.
+/// - (3) "Reduces the cooldown of your Challenging Shout ability by 300 sec." Spell 1301071: a
+///   cooldown mod (107, misc 11) of -300000 ms on mask 524288 of family 4, which is Challenging
+///   Shout (1161, a 10 min cooldown).
 /// - (4) "Reduces the chance for your melee attacks to be Dodged or Parried by 1.2%." Spell
 ///   1301096: a rating aura (189) of 12 on Expertise (mask 8388608), as Justice Battleplate's.
-/// - (5) "Reduces the cooldown of your Shield Wall ability by 30 sec." Spell 1301722: a cooldown
-///   mod (107, misc 11) of -30000 ms on mask 8192 of family 4, which is Shield Wall (871).
+/// - (5) "Reduces the cooldown of your Last Stand ability by 60 sec." Spell 1301722: a cooldown
+///   mod (107, misc 11) of -60000 ms on mask [0, 524288] of family 4, which is Last Stand (12975).
 pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[
     ClientItemSet {
         set: ItemSet {
@@ -511,6 +514,13 @@ pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[
     },
 ];
 
+/// The label of the Arms and Fury 5 piece bonus's status aura, which Bloodrage's registration
+/// reads.
+pub(crate) const BATTLEGEAR_OF_GLORY_5_AURA: &str = "Battlegear of Glory 5P";
+
+/// The cooldown the Arms and Fury 5 piece bonus takes off Bloodrage.
+pub(crate) const BATTLEGEAR_OF_GLORY_BLOODRAGE: i64 = -30 * SECOND;
+
 /// A cooldown mod of the given seconds on the class spells a mask names.
 fn cooldown_mod(class_mask: i64, seconds: i64) -> SpellModConfig {
     SpellModConfig {
@@ -538,11 +548,10 @@ fn battlegear_of_glory_4(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1301095);
 }
 
-/// Tier 1 Arms and Fury: reduces the cooldown of your Recklessness ability by 30 sec.
+/// Tier 1 Arms and Fury: reduces the cooldown of your Bloodrage ability by 30 sec. Bloodrage's
+/// registration reads the status aura and takes the 30 sec off itself.
 fn battlegear_of_glory_5(env: &mut Environment, aura: AuraId) {
-    let sim = &mut env.sim;
-    sim.attach_spell_mod(aura, cooldown_mod(masks::RECKLESSNESS, -30));
-    sim.expose_to_apl(aura, 1301721);
+    env.sim.expose_to_apl(aura, 1301721);
 }
 
 /// Tier 1 Protection: increased Defense +7.
@@ -551,10 +560,11 @@ fn battleplate_of_glory_2(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1300970);
 }
 
-/// Tier 1 Protection: reduces the cooldown of your Intervene ability by 10 sec. Intervene is not
-/// a spell this engine registers, so the bonus is the status aura alone.
+/// Tier 1 Protection: reduces the cooldown of your Challenging Shout ability by 300 sec.
 fn battleplate_of_glory_3(env: &mut Environment, aura: AuraId) {
-    env.sim.expose_to_apl(aura, 1301071);
+    let sim = &mut env.sim;
+    sim.attach_spell_mod(aura, cooldown_mod(masks::CHALLENGING_SHOUT, -300));
+    sim.expose_to_apl(aura, 1301071);
 }
 
 /// Tier 1 Protection: reduces the chance for your melee attacks to be Dodged or Parried by 1.2%.
@@ -563,9 +573,9 @@ fn battleplate_of_glory_4(env: &mut Environment, aura: AuraId) {
     env.sim.expose_to_apl(aura, 1301096);
 }
 
-/// Tier 1 Protection: reduces the cooldown of your Shield Wall ability by 30 sec.
+/// Tier 1 Protection: reduces the cooldown of your Last Stand ability by 60 sec.
 fn battleplate_of_glory_5(env: &mut Environment, aura: AuraId) {
     let sim = &mut env.sim;
-    sim.attach_spell_mod(aura, cooldown_mod(masks::SHIELD_WALL, -30));
+    sim.attach_spell_mod(aura, cooldown_mod(masks::LAST_STAND, -60));
     sim.expose_to_apl(aura, 1301722);
 }
