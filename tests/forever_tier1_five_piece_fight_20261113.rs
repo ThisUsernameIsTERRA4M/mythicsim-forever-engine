@@ -18,7 +18,6 @@ use std::{fs, path::Path};
 const LIFE_TAP: i64 = 11689;
 const DEVOURING_PLAGUE: i64 = 19280;
 const COMBUSTION: i64 = 11129;
-const COMBUSTION_BUFF: i64 = 28682;
 const FROSTFIRE_BOLT: i64 = 1237313;
 /// Missile Barrage, Combustion and Fingers of Frost in the client's order (Arcane's seventh
 /// talent, Fire's seventeenth and Frost's sixteenth).
@@ -73,16 +72,6 @@ fn action(player: &Value, spell_id: i64) -> &Value {
         .iter()
         .find(|action| action["id"]["spellId"].as_i64() == Some(spell_id))
         .unwrap_or_else(|| panic!("spell {spell_id} was not cast"))["targets"][0]
-}
-
-fn procs(player: &Value, spell_id: i64) -> f64 {
-    player["auras"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|aura| aura["id"]["spellId"].as_i64() == Some(spell_id))
-        .and_then(|aura| aura["procsAvg"].as_f64())
-        .unwrap_or(0.0)
 }
 
 /// The mana Life Tap generated and the health the fight lost, summed over its casts.
@@ -156,7 +145,7 @@ fn combustion_lasts_until_the_set_s_fourth_crit() {
             .as_array()
             .unwrap()
             .iter()
-            .find(|aura| aura["id"]["spellId"].as_i64() == Some(COMBUSTION_BUFF))
+            .find(|aura| aura["id"]["spellId"].as_i64() == Some(COMBUSTION))
             .and_then(|aura| aura["uptimeSecondsAvg"].as_f64())
             .expect("Combustion's buff")
     };

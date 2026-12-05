@@ -185,7 +185,7 @@ fn cooldowns_by_id(case: &Case, spell_id: i64) -> (f64, f64) {
             .as_array()
             .unwrap()
             .iter()
-            .find(|spell| spell["action_id"]["spell_id"] == spell_id && spell["action_id"]["tag"] == 0)
+            .find(|spell| spell["action_id"]["spell_id"] == spell_id)
             .unwrap_or_else(|| panic!("no spell {spell_id}"))["cd"]["duration_ns"]
             .as_f64()
             .unwrap()
