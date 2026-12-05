@@ -95,6 +95,9 @@ pub(crate) struct Character {
     pub party_index: i32,
     pub spirit_regen_base: f64,
     pub spirit_regen_per_spirit: f64,
+    /// Forever's rule: a quarter of each of the first 50 Spirit a second, and
+    /// [`Self::spirit_regen_base`] plus [`Self::spirit_regen_per_spirit`] of Spirit above that.
+    pub spirit_regen_quarter_below_50: bool,
     pub rotation_transformations: usize,
     pub player: Message,
     /// Spells registered through `OnSpellRegistered`.
@@ -292,6 +295,19 @@ pub(crate) fn base_stats(class: &str, race: &str, rules: Rules) -> Option<Stats>
     Some(out)
 }
 
+impl Character {
+    /// Mana a second the character's Spirit gives (mana.go `SpiritManaRegenPerSecond`). Under
+    /// Forever's rules a quarter of each Spirit up to 50, and 6.25 and an eighth of Spirit above,
+    /// from Blizzard's Profile API `mana_regen` on Forever characters of every mana class.
+    pub(crate) fn spirit_regen(&self, spirit: f64) -> f64 {
+        if self.spirit_regen_quarter_below_50 && spirit < 50.0 {
+            spirit / 4.0
+        } else {
+            spirit.mul_add(self.spirit_regen_per_spirit, self.spirit_regen_base)
+        }
+    }
+}
+
 impl Sim {
     pub(crate) fn character(&self, unit: UnitId) -> &Character {
         self.unit(unit).character.as_deref().expect("a player unit")
@@ -368,6 +384,7 @@ impl Sim {
             party_index: player_index,
             spirit_regen_base: 0.0,
             spirit_regen_per_spirit: 0.0,
+            spirit_regen_quarter_below_50: false,
             rotation_transformations: 0,
             player: player.clone(),
             spell_registration_handlers: Vec::new(),
@@ -569,11 +586,12 @@ impl Sim {
             },
         );
         let class = self.character(unit).class.clone();
-        // Forever's Shaman regenerates 6.25 mana a second and an eighth of its Spirit, as Priests
-        // and Mages do, where the reference gives it 7.5 and a tenth (docs/mechanics.md).
-        let forever_shaman = self.rules == Rules::Forever && class == "ClassShaman";
-        let (base, per_spirit) = if class == "ClassPriest" || class == "ClassMage" || forever_shaman
-        {
+        // Under Forever's rules every class regenerates a quarter of its Spirit a second up to 50
+        // Spirit and 6.25 and an eighth of it above, which meet at 12.5 (docs/mechanics.md). The
+        // reference gives Priests and Mages 6.25 and an eighth and every other class 7.5 and a
+        // tenth, at any Spirit.
+        let forever = self.rules == Rules::Forever;
+        let (base, per_spirit) = if class == "ClassPriest" || class == "ClassMage" || forever {
             (6.25, 1.0 / 8.0)
         } else {
             (7.5, 1.0 / 10.0)
@@ -582,6 +600,7 @@ impl Sim {
         let character = self.character_mut(unit);
         character.spirit_regen_base = base;
         character.spirit_regen_per_spirit = per_spirit;
+        character.spirit_regen_quarter_below_50 = forever;
         let u = self.unit_mut(unit);
         u.mana_bar.enabled = true;
         u.mana_bar.base_mana = base_mana;

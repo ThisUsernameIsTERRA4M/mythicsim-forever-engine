@@ -2,53 +2,53 @@
   "actions": {
     "{\"spellId\":1238215}": {
       "casts": 1800.0,
-      "crit_ticks": 11488.0,
+      "crit_ticks": 11524.0,
       "crits": 0.0,
-      "healing": 7472310.70302291,
+      "healing": 7474267.260579264,
       "hits": 0.0,
-      "overhealing": 2435287.683377113,
+      "overhealing": 2435925.3416207535,
       "shielding": 0.0,
-      "ticks": 51512.0
+      "ticks": 51476.0
     },
     "{\"spellId\":1328621}": {
       "casts": 0.0,
       "crit_ticks": 0.0,
       "crits": 0.0,
-      "healing": 227889.85860000012,
-      "hits": 787.0,
-      "overhealing": 12932.141400000006,
+      "healing": 278564.22359999956,
+      "hits": 962.0,
+      "overhealing": 15807.776399999997,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":18562}": {
-      "casts": 3012.0,
+      "casts": 2929.0,
       "crit_ticks": 0.0,
-      "crits": 511.0,
-      "healing": 6120402.79264031,
-      "hits": 2501.0,
-      "overhealing": 99518.74459577743,
+      "crits": 495.0,
+      "healing": 5949949.340725921,
+      "hits": 2434.0,
+      "overhealing": 96747.14375164104,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":6778}": {
-      "casts": 2693.0,
+      "casts": 3110.0,
       "crit_ticks": 0.0,
-      "crits": 453.0,
-      "healing": 3224997.9525921275,
-      "hits": 2240.0,
-      "overhealing": 184811.682206062,
+      "crits": 518.0,
+      "healing": 3722332.099741448,
+      "hits": 2592.0,
+      "overhealing": 213311.90506025226,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":9841}": {
-      "casts": 3615.0,
-      "crit_ticks": 1470.0,
+      "casts": 3774.0,
+      "crit_ticks": 1821.0,
       "crits": 0.0,
-      "healing": 2440610.7890422703,
+      "healing": 3063287.467260072,
       "hits": 0.0,
-      "overhealing": 527057.9719527076,
+      "overhealing": 661527.0600503285,
       "shielding": 0.0,
-      "ticks": 7149.0
+      "ticks": 9009.0
     },
     "{\"spellId\":9858}": {
       "casts": 300.0,
@@ -61,16 +61,16 @@
       "ticks": 876.0
     },
     "{\"spellId\":9889}": {
-      "casts": 974.0,
+      "casts": 1000.0,
       "crit_ticks": 0.0,
-      "crits": 187.0,
-      "healing": 2532473.5400019623,
-      "hits": 787.0,
-      "overhealing": 145125.88905488088,
+      "crits": 190.0,
+      "healing": 2596287.6194896363,
+      "hits": 810.0,
+      "overhealing": 148782.8176954307,
       "shielding": 0.0,
       "ticks": 0.0
     }
   },
-  "hps": 427.5455831588605,
-  "seconds_oom": 115.44972178554325
+  "hps": 447.2444992474258,
+  "seconds_oom": 110.21223775379659
 }

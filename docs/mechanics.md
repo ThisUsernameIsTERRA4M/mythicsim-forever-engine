@@ -236,8 +236,16 @@ the Go goldens and exporter uses. The departures:
   2.401 while casting (2 MP5 from gear and Warchief's Blessing's 10 MP5, the only mana
   regeneration on the character). Less that, Spirit gives 20.875 and 25.125, which are
   6.25 + 117/8 and 6.25 + 151/8 exactly; the reference's rule gives 19.2 and 22.6
-  (`tests/forever_rules_20261122_shaman_spirit_regen.rs`). The other classes were not measured
-  and keep the reference's rule.
+  (`tests/forever_rules_20261122_shaman_spirit_regen.rs`).
+- Every class's Spirit regeneration, from Blizzard's Profile API (`statistics`, namespace
+  `profile-forever-{region}`) on 92 Forever characters of every mana class, levels 10 to 60, read
+  on 5 December 2026: up to 50 Spirit a character regenerates a quarter of its Spirit a second, and
+  above 50 Spirit 6.25 and an eighth of it, which meet at 12.5. On the 47 characters with no MP5
+  (`mana_regen_combat` 0) the API's `mana_regen`, mana per 5 s rounded down, is that rule on every
+  one (Hunter 111 Spirit reads 100, Paladin 90 reads 87, Druid 129 reads 111, Warlock 170 reads
+  137; Hunter 30 reads 37, Paladin 38 reads 47), where the reference gives Hunters, Paladins,
+  Druids and Warlocks 7.5 and a tenth at any Spirit (93, 82, 102 and 122 for the four above).
+  Pets keep the reference's rule (`tests/forever_rules_20261205_spirit_regen.rs`).
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal

@@ -487,6 +487,16 @@ fn forever_healer_sims_count_healing_less_overhealing() {
         let prepared = serde_json::from_value(prepared.clone()).unwrap();
         simulate_prepared(&prepared).unwrap().result
     };
+    // Forever's Spirit regeneration differs from the reference's (5 December 2026), which would
+    // part the casts once mana runs short: the reference regenerates as Forever does here.
+    let mut reference = reference;
+    for key in [
+        "spirit_regen_per_second",
+        "regen_per_second_casting",
+        "regen_per_second_not_casting",
+    ] {
+        reference["player"]["mana"][key] = forever["player"]["mana"][key].clone();
+    }
     let (forever, reference) = (sim(&forever), sim(&reference));
     let totals = |result: &Value, spell: i64, key: &str| -> f64 {
         player(result)["actions"]

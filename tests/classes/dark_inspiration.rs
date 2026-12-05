@@ -43,14 +43,15 @@ fn party_aura(prepared: &Value) -> Option<&Value> {
 
 /// A Destruction Warlock with its Imp: 126 Spirit without the buff, floored from its unfloored
 /// Spirit, and 3, 6, 9, 12 and 15% more at ranks 1 to 5, floored again. The ranks pin that Spirit
-/// between 126.42 and 126.61. A Warlock regenerates 7.5 mana a second plus a tenth of its Spirit.
+/// between 126.42 and 126.61. Under Forever's rules a Warlock above 50 Spirit regenerates 6.25 mana
+/// a second plus an eighth of its Spirit.
 #[test]
 fn the_partys_dark_inspiration_raises_a_casters_spirit_and_its_regen() {
     let request = fixture("tests/classes/warlock/prepare/destruction-imp.request.json");
     let without = prepare(request.clone(), 0);
     assert!(party_aura(&without).is_none());
     assert_eq!(spirit(&without), 126.0);
-    assert!((spirit_regen(&without) - (7.5 + 12.6)).abs() < 1e-9);
+    assert!((spirit_regen(&without) - (6.25 + 126.0 / 8.0)).abs() < 1e-9);
     for (rank, want) in [(1, 130.0), (2, 134.0), (3, 137.0), (4, 141.0), (5, 145.0)] {
         let with = prepare(request.clone(), rank);
         let multiplier = 1.0 + (15.0 * f64::from(rank) / 5.0_f64).round() / 100.0;
@@ -60,7 +61,7 @@ fn the_partys_dark_inspiration_raises_a_casters_spirit_and_its_regen() {
         );
         assert_eq!(spirit(&with), want, "rank {rank}");
         assert!(
-            (spirit_regen(&with) - (7.5 + want / 10.0)).abs() < 1e-9,
+            (spirit_regen(&with) - (6.25 + want / 8.0)).abs() < 1e-9,
             "rank {rank}: {} mana a second",
             spirit_regen(&with)
         );

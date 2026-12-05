@@ -1,36 +1,36 @@
 {
   "actions": {
     "{\"spellId\":10329}": {
-      "casts": 4003.0,
+      "casts": 4052.0,
       "crit_ticks": 0.0,
-      "crits": 485.0,
-      "healing": 7733119.126397199,
-      "hits": 3518.0,
-      "overhealing": 882209.6686085929,
+      "crits": 487.0,
+      "healing": 7820376.664199001,
+      "hits": 3565.0,
+      "overhealing": 892164.1827250199,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":19943}": {
-      "casts": 14096.0,
+      "casts": 14267.0,
       "crit_ticks": 0.0,
-      "crits": 2041.0,
-      "healing": 8563603.873935029,
-      "hits": 12055.0,
-      "overhealing": 643582.314576991,
+      "crits": 2033.0,
+      "healing": 8653906.345237605,
+      "hits": 12234.0,
+      "overhealing": 650368.8351060188,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":25903}": {
-      "casts": 2446.0,
+      "casts": 2483.0,
       "crit_ticks": 0.0,
-      "crits": 869.0,
-      "healing": 2065185.6392341454,
-      "hits": 1577.0,
-      "overhealing": 145460.51708585594,
+      "crits": 874.0,
+      "healing": 2086138.302679874,
+      "hits": 1609.0,
+      "overhealing": 146936.30948012794,
       "shielding": 0.0,
       "ticks": 0.0
     }
   },
-  "hps": 339.6222824838233,
-  "seconds_oom": 66.00713625365002
+  "hps": 343.28583121410026,
+  "seconds_oom": 64.65490066642997
 }
