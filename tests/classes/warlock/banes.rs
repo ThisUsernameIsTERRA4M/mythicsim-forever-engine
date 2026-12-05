@@ -65,6 +65,13 @@ fn aura_events(log: &str, event: &str, spell: i64) -> Vec<(f64, String)> {
         .collect()
 }
 
+/// Doom fading before the fight ends, which every aura does at 40 seconds.
+fn faded_before_the_end(log: &str) -> Vec<(f64, String)> {
+    let mut faded = aura_events(log, "faded", BANE_OF_DOOM);
+    faded.retain(|(time, _)| *time < 40.0);
+    faded
+}
+
 #[test]
 fn a_multidot_of_agony_keeps_doom_on_its_target() {
     let mut doomed = 0;
@@ -72,11 +79,8 @@ fn a_multidot_of_agony_keeps_doom_on_its_target() {
         let log = log(seed, Rules::Forever);
         let doom = aura_events(&log, "gained", BANE_OF_DOOM);
         let agony = aura_events(&log, "gained", BANE_OF_AGONY);
-        // Doom lasts a minute, longer than the fight: it never fades.
-        assert!(
-            aura_events(&log, "faded", BANE_OF_DOOM).is_empty(),
-            "seed {seed}"
-        );
+        // Doom lasts a minute, longer than the fight: it fades only as the fight ends.
+        assert!(faded_before_the_end(&log).is_empty(), "seed {seed}");
         if let Some((_, target)) = doom.first() {
             doomed += 1;
             assert_eq!(target, "Target 1", "seed {seed}");
@@ -118,7 +122,7 @@ fn a_cast_that_names_the_doomed_target_still_replaces_doom() {
         if aura_events(log, "gained", BANE_OF_DOOM).is_empty() {
             continue;
         }
-        let faded = aura_events(log, "faded", BANE_OF_DOOM);
+        let faded = faded_before_the_end(log);
         let agony = aura_events(log, "gained", BANE_OF_AGONY);
         assert_eq!(faded.len(), 1, "seed {seed}");
         assert!(
@@ -138,7 +142,7 @@ fn the_go_reference_multidot_casts_agony_over_doom() {
             continue;
         }
         // Agony lands on the Doomed target and fades the Doom at once.
-        let faded = aura_events(&log, "faded", BANE_OF_DOOM);
+        let faded = faded_before_the_end(&log);
         let agony = aura_events(&log, "gained", BANE_OF_AGONY);
         assert_eq!(faded.len(), 1, "seed {seed}");
         assert!(
