@@ -1231,6 +1231,16 @@ the Go goldens and exporter uses. The departures:
   `Shadow Oil (off hand)`) with the bolt's row `ProcChance` as its chance. The Go reference has no
   Shadow Oil and ignores the id, so both rule sets register it, as with the ammo above
   (`src/prepare/proc_oil.rs`, `tests/classes/proc_oil.rs`).
+- Wizard Oil and Lesser Mana Oil, from the client 1.60.1.71139 data. Wizard Oil (item 20750, use
+  spell 25121) puts enchantment 2627 on the weapon, whose spell 25111 raises damage done (aura 13)
+  and healing done (aura 135) by 24 each, schools 126; the reference adds the 24 spell damage alone.
+  Lesser Mana Oil (item 20747, use spell 25120) puts enchantment 2625, whose spell 25115 restores 10
+  mana every 5 seconds (aura 85) and raises healing done by 20 (aura 135); the reference does not
+  register it. Under Forever's rules Wizard Oil adds the 24 healing as well and `mhImbueId` takes
+  25120 or 20747 for Lesser Mana Oil; the Go reference keeps its own rows. Brilliant Wizard Oil and
+  Brilliant Mana Oil stay as they were: their recipes need the Zandalar Tribe, which Forever does
+  not offer yet, so these two are the oils a healer can make (`src/prepare/consumes.rs`,
+  `tests/forever_rules_20261205_oils.rs`).
 - Oil of Immolation, from the client 1.60.1.70707 data: item 8956 (level 31) uses spell 11350
   "Fire Shield", a 15 second aura with a periodic trigger spell effect every 3 seconds that casts
   spell 11351 on the user, a Fire school damage effect of 50 base points (a flat 50, no spell
