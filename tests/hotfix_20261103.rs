@@ -77,7 +77,8 @@ fn hunter_shots_take_the_hotfix() {
     assert_eq!(effect(&reference, "aimed_shot")["flat_bonus"], 166.0);
     // 280 from this cache, 196 since hotfix push 114597 of 4 December 2026.
     assert_eq!(effect(&forever, "arcane_shot")["base_damage"], 196.0);
-    assert_eq!(effect(&forever, "arcane_shot")["rap_coefficient"], 0.15);
+    // 0.15 from that hotfix, 0.105 since push 114597 (4 December 2026).
+    assert_eq!(effect(&forever, "arcane_shot")["rap_coefficient"], 0.105);
     assert_eq!(effect(&reference, "arcane_shot")["base_damage"], 217.0);
     assert_eq!(effect(&reference, "arcane_shot")["rap_coefficient"], 0.1);
     assert_eq!(effect(&forever, "sniper_shot")["flat_bonus"], 590.0);
