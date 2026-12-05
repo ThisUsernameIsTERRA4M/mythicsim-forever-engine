@@ -6,6 +6,7 @@ pub(crate) mod items;
 pub(crate) mod masks;
 mod spell_data;
 mod spells;
+mod staff_imbues;
 mod talents;
 
 use crate::contracts::request::Message;
@@ -306,6 +307,8 @@ pub(crate) struct Mage {
     talents: Message,
     /// Go `Options.DefaultMageArmor`, as the enum's name.
     default_mage_armor: String,
+    /// The scroll on the staff, from the Rust-only `MageOptions.staff_imbue_id`.
+    staff_imbue: Option<staff_imbues::StaffImbue>,
 }
 
 /// Go `NewMage`.
@@ -326,6 +329,7 @@ pub(crate) fn new_mage(
             )
         })?;
     let default_mage_armor = class_options.enum_name("default_mage_armor");
+    let staff_imbue = staff_imbues::staff_imbue_option(class_options)?;
     let talents_string = player.str("talents_string");
     let talents = match sim.rules {
         Rules::Forever => {
@@ -364,6 +368,7 @@ pub(crate) fn new_mage(
     Ok(Box::new(Mage {
         talents,
         default_mage_armor,
+        staff_imbue,
     }))
 }
 
@@ -378,6 +383,9 @@ impl PrepAgent for Mage {
 
     /// Go `Mage.Initialize`: the passives, then the spells.
     fn initialize(&mut self, sim: &mut Sim, unit: UnitId) {
+        if let Some(imbue) = self.staff_imbue {
+            staff_imbues::register_staff_imbue(sim, unit, imbue);
+        }
         self.register_arcane_charges(sim, unit);
         self.register_spells(sim, unit);
     }

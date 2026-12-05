@@ -1325,6 +1325,24 @@ the Go goldens and exporter uses. The departures:
   and the reference's rules, whose Rogue reads the request's poisons alone, are refused
   (`src/classes/rogue/prepare/poisons.rs`, `tests/classes/rogue/item_swap.rs`). Nothing changes
   without an item swap.
+- A Mage's staff imbue scrolls, from a player request (Discord #general, 5 December 2026) and the
+  client 1.60.1.71309 rows (wago.tools product wowf; Wowhead Forever's tooltips agree): Scroll of
+  Imbue Accuracy (item 277494, level 25) and Scroll of Imbue Precision (item 277502, level 46),
+  Mage only (AllowableClass 128), found in the Bundle of Scrolls the Mage's Study spell (1302508)
+  creates. Each use spell (1302306 and 1302310, a 3 second cast) has one effect of type 360, the
+  class imbue effect of a Rogue's poisons, a Shaman's weapon imbues and a Warlock's Firestone and
+  Spellstone, on a staff alone (SpellEquippedItems weapon subclass mask 1024). So the scroll takes
+  the class imbue slot: it stacks with the staff's permanent enchant (Revelation, say) and with a
+  stone or oil in the temporary enchant slot (effect 54), and one scroll replaces the other.
+  Accuracy is enchantment 8711, 5 hit rating (stat 31), the tooltip's "increasing your chance to
+  hit with spells by 0.5%"; Precision is enchantment 8718, 14 crit rating (stat 32), "increasing
+  your chance to critically hit by 1.0%". As with gear, Forever counts the rating for melee and
+  spells alike. Neither row is in the pinned game data, so the values are client literals. A
+  request names the scroll with `mage.options.classOptions.staffImbueId`, a Rust-only int32 of
+  `MageOptions` (`FOREVER_FIELDS`, field 1006); any other item is refused. It counts all fight
+  while a staff is in the main hand at the pull and adds nothing on another weapon, and an item
+  swap that changes the main hand is not ported (`src/classes/mage/prepare/staff_imbues.rs`,
+  `tests/classes/mage/staff_imbues.rs`). Nothing changes without the field.
 - The Zul'Gurub crafted sets, from the client 1.60.1.70425 ItemSet and ItemSetSpell rows: Blood
   Tiger Harness needs Leatherworking and The Darksoul Blacksmithing (RequiredSkill 165 and 164
   at 300), as Bloodvine Garb needs Tailoring, and Bloodsoul Embrace and The Darksoul give their
