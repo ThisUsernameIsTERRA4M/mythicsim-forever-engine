@@ -148,9 +148,7 @@ impl FingersOfFrost {
             }
             self.wave_rolled.set(wave);
         }
-        if self.proc_chance != 1.0 && fight.random_for_aura(self.trigger) > self.proc_chance {
-            return false;
-        }
-        true
+        // A certain proc draws no random number.
+        self.proc_chance == 1.0 || fight.random_for_aura(self.trigger) <= self.proc_chance
     }
 }
