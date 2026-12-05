@@ -95,9 +95,13 @@ impl Rogue {
         // it is up, read from the damage taken from caster effect of the client row
         // (talents_subtlety.go). Under Forever's rules it gives Garrote's ticks the same.
         // Forever's rules read the rows of live hotfix push 114623 (Rupture 18% more, Hemorrhage's
-        // bonus 40%).
+        // bonus 40%) and the shares combat logs read since that push.
         if self.spells.rupture.is_some() {
             let row = hotfix_113554::row(env.rules, data.rupture.highest().id);
+            let attack_power_shares = match env.rules {
+                Rules::Forever => hotfix_113554::RUPTURE_ATTACK_POWER_SHARES_114623,
+                Rules::GoReference => [0.0, 0.01, 0.02, 0.03, 0.03, 0.03],
+            };
             let tick = row.periodic_effect();
             let hemorrhage = target_aura_label(&self.auras.hemorrhage).unwrap_or_default();
             let mut rupture = json!({
@@ -105,7 +109,7 @@ impl Rogue {
                 "damage_per_combo_point": f64::from(tick.points_per_resource),
                 "base_tick_count":
                     ((row.duration() + self.blood_splatter_rupture(env.rules)) / tick.period()) as i32,
-                "attack_power_shares": [0.0, 0.01, 0.02, 0.03, 0.03, 0.03],
+                "attack_power_shares": attack_power_shares,
                 "tick_can_crit": row.periodic_can_crit(),
                 "magic": row.defense_type_core() == DefenseType::Magic,
                 "hemorrhage_aura": hemorrhage,
@@ -329,13 +333,19 @@ impl Rogue {
         }
         // garrote.go: from Stealth, behind the target unless Dirty Deeds, a bleed of the tick and
         // 3% of attack power, a Go literal, read again at each tick.
-        // Forever's rules read the row of live hotfix push 114623 (18% more).
+        // Forever's rules read the row of live hotfix push 114623 (18% more) and the share combat
+        // logs read since that push.
         if self.spells.garrote.is_some() {
             let row = hotfix_113554::row(env.rules, data.garrote.highest().id);
+            let attack_power_share = match env.rules {
+                Rules::Forever => hotfix_113554::GARROTE_ATTACK_POWER_SHARE_114623,
+                Rules::GoReference => 0.03,
+            };
             let mut garrote = json!({
                 "kind": "garrote", "spell_id": row.id,
                 "tick_damage": row.periodic_effect().average(level),
-                "attack_power_share": 0.03, "tick_can_crit": row.periodic_can_crit(),
+                "attack_power_share": attack_power_share,
+                "tick_can_crit": row.periodic_can_crit(),
                 "magic": row.defense_type_core() == DefenseType::Magic,
                 "dirty_deeds": talents.i32("dirty_deeds") > 0,
             });

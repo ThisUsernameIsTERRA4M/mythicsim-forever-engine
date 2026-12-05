@@ -98,7 +98,8 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 /// Instant Poison's attack power share 0.01 (was 0.005) and Deadly Poison's 0.009 a tick (was
-/// 0.0045).
+/// 0.0045). Live hotfix push 114623 (5 December 2026) raised both with the poisons' base damage,
+/// to the 0.011 and 0.0118 level 60 logs read since.
 #[test]
 fn poison_attack_power_shares_double() {
     let request = request("production-assassination-rogue");
@@ -109,9 +110,9 @@ fn poison_attack_power_shares_double() {
             .as_f64()
             .unwrap()
     };
-    assert_eq!(share(&forever, "instant_poison"), 0.01);
+    assert_eq!(share(&forever, "instant_poison"), 0.011);
     assert_eq!(share(&reference, "instant_poison"), 0.005);
-    assert_eq!(share(&forever, "deadly_poison"), 0.009);
+    assert_eq!(share(&forever, "deadly_poison"), 0.0118);
     assert_eq!(share(&reference, "deadly_poison"), 0.0045);
 }
 
