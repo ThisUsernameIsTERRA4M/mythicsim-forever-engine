@@ -197,7 +197,8 @@ fn overpower_and_slice_and_dice_follow_the_level() {
 }
 
 /// A levelling Rogue's poisons are the ranks it brews: at 30, Instant Poison II (8685, level 28,
-/// 20 to 26 a hit) and Deadly Poison (2818, level 30, 6 a tick). Below 20 it brews none:
+/// 25 to 31 a hit since live hotfix push 114623, 20 to 26 before) and Deadly Poison (2818, level
+/// 30, 8 a tick since the push, 6 before). Below 20 it brews none:
 /// the request's Instant Poison VI made a third of a level 10 Rogue's damage.
 #[test]
 fn a_levelling_rogue_brews_the_poisons_its_level_teaches() {
@@ -208,10 +209,10 @@ fn a_levelling_rogue_brews_the_poisons_its_level_teaches() {
         instant[0]["min_damage"].as_f64().unwrap(),
         instant[0]["max_damage"].as_f64().unwrap(),
     );
-    assert!(min < 23.0 && max > 23.0 && max < 30.0, "{min} to {max}");
+    assert!(min < 28.0 && max > 28.0 && max < 32.0, "{min} to {max}");
     let deadly = effects(&prepared, "deadly_poison");
     assert_eq!(deadly[0]["spell_id"], 2818);
-    assert_eq!(deadly[0]["tick_damage"], 6.0);
+    assert_eq!(deadly[0]["tick_damage"], 8.0);
 
     let mut level_15 = request("combat-rogue-L30");
     let talents = level_15["raid"]["parties"][0]["players"][0]["talentsString"]

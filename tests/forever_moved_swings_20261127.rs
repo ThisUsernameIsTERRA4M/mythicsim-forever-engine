@@ -18,8 +18,9 @@ use std::{fs, path::Path};
 
 /// A fight with the production run's case. Seed 818, that run's fight (seed 42, fight 777), lost
 /// it when spells and explosives stopped missing at the hit cap under Forever's rules (4 December
-/// 2026); on 10736 the Go reference's rule still stops with "cannot wait negative time".
-const SEED: i64 = 10736;
+/// 2026), and 10736 when the Rogue tuning of the same day (hotfix push 114623) moved the rolls; on
+/// 13670 the Go reference's rule still stops with "cannot wait negative time".
+const SEED: i64 = 13670;
 const VANISH: &str = "Casting {SpellID: 1856}";
 const ACID_SPIT: &str = "Casting {SpellID: 9591}";
 const WHELP: &str = "Emerald Dragon Whelp]";

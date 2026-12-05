@@ -298,6 +298,8 @@ pub(super) struct RogueAuras {
     pub expose_armor: Vec<Option<AuraId>>,
     pub hemorrhage: Vec<Option<AuraId>>,
     pub poised: Option<AuraId>,
+    /// Boot Knife's finisher discount, Forever's rules since push 114623.
+    pub boot_knife: Option<AuraId>,
     pub slice_and_dice: Option<AuraId>,
     pub stealth: Option<AuraId>,
     pub thousand_cuts: Option<AuraId>,
@@ -434,6 +436,7 @@ impl PrepAgent for Rogue {
         self.register_stealth_aura(sim, unit);
         // The notes of 2 November 2026 add Shank and Poised to Forever's Rogue.
         self.register_shank_spell(sim, unit);
+        self.register_boot_knife_aura(sim, unit);
         self.register_poised_aura(sim, unit);
 
         // Forever states a flat SpellAuraOptions.ProcChance of 100 on the talent spell and puts

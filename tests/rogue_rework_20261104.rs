@@ -311,8 +311,9 @@ fn changed_rank_counts_read_the_new_values() {
             "Opportunity {rank}"
         );
     }
-    // Dual Wield Specialization 25/50% on the off hand, which Shank strikes with.
-    for (rank, bonus) in [(1u8, 0.25), (2, 0.5)] {
+    // Dual Wield Specialization 25/50% on the off hand, which Shank strikes with; 50/100% since
+    // live hotfix push 114623 (5 December 2026).
+    for (rank, bonus) in [(1u8, 0.5), (2, 1.0)] {
         let request = combat(&[(1, at::COMBAT_DUAL_WIELD, rank)]);
         let prepared = prepared(&request, Rules::Forever);
         let additive = number(&spell(&prepared, "shank")["damage_multiplier_additive"]);
@@ -352,14 +353,14 @@ fn changed_rank_counts_read_the_new_values() {
 }
 
 /// Mutilate's flat damage by rank, 44, 63 and 88 (67 at the top under the reference), beside the
-/// 90% weapon share the notes give.
+/// 90% weapon share the notes give (100% since live hotfix push 114623).
 #[test]
 fn mutilate_adds_eighty_eight_at_the_top_rank() {
     let request = assassination(&[(0, at::ASSASSINATION_MUTILATE, 1)]);
     let forever = prepared(&request, Rules::Forever);
     let mutilate = effects(&forever, "mutilate")[0];
     assert_eq!(mutilate["flat_damage"], 88.0);
-    assert!(close(number(&mutilate["weapon_share"]), 0.9));
+    assert!(close(number(&mutilate["weapon_share"]), 1.0));
     let reference = prepared(
         &fixture("production-assassination-rogue"),
         Rules::GoReference,

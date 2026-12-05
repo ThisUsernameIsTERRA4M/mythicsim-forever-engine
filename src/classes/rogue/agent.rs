@@ -90,6 +90,8 @@ pub(crate) enum RogueAura {
     ColdBlood,
     ThousandCuts,
     Poised,
+    /// Boot Knife's finisher discount (live hotfix push 114623).
+    BootKnife,
     WoundPoisonTrigger,
     Venom,
     Quietus,
@@ -130,6 +132,9 @@ pub(crate) struct RogueAgent {
     preparation: Option<Rc<Preparation>>,
     thousand_cuts: Option<Rc<ThousandCuts>>,
     poised: Option<Rc<Poised>>,
+    /// Boot Knife's finisher discount: Poised's shape, a cost modifier its aura holds, spent by
+    /// the first finisher.
+    boot_knife: Option<Rc<Poised>>,
     shank: Option<Shank>,
     death_mark: Option<Rc<DeathMark>>,
     /// The mark Death Mark has on its target.
@@ -246,6 +251,11 @@ impl RogueAgent {
                 Effect::ColdBlood { aura, .. } => Some((aura.clone(), RogueAura::ColdBlood)),
                 Effect::ThousandCuts { aura, .. } => Some((aura.clone(), RogueAura::ThousandCuts)),
                 Effect::Poised { aura, .. } => Some((aura.clone(), RogueAura::Poised)),
+                Effect::Shank {
+                    boot_knife_aura, ..
+                } if !boot_knife_aura.is_empty() => {
+                    Some((boot_knife_aura.clone(), RogueAura::BootKnife))
+                }
                 Effect::WoundPoison { trigger_aura, .. } => {
                     Some((trigger_aura.clone(), RogueAura::WoundPoisonTrigger))
                 }
@@ -642,6 +652,7 @@ impl RogueAgent {
                     cap_per_point,
                     attack_power_per_point,
                     coup_de_grace,
+                    cap_multiplier,
                     doubled_class_spells,
                     stored_class_spells,
                     ..
@@ -657,6 +668,7 @@ impl RogueAgent {
                         *cap_per_point,
                         *attack_power_per_point,
                         *coup_de_grace,
+                        *cap_multiplier,
                         doubled_class_spells,
                         stored_class_spells,
                     )?;
@@ -667,14 +679,31 @@ impl RogueAgent {
                     boot_knife_chance,
                     boot_knife_combo_points,
                     boot_knife_action,
+                    boot_knife_aura,
+                    boot_knife_cost_reduction,
+                    boot_knife_class_spells,
                     ..
                 } => {
+                    let discount = if boot_knife_aura.is_empty() {
+                        None
+                    } else {
+                        let bound = poised::bind(
+                            &mut fight,
+                            boot_knife_aura,
+                            *boot_knife_cost_reduction,
+                            boot_knife_class_spells,
+                        )?;
+                        let aura = bound.aura;
+                        fight.agent.boot_knife = Some(Rc::new(bound));
+                        Some(aura)
+                    };
                     let bound = shank::bind(
                         &mut fight,
                         *energy_gain,
                         *boot_knife_chance,
                         *boot_knife_combo_points,
                         boot_knife_action.as_ref(),
+                        discount,
                     );
                     fight.agent.shank = Some(bound);
                 }
@@ -1238,6 +1267,12 @@ impl Agent for RogueAgent {
                 .expect("bound")
                 .on_gain(fight),
             RogueAura::Poised => fight.agent.poised.clone().expect("bound").on_gain(fight),
+            RogueAura::BootKnife => fight
+                .agent
+                .boot_knife
+                .clone()
+                .expect("bound")
+                .on_gain(fight),
             RogueAura::ThousandCuts => fight
                 .agent
                 .thousand_cuts
@@ -1282,6 +1317,10 @@ impl Agent for RogueAgent {
             RogueAura::Poised => {
                 let poised = fight.agent.poised.clone().expect("bound");
                 poised.on_apply_effects(fight, spell);
+            }
+            RogueAura::BootKnife => {
+                let discount = fight.agent.boot_knife.clone().expect("bound");
+                discount.on_apply_effects(fight, spell);
             }
             _ => {}
         }
@@ -1363,6 +1402,12 @@ impl Agent for RogueAgent {
                 kidney_shot.on_stun_change(fight, false);
             }
             RogueAura::Poised => fight.agent.poised.clone().expect("bound").on_expire(fight),
+            RogueAura::BootKnife => fight
+                .agent
+                .boot_knife
+                .clone()
+                .expect("bound")
+                .on_expire(fight),
             RogueAura::DeathMark => {
                 let death_mark = fight.agent.death_mark.clone().expect("bound");
                 let mark = std::mem::take(&mut fight.agent.mark);

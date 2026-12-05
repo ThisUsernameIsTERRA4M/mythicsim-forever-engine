@@ -164,12 +164,15 @@ fn low_rank_dot_ticks_match_the_logs() {
 }
 
 /// Garrote ticks take 3% of attack power on the rank's tick, rank 1 at level 18 (90 ticks) and
-/// rank 2 at 24 (33 ticks), both outside Subtlety (whose talent adds 20%, see the doc).
+/// rank 2 at 24 (33 ticks), both outside Subtlety (whose talent adds 20%, see the doc). The logs
+/// predate live hotfix push 114623 (5 December 2026), which raised the ticks 18% (rank 1 24 to
+/// 28, rank 2 34 to 40): the engine reads the push's rows, and the comparison with the logs keeps
+/// the rows of their time.
 #[test]
 fn garrote_ticks_match_the_logs() {
-    for (name, spell_id, row_tick, attack_power, measured) in [
-        ("assassination-rogue-L18", 703, 24.0, 135.0, 28.0),
-        ("combat-rogue-L24", 8631, 34.0, 173.0, 40.0),
+    for (name, spell_id, logged_row_tick, row_tick, attack_power, measured) in [
+        ("assassination-rogue-L18", 703, 24.0, 28.0, 135.0, 28.0),
+        ("combat-rogue-L24", 8631, 34.0, 40.0, 173.0, 40.0),
     ] {
         let prepared = prepared(name);
         assert_eq!(stat(&prepared, "AttackPower"), attack_power, "{name}");
@@ -177,7 +180,7 @@ fn garrote_ticks_match_the_logs() {
         assert_eq!(row["tick_damage"].as_f64().unwrap(), row_tick, "{name}");
         let share = row["attack_power_share"].as_f64().unwrap();
         assert_eq!(share, 0.03, "{name}");
-        let tick = row_tick + share * attack_power;
+        let tick = logged_row_tick + share * attack_power;
         assert!(
             (tick - measured).abs() <= 1.0,
             "{name}: engine {tick:.2} against the logged {measured}"

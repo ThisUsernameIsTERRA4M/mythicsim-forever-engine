@@ -103,6 +103,9 @@ fn claims(effect: &Effect) -> Vec<(&'static str, &str)> {
         | Effect::ThousandCuts { aura, .. } => vec![("player", aura)],
         Effect::RogueProc { trigger_aura, .. } => vec![("player", trigger_aura)],
         Effect::ExposeArmor { aura, .. } => vec![("target", aura)],
+        Effect::Shank {
+            boot_knife_aura, ..
+        } if !boot_knife_aura.is_empty() => vec![("player", boot_knife_aura)],
         Effect::Riposte {
             trigger_aura,
             ready_aura,

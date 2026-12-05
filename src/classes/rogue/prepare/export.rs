@@ -7,6 +7,7 @@ use crate::contracts::prepared_v2::ActionId;
 use crate::prepare::dbcenums;
 use crate::prepare::env::Environment;
 use crate::prepare::export::action_id;
+use crate::prepare::hotfix_113554;
 use crate::prepare::levels::character_level;
 use crate::prepare::sim::Rules;
 
@@ -80,9 +81,9 @@ fn rogue_effects(rogue: &Rogue, env: &Environment) -> Vec<Value> {
         }));
     }
     // eviscerate.go: the rolled base, the bonus a combo point, and 3% of attack power a point, a
-    // Go literal.
+    // Go literal. Forever's rules read the rank's row of live hotfix push 114623 (11% more).
     if rogue.spells.eviscerate.is_some() {
-        let row = data.eviscerate.highest_for(env.rules);
+        let row = hotfix_113554::row(env.rules, data.eviscerate.highest_for(env.rules).id);
         let damage = row.damage_effect();
         effects.push(json!({
             "kind": "eviscerate", "spell_id": row.id,
@@ -167,13 +168,17 @@ fn rogue_effects(rogue: &Rogue, env: &Environment) -> Vec<Value> {
     let bonus = poison_bonus(rogue);
     let hands = |imbue: i32| poison_proc_mask(sim, env.player, imbue).names();
     // A levelling rogue's Instant Poison is the rank it brews (Instant Poison II: 20 to 26 from
-    // 28); at level 60 Go's 76 to 100, rank VI.
+    // 28); at level 60 Go's 76 to 100, rank VI. Under Forever's rules every rank reads its row of
+    // live hotfix push 114623 (20% more), rank VI's 91 to 121 at level 60.
     let level = crate::prepare::levels::character_level();
-    let instant_damage = match super::poisons::imbue_poison_rank(IMBUES.instant) {
-        super::poisons::PoisonRank::Known(rank) => {
-            (rank.effect_n(1).min(level), rank.effect_n(1).max(level))
-        }
-        _ => (76.0, 100.0),
+    let instant_roll = |id: i32| {
+        let hit = hotfix_113554::row(env.rules, id).effect_n(1);
+        (hit.min(level), hit.max(level))
+    };
+    let instant_damage = match (env.rules, super::poisons::imbue_poison_rank(IMBUES.instant)) {
+        (_, super::poisons::PoisonRank::Known(rank)) => instant_roll(rank.id),
+        (Rules::Forever, _) => instant_roll(super::poisons::INSTANT_POISON_TOP_RANK),
+        (Rules::GoReference, _) => (76.0, 100.0),
     };
     if let Some(spell) = rogue.spells.instant_poison {
         effects.push(json!({
@@ -187,11 +192,13 @@ fn rogue_effects(rogue: &Rogue, env: &Environment) -> Vec<Value> {
     if let Some(spell) = rogue.spells.deadly_poison {
         let id = &sim.spell(spell).action_id;
         // Deadly Poison V (dot 25349, 23 a tick) is taught by an Ahn'Qiraj 20 book, so under
-        // Forever's rules the rogue brews rank IV (dot 11354, 18 a tick); see book_ranks.
+        // Forever's rules the rogue brews rank IV (dot 11354, 18 a tick; 24 since live hotfix push
+        // 114623, 35% more); see book_ranks.
+        let tick = |id: i32| hotfix_113554::row(env.rules, id).effect_n(1).average(level);
         let tick_damage = match (env.rules, super::poisons::imbue_poison_rank(IMBUES.deadly)) {
             // A levelling rogue's rank, the dot's tick (Deadly Poison II: 9 a tick from 38).
-            (_, super::poisons::PoisonRank::Known(rank)) => rank.effect_n(1).average(level),
-            (Rules::Forever, _) => 18.0,
+            (_, super::poisons::PoisonRank::Known(rank)) => tick(rank.id),
+            (Rules::Forever, _) => tick(super::poisons::DEADLY_POISON_FOREVER_TOP_RANK),
             (Rules::GoReference, _) => 23.0,
         };
         effects.push(json!({

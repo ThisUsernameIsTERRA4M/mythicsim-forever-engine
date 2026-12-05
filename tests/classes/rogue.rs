@@ -10,6 +10,7 @@ use std::{fs, path::Path};
 mod item_swap;
 mod mutilate;
 mod prepare;
+mod tuning_20261204;
 
 fn combat_json() -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))

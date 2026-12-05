@@ -27,6 +27,11 @@ const WOUND_POISON_SPELL_ID: i32 = 13227;
 const INSTANT_POISON_RANKS: [i32; 6] = [8680, 8685, 8689, 11335, 11336, 11337];
 const DEADLY_POISON_RANKS: [i32; 5] = [2818, 2819, 11353, 11354, 25349];
 const WOUND_POISON_RANKS: [i32; 4] = [13218, 13222, 13223, 13224];
+/// The Instant Poison a level 60 rogue brews: rank VI's hit.
+pub(super) const INSTANT_POISON_TOP_RANK: i32 = 11337;
+/// The Deadly Poison a level 60 rogue brews under Forever's rules: rank IV's dot (rank V is an
+/// Ahn'Qiraj 20 book).
+pub(super) const DEADLY_POISON_FOREVER_TOP_RANK: i32 = 11354;
 
 /// The poison a levelling rogue brews.
 #[derive(Clone, Copy, Debug)]

@@ -391,10 +391,20 @@ impl Rogue {
         self.auras.hemorrhage = auras;
 
         // The plain weapon share is effect 4 (100%); effect 5 is the larger one a dagger gets.
+        // Forever's rules read the row of live hotfix push 114623: 145%, and 210% with a dagger.
         let data = &spell_data().hemorrhage;
         let mut weapon_damage = data.effect_at(4).value_at(1) / 100.0;
         if has_dagger(sim, unit, Hand::Main) {
             weapon_damage = data.effect_at(5).value_at(1) / 100.0;
+        }
+        if sim.rules == Rules::Forever {
+            let row = crate::prepare::hotfix_113554::row(sim.rules, rank.id);
+            let effect = if has_dagger(sim, unit, Hand::Main) {
+                5
+            } else {
+                4
+            };
+            weapon_damage = row.effect_n(effect).percent();
         }
 
         let spell = sim.get_or_register_spell(

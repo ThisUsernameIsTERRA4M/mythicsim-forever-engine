@@ -46,6 +46,11 @@ pub(crate) const LETHALITY: i64 =
     SINISTER_STRIKE | GOUGE | BACKSTAB | GHOSTLY_STRIKE | MUTILATE | MUTILATE_HIT | HEMORRHAGE;
 pub(crate) const FINISHER: i64 =
     EVISCERATE | SLICE_AND_DICE | RUPTURE | EXPOSE_ARMOR | VENOM | KIDNEY_SHOT | DEATH_MARK;
+/// The finishers Boot Knife's discount falls on since live hotfix push 114623: its row's mask
+/// names Eviscerate, Slice and Dice, Expose Armor, Rupture, Kidney Shot and Death Mark, and not
+/// Venom (no finisher under Forever's rules).
+pub(crate) const BOOT_KNIFE_FINISHERS: i64 =
+    EVISCERATE | SLICE_AND_DICE | EXPOSE_ARMOR | RUPTURE | KIDNEY_SHOT | DEATH_MARK;
 /// Every ability that costs Energy, the ones Poised's discount can fall on.
 pub(crate) const ENERGY_ABILITIES: i64 = AMBUSH
     | BACKSTAB

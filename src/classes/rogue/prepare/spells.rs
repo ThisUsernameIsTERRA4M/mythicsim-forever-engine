@@ -9,6 +9,7 @@
 use std::rc::Rc;
 
 use crate::prepare::character::constants::MAX_MELEE_RANGE;
+use crate::prepare::hotfix_113554;
 use crate::prepare::levels::character_level;
 use crate::prepare::sim::{
     AuraConfig, Cooldown, Duration, EventCallbacks, Rules, Sim, UnitId, NEVER_EXPIRES, SECOND,
@@ -479,6 +480,48 @@ impl Rogue {
             },
         );
         self.auras.poised = Some(aura);
+    }
+
+    /// Boot Knife's finisher discount (Forever's rules, live hotfix push 114623, 5 December 2026):
+    /// when Boot Knife triggers, Shank's 1329285 also leaves a buff that takes 10 Energy off the
+    /// next finishing move, one charge for 10 sec. A rogue without Shank or the talent has none.
+    pub(super) fn register_boot_knife_aura(&mut self, sim: &mut Sim, unit: UnitId) {
+        if sim.rules != Rules::Forever
+            || self.spells.shank.is_none()
+            || self.extra_points("boot_knife") == 0
+        {
+            return;
+        }
+        let cost_mod = sim.add_dynamic_mod(
+            unit,
+            SpellModConfig {
+                kind: SpellModType::PowerCostFlat,
+                class_mask: masks::BOOT_KNIFE_FINISHERS,
+                int_value: -hotfix_113554::BOOT_KNIFE_FINISHER_COST_114623,
+                ..SpellModConfig::default()
+            },
+        );
+        let aura = sim.register_aura(
+            unit,
+            AuraConfig {
+                label: "Boot Knife".to_string(),
+                action_id: Some(spell_action(rework::BOOT_KNIFE_TRIGGERED_SPELL_ID)),
+                duration: Duration::from(hotfix_113554::BOOT_KNIFE_DURATION_MS_114623)
+                    * crate::prepare::sim::MILLISECOND,
+                on_gain: Some(Rc::new(move |sim: &mut Sim, _| {
+                    sim.activate_spell_mod(cost_mod);
+                })),
+                on_expire: Some(Rc::new(move |sim: &mut Sim, _| {
+                    sim.deactivate_spell_mod(cost_mod);
+                })),
+                events: EventCallbacks {
+                    on_apply_effects: true,
+                    ..EventCallbacks::default()
+                },
+                ..AuraConfig::default()
+            },
+        );
+        self.auras.boot_knife = Some(aura);
     }
 
     /// The Energy Poised takes off the next ability: 10, and Composure's 5 or 10 more.

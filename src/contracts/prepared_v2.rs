@@ -5281,6 +5281,15 @@ pub enum Effect {
         boot_knife_combo_points: i32,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         boot_knife_action: Option<ActionId>,
+        /// Boot Knife's finisher discount (live hotfix push 114623): the aura a triggering Shank
+        /// puts up, which takes `boot_knife_cost_reduction` Energy off the next of the
+        /// `boot_knife_class_spells` and is spent by it. Empty without the discount.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        boot_knife_aura: String,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        boot_knife_cost_reduction: i32,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        boot_knife_class_spells: Vec<String>,
     },
     /// Death Mark, Forever's rules only: a finisher that marks the target for the aura's
     /// duration. The share of the damage the rogue's white swings and `stored_class_spells` deal
@@ -5288,7 +5297,7 @@ pub enum Effect {
     /// `doubled_class_spells`) and multiplied by `coup_de_grace`, is stored (nothing from any
     /// other spell: poisons, Windfury, Shank, item procs), and released when the aura ends up to the cap of
     /// `(cap_base + points * (cap_per_point + attack_power_per_point * attack power))`
-    /// times the crit factor and `coup_de_grace`.
+    /// times the crit factor, `coup_de_grace` and `cap_multiplier`.
     DeathMark {
         spell_id: i32,
         aura: String,
@@ -5297,6 +5306,9 @@ pub enum Effect {
         cap_per_point: f64,
         attack_power_per_point: f64,
         coup_de_grace: f64,
+        /// A factor on the cap alone (1.5 since live hotfix push 114623).
+        #[serde(default = "one", skip_serializing_if = "is_one")]
+        cap_multiplier: f64,
         doubled_class_spells: Vec<String>,
         #[serde(default)]
         stored_class_spells: Vec<String>,

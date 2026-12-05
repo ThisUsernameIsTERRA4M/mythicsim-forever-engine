@@ -1710,6 +1710,34 @@ the Go goldens and exporter uses. The departures:
   - Strider Kick joins Aimed Shot's and Multi-Shot's cooldown category 2 with an 8 sec category
     cooldown, so it shares their timer: a cast of any of the three holds the other two for the
     caster's own category cooldown, 8 sec after Strider Kick and 6 sec after either shot.
+- Blizzard's WoW Forever Rogue tuning of 4 December 2026 (the same post), live hotfix push 114623
+  on client 1.60.1.71309, whose rows wago.tools carries for product wowf (`prepare::hotfix_113554`,
+  `tests/classes/rogue/tuning_20261204.rs`). Players confirmed it in game on 5 December. The
+  reference keeps the frozen rows.
+  - Eviscerate ranks 1 to 9 deal about 11% more: rank 8, the one a level 60 rogue knows, 107 and
+    168 a Combo Point (were 96 and 151); rank 9 120 and 189.
+  - Garrote ticks about 18% harder (rank 6 109, was 92) and Rupture too (rank 6 41 and 5.58 a
+    Combo Point a tick, were 35 and 4.73).
+  - Instant Poison deals about 20% more (rank 6 91 to 121, was 76 to 100) and Deadly Poison ticks
+    about 35% harder (rank 4, the one Forever's rogue brews, 24, was 18). Every lower rank moves
+    with them. The attack power shares are server side and unchanged.
+  - Mutilate's hand strikes deal 100% weapon damage (were 90% under the notes of 2 November) and
+    50% more against a poisoned target (was 20%).
+  - Aggression raises Sinister Strike and Eviscerate 10/20/30% (was 5/10/15%), Hemorrhage deals
+    145% weapon damage, 210% with a dagger (were 100% and 145%), and its debuff raises the rogue's
+    Rupture and Garrote 40% (was 15%).
+  - Death Mark's cap is 50% higher: the push multiplies the tooltip's `$coup` by 1.5, which
+    scales the cap only, not the stored share.
+  - Boot Knife's trigger also leaves a buff (1329285) that takes 10 Energy off the next
+    finishing move (Eviscerate, Slice and Dice, Expose Armor, Rupture, Kidney Shot or Death
+    Mark): one charge, 10 sec, refreshed by the next trigger. It stacks with Poised.
+  - Dual Wield Specialization raises off hand damage 50/100% (was 25/50%), the TraitDefinition
+    curve the same push carries. The blue post does not list it; a tester's in-game tooltip at
+    2/2 shows the 100%.
+  - Not applied: Relentless Strikes (push 114663, no blue post) moves from a client proc to a
+    scripted dummy with the same 20 a Combo Point, and its rank curve (4 to 20) is unchanged.
+    Wowhead's Forever tooltip and talent text still read 4% a rank a Combo Point for 25 Energy,
+    which the engine models, so it stays as it is until a tooltip shows otherwise.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

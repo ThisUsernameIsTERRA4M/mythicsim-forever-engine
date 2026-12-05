@@ -116,13 +116,14 @@ fn poison_attack_power_shares_double() {
 }
 
 /// Mutilate deals 90% of weapon damage with each hand (was 75%); the flat damage it adds is
-/// multiplied by the same share, so the additional amount grows with it.
+/// multiplied by the same share, so the additional amount grows with it. Live hotfix push 114623
+/// (5 December 2026) raises the share to 100% (`tests/classes/rogue/tuning_20261204.rs`).
 #[test]
 fn mutilate_deals_ninety_percent_weapon_damage() {
     let request = request("production-assassination-rogue");
     let forever = prepared(&request, Rules::Forever);
     let reference = prepared(&request, Rules::GoReference);
-    for (prepared, share) in [(&forever, 0.9), (&reference, 0.75)] {
+    for (prepared, share) in [(&forever, 1.0), (&reference, 0.75)] {
         let hits = spells(prepared, "mutilate_hit");
         assert_eq!(hits.len(), 2);
         assert!(hits
@@ -132,12 +133,13 @@ fn mutilate_deals_ninety_percent_weapon_damage() {
         assert!(close(mutilate["weapon_share"].as_f64().unwrap(), share));
         // The flat damage per hand is the client's: 88 at the top rank under Forever's rules
         // since the rework of push 113483, 67 before.
-        let flat = if share == 0.9 { 88.0 } else { 67.0 };
+        let flat = if share == 1.0 { 88.0 } else { 67.0 };
         assert_eq!(mutilate["flat_damage"], flat);
     }
 }
 
-/// Hemorrhage's debuff raises Garrote's ticks as well as Rupture's, by the same 15%.
+/// Hemorrhage's debuff raises Garrote's ticks as well as Rupture's, by the same 15% (40% under
+/// Forever's rules since live hotfix push 114623).
 #[test]
 fn hemorrhage_raises_garrote_and_rupture() {
     let request = request("production-subtlety-rogue");
@@ -147,7 +149,7 @@ fn hemorrhage_raises_garrote_and_rupture() {
     assert_eq!(rupture["hemorrhage_garrote"], true);
     assert!(close(
         rupture["hemorrhage_multiplier"].as_f64().unwrap(),
-        1.15
+        1.4
     ));
     let rupture = effects(&reference, "rupture")[0];
     assert!(rupture.get("hemorrhage_garrote").is_none());
@@ -157,8 +159,8 @@ fn hemorrhage_raises_garrote_and_rupture() {
     ));
 }
 
-/// The ticks of a Garrote under Hemorrhage take the 15% in a fight, and Rupture's stay as they
-/// were: only Garrote's damage changes when the flag is cleared.
+/// The ticks of a Garrote under Hemorrhage take the 40% (push 114623) in a fight, and Rupture's
+/// stay as they were: only Garrote's damage changes when the flag is cleared.
 #[test]
 fn garrote_ticks_take_the_hemorrhage_debuff_in_a_fight() {
     // Hemorrhage is the builder, so its debuff is up on the target while Garrote ticks.
@@ -198,10 +200,7 @@ fn garrote_ticks_take_the_hemorrhage_debuff_in_a_fight() {
     let (garrote_with, garrote_without) = (damage(&with, 11290), damage(&without, 11290));
     assert!(garrote_without > 0.0);
     let ratio = garrote_with / garrote_without;
-    assert!(
-        ratio > 1.01 && ratio <= 1.15 + 1e-9,
-        "Garrote ratio {ratio}"
-    );
+    assert!(ratio > 1.01 && ratio <= 1.4 + 1e-9, "Garrote ratio {ratio}");
     assert_eq!(damage(&with, 11275), damage(&without, 11275));
 }
 
@@ -220,7 +219,7 @@ fn flawless_execution_is_fifteen() {
 }
 
 /// Aggression: Sinister Strike and Eviscerate by 5/10/15% (was Sinister Strike, Eviscerate and
-/// Backstab by 2/4/6%).
+/// Backstab by 2/4/6%), and 10/20/30% since live hotfix push 114623 (5 December 2026).
 #[test]
 fn aggression_is_five_ten_fifteen_without_backstab() {
     // Coup de Grace 3 and Aggression, the other talents of the tree as the production request
@@ -237,7 +236,7 @@ fn aggression_is_five_ten_fifteen_without_backstab() {
         format!("-{}-", tree.iter().collect::<String>())
     };
     let request = request("production-combat-rogue");
-    for (rank, forever, reference) in [(1u8, 0.05, 0.02), (2, 0.10, 0.04), (3, 0.15, 0.06)] {
+    for (rank, forever, reference) in [(1u8, 0.10, 0.02), (2, 0.20, 0.04), (3, 0.30, 0.06)] {
         let f = prepared(&with_talents(request.clone(), &new(rank)), Rules::Forever);
         let r = prepared(
             &with_talents(request.clone(), &old(rank)),
@@ -516,12 +515,13 @@ fn a_rotation_line_naming_a_missing_shank_never_casts() {
 }
 
 /// Hemorrhage with a Dagger deals the client's 145% in place of its plain 100%, never on top of
-/// it, under either rules: the notes' dagger fix needs nothing of the engine.
+/// it, under either rules: the notes' dagger fix needs nothing of the engine. Live hotfix push
+/// 114623 (5 December 2026) makes them 210% and 145% under Forever's rules.
 #[test]
 fn a_daggers_hemorrhage_share_replaces_the_plain_share() {
     let request = request("production-subtlety-rogue");
-    for rules in [Rules::Forever, Rules::GoReference] {
+    for (rules, share) in [(Rules::Forever, 2.1), (Rules::GoReference, 1.45)] {
         let prepared = prepared(&request, rules);
-        assert_eq!(spell(&prepared, "hemorrhage")["damage_multiplier"], 1.45);
+        assert_eq!(spell(&prepared, "hemorrhage")["damage_multiplier"], share);
     }
 }

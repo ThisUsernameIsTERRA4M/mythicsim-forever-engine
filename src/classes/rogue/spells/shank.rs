@@ -2,11 +2,14 @@
 //! with the off hand weapon for half its weapon damage, which generates Energy. It cannot miss,
 //! so it rolls like each hand of Mutilate: blocked or critical, never missed, dodged or parried.
 //! It gives no combo point of its own. Boot Knife gives it a chance to add two (the spell of
-//! 1329285), and Venom has it restart the poison aura (the agent does that, as the aura is the
+//! 1329285), which since live hotfix push 114623 also takes 10 Energy off the next finisher (an
+//! aura the agent binds as it binds Poised), and Venom has it restart the poison aura (the agent does that, as the aura is the
 //! class's).
 
 use crate::contracts::prepared_v2::ActionId;
-use crate::core::fight::{melee::PhysicalOutcome, Agent, Fight, ResourceKind, Side, SpellId};
+use crate::core::fight::{
+    melee::PhysicalOutcome, Agent, AuraRef, Fight, ResourceKind, Side, SpellId,
+};
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Shank {
@@ -16,6 +19,8 @@ pub(crate) struct Shank {
     pub(crate) boot_knife_chance: f64,
     pub(crate) boot_knife_combo_points: i32,
     pub(crate) boot_knife_metrics: Option<usize>,
+    /// Boot Knife's finisher discount, which a trigger puts up (or refreshes).
+    pub(crate) boot_knife_discount: Option<AuraRef>,
 }
 
 /// Binds the exported effect: Boot Knife's combo points have metrics of their own.
@@ -25,6 +30,7 @@ pub(crate) fn bind<A: Agent>(
     boot_knife_chance: f64,
     boot_knife_combo_points: i32,
     boot_knife_action: Option<&ActionId>,
+    boot_knife_discount: Option<AuraRef>,
 ) -> Shank {
     let boot_knife_metrics = boot_knife_action
         .filter(|_| boot_knife_chance > 0.0)
@@ -34,6 +40,7 @@ pub(crate) fn bind<A: Agent>(
         boot_knife_chance,
         boot_knife_combo_points,
         boot_knife_metrics,
+        boot_knife_discount,
     }
 }
 
@@ -57,6 +64,9 @@ impl Shank {
         if let Some(metrics) = self.boot_knife_metrics {
             if result.landed() && fight.proc(self.boot_knife_chance, "Boot Knife") {
                 fight.add_combo_points(self.boot_knife_combo_points, metrics);
+                if let Some(discount) = self.boot_knife_discount {
+                    fight.activate_aura(discount);
+                }
             }
         }
     }

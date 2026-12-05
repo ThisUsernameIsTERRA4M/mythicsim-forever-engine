@@ -223,21 +223,24 @@ const TALENT_CURVES_20261102: &[(i32, &[&[f64]])] = &[
     (408498, &[&[-20.0, -20.0, -20.0, -20.0, -20.0]]),
     (16256, &[&[6.0, 12.0, 18.0, 24.0, 30.0]]),
     // Rogue: Aggression 5/10/15% (was 2/4/6%), on Sinister Strike and Eviscerate only; the mask
-    // is in the Rogue's registration.
-    (18427, &[&[5.0, 10.0, 15.0]]),
+    // is in the Rogue's registration. Live hotfix push 114623 (5 December 2026, the class tuning
+    // of 4 December) doubles it to 10/20/30% (TraitDefinition 135260's curve 83028).
+    (18427, &[&[10.0, 20.0, 30.0]]),
     // Rogue (the rework of pushes 113351 and 113483, client 1.60.1.70755 with hotfixes to push
     // 113583): Lethality 10/20% (two ranks, was 4 to 20% in five), Seal Fate 33/66/100% (three
     // ranks, was 20 to 100% in five), Opportunity 4 to 20% on both its effects (five ranks, was
     // 5/10%) and Dual Wield Specialization 25/50% (two ranks, was 5 to 25% in five). The
     // TraitDefinition curves of wowsims/forever #840's store; Wowhead's calculator states the
-    // same texts.
+    // same texts. Live hotfix push 114623 (5 December 2026) doubles Dual Wield Specialization to
+    // 50/100% (TraitDefinition 145965's curve 128136), which the blue post of 4 December does not
+    // list but a tester's in-game tooltip at 2/2 shows (100% more off hand damage).
     (14128, &[&[10.0, 20.0]]),
     (14186, &[&[33.0, 66.0, 100.0]]),
     (
         14057,
         &[&[4.0, 8.0, 12.0, 16.0, 20.0], &[4.0, 8.0, 12.0, 16.0, 20.0]],
     ),
-    (13715, &[&[25.0, 50.0]]),
+    (13715, &[&[50.0, 100.0]]),
 ];
 
 /// A talent's ladder under `rules`: the curve of [`TALENT_CURVES_20261102`] under Forever's rules
@@ -481,6 +484,101 @@ pub(crate) const STRIDER_KICK_CATEGORY_114597: i16 = 2;
 /// Strider Kick's category cooldown since push 114597.
 pub(crate) const STRIDER_KICK_CATEGORY_COOLDOWN_MS_114597: i32 = 8_000;
 
+/// The Rogue damage rows of live hotfix push 114623 (client 1.60.1.71309, 5 December 2026), the
+/// Rogue part of Blizzard's "Class Tuning Incoming - December 4, 7": Eviscerate "increased by 11%",
+/// Garrote and Rupture by 18%, Instant Poison by 20% and Deadly Poison by 35%, on every rank, as
+/// (spell, SpellEffect, base points, points per Combo Point where the row states one). wago.tools
+/// carries the push's rows for product wowf, and Wowhead's Forever tooltips state the same top
+/// ranks (Eviscerate IX 120 and 189 a point, Garrote VI 109 a tick, Rupture VI 41 and 6 a point,
+/// Deadly Poison V 31 a tick, Instant Poison VI 91 to 121).
+pub(crate) const ROGUE_DAMAGE_ROWS_114623: [(i32, i32, f64, Option<f32>); 32] = [
+    // Eviscerate ranks 1 to 9: 3, 7, 13, 20, 30, 44, 68, 96, 108 and 5, 11, 19, 31, 45, 71, 110,
+    // 151, 170 a point before (rank 1's base stays 3).
+    (2098, 679923, 3.0, Some(6.0)),
+    (6760, 684898, 8.0, Some(12.0)),
+    (6761, 685144, 14.0, Some(21.0)),
+    (6762, 685146, 22.0, Some(34.0)),
+    (8623, 686340, 33.0, Some(50.0)),
+    (8624, 687549, 49.0, Some(79.0)),
+    (11299, 689292, 75.0, Some(122.0)),
+    (11300, 689090, 107.0, Some(168.0)),
+    (31016, 705836, 120.0, Some(189.0)),
+    // Garrote ranks 1 to 6, a tick: 24, 34, 47, 59, 74, 92 before.
+    (703, 679355, 28.0, None),
+    (8631, 686233, 40.0, None),
+    (8632, 686321, 55.0, None),
+    (8633, 687351, 70.0, None),
+    (11289, 689763, 87.0, None),
+    (11290, 689794, 109.0, None),
+    // Rupture ranks 1 to 6, a tick: 5, 7, 11, 16, 22, 35 and 1.18, 1.78, 2.37, 2.96, 4.14, 4.73 a
+    // point before.
+    (1943, 681139, 6.0, Some(1.39)),
+    (8639, 686338, 8.0, Some(2.1)),
+    (8640, 686443, 13.0, Some(2.8)),
+    (11273, 687807, 19.0, Some(3.49)),
+    (11274, 687903, 26.0, Some(4.89)),
+    (11275, 687822, 41.0, Some(5.58)),
+    // Instant Poison ranks 1 to 6, the hit's average (the rows keep their spread): 15, 23, 33, 51,
+    // 71, 88 before.
+    (8680, 686460, 18.0, None),
+    (8685, 686846, 28.0, None),
+    (8689, 686683, 40.0, None),
+    (11335, 689034, 61.0, None),
+    (11336, 688714, 85.0, None),
+    (11337, 688955, 106.0, None),
+    // Deadly Poison ranks 1 to 5, a tick: 6, 9, 14, 18, 23 before.
+    (2818, 680800, 8.0, None),
+    (2819, 680165, 12.0, None),
+    (11353, 689918, 19.0, None),
+    (11354, 689744, 24.0, None),
+    (25349, 701630, 31.0, None),
+];
+
+/// Mutilate's weapon share since push 114623: 100% (was 90% under the notes of 2 November, 75%
+/// in the frozen rows). The push states it on the hand strikes of ranks 2 to 4 (SpellEffect
+/// 1173799, 1173800, 1240652, 1240654, 1240658, 1240661); rank 1's strikes, which no Forever
+/// rogue casts, take the same share, as the blue post says "Mutilate damage".
+pub(crate) const MUTILATE_WEAPON_SHARE_114623: f64 = 100.0;
+
+/// Mutilate's bonus against a poisoned target since push 114623: 50% (was 20%), the parent's
+/// fourth effect on ranks 2 to 4, as (spell, SpellEffect).
+pub(crate) const MUTILATE_POISON_BONUS_ROWS_114623: [(i32, i32); 3] =
+    [(399956, 1240629), (1241582, 1240644), (1241584, 1240650)];
+/// Mutilate's poisoned target bonus in percent since push 114623.
+pub(crate) const MUTILATE_POISON_BONUS_PERCENT_114623: f64 = 50.0;
+
+/// Hemorrhage (16511) since push 114623: 145% weapon damage (SpellEffect 1231002, was 100%),
+/// 210% with a dagger (1231003, was 145%), and 40% more Rupture and Garrote damage from the
+/// rogue on its target (693309, was 15%; the push adds Garrote's bit, 256, to that effect's mask,
+/// which the notes of 2 November already gave Garrote under Forever's rules).
+pub(crate) const HEMORRHAGE_114623: HemorrhageRow = HemorrhageRow {
+    weapon_percent: 145.0,
+    dagger_percent: 210.0,
+    bleed_bonus_percent: 40.0,
+};
+
+/// See [`HEMORRHAGE_114623`].
+pub(crate) struct HemorrhageRow {
+    pub(crate) weapon_percent: f64,
+    pub(crate) dagger_percent: f64,
+    pub(crate) bleed_bonus_percent: f64,
+}
+
+/// Death Mark's cap since push 114623: "increased by 50%". The push rewrites the tooltip's
+/// variable `$coup` (SpellDescriptionVariables 1021) from Coup de Grace's factor to that factor
+/// times 1.5, and `$coup` multiplies only the cap; the stored share (`$ratio`, 12) is unchanged.
+pub(crate) const DEATH_MARK_CAP_MULTIPLIER_114623: f64 = 1.5;
+
+/// Boot Knife since push 114623: when it triggers, Shank's 1329285 also leaves a buff that takes
+/// 10 Energy off the next finishing move (its new third effect, SpellEffect 1377290: a flat cost
+/// modifier of -10 on the finishers' mask, Eviscerate, Slice and Dice, Expose Armor, Rupture,
+/// Kidney Shot and Death Mark), with one charge (SpellAuraOptions 249545) for 10 sec (SpellMisc
+/// 874523, duration index 1). The talent states the same -10 (1377291), and Wowhead's Forever
+/// tooltips read "Energy cost of next Finishing Move reduced by 10" and "10 seconds remaining".
+pub(crate) const BOOT_KNIFE_FINISHER_COST_114623: i32 = 10;
+/// How long Boot Knife's finisher discount lasts since push 114623, in milliseconds.
+pub(crate) const BOOT_KNIFE_DURATION_MS_114623: i32 = 10_000;
+
 fn build() -> HashMap<i32, &'static Spell> {
     let mut rows: HashMap<i32, Spell> = HashMap::new();
     let mut patch = |id: i32, change: &dyn Fn(&mut Spell)| {
@@ -686,6 +784,42 @@ fn build() -> HashMap<i32, &'static Spell> {
         effect(row, 1340441).base_points = FLAWLESS_EXECUTION_COST_20261102
     });
 
+    // Rogue (live hotfix push 114623, the class tuning of 4 December 2026): Eviscerate, Garrote,
+    // Rupture and both poisons on every rank, Mutilate's weapon share (replacing the 90% of the
+    // notes of 2 November above) and poisoned target bonus, and Hemorrhage's weapon shares and
+    // bleed bonus. Death Mark's cap and Boot Knife's discount are the Rogue's preparation.
+    for (spell, id, points, per_point) in ROGUE_DAMAGE_ROWS_114623 {
+        patch(spell, &|row| {
+            let effect = effect(row, id);
+            effect.base_points = points;
+            if let Some(per_point) = per_point {
+                effect.points_per_resource = per_point;
+            }
+        });
+    }
+    for id in MUTILATE_HIT_RANKS {
+        patch(id, &|row| {
+            for effect in &mut row.effects {
+                if effect.effect_type == dbcenums::E_WEAPON_PERCENT_DAMAGE {
+                    effect.base_points = MUTILATE_WEAPON_SHARE_114623;
+                }
+            }
+        });
+    }
+    for (spell, id) in MUTILATE_POISON_BONUS_ROWS_114623 {
+        patch(spell, &|row| {
+            effect(row, id).base_points = MUTILATE_POISON_BONUS_PERCENT_114623
+        });
+    }
+    patch(16511, &|row| {
+        let hemorrhage = HEMORRHAGE_114623;
+        effect(row, 1231002).base_points = hemorrhage.weapon_percent;
+        effect(row, 1231003).base_points = hemorrhage.dagger_percent;
+        let bleeds = effect(row, 693309);
+        bleeds.base_points = hemorrhage.bleed_bonus_percent;
+        bleeds.class_flags.mask[0] |= 256;
+    });
+
     // Shaman (notes of 2 November, rows as Wowhead states them on 4 November): Lightning Bolt,
     // Chain Lightning and the shocks, then Lightning Overload's copies at half of their primary,
     // then Chain Lightning's cast time and coefficient from the notes and its mana from the live
@@ -823,7 +957,7 @@ mod tests {
                 dbcenums::E_WEAPON_PERCENT_DAMAGE,
                 "{id}"
             );
-            assert_eq!(weapon.base_points, 90.0, "{id}");
+            assert_eq!(weapon.base_points, MUTILATE_WEAPON_SHARE_114623, "{id}");
             assert_eq!(must_find(id).effect_n(2).base_points, 75.0, "{id}");
             // The flat damage the hit adds is the frozen row's, scaled by the share.
             assert_eq!(
@@ -1103,6 +1237,78 @@ mod tests {
             );
         }
         assert_eq!(must_find(1317257).category, 0);
+    }
+
+    /// Push 114623 (5 December 2026) under Forever's rules; the reference keeps the frozen rows.
+    #[test]
+    fn rogue_rows_114623() {
+        let effect_of = |rules, spell, id| {
+            row(rules, spell)
+                .effects
+                .iter()
+                .find(|effect| effect.id == id)
+                .unwrap_or_else(|| panic!("{spell} has {id}"))
+                .clone()
+        };
+        for (spell, id, points, per_point) in ROGUE_DAMAGE_ROWS_114623 {
+            let live = effect_of(Rules::Forever, spell, id);
+            let frozen = effect_of(Rules::GoReference, spell, id);
+            assert_eq!(live.base_points, points, "{spell}");
+            assert_eq!(live.variance, frozen.variance, "{spell}");
+            match per_point {
+                Some(per_point) => {
+                    assert_eq!(live.points_per_resource, per_point, "{spell}");
+                    assert_ne!(frozen.points_per_resource, per_point, "{spell}");
+                }
+                None => assert_ne!(frozen.base_points, points, "{spell}"),
+            }
+        }
+        // Rank 6 Instant Poison's roll is Wowhead's 91 to 121 (was Go's 76 to 100).
+        let instant = effect_of(Rules::Forever, 11337, 688955);
+        assert_eq!(
+            (instant.min(60).floor(), instant.max(60).ceil()),
+            (91.0, 121.0)
+        );
+        let frozen = effect_of(Rules::GoReference, 11337, 688955);
+        assert_eq!(
+            (frozen.min(60).round(), frozen.max(60).round()),
+            (76.0, 100.0)
+        );
+        for id in MUTILATE_HIT_RANKS {
+            assert_eq!(
+                row(Rules::Forever, id).effect_n(2).base_points,
+                100.0,
+                "{id}"
+            );
+            assert_eq!(row(Rules::GoReference, id).effect_n(2).base_points, 75.0);
+        }
+        for (spell, id) in MUTILATE_POISON_BONUS_ROWS_114623 {
+            assert_eq!(effect_of(Rules::Forever, spell, id).base_points, 50.0);
+            assert_eq!(effect_of(Rules::GoReference, spell, id).base_points, 20.0);
+        }
+        let hemorrhage = |rules| {
+            let row = row(rules, 16511);
+            (
+                row.effect_n(3).base_points,
+                row.effect_n(3).class_flags.mask[0],
+                row.effect_n(4).base_points,
+                row.effect_n(5).base_points,
+            )
+        };
+        assert_eq!(hemorrhage(Rules::Forever), (40.0, 1_048_832, 145.0, 210.0));
+        assert_eq!(
+            hemorrhage(Rules::GoReference),
+            (15.0, 1_048_576, 100.0, 145.0)
+        );
+        // Aggression 10/20/30% and Dual Wield Specialization 50/100%, the push's curves.
+        let ranks = |rules, id, count| {
+            (1..=count)
+                .map(|n| talent(rules, id, count).fraction_at(n))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(ranks(Rules::Forever, 18427, 3), vec![0.1, 0.2, 0.3]);
+        assert_eq!(ranks(Rules::GoReference, 18427, 3), vec![0.02, 0.04, 0.06]);
+        assert_eq!(ranks(Rules::Forever, 13715, 2), vec![0.5, 1.0]);
     }
 
     #[test]

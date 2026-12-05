@@ -9,6 +9,7 @@ use crate::prepare::common_effects::SPELL_BATCH_WINDOW;
 use crate::prepare::consumable_effects::proc_trigger_spells;
 use crate::prepare::dbcenums;
 use crate::prepare::env::Environment;
+use crate::prepare::hotfix_113554;
 use crate::prepare::levels::character_level;
 use crate::prepare::sim::{Rules, SECOND};
 use crate::prepare::spell::{DefenseType, ProcMask};
@@ -93,8 +94,10 @@ impl Rogue {
         // literal, and the multiplier Hemorrhage's debuff gives the rogue's Rupture ticks while
         // it is up, read from the damage taken from caster effect of the client row
         // (talents_subtlety.go). Under Forever's rules it gives Garrote's ticks the same.
+        // Forever's rules read the rows of live hotfix push 114623 (Rupture 18% more, Hemorrhage's
+        // bonus 40%).
         if self.spells.rupture.is_some() {
-            let row = data.rupture.highest();
+            let row = hotfix_113554::row(env.rules, data.rupture.highest().id);
             let tick = row.periodic_effect();
             let hemorrhage = target_aura_label(&self.auras.hemorrhage).unwrap_or_default();
             let mut rupture = json!({
@@ -107,7 +110,7 @@ impl Rogue {
                 "magic": row.defense_type_core() == DefenseType::Magic,
                 "hemorrhage_aura": hemorrhage,
                 "hemorrhage_multiplier": 1.0
-                    + data.hemorrhage.highest()
+                    + hotfix_113554::row(env.rules, data.hemorrhage.highest().id)
                         .effect(dbcenums::A_MOD_SPELL_DAMAGE_FROM_CASTER, 0)
                         .percent(),
             });
@@ -119,8 +122,9 @@ impl Rogue {
         }
         // talents_assassination.go registerMutilate: two combo points, then the off hand and
         // main hand hits, each harder while a lingering poison is on the target.
+        // Forever's rules read the poisoned target bonus of live hotfix push 114623 (50%).
         if self.spells.mutilate.is_some() {
-            let row = data.mutilate.highest();
+            let row = hotfix_113554::row(env.rules, data.mutilate.highest().id);
             effects.push(json!({
                 "kind": "mutilate", "spell_id": row.id, "flat_damage": rework::mutilate_flat_damage(env.rules, row.id),
                 "poison_bonus": row.effect_n(4).average(level) / 100.0,
@@ -325,8 +329,9 @@ impl Rogue {
         }
         // garrote.go: from Stealth, behind the target unless Dirty Deeds, a bleed of the tick and
         // 3% of attack power, a Go literal, read again at each tick.
+        // Forever's rules read the row of live hotfix push 114623 (18% more).
         if self.spells.garrote.is_some() {
-            let row = data.garrote.highest();
+            let row = hotfix_113554::row(env.rules, data.garrote.highest().id);
             let mut garrote = json!({
                 "kind": "garrote", "spell_id": row.id,
                 "tick_damage": row.periodic_effect().average(level),
@@ -384,6 +389,14 @@ impl Rogue {
                 shank["boot_knife_chance"] = json!(boot_knife);
                 shank["boot_knife_combo_points"] = json!(rework::BOOT_KNIFE_COMBO_POINTS);
                 shank["boot_knife_action"] = action(rework::BOOT_KNIFE_TRIGGERED_SPELL_ID);
+                // Live hotfix push 114623: the next finisher costs 10 Energy less.
+                if let Some(aura) = self.auras.boot_knife {
+                    shank["boot_knife_aura"] = json!(sim.aura(aura).label);
+                    shank["boot_knife_cost_reduction"] =
+                        json!(hotfix_113554::BOOT_KNIFE_FINISHER_COST_114623);
+                    shank["boot_knife_class_spells"] =
+                        json!(mask_names(masks::BOOT_KNIFE_FINISHERS));
+                }
             }
             effects.push(shank);
         }
@@ -394,6 +407,11 @@ impl Rogue {
                 + rework::talent_ladder(env.rules, 14162, 3, 3)
                     .fraction_at(talents.i32("improved_eviscerate"));
             let (cap_base, cap_per_point) = rework::death_mark_cap();
+            // Live hotfix push 114623 raises the cap by 50% (Forever's rules only).
+            let cap_multiplier = match env.rules {
+                Rules::Forever => hotfix_113554::DEATH_MARK_CAP_MULTIPLIER_114623,
+                Rules::GoReference => 1.0,
+            };
             effects.push(json!({
                 "kind": "death_mark", "spell_id": rework::DEATH_MARK_SPELL_ID,
                 "aura": sim.aura(aura).label,
@@ -402,6 +420,7 @@ impl Rogue {
                 "cap_per_point": cap_per_point,
                 "attack_power_per_point": rework::DEATH_MARK_ATTACK_POWER_PER_POINT,
                 "coup_de_grace": coup,
+                "cap_multiplier": cap_multiplier,
                 "doubled_class_spells": mask_names(masks::GARROTE | masks::RUPTURE),
                 "stored_class_spells": mask_names(masks::DEATH_MARK_STORED),
             }));

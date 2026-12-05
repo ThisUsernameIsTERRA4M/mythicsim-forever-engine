@@ -4,7 +4,9 @@
 //! the target is stored for each Combo Point spent (Garrote and Rupture damage at twice the
 //! rate), and when the mark ends the stored damage is dealt, up to a cap of
 //! `(156 + points * (245 + 0.04 * attack power)) * (crit chance + 1)`. Coup de Grace multiplies
-//! the rate and the cap.
+//! the rate and the cap. Live hotfix push 114623 (5 December 2026) multiplies the cap alone by
+//! 1.5 ("cap on stored damage has been increased by 50%"), the factor the tooltip's `$coup` now
+//! carries.
 //!
 //! The tooltip does not say which damage counts. Warcraft Logs do (in-app report of 24 November
 //! 2026, report DZCc2gtwhW3FBKyx, 9 of 12 five-point marks within 0.07%): only the rogue's own
@@ -31,6 +33,8 @@ pub(crate) struct DeathMark {
     cap_per_point: f64,
     attack_power_per_point: f64,
     coup_de_grace: f64,
+    /// A factor on the cap alone: 1.5 since push 114623.
+    cap_multiplier: f64,
     /// By spell, how many times the share its damage stores: 0 for what Death Mark ignores, 1
     /// for a white swing or a stored strike, 2 for Garrote and Rupture.
     rate: Vec<f64>,
@@ -54,6 +58,7 @@ pub(crate) fn bind<A: Agent>(
     cap_per_point: f64,
     attack_power_per_point: f64,
     coup_de_grace: f64,
+    cap_multiplier: f64,
     doubled_class_spells: &[String],
     stored_class_spells: &[String],
 ) -> Result<DeathMark, String> {
@@ -86,6 +91,7 @@ pub(crate) fn bind<A: Agent>(
         cap_per_point,
         attack_power_per_point,
         coup_de_grace,
+        cap_multiplier,
         rate,
     })
 }
@@ -139,7 +145,8 @@ impl DeathMark {
         let cap = (self.cap_base
             + points * (self.cap_per_point + self.attack_power_per_point * power))
             * (1.0 + crit)
-            * self.coup_de_grace;
+            * self.coup_de_grace
+            * self.cap_multiplier;
         let damage = mark.stored.min(cap);
         if damage <= 0.0 {
             return;
