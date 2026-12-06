@@ -9,12 +9,28 @@
 //! warriors all keep the pool, for example 46.9 rage to 37.9 after a parry and one Bloodrage
 //! tick at a cost of 10.
 //!
-//! Between the hotfixes of 14 and 16 November 2026 the cast also made an attack of its own
-//! before the damage, and each of the two that landed rolled the party's Windfury Totem: the
-//! totem's strike followed 267 of 846 landed Executes (31.6%, where one roll gives 20%) and 35
-//! of 185 dodged ones. The hotfixes of 16 November 2026 removed that extra attempt, so Forever's
-//! rules no longer turn `cast_attack_rolls_windfury_totem` on; the Execute's hit rolls the
-//! totem as any ability's does.
+//! Under Forever's rules the cast also makes an attack of its own before the damage, and each
+//! of the two that lands rolls the party's Windfury Totem (`cast_attack_rolls_windfury_totem`).
+//! Between the hotfixes of 14 and 16 November 2026 the totem's strike followed 267 of 846 landed
+//! Executes (31.6%, where one roll gives 20%) and 35 of 185 dodged ones. The hotfixes of 16
+//! November 2026 removed that extra attempt, and live hotfix push 114313 (20 November 2026, which
+//! put Suppress Weapon Procs on the cast rows) brought it back.
+//!
+//! Public logs on forever.warcraftlogs.com of 6 and 7 December 2026 (client 1.60.1.71309; the
+//! 320 newest dungeon reports, 101 warriors in 76 of them who each had 20 or more landed Mortal
+//! Strikes or Bloodthirsts and a totem strike), counted on strikes with no other swing or
+//! ability of the warrior within 150 ms and no killing blow, a strike of the totem (10610, 10608
+//! or 8516) within 150 ms counting as a proc:
+//!
+//! - Mortal Strike and Bloodthirst, landed: 1,398 of 10,531 (13.3%, the totem not always up).
+//! - Execute's damage (20647), landed: 1,300 of 4,762 (27.3%). Each warrior's own rate on the
+//!   row above predicts 708 for one roll and 1,295 for two.
+//! - Execute's damage, missed, dodged or parried: 44 of 353, where one roll predicts 55: the
+//!   cast's attack still rolls when the damage is avoided.
+//! - The same window one second later holds a strike after 31 of the 4,762.
+//!
+//! The cast's attack rolls the special attack table here. The counts do not settle whether it
+//! can be avoided: 1,300 sits on the two roll figure with no avoidance, and 44 under it.
 
 use crate::core::fight::{melee::PhysicalOutcome, Agent, Fight, Side, SpellId};
 
