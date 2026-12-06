@@ -706,8 +706,8 @@ unit that is none, or that the unit lacks, gives no value. `dotBaseDuration` is 
 it when it builds the rotation, before the reset activates any aura's spell mods, so a set bonus's
 extra tick is not in it; the exporter and Rust preparation record it in
 `player.rotation_dot_base_durations` and the value is the recorded duration. A cast at a target past the first needs its spell's effects, debuffs and dots to land
-on that target: the gate refuses it for a class not checked there (Druid, Hunter, Paladin and
-Rogue), for a channel with a dot on its target, for Demonology's Demonic Brand and for a cast on the
+on that target: the gate refuses it for a spell its class has not checked there (a Hunter casts
+only its shots and Serpent Sting at another target), for a channel with a dot on its target, for Demonology's Demonic Brand and for a cast on the
 player, with code `several_targets_unsupported`. The potion action casts the first combat potion, as Go
 `GetAPLSpell` does, and an action naming a rank a spell's `rank_aliases` list presses that spell
 (Lava Burst rank 4, client 70425). The exporter records how

@@ -15,7 +15,7 @@ pub(crate) const GATE: ClassGate = ClassGate {
     limits,
     several_targets: Some(several_targets),
     tanks_several_targets: false,
-    other_target_casts: None,
+    other_target_casts: Some(other_target_casts),
     self_spells: &[],
 };
 
@@ -223,4 +223,37 @@ fn limits(prepared: &PreparedV2, _reachable: &[&Spell]) -> Vec<String> {
 /// refuses the pet abilities that cleave.
 fn several_targets(_prepared: &PreparedV2, reachable: &[&Spell]) -> Vec<String> {
     crate::engine::coverage::spells_reaching_other_targets(reachable, &[])
+}
+
+/// The Hunter spells whose cast at a target past the first rolls, travels and lands there: the
+/// single shots and Multi-Shot, which counts its three targets from the cast's, and Serpent
+/// Sting, which keeps a dot and its attack power snapshot for each target.
+const OTHER_TARGET_SPELLS: &[&str] = &[
+    "aimed_shot",
+    "arcane_shot",
+    "multi_shot",
+    "serpent_sting",
+    "sniper_shot",
+];
+
+/// A shot or a sting aimed at another target lands its hit and its dot there. The melee
+/// abilities, the traps and Volley are not yet checked away from the first target, and Summon
+/// Hawk keeps its hawks on the first target, so those are refused; a spell that is not the
+/// Hunter's own is cast as every class casts it.
+fn other_target_casts(_prepared: &PreparedV2, spells: &[&Spell]) -> Vec<String> {
+    spells
+        .iter()
+        .filter(|spell| {
+            spell
+                .class_spell
+                .as_deref()
+                .is_some_and(|name| !OTHER_TARGET_SPELLS.contains(&name))
+        })
+        .map(|spell| {
+            format!(
+                "{} at a target past the first is not supported for ClassHunter yet",
+                spell.action_id.clone().unwrap_or_default()
+            )
+        })
+        .collect()
 }
