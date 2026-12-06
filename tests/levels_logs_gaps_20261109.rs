@@ -234,7 +234,9 @@ fn hunter_shots_match_the_logs_with_mark_and_aspect() {
     // Serpent Sting's tick. Hotfix push 114597 (4 December 2026) later lowered Hunter's Mark
     // ranks 1 and 2 to 15 and 35 (were 26 and 59) and Arcane Shot ranks 2 and 3 to 25 and 35
     // (were 35 and 50), so the engine reads those now; the log comparisons below keep the rows
-    // of the logs' time.
+    // of the logs' time. The same push cut Arcane Shot's share of ranged attack power from 0.15
+    // to 0.105, which the engine reads now; the log comparisons below keep the 0.15 of the logs'
+    // time.
     for (name, sheet, hawk, mark, arcane_base, sting_base) in [
         ("marksmanship-hunter-L17", 130.0, 20.0, 15.0, 25.0, 7.0),
         // Level 22: 181 since gear attack power counts for ranged too (Catacomb Cloak's "Equip:
@@ -256,7 +258,7 @@ fn hunter_shots_match_the_logs_with_mark_and_aspect() {
             arcane_base,
             "{name}"
         );
-        assert_eq!(arcane["rap_coefficient"].as_f64().unwrap(), 0.15, "{name}");
+        assert_eq!(arcane["rap_coefficient"].as_f64().unwrap(), 0.105, "{name}");
         let sting = effect(&prepared, "serpent_sting");
         assert_eq!(sting["tick_base"].as_f64().unwrap(), sting_base, "{name}");
         assert_eq!(
