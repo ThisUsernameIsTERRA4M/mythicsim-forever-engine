@@ -105,9 +105,6 @@ fn the_cast_attack_adds_totem_strikes() {
         .remove("cast_attack_rolls_windfury_totem");
     let executes = casts(&forever, execute);
     assert!(executes > 1.0, "{executes} Executes an iteration");
-    let (now, then) = (
-        casts(&forever, totem_strike),
-        casts(&before, totem_strike),
-    );
+    let (now, then) = (casts(&forever, totem_strike), casts(&before, totem_strike));
     assert!(now > then + 0.1 * executes, "{now} against {then}");
 }
