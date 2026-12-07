@@ -112,6 +112,7 @@ impl<A: Agent> Fight<A> {
     pub(crate) fn gain_health(&mut self, amount: f64, metrics: usize) {
         let old = self.player.health;
         let max_health = self.player_max_health();
+        self.healing_needed.gain(self.now, amount, max_health);
         let new = (old + amount).min(max_health);
         let resource = &mut self.resources[metrics];
         resource.events += 1;

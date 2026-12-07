@@ -44,6 +44,7 @@ impl LastStand {
         self.bonus = fight.player_max_health() * self.health_share;
         fight.set_stat_aura(self.stat_bit, true);
         fight.gain_health(self.bonus, self.metrics);
+        fight.healing_needed.last_gain_is_lent();
         self
     }
 
@@ -51,6 +52,6 @@ impl LastStand {
     pub(crate) fn on_expire<A: Agent>(self, fight: &mut Fight<A>) {
         fight.set_stat_aura(self.stat_bit, false);
         let amount = self.bonus.min(fight.player.health - 1.0).max(0.0);
-        fight.remove_health(amount);
+        fight.take_back_lent_health(amount, self.bonus);
     }
 }

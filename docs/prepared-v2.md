@@ -499,6 +499,27 @@ it plus the field (`tests/defenses_20261207.rs`). A fight nothing swings at the 
 `defenses`. It does not say how much crit reduction a tank has to spare: the prepared rolls
 carry the target's crit after the player's reduction, floored at nothing.
 
+A player who loses health in a fight (hits taken, or health it spends: Bloodrage, Life Tap) also
+gets `healingNeeded` ([src/core/fight/healing_needed.rs](../src/core/fight/healing_needed.rs)),
+layout `version` 1. A fight has no healer, so its own health bar empties and stays empty; this
+reads the fight's health events instead and asks of each fight what the least steady healing per
+second from the pull is at which health never reaches zero. Health starts where the pull has it,
+the stream and every self heal stop at the maximum, and a loss that leaves nothing is a death.
+
+- `fights`: the fights in which the player lost health. `unsurvivable`: those no stream saves,
+  because one moment's losses take a full bar.
+- `median`, `p95`, `max`: the healing per second that is enough in half of those fights, in 95
+  of 100 and in every one. A rank is left out when the fight at it is unsurvivable.
+- `damageTaken`, `selfHealing`: health lost and health the player's own heals gave, per second,
+  averaged over the fights. Self heals are counted as cast, before the maximum cuts them.
+
+It is a floor, not a healer: the stream never overheals, never reacts late and never runs out of
+mana, and the losses are the prepared target's swings with no boss ability and no raid damage.
+Last Stand's health is lent, not healed: it raises the maximum while it lasts and is taken back
+leaving at least 1. The cooldowns a rotation casts on low health are cast as the fight casts
+them, with its own empty bar. Reading it changes nothing simulated
+(`tests/healing_needed_20261207.rs`).
+
 A code names the kind of refusal and stays the same however the input varies, so a
 worker can count fallbacks by it; the text says what this input lacks. An invalid input
 is an error, never a refusal. `REFUSAL_CODES` in

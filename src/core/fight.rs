@@ -37,6 +37,7 @@ pub(crate) use on_use_damage::known as on_use_damage_known;
 mod heal_proc;
 pub(crate) mod healer_gear;
 pub(crate) mod healing;
+pub(crate) mod healing_needed;
 pub(crate) mod heals;
 pub(crate) mod health_regen;
 mod log;
@@ -2018,6 +2019,9 @@ pub(crate) struct Fight<A: Agent> {
     /// The player's health at the pull and the table the targets' swings roll on, which
     /// `sim --rotation-stats` adds to the player's metrics (`defenses`).
     pub(crate) defenses: defenses::Defenses,
+    /// The fight's health events and the healing each fight needed from others, which
+    /// `sim --rotation-stats` adds to the player's metrics (`healingNeeded`).
+    pub(crate) healing_needed: healing_needed::HealingNeeded,
     mana_regen_casting: usize,
     mana_regen_not_casting: usize,
     mana_gain_spell: Option<SpellId>,
@@ -4445,6 +4449,7 @@ impl<A: Agent> Fight<A> {
             hit_source: None,
             proc_triggers: BTreeMap::new(),
             defenses: defenses::Defenses::default(),
+            healing_needed: healing_needed::HealingNeeded::default(),
             heartbeat_offset: 0,
             totals: metrics::Totals {
                 target_dtps: vec![
@@ -5884,8 +5889,23 @@ impl<A: Agent> Fight<A> {
             .unwrap_or(self.config.max_health)
     }
 
-    /// Go `healthBar.RemoveHealth` on the player.
+    /// Go `healthBar.RemoveHealth` on the player: health lost to a hit or spent.
     pub(crate) fn remove_health(&mut self, amount: f64) {
+        let max_health = self.player_max_health();
+        self.healing_needed.loss(self.now, amount, max_health);
+        self.take_health(amount);
+    }
+
+    /// Health a cooldown lent, taken back as it ends: `taken` leaves the bar, of the `lent`
+    /// the cooldown gave.
+    pub(crate) fn take_back_lent_health(&mut self, taken: f64, lent: f64) {
+        let max_health = self.player_max_health();
+        self.healing_needed.taken_back(self.now, lent, max_health);
+        self.take_health(taken);
+    }
+
+    /// The health bar's own part of Go `healthBar.RemoveHealth`.
+    fn take_health(&mut self, amount: f64) {
         assert!(amount >= 0.0, "negative health removal");
         let max_health = self.player_max_health();
         let old = self.player.health;
@@ -5909,6 +5929,8 @@ impl<A: Agent> Fight<A> {
     /// metrics, with the bar left where it was (Forever's Life Tap, `hellfire_health_floor`).
     pub(crate) fn book_covered_health(&mut self, amount: f64) {
         assert!(amount >= 0.0, "negative health removal");
+        let max_health = self.player_max_health();
+        self.healing_needed.loss(self.now, amount, max_health);
         let resource = &mut self.resources[self.damage_taken_health];
         resource.events += 1;
         resource.gain += -amount;
@@ -5989,6 +6011,7 @@ impl<A: Agent> Fight<A> {
     /// One iteration after its event loop: the cleanup, then what the report keeps of it.
     pub(crate) fn end_iteration(&mut self, iteration: u32, run: &mut Run) {
         self.cleanup();
+        self.healing_needed.end(self.duration);
         if let Some(lines) = self.log.take() {
             run.logs.extend(lines);
         }
@@ -6053,6 +6076,7 @@ impl<A: Agent> Fight<A> {
     /// Go `Simulation.reset` and `Environment.reset`.
     fn reset(&mut self) {
         self.in_prepull = true;
+        self.healing_needed.begin();
         self.duration = self.config.base_duration;
         if self.config.duration_variation != 0 {
             let variation = self.config.duration_variation * 2;
@@ -6776,6 +6800,8 @@ impl<A: Agent> Fight<A> {
         // enabled unit, which randomizes the swings, then each starts the pull: its swings,
         // and for the player its rotation at max(0, GCD ready).
         self.read_defenses_at_pull();
+        let (health, max_health) = (self.player.health, self.player_max_health());
+        self.healing_needed.at_pull(health, max_health);
         self.randomize_melee_timing(Side::Player);
         let enabled_pets: Vec<Side> = self
             .pet_sides()

@@ -320,6 +320,11 @@ pub struct PreparedReport {
     /// swings at the player.
     #[serde(skip)]
     defenses: Option<serde_json::Value>,
+    /// The healing the player needed from others to live through each fight, kept out of the
+    /// result unless [`PreparedReport::add_rotation_stats`] adds it. None when the player lost
+    /// no health.
+    #[serde(skip)]
+    healing_needed: Option<serde_json::Value>,
 }
 
 impl PreparedReport {
@@ -361,6 +366,11 @@ impl PreparedReport {
         // Discord #feature-requests, 7 December 2026, WizardXeze).
         if let Some(defenses) = &self.defenses {
             player.insert("defenses".into(), defenses.clone());
+        }
+        // The least steady healing from others each fight could be lived through on, with the
+        // health lost and self healed a second (the same request).
+        if let Some(healing_needed) = &self.healing_needed {
+            player.insert("healingNeeded".into(), healing_needed.clone());
         }
         true
     }
@@ -412,6 +422,7 @@ impl PreparedReport {
         let cast_cooldowns = report.cast_cooldowns.clone();
         let proc_triggers = report.proc_triggers.clone();
         let defenses = report.defenses.clone();
+        let healing_needed = report.healing_needed.clone();
         Ok(PreparedReport {
             engine: format!("forever-rust-{}", env!("CARGO_PKG_VERSION")),
             schema_version: SCHEMA_VERSION,
@@ -427,6 +438,7 @@ impl PreparedReport {
             cast_cooldowns,
             proc_triggers,
             defenses,
+            healing_needed,
         })
     }
 }
