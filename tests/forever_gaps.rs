@@ -826,8 +826,9 @@ fn warrior_strikes_and_freezing_trap_run() {
         // of Truestrike Shoulders. 213 since Windfury Totem's proc is a weapon strike (15
         // November 2026). 214 since the Aimed Shot precast leaves its travel time before the
         // pull and lands on it (25 November 2026). 212 since Forever's Spirit regeneration for
-        // every class (5 December 2026).
-        ("hunter-freezing-trap", 1499, 212.0),
+        // every class (5 December 2026). 207 since a melee swing restarts the Auto Shot timer,
+        // as the live game does (7 December 2026).
+        ("hunter-freezing-trap", 1499, 207.0),
     ] {
         let (_, player) = run(name);
         assert_eq!(action(&player, spell_id, 0).0, casts, "{name}");
