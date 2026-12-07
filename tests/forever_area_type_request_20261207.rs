@@ -27,8 +27,8 @@ fn request() -> Value {
 }
 
 fn prepared(request: &Value) -> Value {
-    let value = prepare_json(request.to_string().as_bytes(), "rust")
-        .unwrap_or_else(|err| panic!("{err}"));
+    let value =
+        prepare_json(request.to_string().as_bytes(), "rust").unwrap_or_else(|err| panic!("{err}"));
     let gated: PreparedV2 = serde_json::from_value(value.clone()).unwrap();
     check_prepared(&gated).unwrap_or_else(|err| panic!("{err:?}"));
     value
