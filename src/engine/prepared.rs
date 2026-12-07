@@ -315,6 +315,11 @@ pub struct PreparedReport {
     /// [`PreparedReport::add_rotation_stats`] adds them.
     #[serde(skip)]
     proc_triggers: Vec<serde_json::Value>,
+    /// The player's health at the pull and the table the targets' swings rolled on, kept out of
+    /// the result unless [`PreparedReport::add_rotation_stats`] adds them. None when no target
+    /// swings at the player.
+    #[serde(skip)]
+    defenses: Option<serde_json::Value>,
 }
 
 impl PreparedReport {
@@ -350,6 +355,13 @@ impl PreparedReport {
             "procTriggers".into(),
             serde_json::Value::Array(self.proc_triggers.clone()),
         );
+        // A player the target swings at: its health at the pull and the table those swings
+        // roll on, at the pull and over the fight, so a tank's result can say what it avoids
+        // and blocks and whether a crit or a crushing blow is still on the table (MythicSim
+        // Discord #feature-requests, 7 December 2026, WizardXeze).
+        if let Some(defenses) = &self.defenses {
+            player.insert("defenses".into(), defenses.clone());
+        }
         true
     }
 }
@@ -399,6 +411,7 @@ impl PreparedReport {
         let extra_attack_strikes = report.extra_attack_strikes.clone();
         let cast_cooldowns = report.cast_cooldowns.clone();
         let proc_triggers = report.proc_triggers.clone();
+        let defenses = report.defenses.clone();
         Ok(PreparedReport {
             engine: format!("forever-rust-{}", env!("CARGO_PKG_VERSION")),
             schema_version: SCHEMA_VERSION,
@@ -413,6 +426,7 @@ impl PreparedReport {
             extra_attack_strikes,
             cast_cooldowns,
             proc_triggers,
+            defenses,
         })
     }
 }

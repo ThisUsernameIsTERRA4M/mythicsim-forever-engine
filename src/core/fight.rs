@@ -19,6 +19,7 @@ pub(crate) mod casting_regen;
 mod cleave;
 mod damage;
 pub(crate) mod damage_taken;
+pub(crate) mod defenses;
 mod dot;
 mod enemy;
 pub(crate) mod energy;
@@ -2014,6 +2015,9 @@ pub(crate) struct Fight<A: Agent> {
     /// Over every fight, each proc spell's direct results dealt while the listeners of one of
     /// the player's hits ran, by (proc, trigger): the results, and their damage.
     pub(crate) proc_triggers: BTreeMap<(SpellId, SpellId), (u64, f64)>,
+    /// The player's health at the pull and the table the targets' swings roll on, which
+    /// `sim --rotation-stats` adds to the player's metrics (`defenses`).
+    pub(crate) defenses: defenses::Defenses,
     mana_regen_casting: usize,
     mana_regen_not_casting: usize,
     mana_gain_spell: Option<SpellId>,
@@ -4440,6 +4444,7 @@ impl<A: Agent> Fight<A> {
             cast_cooldowns: Vec::new(),
             hit_source: None,
             proc_triggers: BTreeMap::new(),
+            defenses: defenses::Defenses::default(),
             heartbeat_offset: 0,
             totals: metrics::Totals {
                 target_dtps: vec![
@@ -6770,6 +6775,7 @@ impl<A: Agent> Fight<A> {
         // No supported unit has encounter start callbacks. Go starts the encounter for every
         // enabled unit, which randomizes the swings, then each starts the pull: its swings,
         // and for the player its rotation at max(0, GCD ready).
+        self.read_defenses_at_pull();
         self.randomize_melee_timing(Side::Player);
         let enabled_pets: Vec<Side> = self
             .pet_sides()
