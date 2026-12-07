@@ -145,6 +145,7 @@ fn a_tanks_defenses_are_the_fights_own() {
             .unwrap();
         for key in [
             "defenses",
+            "healingNeeded",
             "effectiveRotation",
             "rotationStats",
             "rotationPresentationVersion",

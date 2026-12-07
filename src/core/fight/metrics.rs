@@ -520,6 +520,11 @@ pub(crate) struct FightReport {
     /// target swings at the player.
     #[serde(skip)]
     pub(crate) defenses: Option<serde_json::Value>,
+    /// The healing the player needed from others to live through each fight
+    /// (`healingNeeded`), which `sim --rotation-stats` adds to the player's metrics. None when
+    /// the player lost no health.
+    #[serde(skip)]
+    pub(crate) healing_needed: Option<serde_json::Value>,
 }
 
 impl<A: Agent> Fight<A> {
@@ -1009,6 +1014,7 @@ impl<A: Agent> Fight<A> {
             cast_cooldowns: self.cast_cooldowns.clone(),
             proc_triggers: self.proc_trigger_reports(),
             defenses: self.defenses.report(self.config.target_level),
+            healing_needed: self.healing_needed.report(),
         }
     }
 
