@@ -472,6 +472,33 @@ hit's listeners ran, or when a delayed proc it heard fired, and `damage` is thei
 targets. A Windfury Totem strike or a Flametongue hit always has a trigger, so its entries add
 up to its own action row. Tracking it changes nothing simulated.
 
+When a target swings at the player (a tank, or MythicSim's "Boss attacks you"), the flag also
+adds `defenses` ([src/core/fight/defenses.rs](../src/core/fight/defenses.rs)), layout
+`version` 1:
+
+- `health`: the player's maximum health at 0:00 of the first fight, after the pre-pull
+  actions, so a form and every buff that is up at the pull are in it.
+- `targetLevel`: the level of the target that swings.
+- `pull`: the table the target's swing rolls on at that moment, as the share of one roll each
+  outcome gets: `miss`, `dodge`, `parry`, `block`, `crit`, `crush`, `hit`. The swing reads one
+  roll against the running sum of the steps in that order
+  ([src/core/fight/enemy.rs](../src/core/fight/enemy.rs) `enemy_outcome`), so a step gets what
+  the steps before it leave and the seven add up to 1. `crushChance` is the crushing blow's own
+  chance before that (nothing for a target that lands none), and `crushMargin` is miss, dodge,
+  parry, block and crit together less 1: at nothing or above no roll reaches a crushing blow.
+- `swings`: the target swings rolled over every fight.
+- `fight`: the mean of the same shares over those swings, each read off the prepared row the
+  swing rolled on, so a stat aura that changes the rolls (Shield Block, Holy Shield, a trinket,
+  a hardcast's reduced avoidance) counts for the swings it was up for. `critFree` and
+  `crushFree` are the share of swings rolled on a table with no crit and with no crushing blow.
+  Absent when no swing was rolled.
+
+Every value is the fight's own: nothing is recomputed from the character. The tally counts and
+adds, draws no random number and feeds nothing back, so a result with it is the result without
+it plus the field (`tests/defenses_20261207.rs`). A fight nothing swings at the player in has no
+`defenses`. It does not say how much crit reduction a tank has to spare: the prepared rolls
+carry the target's crit after the player's reduction, floored at nothing.
+
 A code names the kind of refusal and stays the same however the input varies, so a
 worker can count fallbacks by it; the text says what this input lacks. An invalid input
 is an error, never a refusal. `REFUSAL_CODES` in

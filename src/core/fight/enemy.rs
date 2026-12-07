@@ -62,6 +62,17 @@ pub(crate) struct EnemyAttack {
     pub(crate) attack_power_auras: Vec<(super::AuraRef, f64, f64)>,
 }
 
+/// The rolls a target's swing reads now: the stat aura combination picks the row, as it picks
+/// the player's powers, and a hardcast holds the tank's reduced avoidance aura.
+pub(crate) fn swing_rolls(values: &Enemy, reduced_avoidance: bool, stat_mask: u32) -> &EnemyRolls {
+    let table = if reduced_avoidance && !values.reduced_avoidance_rolls.is_empty() {
+        &values.reduced_avoidance_rolls
+    } else {
+        &values.rolls
+    };
+    &table[stat_mask as usize % table.len()]
+}
+
 impl<A: Agent> Fight<A> {
     /// Whether the player tanks the targets, so each of them swings at it.
     pub(crate) fn tanked(&self) -> bool {
@@ -106,14 +117,8 @@ impl<A: Agent> Fight<A> {
             attack_power = aura_attack_power;
             log_attack_power = aura_log_attack_power;
         }
-        // The stat aura combination picks the rolls, as it picks the player's powers.
-        // A hardcast holds the tank's reduced avoidance aura.
-        let table = if self.player.reduced_avoidance && !values.reduced_avoidance_rolls.is_empty() {
-            &values.reduced_avoidance_rolls
-        } else {
-            &values.rolls
-        };
-        let rolls = table[self.stat_mask as usize % table.len()].clone();
+        let rolls = swing_rolls(&values, self.player.reduced_avoidance, self.stat_mask).clone();
+        self.defenses.swing(&rolls);
         // Go Weapon.EnemyWeaponDamage.
         // The arm64 build fuses 1 + spread * roll.
         let spread = values

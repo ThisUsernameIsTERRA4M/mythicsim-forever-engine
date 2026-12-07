@@ -515,6 +515,11 @@ pub(crate) struct FightReport {
     /// them, which `sim --rotation-stats` adds to the player's metrics.
     #[serde(skip)]
     pub(crate) proc_triggers: Vec<serde_json::Value>,
+    /// The player's health at the pull and the table the targets' swings rolled on
+    /// (`defenses`), which `sim --rotation-stats` adds to the player's metrics. None when no
+    /// target swings at the player.
+    #[serde(skip)]
+    pub(crate) defenses: Option<serde_json::Value>,
 }
 
 impl<A: Agent> Fight<A> {
@@ -1003,6 +1008,7 @@ impl<A: Agent> Fight<A> {
             extra_attack_strikes: self.extra_attack_strikes.clone(),
             cast_cooldowns: self.cast_cooldowns.clone(),
             proc_triggers: self.proc_trigger_reports(),
+            defenses: self.defenses.report(self.config.target_level),
         }
     }
 
