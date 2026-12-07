@@ -1711,6 +1711,15 @@ the Go goldens and exporter uses. The departures:
   - Strider Kick joins Aimed Shot's and Multi-Shot's cooldown category 2 with an 8 sec category
     cooldown, so it shares their timer: a cast of any of the three holds the other two for the
     caster's own category cooldown, 8 sec after Strider Kick and 6 sec after either shot.
+- A Hunter's pet dying part way through the fight under Forever's rules
+  (`tests/forever_lone_wolf_pet_death.rs`). `pet_uptime` below 1 disables the pet once less than
+  that share of the fight remains, as the reference does; under Forever's rules the Hunter's damage
+  done then gains Lone Wolf and loses Focused Fire (`owner_damage_at_death` on `hunter_pet`).
+  Lone Wolf (415370) is "15% increased damage with all attacks while you do not have an active
+  pet", and the pet carries an owner aura, Lone Wolf 415372 (APPLY_AREA_AURA_OWNER, 100 yards, no
+  duration), that takes it back while the pet lives; every hotfix moved the two together. Focused
+  Fire (1223755) is 2% "while your pet is active". With the pet kept for the whole fight Lone Wolf
+  adds nothing, as before. The reference's rules change nothing at the pet's death.
 - Blizzard's WoW Forever Rogue tuning of 4 December 2026 (the same post), live hotfix push 114623
   on client 1.60.1.71309, whose rows wago.tools carries for product wowf (`prepare::hotfix_113554`,
   `tests/classes/rogue/tuning_20261204.rs`). Players confirmed it in game on 5 December. The

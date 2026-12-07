@@ -99,11 +99,7 @@ impl Hunter {
         if self.t("focused_fire") == 0 {
             return;
         }
-        // The single dummy effect is the 1% per rank damage bonus, for "you and your pet".
-        let multiplier = spell_data()
-            .focused_fire
-            .effect_at(1)
-            .multiplier_at(self.t("focused_fire"));
+        let multiplier = self.focused_fire_multiplier();
         sim.unit_mut(self.unit).pseudo_stats.damage_dealt_multiplier *= multiplier;
         sim.unit_mut(pet).pseudo_stats.damage_dealt_multiplier *= multiplier;
     }
@@ -550,12 +546,22 @@ impl Hunter {
     }
 
     /// 415370: 20% damage done to every school while no pet is out; 15% under Forever's rules
-    /// since live hotfix push 114597 (4 December 2026).
+    /// since live hotfix push 114597 (4 December 2026). With a pet out it waits for the pet's
+    /// death (`pet_death_owner_multiplier`).
     fn register_lone_wolf(&mut self, sim: &mut Sim) {
         if !self.flag("lone_wolf") || self.pet.is_some() {
             return;
         }
-        let multiplier = match sim.rules {
+        let multiplier = self.lone_wolf_multiplier(sim);
+        sim.unit_mut(self.unit).pseudo_stats.damage_dealt_multiplier *= multiplier;
+    }
+
+    /// Lone Wolf's damage done multiplier, 1 without the talent.
+    fn lone_wolf_multiplier(&self, sim: &Sim) -> f64 {
+        if !self.flag("lone_wolf") {
+            return 1.0;
+        }
+        match sim.rules {
             Rules::Forever => {
                 1.0 + crate::prepare::hotfix_113554::row(sim.rules, 415370)
                     .effect(dbcenums::A_MOD_DAMAGE_PERCENT_DONE, 127)
@@ -565,8 +571,31 @@ impl Hunter {
                 .lone_wolf
                 .effect(dbcenums::A_MOD_DAMAGE_PERCENT_DONE, 127)
                 .multiplier_at(1),
-        };
-        sim.unit_mut(self.unit).pseudo_stats.damage_dealt_multiplier *= multiplier;
+        }
+    }
+
+    /// Focused Fire's damage done multiplier for the Hunter and the pet, 1 without the talent.
+    fn focused_fire_multiplier(&self) -> f64 {
+        if self.t("focused_fire") == 0 {
+            return 1.0;
+        }
+        // The single dummy effect is the 1% per rank damage bonus, for "you and your pet".
+        spell_data()
+            .focused_fire
+            .effect_at(1)
+            .multiplier_at(self.t("focused_fire"))
+    }
+
+    /// Forever's rules: what the pet's death does to the Hunter's damage done. Focused Fire
+    /// (1223755, "while your pet is active") ends, and Lone Wolf (415370, "while you do not
+    /// have an active pet") begins: the client gives the pet an owner aura, 415372, that
+    /// cancels Lone Wolf while it lives, and every hotfix moved the two together. 1 under the
+    /// reference's rules, where the pet's death changes nothing.
+    pub(crate) fn pet_death_owner_multiplier(&self, sim: &Sim) -> f64 {
+        if sim.rules != Rules::Forever || self.pet.is_none() {
+            return 1.0;
+        }
+        self.lone_wolf_multiplier(sim) / self.focused_fire_multiplier()
     }
 
     /// Only the Serpent Sting half is modelled: nothing dies mid fight to hand out the kill half.

@@ -45,6 +45,9 @@ pub(crate) struct PetAi {
     move_to: f64,
     /// Go `uptimePercent`.
     pub(crate) uptime: f64,
+    /// Forever's rules: the factor on the Hunter's damage done once the uptime disables the
+    /// pet (Lone Wolf begins, Focused Fire ends).
+    pub(crate) owner_damage_at_death: f64,
 }
 
 /// The pet's spell at a position in its spellbook, or none for -1.
@@ -95,6 +98,7 @@ impl PetAi {
             melee_range,
             move_to,
             uptime: 1.0,
+            owner_damage_at_death: 1.0,
         })
     }
 
@@ -104,7 +108,11 @@ impl PetAi {
     pub(crate) fn rotation<A: Agent>(&self, fight: &mut Fight<A>) {
         let remaining = (fight.duration - fight.now) as f64 / fight.duration as f64;
         if remaining < 1.0 - self.uptime {
+            let dies = fight.active_pet(self.pet).enabled;
             fight.disable_pet(self.pet);
+            if dies {
+                fight.player.damage_dealt_multiplier *= self.owner_damage_at_death;
+            }
             return;
         }
         if fight.unit_config(self.pet).distance > self.melee_range {

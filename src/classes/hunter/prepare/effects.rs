@@ -459,15 +459,22 @@ impl Hunter {
         let slot = |spell: Option<SpellId>| {
             spell.map_or(-1, |spell| spell_position(sim, pet, spell) as i64)
         };
-        effects.push(json!({
+        // pet.go Reset: the share of the fight before ExecuteCustomRotation disables the pet.
+        let uptime = self.options.f64("pet_uptime").clamp(0.0, 1.0);
+        let mut effect = json!({
             "kind": "hunter_pet", "pet": sim.unit(pet).label, "rotation": rotation,
             "special_ability": slot(state.special_ability),
             "focus_dump": slot(state.focus_dump), "extra_ability": slot(state.extra_ability),
             "wait_ns": 500 * MILLISECOND, "melee_range": MAX_MELEE_RANGE,
             "move_to": MAX_MELEE_RANGE - 1.0,
-            // pet.go Reset: the share of the fight before ExecuteCustomRotation disables the pet.
-            "uptime": self.options.f64("pet_uptime").clamp(0.0, 1.0),
-        }));
+            "uptime": uptime,
+        });
+        // A pet that dies before the fight ends: Lone Wolf begins and Focused Fire ends.
+        let at_death = self.pet_death_owner_multiplier(sim);
+        if uptime < 1.0 && at_death != 1.0 {
+            effect["owner_damage_at_death"] = json!(at_death);
+        }
+        effects.push(effect);
         if let Some(aura) = sim.get_aura(pet, "Intimidation") {
             for spell in &sim.unit(unit).spellbook {
                 if Some(&sim.spell(*spell).action_id) == sim.aura(aura).action_id.as_ref() {

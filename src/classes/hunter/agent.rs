@@ -390,6 +390,7 @@ impl HunterAgent {
                     melee_range,
                     move_to,
                     uptime,
+                    owner_damage_at_death,
                     ..
                 } => {
                     let mut ai = PetAi::bind(
@@ -404,6 +405,7 @@ impl HunterAgent {
                         *move_to,
                     )?;
                     ai.uptime = *uptime;
+                    ai.owner_damage_at_death = owner_damage_at_death.unwrap_or(1.0);
                     fight.agent.pet_ai = Some(Rc::new(ai));
                 }
                 Effect::Intimidation {

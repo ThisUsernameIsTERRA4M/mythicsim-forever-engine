@@ -5537,6 +5537,10 @@ pub enum Effect {
         /// The share of the fight the pet stays out: once less remains, its rotation
         /// disables it.
         uptime: f64,
+        /// Forever's rules: the factor on the Hunter's damage done once the pet is gone,
+        /// Lone Wolf's bonus over Focused Fire's. Absent for 1.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        owner_damage_at_death: Option<f64>,
     },
     /// A hunter pet ability that deals one hit: its range, whether Go draws a roll (a client
     /// row without a variance does not), and its table, `melee_special` or `magic`.
