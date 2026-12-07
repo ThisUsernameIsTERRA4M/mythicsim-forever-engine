@@ -2109,6 +2109,18 @@ the Go goldens and exporter uses. The departures:
   build's table does not carry; the reference's rules keep 2%
   (`forever_effect_items::live_stat_proc_chance`, `tests/forever_blue_dragon_20261128.rs`). The
   buff is the reference's: 150 Spirit for 15 sec.
+- Draconic Infused Emblem (22268) rolls 10% a harmful cast under Forever's rules, from public
+  logs. Its tooltip reads "Chance on harmful spellcast to increase your spell damage and healing
+  by up to 35 for 10 sec" and states no chance, and the client's row of the trigger (1318931)
+  holds `ProcChance` 100 with the "always" source, which the reference rolls on every cast: the
+  buff (1318930) never dropped, and a player reported it as up all fight (MythicSim's Discord,
+  7 December 2026). In the 198 newest dungeon reports listed on forever.warcraftlogs.com that day
+  (client 1.60.1.71309; 108 wearers in 80 reports) the buff ran out 10 sec after its last proc
+  3,304 times, 3,386 of 6,127 procs landed with it down, and the 24 casters with the most procs
+  rolled 2,982 in 24,958 harmful casts, 0.119 (0.105 for the two who cast almost no area
+  spells, which roll for each target they hit). No internal cooldown shows: 792 of 4,775 gaps
+  between procs are under 1 sec. The reference's rules keep the row's every cast
+  (`forever_effect_items::live_stat_proc_chance`, `tests/forever_draconic_emblem_20261207.rs`).
 - Diamond Flask (20130) needs no rule of its own: the reference's model is Forever's use (a 5 sec
   channel, CHUG! CHUG! CHUG! CHUG! 363881, whose last tick grants Diamond Flask 1318070, 20
   Strength for 1 min, as SpellEffect 1351360 states), which the engine never presses, since the

@@ -635,7 +635,8 @@ pub(crate) fn on_use_stat_item(item: i32) -> bool {
     ON_USE_STAT_ITEMS.contains(&item)
 }
 
-/// Stat procs whose chance the live game states and the pinned client's row does not, by item.
+/// Stat procs whose chance the live game states, or its logs measure, and the pinned client's
+/// row does not, by item.
 ///
 /// Darkmoon Card: Blue Dragon (19288): "Equip: 3% chance on successful spellcast to increase your
 /// Spirit by 150 for 15 sec. (Proc chance: 3%)" (Wowhead's Forever tooltip of the item and of its
@@ -643,9 +644,28 @@ pub(crate) fn on_use_stat_item(item: i32) -> bool {
 /// rolls 2%, and so does the row wago.tools serves for `product=wowf` that day (SpellAuraOptions
 /// 132982): the 3% is a hotfix the build's own table does not carry. The buff, Aura of the Blue
 /// Dragon (23684), is the reference's: 150 Spirit for 15 sec.
-const LIVE_STAT_PROC_CHANCES: &[(i32, f64)] = &[(19288, 0.03)];
+///
+/// Draconic Infused Emblem (22268): "Equip: Chance on harmful spellcast to increase your spell
+/// damage and healing by up to 35 for 10 sec" (the in-game tooltip; a MythicSim Discord report of
+/// 7 December 2026 that the buff read as up all fight). No source states the chance: the client's
+/// row of the trigger (1318931) holds `ProcChance` 100 with the "always" source, which the
+/// reference rolls on every harmful cast, so the 10 sec buff (1318930) never dropped. Public
+/// Forever logs measure it (forever.warcraftlogs.com, the 198 newest dungeon reports listed on
+/// 7 December 2026, client 1.60.1.71309; 80 carry the buff, on 108 wearers):
+///
+/// - 3,304 of the 3,336 times the buff left a wearer were 10 sec after its last proc, and 3,386 of
+///   6,127 procs landed with the buff down: it runs out all the time.
+/// - Of 4,775 gaps between two procs inside one fight the median is 6.3 sec, 37% are over 13 sec
+///   and 792 are under 1 sec (an area spell rolls for each target it hits), so there is no
+///   internal cooldown.
+/// - Procs a harmful cast, wand shots left out, on the 24 casters with the most procs (22 mages,
+///   a druid and a warlock): 2,982 in 24,958, 0.119; each wearer 0.066 to 0.230, median 0.133.
+///   The two who cast under 8% area spells (FyBKdgW2Z8Vqhz6N and TKajQ9cgRNPk1DBZ): 239 in 2,272,
+///   0.105. Rounded to the nearest 0.05, 10% a cast.
+const LIVE_STAT_PROC_CHANCES: &[(i32, f64)] = &[(19288, 0.03), (22268, 0.10)];
 
-/// The chance the live game states for the item's stat proc, where it is not the pinned row's.
+/// The chance the live game states for the item's stat proc, or that its logs measure where
+/// nothing states one, where it is not the pinned row's.
 pub(crate) fn live_stat_proc_chance(item: i32) -> Option<f64> {
     LIVE_STAT_PROC_CHANCES
         .iter()
