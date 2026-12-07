@@ -113,6 +113,48 @@ fn a_flametongue_weapon_hits_with_the_rank_it_imbues() {
     }
 }
 
+/// A shaman's own Windfury Totem gives its extra attack the attack power of the rank it drops:
+/// 95 at rank 1 (8512, level 32), 179 at rank 2 (10613, level 42) and 246 at rank 3 (10614, level
+/// 52), each rank's own buff row (8516, 10608, 10610; client 1.60.1.71309). The buff was read off
+/// rank 3 at every level, so a level 32 shaman's rank 1 totem struck with 246 (a level 32 shaman
+/// asking why the sim had no Windfury Totem for it, 8 December 2026). A rotation that names rank
+/// 3 drops the rank the shaman has trained, and none below level 32.
+#[test]
+fn a_windfury_totem_grants_the_attack_power_of_its_rank() {
+    let at_level = |level: i64| {
+        let mut request = request("enhancement-shaman-L22-flametongue");
+        request["encounter"]["targets"][0]["level"] = json!(level + 2);
+        let player = player(&mut request);
+        player["level"] = json!(level);
+        player["rotation"]["prepullActions"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "action": {"castSpell": {"spellId": {"spellId": 10614}}},
+                "doAtValue": {"const": {"val": "-3s"}},
+            }));
+        let prepared = prepare(&request);
+        let result = simulate(&prepared);
+        (prepared, player_metrics(&result).clone())
+    };
+    for (level, totem, attack_power) in [(32, 8512, 95.0), (42, 10613, 179.0), (52, 10614, 246.0)] {
+        let (prepared, player) = at_level(level);
+        let own = effects(&prepared, "windfury_totem_self");
+        assert_eq!(own.len(), 1, "level {level}");
+        assert_eq!(own[0]["spell_id"], json!(totem), "level {level}");
+        assert_eq!(
+            own[0]["strike_attack_power"].as_f64(),
+            Some(attack_power),
+            "level {level}"
+        );
+        assert!(action(&player, totem).0 > 0.0, "level {level}: no totem");
+    }
+    let (_, player) = at_level(31);
+    for totem in [8512, 10613, 10614] {
+        assert_eq!(action(&player, totem).0, 0.0, "rank {totem} at level 31");
+    }
+}
+
 /// Below level 40 a druid shifts into Bear Form (5487, level 10), with 180% more armor from
 /// items and Bear Form (Passive)'s health (1178: 20 and 18 a level from 10, 236 at 22), not the
 /// level 40 Dire Bear Form (9634) it has not learned. At 46 it is Dire Bear Form, with 9635's

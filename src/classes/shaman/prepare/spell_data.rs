@@ -125,6 +125,19 @@ pub(crate) fn lightning_shield_orb() -> &'static Spell {
         .by_id(paired_rank(&data.lightning_shield, &LIGHTNING_SHIELD_ORBS))
 }
 
+/// Each Windfury Totem rank's attack power buff: 95, 179 and 246 on the extra attack (client
+/// 1.60.1.71309 rows 8516, 10608 and 10610; the totems' Wowhead Forever tooltips say the same).
+const WINDFURY_TOTEM_BUFFS: [i32; 3] = [8516, 10608, 10610];
+
+/// The attack power buff of the Windfury Totem rank the character knows: rank 3's (10610) from
+/// level 52. Read off rank 3 at every level, a level 32 shaman's own rank 1 totem (8512) gave its
+/// extra attack 246 attack power where the row gives 95, as the party's totem already did.
+pub(crate) fn windfury_totem_buff() -> &'static Spell {
+    let data = spell_data();
+    data.windfury_totem_triggered
+        .by_id(paired_rank(&data.windfury_totem, &WINDFURY_TOTEM_BUFFS))
+}
+
 /// Go `spellData`.
 pub(crate) fn spell_data() -> &'static SpellData {
     static DATA: OnceLock<SpellData> = OnceLock::new();
