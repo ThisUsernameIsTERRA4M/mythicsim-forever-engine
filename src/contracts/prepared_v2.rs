@@ -988,9 +988,11 @@ pub struct Player {
     /// spell's range before it fires.
     #[serde(default, skip_serializing_if = "is_false")]
     pub move_waits_for_queued_cast: bool,
-    /// Forever's rule: a melee swing leaves the Auto Shot timer where it was, so a shot due at a
-    /// time still fires then after a swing lands before it. False is the Go reference, under
-    /// which every melee swing restarts the timer as if a shot had just fired.
+    /// A melee swing leaves the Auto Shot timer where it was, so a shot due at a time still fires
+    /// then after a swing lands before it: the game as a Forever developer says it is meant to be.
+    /// No preparation writes it since 7 December 2026, as the live game still restarts the timer.
+    /// False is the Go reference and the live game, under which every melee swing restarts the
+    /// timer as if a shot had just fired.
     #[serde(default, skip_serializing_if = "is_false")]
     pub melee_keeps_auto_shot_timer: bool,
     /// Forever's rule: a move whose end time has come reads as arrived, so a rotation woken at
