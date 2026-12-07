@@ -846,11 +846,16 @@ impl<A: Agent> Fight<A> {
         let find = |side: Side, id: &ActionId| self.rotation_aura(side, id);
         match &prepull.action {
             // Go newActionCastSpell: a target that names no unit drops the action. The runtime
-            // casts a prepull action on the first target, which the gate checks.
+            // casts a prepull action on the first target, which the gate checks, or on the
+            // player a spell the gate lets a rotation cast there (a helpful spell, or one that
+            // acts on the caster alone).
             ParsedAction::CastSpell { spell: id, target } => {
                 let spell = self.apl_cast_spell(id)?;
-                target.resolve(self.targets.len())?;
-                Some((prepull.do_at_ns, PrepullAct::Cast(spell)))
+                let act = match target.resolve(self.targets.len())? {
+                    Unit::Player => PrepullAct::CastAtPlayer(spell),
+                    Unit::Target(_) => PrepullAct::Cast(spell),
+                };
+                Some((prepull.do_at_ns, act))
             }
             ParsedAction::CastAtPlayer(id) => self
                 .apl_cast_spell(id)

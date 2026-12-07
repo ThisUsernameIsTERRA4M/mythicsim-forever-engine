@@ -2520,7 +2520,8 @@ pub(crate) fn prepared_coverage(
                 prepull_moves = true;
             }
             // Go newActionCastSpell: a target that names no unit builds no action. The runtime
-            // casts a prepull action on the first target.
+            // casts a prepull action on the first target, or on the player a spell that
+            // `casts_at_player` allows, as a line of the priority list does.
             if let Action::CastSpell { spell: id, target } = &prepull.action {
                 match target.resolve(prepared.encounter.target_count.max(1) as usize) {
                     None => {}
@@ -2528,7 +2529,8 @@ pub(crate) fn prepared_coverage(
                         if let Some(spell) = rotation_cast_spell(prepared, id) {
                             registered_prepull += 1;
                             reachable.push(spell);
-                            if unit != Unit::Target(0) {
+                            let at_player = unit == Unit::Player && casts_at_player(gate, spell);
+                            if unit != Unit::Target(0) && !at_player {
                                 reasons.push(Refusal::new(
                                     "several_targets_unsupported",
                                     format!(
