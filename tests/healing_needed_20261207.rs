@@ -147,6 +147,57 @@ const FIRST_FIGHTS: [(&str, f64, f64, f64); 3] = [
     (BEAR, 871.874, 2.520, 878.215),
 ];
 
+/// Several targets swing at the tank at once, so losses land moments apart and can take the
+/// bar within one of them. The search for each fight ends, every fight is counted, and a fight
+/// that needs the bar refilled within a moment is one no stream saves, not a figure in the
+/// millions.
+///
+/// The second fixture is the one the search once never came back from (five targets on a
+/// Paladin with 5,821 health under the reference's rules, which the golden suite runs): it
+/// kept doubling its guess until the numbers were too large to narrow.
+#[test]
+fn a_tank_of_several_targets_gets_an_answer() {
+    for (fixture, rules) in [
+        (
+            "fixtures/forever-gaps/enhancement-shaman-tank-four-targets.request.json",
+            Rules::Forever,
+        ),
+        (
+            "fixtures/forever-gaps/ret-protection-paladin-change-target-casts-go-tree.request.json",
+            Rules::GoReference,
+        ),
+    ] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(fixture);
+        let value: Value = prepare_json_with(&fs::read(path).unwrap(), "rust", rules).unwrap();
+        let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
+        let (result, _) = results(&prepared);
+        let metrics = player(&result);
+        let needed = &metrics["healingNeeded"];
+        let fights = number(&result["iterationsDone"]);
+        assert_eq!(number(&needed["fights"]), fights, "{fixture}");
+        assert!(number(&needed["unsurvivable"]) <= fights, "{fixture}");
+        let health = number(&metrics["defenses"]["health"]);
+        for rank in ["median", "p95", "max"] {
+            if let Some(rate) = needed.get(rank).and_then(Value::as_f64) {
+                assert!(
+                    (0.0..=10.0 * health).contains(&rate),
+                    "{fixture} {rank}: {rate} on a bar of {health}"
+                );
+            }
+        }
+    }
+    // The Paladin's five targets take a full bar within a moment in 19 of its 50 fights.
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+        "fixtures/forever-gaps/ret-protection-paladin-change-target-casts-go-tree.request.json",
+    );
+    let value: Value =
+        prepare_json_with(&fs::read(path).unwrap(), "rust", Rules::GoReference).unwrap();
+    let (result, _) = results(&serde_json::from_value(value).unwrap());
+    let needed = &player(&result)["healingNeeded"];
+    assert_eq!(needed["unsurvivable"], 19);
+    assert!(needed.get("p95").is_none() && needed.get("max").is_none());
+}
+
 /// A caster nothing swings at, who spends no health, has no `healingNeeded`.
 #[test]
 fn a_player_who_loses_no_health_has_none() {

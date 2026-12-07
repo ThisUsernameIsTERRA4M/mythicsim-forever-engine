@@ -507,7 +507,7 @@ second from the pull is at which health never reaches zero. Health starts where 
 the stream and every self heal stop at the maximum, and a loss that leaves nothing is a death.
 
 - `fights`: the fights in which the player lost health. `unsurvivable`: those no stream saves,
-  because one moment's losses take a full bar.
+  because one moment's losses take a full bar (the search stops at ten health bars a second).
 - `median`, `p95`, `max`: the healing per second that is enough in half of those fights, in 95
   of 100 and in every one. A rank is left out when the fight at it is unsurvivable.
 - `damageTaken`, `selfHealing`: health lost and health the player's own heals gave, per second,

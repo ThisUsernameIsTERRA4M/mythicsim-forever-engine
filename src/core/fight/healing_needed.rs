@@ -55,7 +55,7 @@ pub(crate) struct HealingNeeded {
     pull: Option<(f64, f64)>,
     /// The fights in which the player lost health, and for each the least steady healing per
     /// second it lives on: infinite when no stream saves it (one moment's losses take a full
-    /// bar).
+    /// bar, [`MOST_BARS_PER_SECOND`]).
     needed: Vec<f64>,
     /// Over those fights, the health lost and the health self heals gave, each a second.
     lost_per_second: f64,
@@ -194,24 +194,33 @@ fn survives(events: &[Event], mut health: f64, mut max_health: f64, healing: f64
     true
 }
 
+/// Past this many health bars a second a fight counts as one no stream saves: the losses of one
+/// moment take a full bar, and only refilling it within that moment would help.
+const MOST_BARS_PER_SECOND: f64 = 10.0;
+
 /// The least steady healing a second the player lives through the events on, to a thousandth,
-/// or infinity when none is enough. `lost_per_second` sizes the first guess.
+/// or infinity when none up to [`MOST_BARS_PER_SECOND`] of the pull's maximum health is enough.
+/// `lost_per_second` sizes the first guess.
 fn least_healing(events: &[Event], health: f64, max_health: f64, lost_per_second: f64) -> f64 {
     if survives(events, health, max_health, 0.0) {
         return 0.0;
     }
+    let most = (MOST_BARS_PER_SECOND * max_health).max(1.0);
     let mut low = 0.0;
-    let mut high = lost_per_second.max(1.0);
-    let mut doubled = 0;
+    let mut high = lost_per_second.clamp(1.0, most);
     while !survives(events, health, max_health, high) {
-        low = high;
-        high *= 2.0;
-        doubled += 1;
-        if doubled > 40 {
+        if high >= most {
             return f64::INFINITY;
         }
+        low = high;
+        high = (high * 2.0).min(most);
     }
-    while high - low > 1e-4 {
+    // Halving down to a ten-thousandth takes a few dozen steps; the count is a bound of its
+    // own, so the search ends whatever the numbers are.
+    for _ in 0..64 {
+        if high - low <= 1e-4 {
+            break;
+        }
         let middle = 0.5 * (low + high);
         if survives(events, health, max_health, middle) {
             high = middle;
@@ -313,6 +322,27 @@ mod tests {
         assert!(survives(&events, 1000.0, 1000.0, 0.0));
         // Without the loan the same hit kills at any stream: the bar is full when it lands.
         assert!(least_healing(&[loss(2, 1200.0)], 1000.0, 1000.0, 600.0).is_infinite());
+    }
+
+    /// Two targets swing a millisecond apart and together take more than the bar: only
+    /// refilling 200 health within that millisecond would save the player, 200,000 a second,
+    /// which is no stream. The search ends and says so. (It once kept doubling until it could
+    /// no longer narrow.)
+    #[test]
+    fn losses_a_moment_apart_that_take_the_bar_cannot_be_survived() {
+        let just_after = |seconds: i64, amount: f64| Event {
+            at: seconds * SECOND + 1_000_000,
+            ..loss(seconds, amount)
+        };
+        let events = [loss(2, 600.0), just_after(2, 600.0)];
+        assert!(least_healing(&events, 1000.0, 1000.0, 600.0).is_infinite());
+        // The same pair on a bar they leave 100 of needs nothing, and a third hit of 500 two
+        // seconds on needs the 400 it is short by over those 2.001 seconds.
+        let events = [loss(2, 450.0), just_after(2, 450.0)];
+        assert_eq!(least_healing(&events, 1000.0, 1000.0, 450.0), 0.0);
+        let events = [loss(2, 450.0), just_after(2, 450.0), just_after(4, 500.0)];
+        let needed = least_healing(&events, 1000.0, 1000.0, 700.0);
+        assert!(near(needed, 400.0 / 2.001), "{needed}");
     }
 
     /// The report ranks the fights: the median, the 95th of 100 and the worst, with the
