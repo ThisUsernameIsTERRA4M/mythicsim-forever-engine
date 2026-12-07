@@ -331,10 +331,11 @@ mod tests {
             } else {
                 600.0 + f64::from(fight)
             };
-            for n in 1..=3 {
-                needed.loss(2 * n * SECOND, hit, 1000.0);
-            }
+            // Events come in the fight's order: the self heal lands between the first two hits.
+            needed.loss(2 * SECOND, hit, 1000.0);
             needed.gain(3 * SECOND, 10.0, 1000.0);
+            needed.loss(4 * SECOND, hit, 1000.0);
+            needed.loss(6 * SECOND, hit, 1000.0);
             needed.end(10 * SECOND);
         }
         let out = needed.report().expect("a report");
