@@ -1084,6 +1084,62 @@ fn a_rogues_own_cooldowns_cast_at_the_player() {
     }
 }
 
+/// A Rogue's Slice and Dice and Blade Flurry cast at the player, before the pull and in the
+/// priority list (production sims 196452d6 and e91ebfae, 8 December 2026, a Subtlety Rogue
+/// refused over "prepull action 2: castSpell of spell 6774 at a unit other than the first
+/// target"): both act on the rogue alone, so naming the rogue changes nothing. The fight is the
+/// same one, cast for cast and to the same damage, as with no unit named.
+#[test]
+fn a_rogues_own_spells_cast_at_the_player_before_the_pull() {
+    let rotation = |target: Option<Value>| {
+        let cast = |spell: i64| {
+            let mut cast = json!({"spellId": {"spellId": spell}});
+            if let Some(target) = &target {
+                cast["target"] = target.clone();
+            }
+            json!({ "castSpell": cast })
+        };
+        let mut value = request("combat-rogue-self-casts-at-player");
+        let rotation = &mut value["raid"]["parties"][0]["players"][0]["rotation"];
+        rotation["prepullActions"] = json!([
+            {"action": cast(13877), "doAtValue": {"const": {"val": "-2s"}}},
+            {"action": cast(6774), "doAtValue": {"const": {"val": "-1s"}}},
+        ]);
+        let mut slice = cast(6774);
+        slice["condition"] = json!({"cmp": {"op": "OpLt",
+            "lhs": {"auraRemainingTime": {"auraId": {"spellId": 6774}}},
+            "rhs": {"const": {"val": "3s"}}}});
+        rotation["priorityList"][0] = json!({ "action": slice });
+        run_request(&value)
+    };
+    // A finisher's casts are split by the combo points spent, one tag for each count.
+    let casts = |player: &Value, spell: i64| -> f64 {
+        player["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|action| action["id"]["spellId"].as_i64() == Some(spell))
+            .flat_map(|action| action["targets"].as_array().unwrap())
+            .map(|target| target["casts"].as_f64().unwrap_or(0.0))
+            .sum()
+    };
+    let unnamed = rotation(None);
+    assert!(casts(&unnamed, 6774) >= 50.0);
+    assert!(casts(&unnamed, 13877) >= 50.0);
+    for target in [json!({"type": "Self"}), json!({"type": "Player"})] {
+        let named = rotation(Some(target.clone()));
+        // The casts are booked on the unit named, and nothing else moves.
+        for spell in [6774, 13877] {
+            assert_eq!(
+                casts(&named, spell),
+                casts(&unnamed, spell),
+                "{spell} at {target}"
+            );
+        }
+        assert_eq!(named["dps"]["avg"], unnamed["dps"]["avg"], "{target}");
+    }
+}
+
 /// The stat aura combination with only `label` up, and the one with no aura up.
 fn alone_and_base<'a>(prepared: &'a Value, label: &str) -> (usize, &'a Value, &'a Value) {
     let stat_auras = effects(prepared, "stat_auras");

@@ -730,8 +730,10 @@ parent without the term. `AllPlayers` and `AllTargets` name sets, which Go's `Ge
 unit: in a dot or aura value they are a unit that is none, so the dot value has no value and drops out
 of its condition and the aura reads as one nobody has. Every `Pet` but the one `auraIsKnown`
 reads, a reference with fields no reference has, a negative `Target` index (Go reads before its
-list), a `target` on a step of a sequence or on a prepull action but the current target or none,
-a `castSpell` at the player (which only `castFriendlySpell` may do), a `channelSpell` with an
+list), a `target` on a step of a sequence or on a prepull action but the current target or none
+(or the player, for a spell a `castSpell` may cast there), a `castSpell` at the player of a spell
+that is neither helpful nor one of the class's own that act on the caster alone
+(`ClassGate::self_spells`, such as a Rogue's Slice and Dice), a `channelSpell` with an
 interrupt condition at any unit but the current target, and `includeReactionTime` on a read
 without it (Go rejects the field) are unsupported. With `includeReactionTime`, `auraIsActive`
 also needs the aura to have been up for the player's reaction time and `auraIsInactive` to have
