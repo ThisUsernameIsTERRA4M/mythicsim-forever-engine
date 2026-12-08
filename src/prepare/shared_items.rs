@@ -108,6 +108,17 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 ///   30,801 hits on 13 players, 2.75 (2.66 to 2.85), 10.7% of landed hits; 11 of 13 wearers 2.5
 ///   to 3.5. Its client row states no rate (`ProcChance` 100); a player report of 3 December 2026
 ///   had it under Hand of Justice at 1.08.
+///
+/// From the 1,000 newest public Forever dungeon reports listed on 9 December 2026
+/// (forever.warcraftlogs.com, zone 3000), every landed Auto Shot, Aimed Shot, Multi-Shot and
+/// Arcane Shot (the shots that roll a ranged weapon's procs here) of the hunters who wore it,
+/// priced on the gun's 2.9 s speed. Volley does not roll it: in fights without Volley the share
+/// per shot is the same (23% of Auto, Aimed and Multi-Shot hits in 41 fights) as in fights with it
+/// (20%), and melee hits do not either (2,316 of them, no excess procs):
+///
+/// - Dwarven Hand Cannon (2099), Flaming Cannonball 29639: 8,015 procs in 43,585 landed shots on 55
+///   hunters in 51 reports, 3.8 (3.73 to 3.88), 18.4% of landed shots; wearers 3.4 to 4.75 (10th
+///   to 90th percentile). Its client row states no rate.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -119,6 +130,7 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (13285, 2.05),
     (18324, 1.95),
     (260205, 2.75),
+    (2099, 3.8),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured
