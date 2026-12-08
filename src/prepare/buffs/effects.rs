@@ -155,6 +155,7 @@ pub(crate) fn judgement_of_wisdom_effects(env: &Environment) -> Vec<Value> {
             });
             if env.sim.rules == crate::prepare::sim::Rules::Forever {
                 effect["landed_only"] = json!(true);
+                effect["main_target_only"] = json!(true);
             }
             effect
         })
@@ -175,13 +176,17 @@ pub(crate) fn judgement_of_light_effects(env: &Environment) -> Vec<Value> {
         .iter()
         .filter(|aura| env.sim.aura(**aura).label == "Judgement of Light (External)")
         .map(|aura| {
-            json!({
+            let mut effect = json!({
                 "kind": "judgement_of_light", "aura": env.sim.aura(*aura).label,
                 "proc_chance": paladin::JUDGEMENT_PROC_CHANCE,
                 "rng_label": "Judgement of Light - Heal", "heal": rank.value,
                 "metrics_action_id": action_id(Some(&ActionId::spell(rank.spell_id))),
                 "delay_ns": SPELL_BATCH_WINDOW,
-            })
+            });
+            if env.sim.rules == crate::prepare::sim::Rules::Forever {
+                effect["main_target_only"] = json!(true);
+            }
+            effect
         })
         .collect()
 }

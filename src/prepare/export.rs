@@ -1224,6 +1224,17 @@ pub(crate) fn export_state(
         // where the reference keeps 1%, so 17% hit caps it against a level 63 boss.
         prepared["player"]["attack_table"]["spell_miss_floor"] = json!(FOREVER_SPELL_MISS_FLOOR);
         prepared["target"]["no_level_partial_resist"] = json!(true);
+        // The raid's Judgement of the Crusader is the main target's alone; a raid's paladin who
+        // judges it (`RaidLive`) judges the target it fights.
+        let raid_crusader = env
+            .request
+            .message("raid")
+            .and_then(|raid| raid.message("debuffs"))
+            .is_some_and(|debuffs| debuffs.bool("judgement_of_the_crusader"));
+        if raid_crusader && !env.raid_live.judgement_of_the_crusader {
+            prepared["target"]["main_target_holy_spell_damage"] =
+                json!(super::buffs::paladin::judgement_of_the_crusader_max_rank().value);
+        }
         // A target the reference has no column for reads Forever's tables (`level_gap`); the
         // gate lets its level through on this mark alone.
         let target_level = env.sim.unit(target).level;
