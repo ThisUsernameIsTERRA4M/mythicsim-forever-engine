@@ -188,17 +188,17 @@ fn shadow_priest_rows() {
     );
 }
 
-/// Call of Thunder takes 50% off Lightning Bolt's and Chain Lightning's mana beside Convection's
-/// 10% (additive, as the engine's other cost talents), and Lightning Mastery's cooldown is 2 min.
+/// Call of Thunder halves Lightning Bolt's and Chain Lightning's mana after Convection's 10%
+/// (0.9 x 0.5, as combat logs read: 99 mana for a 220 mana bolt), and Lightning Mastery's
+/// cooldown is 2 min.
 #[test]
 fn elemental_shaman_rows() {
     let live = prepare("elemental-shaman", Rules::Forever);
     // Chain Lightning rank 4 (10605) and Lightning Bolt rank 1 (403).
     for id in [10605, 403] {
-        assert!(close(
-            number(&spell(&live, id)["cost"], "additive_percent_modifier"),
-            0.4
-        ));
+        let cost = &spell(&live, id)["cost"];
+        assert!(close(number(cost, "additive_percent_modifier"), 0.9));
+        assert!(close(number(cost, "percent_modifier"), 0.5));
     }
     assert_eq!(
         number(&spell(&live, 16166)["cd"], "duration_ns"),
@@ -236,6 +236,7 @@ fn maelstrom_weapon_hit_and_bolt_damage() {
     };
     let with = per_hit(&simulate(live, 50));
     let without = per_hit(&simulate(without, 50));
-    // Every bolt is cast with at least one stack in this rotation; at least 15% more.
+    // Every bolt is cast with at least one stack in this rotation; at least 15% more, on top
+    // of Concussion's 5% rather than added to it.
     assert!(with > without * 1.15, "{without} to {with}");
 }
