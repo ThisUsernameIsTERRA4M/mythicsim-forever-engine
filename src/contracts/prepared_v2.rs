@@ -344,6 +344,11 @@ pub struct Target {
     /// tick.
     #[serde(default, skip_serializing_if = "is_false")]
     pub spell_piercing_rolls: bool,
+    /// Forever's rule: the raid's Judgement of the Crusader stays on the main target, so the
+    /// targets past the first take this much less holy spell damage than `pseudo_stats` (one
+    /// paladin keeps one judgement up, on the boss).
+    #[serde(default, skip_serializing_if = "is_zero_f64")]
+    pub main_target_holy_spell_damage: f64,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -3738,6 +3743,10 @@ pub enum Effect {
         /// kind none (a level 41 log: 164 of 336 landed melee swings paid, 1 of 52 misses).
         #[serde(default, skip_serializing_if = "is_false")]
         landed_only: bool,
+        /// Forever's rules: only the main target carries the raid's judgement, so a hit on
+        /// another target of an AoE fight rolls nothing (`main_target_only`).
+        #[serde(default, skip_serializing_if = "is_false")]
+        main_target_only: bool,
     },
     /// Go buffs/paladin.go `AttachJudgementOfLightHeal`: a landed melee hit on the judged target
     /// that is no proc runs the handler a spell batch window later, which rolls `proc_chance`
@@ -3750,6 +3759,10 @@ pub enum Effect {
         heal: f64,
         metrics_action_id: ActionId,
         delay_ns: i64,
+        /// Forever's rules: only the main target carries the raid's judgement, as Judgement of
+        /// Wisdom's `main_target_only`.
+        #[serde(default, skip_serializing_if = "is_false")]
+        main_target_only: bool,
     },
     PotionMana {
         item_id: i32,

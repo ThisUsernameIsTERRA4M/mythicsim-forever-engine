@@ -1406,6 +1406,11 @@ pub(crate) struct Config {
     pub(crate) target_damage_taken_multiplier: f64,
     pub(crate) target_school_damage_taken_multiplier: [f64; 8],
     pub(crate) target_school_bonus_spell_damage: [f64; 8],
+    /// The same for the targets past the first, which carry no raid Judgement of the Crusader
+    /// under Forever's rules ([`Target::main_target_holy_spell_damage`]).
+    ///
+    /// [`Target::main_target_holy_spell_damage`]: crate::contracts::prepared_v2::Target::main_target_holy_spell_damage
+    pub(crate) extra_target_school_bonus_spell_damage: [f64; 8],
     pub(crate) target_bonus_spell_damage_taken: f64,
     pub(crate) target_reduced_crit_taken_percent: f64,
     pub(crate) dot_damage_multiplier_additive: f64,
@@ -1895,6 +1900,9 @@ pub(crate) struct Fight<A: Agent> {
     /// Whether the targets past the first hold their copies of the first's auras, dots and
     /// exclusive categories, which the first run makes once the class finished the fight.
     extra_targets_built: bool,
+    /// Forever's rules: the raid's Judgement of Wisdom and Judgement of Light stay on the first
+    /// target, and the targets past it hold inert copies of them.
+    main_target_judgements: bool,
     /// Each dot's copies on the targets past the first, in target order; a dot on the caster
     /// has none.
     pub(crate) dot_copies: Vec<Vec<DotId>>,
@@ -2528,6 +2536,12 @@ pub(crate) fn unit_config(prepared: &PreparedV2, unit: &UnitSource) -> Result<Co
             &target_pseudo.school_damage_taken_multiplier,
         ),
         target_school_bonus_spell_damage: schools(&target_pseudo.school_bonus_spell_damage),
+        extra_target_school_bonus_spell_damage: {
+            let mut extra = schools(&target_pseudo.school_bonus_spell_damage);
+            // Holy's school mask is 2.
+            extra[school_index(2)] -= target.main_target_holy_spell_damage;
+            extra
+        },
         target_bonus_spell_damage_taken: target_pseudo.bonus_spell_damage_taken,
         target_reduced_crit_taken_percent: target_pseudo.reduced_crit_taken_percent,
         dot_damage_multiplier_additive: pseudo.dot_damage_multiplier_additive,
@@ -4327,6 +4341,18 @@ impl<A: Agent> Fight<A> {
                 prepared.encounter.target_count.max(1) as usize
             ],
             extra_targets_built: false,
+            main_target_judgements: effects.iter().any(|effect| {
+                matches!(
+                    effect,
+                    Effect::JudgementOfWisdom {
+                        main_target_only: true,
+                        ..
+                    } | Effect::JudgementOfLight {
+                        main_target_only: true,
+                        ..
+                    }
+                )
+            }),
             dot_copies: Vec::new(),
             dot_siblings,
             travel_batches: Vec::new(),
@@ -5818,8 +5844,16 @@ impl<A: Agent> Fight<A> {
                     self.dot_siblings[copy] = siblings;
                 }
             }
+            let main_target_judgements = self.main_target_judgements;
             let auras = self.trackers[Side::Target.index()].copy_auras(|behavior| match behavior {
                 AuraBehavior::Dot(dot) => AuraBehavior::Dot(self.dot_copies[*dot][extra]),
+                // One paladin keeps one judgement up, on the main target: an add's copy of the
+                // raid's Judgement of Wisdom or Light restores nothing.
+                AuraBehavior::JudgementOfWisdom { .. } | AuraBehavior::JudgementOfLight(_)
+                    if main_target_judgements =>
+                {
+                    AuraBehavior::Inert
+                }
                 other => other.clone(),
             });
             self.trackers[side.index()].auras = auras;
@@ -6149,7 +6183,11 @@ impl<A: Agent> Fight<A> {
             self.targets[position].state = TargetState {
                 resistance: self.config.target_resistance,
                 school_damage_taken_multiplier: self.config.target_school_damage_taken_multiplier,
-                school_bonus_spell_damage: self.config.target_school_bonus_spell_damage,
+                school_bonus_spell_damage: if position == 0 {
+                    self.config.target_school_bonus_spell_damage
+                } else {
+                    self.config.extra_target_school_bonus_spell_damage
+                },
             };
         }
         if side == Side::Player {
