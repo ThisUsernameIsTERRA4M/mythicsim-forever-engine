@@ -1665,3 +1665,61 @@ fn a_swap_beside_darkmoon_card_heroism_runs() {
     assert!(player["dps"]["avg"].as_f64().unwrap() > 0.0);
     assert!(resource_gain(player, 23682, "ResourceTypeHealth") > 0.0);
 }
+
+/// A Survival Hunter's rotation names the target of each Serpent Sting (13555) on three targets
+/// (production sim ccd9cbc9, 6 December 2026): the first target's inside 5 sec and the second's
+/// from 14 to 17 sec, each while that target's own dot is down. Each cast lands on the target it
+/// names and the dot ticks there. The second target's window fits one sting, and the hunter is
+/// in melee range for part of it, so it takes at most one a fight. The third target's sting is
+/// asked for at 26 sec exactly, an instant the rotation never evaluates at, so it never casts.
+#[test]
+fn a_hunter_casts_serpent_sting_at_the_target_it_names() {
+    let (_, player) = run("survival-hunter-serpent-sting-other-targets");
+    let casts = casts_by_target(&player, 13555);
+    let damage = damage_by_target(&player, 13555, 0);
+    assert!(casts.len() >= 3, "{casts:?}");
+    assert_eq!(casts[0], 50.0, "one sting a fight on the first target");
+    assert!(casts[1] > 0.0 && casts[1] <= 50.0, "{casts:?}");
+    assert!(damage[0] > 0.0 && damage[1] > 0.0, "{damage:?}");
+    // A sting on the second target ticks as hard as one on the first.
+    let (first, second) = (damage[0] / casts[0], damage[1] / casts[1]);
+    assert!(
+        (second / first - 1.0).abs() < 0.1,
+        "{first} against {second}"
+    );
+    assert_eq!(casts[2], 0.0, "{casts:?}");
+}
+
+/// The same hunter on five targets (production sim 3e97089c) spreads the sting with sequence
+/// steps that name the third, fourth and fifth targets: each of them takes its own sting.
+#[test]
+fn a_hunters_sequence_steps_cast_serpent_sting_at_other_targets() {
+    let (_, player) = run("survival-hunter-serpent-sting-sequence-other-targets");
+    let casts = casts_by_target(&player, 13555);
+    let damage = damage_by_target(&player, 13555, 0);
+    assert!(casts.len() >= 5, "{casts:?}");
+    for target in 2..5 {
+        assert!(casts[target] > 0.0, "target {target}: {casts:?}");
+        assert!(damage[target] > 0.0, "target {target}: {damage:?}");
+    }
+}
+
+/// A Hunter spell outside the shots and Serpent Sting stays refused at a target past the first:
+/// the same rotation with Strider Kick (1317257) named at the second target.
+#[test]
+fn a_hunters_melee_ability_at_another_target_is_refused() {
+    let value = edited(
+        "survival-hunter-serpent-sting-other-targets",
+        &[(
+            "\"castSpell\":{\"spellId\":{\"spellId\":1317257}}",
+            "\"castSpell\":{\"spellId\":{\"spellId\":1317257},\"target\":{\"index\":1,\"type\":\"Target\"}}",
+        )],
+    );
+    let prepared = prepare_json_with(value.to_string().as_bytes(), "rust", Rules::Forever).unwrap();
+    let prepared: PreparedV2 = serde_json::from_value(prepared).unwrap();
+    let refusal = format!("{:?}", check_prepared(&prepared).unwrap_err());
+    assert!(
+        refusal.contains("1317257 at a target past the first is not supported for ClassHunter yet"),
+        "{refusal}"
+    );
+}

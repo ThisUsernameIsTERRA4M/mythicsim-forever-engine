@@ -1,0 +1,1508 @@
+{
+ "encounter": {
+  "duration": 35,
+  "durationVariation": 0,
+  "executeProportion20": 0.2,
+  "executeProportion25": 0.25,
+  "executeProportion35": 0.35,
+  "executeProportion45": 0.45,
+  "executeProportion90": 0.9,
+  "noHitSuppression": true,
+  "targets": [
+   {
+    "canCrush": true,
+    "damageSpread": 0.3333,
+    "id": 213336,
+    "level": 60,
+    "minBaseDamage": 3000,
+    "mobType": "MobTypeHumanoid",
+    "name": "Level 60",
+    "parryHaste": true,
+    "stats": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     805,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3731,
+     0,
+     127393,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "swingSpeed": 2
+   },
+   {
+    "canCrush": true,
+    "damageSpread": 0.3333,
+    "id": 213336,
+    "level": 60,
+    "minBaseDamage": 3000,
+    "mobType": "MobTypeHumanoid",
+    "name": "Level 60",
+    "parryHaste": true,
+    "stats": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     805,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3731,
+     0,
+     127393,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "swingSpeed": 2
+   },
+   {
+    "canCrush": true,
+    "damageSpread": 0.3333,
+    "id": 213336,
+    "level": 60,
+    "minBaseDamage": 3000,
+    "mobType": "MobTypeHumanoid",
+    "name": "Level 60",
+    "parryHaste": true,
+    "stats": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     805,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3731,
+     0,
+     127393,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "swingSpeed": 2
+   }
+  ]
+ },
+ "raid": {
+  "buffs": {},
+  "debuffs": {
+   "huntersMark": true
+  },
+  "parties": [
+   {
+    "buffs": {
+     "trueshotAura": true,
+     "windfuryTotem": true
+    },
+    "players": [
+     {
+      "buffs": {
+       "greaterBlessingOfKings": true
+      },
+      "class": "ClassHunter",
+      "consumables": {
+       "goblinSapper": true
+      },
+      "distanceFromTarget": 11,
+      "equipment": {
+       "items": [
+        {
+         "id": 15391,
+         "randomSuffix": 12726
+        },
+        {
+         "id": 12046,
+         "randomSuffix": 12724
+        },
+        {
+         "id": 10189,
+         "randomSuffix": 12726
+        },
+        {
+         "id": 10249,
+         "randomSuffix": 12724
+        },
+        {
+         "id": 16674
+        },
+        {
+         "id": 10256,
+         "randomSuffix": 12724
+        },
+        {
+         "enchant": 8488,
+         "id": 15063
+        },
+        {
+         "id": 10221,
+         "randomSuffix": 12724
+        },
+        {
+         "enchant": 8488,
+         "id": 15062
+        },
+        {
+         "id": 10222,
+         "randomSuffix": 12724
+        },
+        {
+         "id": 11990,
+         "randomSuffix": 12726
+        },
+        {
+         "id": 275831
+        },
+        {
+         "id": 260308
+        },
+        {
+         "id": 276337
+        },
+        {
+         "id": 281588
+        },
+        {
+         "enchant": 664,
+         "id": 19107
+        }
+       ]
+      },
+      "hunter": {
+       "options": {
+        "classOptions": {
+         "ammo": "JaggedArrow",
+         "petAttackSpeed": "OneTwo",
+         "petType": "Cat",
+         "petUptime": 1,
+         "quiverBonus": "Speed15"
+        }
+       }
+      },
+      "name": "Player",
+      "profession1": "Leatherworking",
+      "profession2": "Skinning",
+      "race": "RaceWindshaperSkyborne",
+      "reactionTimeMs": 200,
+      "rotation": {
+       "prepullActions": [
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 14321
+           }
+          }
+         },
+         "doAtValue": {
+          "const": {
+           "val": "-10s"
+          }
+         }
+        }
+       ],
+       "priorityList": [
+        {
+         "action": {
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpGe",
+               "rhs": {
+                "const": {
+                 "val": "3s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLt",
+               "rhs": {
+                "const": {
+                 "val": "4.5s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "unitDistance": {}
+               },
+               "op": "OpGt",
+               "rhs": {
+                "const": {
+                 "val": "5"
+                }
+               }
+              }
+             }
+            ]
+           }
+          },
+          "move": {
+           "rangeFromTarget": {
+            "const": {
+             "val": "5"
+            }
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 14317
+           }
+          },
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpGe",
+               "rhs": {
+                "const": {
+                 "val": "3s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLt",
+               "rhs": {
+                "const": {
+                 "val": "6s"
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpGe",
+               "rhs": {
+                "const": {
+                 "val": "4.5s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLt",
+               "rhs": {
+                "const": {
+                 "val": "8s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "unitDistance": {}
+               },
+               "op": "OpLt",
+               "rhs": {
+                "const": {
+                 "val": "8"
+                }
+               }
+              }
+             }
+            ]
+           }
+          },
+          "move": {
+           "rangeFromTarget": {
+            "const": {
+             "val": "11"
+            }
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 14294
+           }
+          },
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpGe",
+               "rhs": {
+                "const": {
+                 "val": "4.5s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLt",
+               "rhs": {
+                "const": {
+                 "val": "12s"
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 2643
+           }
+          },
+          "condition": {
+           "cmp": {
+            "lhs": {
+             "currentTime": {}
+            },
+            "op": "OpGe",
+            "rhs": {
+             "const": {
+              "val": "9s"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 13555
+           },
+           "target": {
+            "index": 0,
+            "type": "Target"
+           }
+          },
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "5s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "dotRemainingTime": {
+                 "spellId": {
+                  "spellId": 13555
+                 },
+                 "targetUnit": {
+                  "index": 0,
+                  "type": "Target"
+                 }
+                }
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "0s"
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 13555
+           },
+           "target": {
+            "index": 1,
+            "type": "Target"
+           }
+          },
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "17s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "dotRemainingTime": {
+                 "spellId": {
+                  "spellId": 13555
+                 },
+                 "targetUnit": {
+                  "index": 1,
+                  "type": "Target"
+                 }
+                }
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "0s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpGe",
+               "rhs": {
+                "const": {
+                 "val": "14s"
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 13555
+           },
+           "target": {
+            "index": 2,
+            "type": "Target"
+           }
+          },
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "26s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "dotRemainingTime": {
+                 "spellId": {
+                  "spellId": 13555
+                 },
+                 "targetUnit": {
+                  "index": 2,
+                  "type": "Target"
+                 }
+                }
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "0s"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "currentTime": {}
+               },
+               "op": "OpGe",
+               "rhs": {
+                "const": {
+                 "val": "26s"
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 14287
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 14261,
+            "tag": 3
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "math": {
+                 "lhs": {
+                  "autoSwingTime": {
+                   "autoType": "Ranged"
+                  }
+                 },
+                 "op": "OpSub",
+                 "rhs": {
+                  "autoTimeToNext": {
+                   "autoType": "RangedAuto"
+                  }
+                 }
+                }
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "0.75s"
+                }
+               }
+              }
+             },
+             {
+              "or": {
+               "vals": [
+                {
+                 "or": {
+                  "vals": [
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 1317257
+                       }
+                      }
+                     },
+                     "op": "OpLe",
+                     "rhs": {
+                      "const": {
+                       "val": "0.5s"
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "and": {
+                     "vals": [
+                      {
+                       "auraIsActive": {
+                        "auraId": {
+                         "spellId": 1310726
+                        }
+                       }
+                      },
+                      {
+                       "cmp": {
+                        "lhs": {
+                         "spellTimeToReady": {
+                          "spellId": {
+                           "spellId": 1495
+                          }
+                         }
+                        },
+                        "op": "OpLe",
+                        "rhs": {
+                         "const": {
+                          "val": "0.5s"
+                         }
+                        }
+                       }
+                      }
+                     ]
+                    }
+                   },
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 14305
+                       }
+                      }
+                     },
+                     "op": "OpLe",
+                     "rhs": {
+                      "const": {
+                       "val": "0.5s"
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "cmp": {
+                  "lhs": {
+                   "autoTimeToNext": {
+                    "autoType": "MainHandAuto"
+                   }
+                  },
+                  "op": "OpLe",
+                  "rhs": {
+                   "const": {
+                    "val": "1s"
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            ]
+           }
+          },
+          "move": {
+           "rangeFromTarget": {
+            "const": {
+             "val": "5"
+            }
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 1495
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 1317257
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "castSpell": {
+           "spellId": {
+            "spellId": 14268
+           }
+          },
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "unitDistance": {}
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "5"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "math": {
+                 "lhs": {
+                  "autoSwingTime": {
+                   "autoType": "MainHand"
+                  }
+                 },
+                 "op": "OpSub",
+                 "rhs": {
+                  "autoTimeToNext": {
+                   "autoType": "MainHandAuto"
+                  }
+                 }
+                }
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "2s"
+                }
+               }
+              }
+             },
+             {
+              "or": {
+               "vals": [
+                {
+                 "or": {
+                  "vals": [
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 1317257
+                       }
+                      }
+                     },
+                     "op": "OpGt",
+                     "rhs": {
+                      "math": {
+                       "lhs": {
+                        "const": {
+                         "val": "8s"
+                        }
+                       },
+                       "op": "OpSub",
+                       "rhs": {
+                        "math": {
+                         "lhs": {
+                          "math": {
+                           "lhs": {
+                            "autoSwingTime": {
+                             "autoType": "MainHand"
+                            }
+                           },
+                           "op": "OpSub",
+                           "rhs": {
+                            "autoTimeToNext": {
+                             "autoType": "MainHandAuto"
+                            }
+                           }
+                          }
+                         },
+                         "op": "OpAdd",
+                         "rhs": {
+                          "const": {
+                           "val": "0.5s"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 1495
+                       }
+                      }
+                     },
+                     "op": "OpGt",
+                     "rhs": {
+                      "math": {
+                       "lhs": {
+                        "const": {
+                         "val": "5s"
+                        }
+                       },
+                       "op": "OpSub",
+                       "rhs": {
+                        "math": {
+                         "lhs": {
+                          "math": {
+                           "lhs": {
+                            "autoSwingTime": {
+                             "autoType": "MainHand"
+                            }
+                           },
+                           "op": "OpSub",
+                           "rhs": {
+                            "autoTimeToNext": {
+                             "autoType": "MainHandAuto"
+                            }
+                           }
+                          }
+                         },
+                         "op": "OpAdd",
+                         "rhs": {
+                          "const": {
+                           "val": "0.5s"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 14305
+                       }
+                      }
+                     },
+                     "op": "OpGt",
+                     "rhs": {
+                      "math": {
+                       "lhs": {
+                        "const": {
+                         "val": "18s"
+                        }
+                       },
+                       "op": "OpSub",
+                       "rhs": {
+                        "math": {
+                         "lhs": {
+                          "math": {
+                           "lhs": {
+                            "autoSwingTime": {
+                             "autoType": "MainHand"
+                            }
+                           },
+                           "op": "OpSub",
+                           "rhs": {
+                            "autoTimeToNext": {
+                             "autoType": "MainHandAuto"
+                            }
+                           }
+                          }
+                         },
+                         "op": "OpAdd",
+                         "rhs": {
+                          "const": {
+                           "val": "0.5s"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "not": {
+                  "val": {
+                   "or": {
+                    "vals": [
+                     {
+                      "cmp": {
+                       "lhs": {
+                        "spellTimeToReady": {
+                         "spellId": {
+                          "spellId": 1317257
+                         }
+                        }
+                       },
+                       "op": "OpLe",
+                       "rhs": {
+                        "gcdTimeToReady": {}
+                       }
+                      }
+                     },
+                     {
+                      "and": {
+                       "vals": [
+                        {
+                         "auraIsActive": {
+                          "auraId": {
+                           "spellId": 1310726
+                          }
+                         }
+                        },
+                        {
+                         "cmp": {
+                          "lhs": {
+                           "spellTimeToReady": {
+                            "spellId": {
+                             "spellId": 1495
+                            }
+                           }
+                          },
+                          "op": "OpLe",
+                          "rhs": {
+                           "gcdTimeToReady": {}
+                          }
+                         }
+                        }
+                       ]
+                      }
+                     },
+                     {
+                      "cmp": {
+                       "lhs": {
+                        "spellTimeToReady": {
+                         "spellId": {
+                          "spellId": 14305
+                         }
+                        }
+                       },
+                       "op": "OpLe",
+                       "rhs": {
+                        "gcdTimeToReady": {}
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             {
+              "not": {
+               "val": {
+                "and": {
+                 "vals": [
+                  {
+                   "cmp": {
+                    "lhs": {
+                     "autoTimeToNext": {
+                      "autoType": "OffHandAuto"
+                     }
+                    },
+                    "op": "OpGt",
+                    "rhs": {
+                     "const": {
+                      "val": "0s"
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "cmp": {
+                    "lhs": {
+                     "autoTimeToNext": {
+                      "autoType": "OffHandAuto"
+                     }
+                    },
+                    "op": "OpLe",
+                    "rhs": {
+                     "const": {
+                      "val": "0.5s"
+                     }
+                    }
+                   }
+                  }
+                 ]
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "action": {
+          "condition": {
+           "and": {
+            "vals": [
+             {
+              "cmp": {
+               "lhs": {
+                "unitDistance": {}
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "5"
+                }
+               }
+              }
+             },
+             {
+              "cmp": {
+               "lhs": {
+                "math": {
+                 "lhs": {
+                  "autoSwingTime": {
+                   "autoType": "MainHand"
+                  }
+                 },
+                 "op": "OpSub",
+                 "rhs": {
+                  "autoTimeToNext": {
+                   "autoType": "MainHandAuto"
+                  }
+                 }
+                }
+               },
+               "op": "OpLe",
+               "rhs": {
+                "const": {
+                 "val": "2s"
+                }
+               }
+              }
+             },
+             {
+              "or": {
+               "vals": [
+                {
+                 "or": {
+                  "vals": [
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 1317257
+                       }
+                      }
+                     },
+                     "op": "OpGt",
+                     "rhs": {
+                      "math": {
+                       "lhs": {
+                        "const": {
+                         "val": "8s"
+                        }
+                       },
+                       "op": "OpSub",
+                       "rhs": {
+                        "math": {
+                         "lhs": {
+                          "math": {
+                           "lhs": {
+                            "autoSwingTime": {
+                             "autoType": "MainHand"
+                            }
+                           },
+                           "op": "OpSub",
+                           "rhs": {
+                            "autoTimeToNext": {
+                             "autoType": "MainHandAuto"
+                            }
+                           }
+                          }
+                         },
+                         "op": "OpAdd",
+                         "rhs": {
+                          "const": {
+                           "val": "0.5s"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 1495
+                       }
+                      }
+                     },
+                     "op": "OpGt",
+                     "rhs": {
+                      "math": {
+                       "lhs": {
+                        "const": {
+                         "val": "5s"
+                        }
+                       },
+                       "op": "OpSub",
+                       "rhs": {
+                        "math": {
+                         "lhs": {
+                          "math": {
+                           "lhs": {
+                            "autoSwingTime": {
+                             "autoType": "MainHand"
+                            }
+                           },
+                           "op": "OpSub",
+                           "rhs": {
+                            "autoTimeToNext": {
+                             "autoType": "MainHandAuto"
+                            }
+                           }
+                          }
+                         },
+                         "op": "OpAdd",
+                         "rhs": {
+                          "const": {
+                           "val": "0.5s"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "cmp": {
+                     "lhs": {
+                      "spellTimeToReady": {
+                       "spellId": {
+                        "spellId": 14305
+                       }
+                      }
+                     },
+                     "op": "OpGt",
+                     "rhs": {
+                      "math": {
+                       "lhs": {
+                        "const": {
+                         "val": "18s"
+                        }
+                       },
+                       "op": "OpSub",
+                       "rhs": {
+                        "math": {
+                         "lhs": {
+                          "math": {
+                           "lhs": {
+                            "autoSwingTime": {
+                             "autoType": "MainHand"
+                            }
+                           },
+                           "op": "OpSub",
+                           "rhs": {
+                            "autoTimeToNext": {
+                             "autoType": "MainHandAuto"
+                            }
+                           }
+                          }
+                         },
+                         "op": "OpAdd",
+                         "rhs": {
+                          "const": {
+                           "val": "0.5s"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "not": {
+                  "val": {
+                   "or": {
+                    "vals": [
+                     {
+                      "cmp": {
+                       "lhs": {
+                        "spellTimeToReady": {
+                         "spellId": {
+                          "spellId": 1317257
+                         }
+                        }
+                       },
+                       "op": "OpLe",
+                       "rhs": {
+                        "gcdTimeToReady": {}
+                       }
+                      }
+                     },
+                     {
+                      "and": {
+                       "vals": [
+                        {
+                         "auraIsActive": {
+                          "auraId": {
+                           "spellId": 1310726
+                          }
+                         }
+                        },
+                        {
+                         "cmp": {
+                          "lhs": {
+                           "spellTimeToReady": {
+                            "spellId": {
+                             "spellId": 1495
+                            }
+                           }
+                          },
+                          "op": "OpLe",
+                          "rhs": {
+                           "gcdTimeToReady": {}
+                          }
+                         }
+                        }
+                       ]
+                      }
+                     },
+                     {
+                      "cmp": {
+                       "lhs": {
+                        "spellTimeToReady": {
+                         "spellId": {
+                          "spellId": 14305
+                         }
+                        }
+                       },
+                       "op": "OpLe",
+                       "rhs": {
+                        "gcdTimeToReady": {}
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             {
+              "not": {
+               "val": {
+                "and": {
+                 "vals": [
+                  {
+                   "cmp": {
+                    "lhs": {
+                     "autoTimeToNext": {
+                      "autoType": "OffHandAuto"
+                     }
+                    },
+                    "op": "OpGt",
+                    "rhs": {
+                     "const": {
+                      "val": "0s"
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "cmp": {
+                    "lhs": {
+                     "autoTimeToNext": {
+                      "autoType": "OffHandAuto"
+                     }
+                    },
+                    "op": "OpLe",
+                    "rhs": {
+                     "const": {
+                      "val": "0.5s"
+                     }
+                    }
+                   }
+                  }
+                 ]
+                }
+               }
+              }
+             }
+            ]
+           }
+          },
+          "move": {
+           "rangeFromTarget": {
+            "const": {
+             "val": "11"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "type": "TypeAPL"
+      },
+      "talentsString": "0000000000000000-3053051001000000-503200230050222151"
+     }
+    ]
+   }
+  ]
+ },
+ "simOptions": {
+  "iterations": 50,
+  "randomSeed": "42"
+ }
+}

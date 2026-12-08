@@ -69,17 +69,32 @@ fn a_cast_at_a_target_the_fight_lacks_is_dropped() {
     ));
 }
 
+/// A Hunter's shots and Serpent Sting (25295) land on the target they are cast at, the sting
+/// with a dot and an attack power snapshot of that target's own.
 #[test]
-fn a_class_not_checked_against_casts_at_other_targets_is_refused() {
+fn a_hunter_casts_its_shots_and_serpent_sting_at_other_targets() {
+    let items = vec![
+        cast_at(25295, SECOND()),
+        cast_at(20904, SECOND()),
+        cast_at(2643, json!({"type": "Target", "index": 2})),
+        cast_at(1310786, SECOND()),
+    ];
+    assert_supported(with_items("production-marksmanship-hunter", 3, items));
+}
+
+/// A spell its class has not checked at another target is refused there by name: Summon Hawk
+/// (1293527) keeps its hawks on the first target.
+#[test]
+fn a_spell_not_checked_against_casts_at_other_targets_is_refused() {
     let refusals = refusal_codes(with_items(
         "production-marksmanship-hunter",
         3,
-        vec![cast_at(25295, SECOND())],
+        vec![cast_at(1293527, SECOND())],
     ));
     assert!(
         refusals.contains(&(
             "several_targets_unsupported",
-            "castSpell on a target past the first is not supported for ClassHunter yet".into()
+            "spell 1293527 at a target past the first is not supported for ClassHunter yet".into()
         )),
         "{refusals:?}"
     );
