@@ -730,12 +730,13 @@ fn hit_between_shots(shots: &[f64], hits: &[f64]) -> (f64, f64) {
     (hit, shots[1])
 }
 
-/// Forever's rule, from Forever's bug tracker (issue 14, "Ranged swing timer is reset by melee",
-/// which a Forever developer confirmed on 6 October 2026 is a bug with Auto Shot): a white main
-/// hand swing leaves the Auto Shot timer where it was, so the shot due 3.13 s into the fight
-/// fires then, as it does for a Hunter who never steps in.
+/// The intended rule, from Forever's bug tracker (issue 14, "Ranged swing timer is reset by
+/// melee", which a Forever developer confirmed on 6 October 2026 is a bug with Auto Shot): with
+/// `melee_keeps_auto_shot_timer` prepared, a white main hand swing leaves the Auto Shot timer
+/// where it was, so the shot due 3.13 s into the fight fires then, as it does for a Hunter who
+/// never steps in. No preparation writes the field while the live game restarts the timer.
 #[test]
-fn a_melee_swing_leaves_the_auto_shot_timer_alone_in_forever() {
+fn a_melee_swing_leaves_the_auto_shot_timer_alone_with_the_intended_rule() {
     let [still, _, _] = shots_around_a_step_in(false, false, true);
     let [shots, swings, _] = shots_around_a_step_in(true, false, true);
     let (_, next) = hit_between_shots(&shots, &swings);
@@ -745,7 +746,7 @@ fn a_melee_swing_leaves_the_auto_shot_timer_alone_in_forever() {
 
 /// Raptor Strike in place of the swing is a melee swing too, and leaves the timer alone as well.
 #[test]
-fn raptor_strike_leaves_the_auto_shot_timer_alone_in_forever() {
+fn raptor_strike_leaves_the_auto_shot_timer_alone_with_the_intended_rule() {
     let [still, _, _] = shots_around_a_step_in(false, false, true);
     let [shots, swings, raptors] = shots_around_a_step_in(true, true, true);
     assert!(swings.is_empty(), "{swings:?}");
@@ -754,11 +755,12 @@ fn raptor_strike_leaves_the_auto_shot_timer_alone_in_forever() {
     assert!((next - due).abs() < 0.005, "{next}, due at {due}");
 }
 
-/// Only Forever preparation writes the rule. Under the reference every melee swing, white or
-/// Raptor Strike, restarts the Auto Shot timer as if a shot had just fired, so the next shot
-/// comes a full shot after the hit.
+/// No preparation writes the intended rule: public Forever logs of 7 December 2026 show the live
+/// game restarting the timer (docs/mechanics.md). Under Forever's rules and the reference's
+/// every melee swing, white or Raptor Strike, restarts the Auto Shot timer as if a shot had just
+/// fired, so the next shot comes a full shot after the hit.
 #[test]
-fn the_reference_restarts_the_auto_shot_timer_on_every_melee_swing() {
+fn every_melee_swing_restarts_the_auto_shot_timer() {
     let request = fs::read(
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("fixtures/mage/prepared-v2/production-survival-hunter.request.json"),
@@ -767,10 +769,9 @@ fn the_reference_restarts_the_auto_shot_timer_on_every_melee_swing() {
     let forever = forever_engine::prepare_json(&request, "x").unwrap();
     let go = forever_engine::prepare_json_with(&request, "x", forever_engine::Rules::GoReference)
         .unwrap();
-    assert_eq!(
-        forever["player"]["melee_keeps_auto_shot_timer"],
-        json!(true)
-    );
+    assert!(forever["player"]
+        .get("melee_keeps_auto_shot_timer")
+        .is_none());
     assert!(go["player"].get("melee_keeps_auto_shot_timer").is_none());
     let [still, _, _] = shots_around_a_step_in(false, false, false);
     let speed = still[1] - still[0];

@@ -284,16 +284,23 @@ the Go goldens and exporter uses. The departures:
   lost 19 DPS because it moved the Auto Shot onto the global cooldown more often. Forever
   preparation writes `move_waits_for_queued_cast`; a spell out of range where the player stands
   does not hold the move.
-- A melee swing leaves the Auto Shot timer alone, from Forever's bug tracker: the beta restarts
-  the timer on every melee swing ("Ranged swing timer is reset by melee",
-  https://github.com/ClassicWoWCommunity/forever-bugs/issues/14), and a Forever developer
-  answered on 6 October 2026 "For Hunters, this is a Bug with Auto Shot"
-  (https://github.com/ClassicWoWCommunity/forever-bugs/issues/14#issuecomment-6025122239), so the
-  rule models the game as intended. The reference restarts the timer as if a shot had just fired
-  on every white main or off hand swing and every Raptor Strike, so a weaving Hunter's next shot
-  came a full shot after the last melee hit instead of when it was due: on the Survival weave
-  reference request 32.8 Auto Shots a fight, now 39.3. Forever preparation writes
-  `melee_keeps_auto_shot_timer`.
+- A melee swing restarts the Auto Shot timer, as in the reference and the live game: every white
+  main or off hand swing and every Raptor Strike restarts it as if a shot had just fired. From
+  25 October to 7 December 2026 Forever preparation wrote `melee_keeps_auto_shot_timer`, on a
+  Forever developer's answer of 6 October 2026 that the restart is "a Bug with Auto Shot"
+  ("Ranged swing timer is reset by melee",
+  https://github.com/ClassicWoWCommunity/forever-bugs/issues/14#issuecomment-6025122239), which
+  modelled the game as intended: on the Survival weave reference request 39.3 Auto Shots a fight
+  against the reference's 32.8. The live game still restarts the timer. In the 150 newest
+  dungeon reports listed on forever.warcraftlogs.com on 7 December 2026 (client 1.60.1.71309;
+  125 Hunters, whose shots with no melee hit between them come 2.19 sec apart at the median),
+  648 Auto Shots had only white swings or only Raptor Strikes since the shot before: 3 of them
+  came between 1 and 2 sec after the last swing, 603 came 2 sec or more after it, and the 42 under
+  half a second were already in flight. A timer left alone would fire as soon as the Hunter is
+  back in range. Mongoose Bite, Strider Kick and Wing Clip are no swings and restart nothing, as
+  in the reference; the logs hold only 7 shots with those alone between two shots, too few to
+  check. The prepared field stays, unwritten, for the day Blizzard ships the fix
+  (`tests/classes/hunter.rs`). A MythicSim Discord report of 7 December 2026 raised it.
 - A move arrives when its time is up (`move_arrives_at_destination`, Forever preparation): a
   rotation woken at the instant a move ends, before its end action runs, reads the destination.
   The reference reads the walk rounded to the millisecond, 5.001 yards for a step in to 5, takes

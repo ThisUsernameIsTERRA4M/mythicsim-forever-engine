@@ -1241,9 +1241,9 @@ pub(crate) fn export_state(
         // A player does not walk off before the spell they queued fires (docs/mechanics.md);
         // the reference's move starts at once.
         prepared["player"]["move_waits_for_queued_cast"] = json!(true);
-        // A melee swing does not restart the Auto Shot timer (docs/mechanics.md); the
-        // reference restarts it on every swing.
-        prepared["player"]["melee_keeps_auto_shot_timer"] = json!(true);
+        // A melee swing restarts the Auto Shot timer in the live game as in the reference
+        // (docs/mechanics.md: public logs of 7 December 2026), so `melee_keeps_auto_shot_timer`
+        // stays unwritten until Blizzard ships the fix its developer announced.
         // A move whose end time has come has arrived (docs/mechanics.md); the
         // reference can read the walk a hair short of the destination at that instant.
         prepared["player"]["move_arrives_at_destination"] = json!(true);
