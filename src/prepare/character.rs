@@ -419,13 +419,37 @@ impl Sim {
                 self.character_mut(id).bonus_stats = stats;
             }
             // Go sets weapon damage and school hit from the pseudo stats; zeros, which the UI
-            // sends by default, change nothing.
-            if bonus.f64s("pseudo_stats").iter().any(|value| *value != 0.0) {
+            // sends by default, change nothing. The weapon damage is `BonusMHDps`, `BonusOHDps`
+            // and `BonusRangedDps`, which each weapon adds times its speed to both ends of its
+            // damage (`Weapon::from_item`): stat weights move them to weigh a point of weapon
+            // DPS. The rest stay unsupported.
+            let pseudo = bonus.f64s("pseudo_stats");
+            let weapon_dps = |name: &str| {
+                let index = crate::contracts::request::enum_number("proto.PseudoStat", name)
+                    .unwrap_or_else(|| panic!("proto.PseudoStat has no {name}"))
+                    as usize;
+                (index, pseudo.get(index).copied().unwrap_or(0.0))
+            };
+            let (main_hand, bonus_mh_dps) = weapon_dps("PseudoStatMainHandDps");
+            let (off_hand, bonus_oh_dps) = weapon_dps("PseudoStatOffHandDps");
+            let (ranged, bonus_ranged_dps) = weapon_dps("PseudoStatRangedDps");
+            let unsupported = pseudo.iter().enumerate().any(|(index, value)| {
+                *value != 0.0 && ![main_hand, off_hand, ranged].contains(&index)
+            });
+            if unsupported
+                || [bonus_mh_dps, bonus_oh_dps, bonus_ranged_dps]
+                    .iter()
+                    .any(|v| !v.is_finite())
+            {
                 return Err(Refusal::new(
                     "bonus_stats",
-                    "bonus pseudo stats are unsupported".to_string(),
+                    "bonus pseudo stats other than weapon DPS are unsupported".to_string(),
                 ));
             }
+            let stats = &mut self.unit_mut(id).pseudo_stats;
+            stats.bonus_mh_dps += bonus_mh_dps;
+            stats.bonus_oh_dps += bonus_oh_dps;
+            stats.bonus_ranged_dps += bonus_ranged_dps;
         }
         let off_hand_is_shield = {
             let character = self.character(id);
