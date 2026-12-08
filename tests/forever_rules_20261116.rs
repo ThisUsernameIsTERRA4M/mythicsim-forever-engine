@@ -7,8 +7,8 @@
 //!   Flurry up, and 327 of 328 Cleaves on two targets spent one.
 //! - Unbridled Wrath and Reckless Swings: Heroic Strike and Cleave activate them, as white swings
 //!   do (both rows' ProcFlags went from 0x4 to 0x14).
-//! - Windfury Totem: Execute loses its extra attempt, and Shield Slam and Shield Bash no longer
-//!   roll it.
+//! - Windfury Totem: Execute loses its extra attempt (back since live hotfix push 114313, see
+//!   `forever_rules_20261207.rs`), and Shield Slam and Shield Bash no longer roll it.
 //!
 //! The Go reference keeps its own rules.
 
@@ -129,15 +129,15 @@ fn heroic_strike_and_cleave_activate_unbridled_wrath() {
         .is_none());
 }
 
-/// Execute rolls the totem once, on its hit: its cast attack no longer does.
+/// Under the reference's rules Execute rolls the totem once, on its hit. Forever's rules lost the
+/// cast attack's roll with these hotfixes and have it again since live hotfix push 114313
+/// (`forever_rules_20261207.rs`).
 #[test]
-fn execute_rolls_the_totem_once() {
-    for rules in [Rules::Forever, Rules::GoReference] {
-        let prepared = production("production-warrior", FURY, rules, 10);
-        assert!(effect(&prepared, "execute")
-            .get("cast_attack_rolls_windfury_totem")
-            .is_none());
-    }
+fn execute_rolls_the_totem_once_in_the_reference() {
+    let prepared = production("production-warrior", FURY, Rules::GoReference, 10);
+    assert!(effect(&prepared, "execute")
+        .get("cast_attack_rolls_windfury_totem")
+        .is_none());
 }
 
 /// Shield Slam and Shield Bash no longer roll Windfury Totem; Revenge still does.

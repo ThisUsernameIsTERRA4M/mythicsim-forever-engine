@@ -202,11 +202,15 @@ impl Warrior {
             // Combat logs of client 1.60.1.70862: 36 of 36 avoided Executes keep the extra rage
             // and get none of the cost back (spells/execute.rs).
             execute_effect["extra_rage_on_landed"] = json!(true);
-            // Combat logs taken between the hotfixes of 14 and 16 November 2026 had Windfury
-            // Totem's strike follow 267 of 846 landed Executes and 35 of 185 dodged ones: the
-            // cast rolled the totem as well as its hit. The hotfixes of 16 November 2026 took
-            // that second roll away ("Fixed an issue where Mutilate and Execute would have an
-            // extra attempt to activate Windfury Totem"), so Execute rolls once, on its hit.
+            // The cast makes an attack of its own before the damage, and each rolls the party's
+            // Windfury Totem. The hotfixes of 16 November 2026 took the cast's roll away ("Fixed
+            // an issue where Mutilate and Execute would have an extra attempt to activate
+            // Windfury Totem"), and it is back since live hotfix push 114313 of 20 November.
+            // Public logs of 6 and 7 December 2026 (client 1.60.1.71309, 101 warriors in 76
+            // reports): the totem's strike followed 1,300 of 4,762 landed Executes, where each
+            // warrior's own Mortal Strikes and Bloodthirsts predict 708 for one roll and 1,295
+            // for two (spells/execute.rs).
+            execute_effect["cast_attack_rolls_windfury_totem"] = json!(true);
         }
         effects.push(execute_effect);
         // hamstring.go

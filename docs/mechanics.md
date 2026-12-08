@@ -1630,7 +1630,14 @@ the Go goldens and exporter uses. The departures:
     from it: 0 of 140 landed strikes of ranks 1 and 2 and 0 of 121 of rank 3. An Execute's cast
     makes an attack of its own before the damage, and a landed one rolls the totem: the strike
     followed 267 of 846 landed Executes (31.6%, where one roll gives 20%) and 35 of 185 dodged
-    ones (18.9%). The Sweeping Strikes copy still never rolls it (0 of 490).
+    ones (18.9%). The hotfixes of 16 November 2026 took the cast's roll away and live hotfix
+    push 114313 of 20 November brought it back: in public logs of 6 and 7 December 2026 (client
+    1.60.1.71309, 101 warriors in 76 reports, strikes with nothing else within 150 ms) the
+    totem's strike followed 1,300 of 4,762 landed Executes, where each warrior's own Mortal
+    Strikes and Bloodthirsts (1,398 of 10,531) predict 708 for one roll and 1,295 for two, and 44
+    of 353 avoided ones (55 for one roll). So Execute's cast attack rolls the totem again
+    (`tests/forever_rules_20261207.rs`). The Sweeping Strikes copy still never rolls it (0 of
+    490).
   - A damage shield (Thorns, Retribution Aura, an item's) answers no hit blocked in full. A
     protection warrior's logs of levels 45 to 59: Thorns answered 1 of 8,334 full blocks, and
     Razorsteel Shoulders' shield 34 of 5,281, against 3,835 of 3,840 partial blocks and 15,042
