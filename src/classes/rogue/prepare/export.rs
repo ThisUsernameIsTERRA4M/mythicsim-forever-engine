@@ -81,16 +81,21 @@ fn rogue_effects(rogue: &Rogue, env: &Environment) -> Vec<Value> {
         }));
     }
     // eviscerate.go: the rolled base, the bonus a combo point, and 3% of attack power a point, a
-    // Go literal. Forever's rules read the rank's row of live hotfix push 114623 (11% more).
+    // Go literal. Forever's rules read the rank's row of live hotfix push 114623 (11% more) and
+    // the share combat logs read since that push.
     if rogue.spells.eviscerate.is_some() {
         let row = hotfix_113554::row(env.rules, data.eviscerate.highest_for(env.rules).id);
         let damage = row.damage_effect();
+        let attack_power_per_combo_point = match env.rules {
+            Rules::Forever => hotfix_113554::EVISCERATE_ATTACK_POWER_PER_POINT_114623,
+            Rules::GoReference => 0.03,
+        };
         effects.push(json!({
             "kind": "eviscerate", "spell_id": row.id,
             "damage_average": damage.average(character_level()),
             "damage_variance": damage.variance,
             "combo_point_damage": f64::from(damage.points_per_resource) + state.deathmantle_bonus.get(),
-            "attack_power_per_combo_point": 0.03,
+            "attack_power_per_combo_point": attack_power_per_combo_point,
         }));
     }
     // slice_and_dice.go: the duration at each combo point count and the attack speed bonus.
@@ -160,9 +165,13 @@ fn rogue_effects(rogue: &Rogue, env: &Environment) -> Vec<Value> {
     // poisons.go: each imbue's weapon proc rolls its chance, raised by Improved Poisons, inside
     // the handler. The attack power shares are server side, from the devs (community #781); the
     // notes of 2 November 2026 double both under Forever's rules (Instant Poison 0.005 to 0.01,
-    // Deadly Poison 0.0045 to 0.009 a tick).
+    // Deadly Poison 0.0045 to 0.009 a tick), and live hotfix push 114623 raises them with the
+    // poisons' base damage, to the shares combat logs read since (0.011 and 0.0118).
     let (instant_share, deadly_share) = match env.rules {
-        Rules::Forever => (0.01, 0.009),
+        Rules::Forever => (
+            hotfix_113554::INSTANT_POISON_ATTACK_POWER_SHARE_114623,
+            hotfix_113554::DEADLY_POISON_ATTACK_POWER_SHARE_114623,
+        ),
         Rules::GoReference => (0.005, 0.0045),
     };
     let bonus = poison_bonus(rogue);

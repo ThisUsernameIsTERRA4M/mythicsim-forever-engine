@@ -602,6 +602,26 @@ pub(crate) const BOOT_KNIFE_FINISHER_COST_114623: i32 = 10;
 /// How long Boot Knife's finisher discount lasts since push 114623, in milliseconds.
 pub(crate) const BOOT_KNIFE_DURATION_MS_114623: i32 = 10_000;
 
+/// The attack power shares of the Rogue's spells since push 114623. A share is server side, so
+/// no client row states it: these are what level 60 rogues' hits read in Forever combat logs
+/// from 05:15 UTC on 5 December 2026 (Warcraft Logs zone 3000; non-crit, unresisted hits before
+/// armor, the talents on each spell divided out, at the character sheet's attack power). The
+/// push raised each share with its spell's base damage; the counts, and the same rogues'
+/// readings before the push, are in `docs/mechanics.md`.
+///
+/// Eviscerate, a Combo Point: 0.0325 (0.0319 to 0.0332 on 118 rogues; 0.0288 before).
+pub(crate) const EVISCERATE_ATTACK_POWER_PER_POINT_114623: f64 = 0.0325;
+/// Garrote, a tick: 0.0347 (0.0341 to 0.0349 on 97 rogues; 0.0286 before).
+pub(crate) const GARROTE_ATTACK_POWER_SHARE_114623: f64 = 0.0347;
+/// Rupture, a tick by Combo Points: 0.034 at 3 to 5 points (0.0328 to 0.0344 on 18 rogues), and
+/// the same 0.034 / 0.03 on the one and two point steps, which too few rogues cast to count.
+pub(crate) const RUPTURE_ATTACK_POWER_SHARES_114623: [f64; 6] =
+    [0.0, 0.0113, 0.0227, 0.034, 0.034, 0.034];
+/// Instant Poison: 0.011 (0.0105 to 0.0114 on 105 rogues; 0.0089 before).
+pub(crate) const INSTANT_POISON_ATTACK_POWER_SHARE_114623: f64 = 0.011;
+/// Deadly Poison, a tick and stack: 0.0118 (0.0116 to 0.0120 on 52 rogues; 0.0087 before).
+pub(crate) const DEADLY_POISON_ATTACK_POWER_SHARE_114623: f64 = 0.0118;
+
 /// Shadow Weaving's Shadow damage a stack since push 114623: 3% (SpellEffect 692763 of 15258, was
 /// 2), "increases the Priest's Shadow damage by 3% per stack (was 2% per stack)".
 pub(crate) const SHADOW_WEAVING_PERCENT_114623: f64 = 3.0;

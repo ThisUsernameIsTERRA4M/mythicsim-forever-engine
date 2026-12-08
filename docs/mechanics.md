@@ -1737,9 +1737,65 @@ the Go goldens and exporter uses. The departures:
     Combo Point a tick, were 35 and 4.73).
   - Instant Poison deals about 20% more (rank 6 91 to 121, was 76 to 100) and Deadly Poison ticks
     about 35% harder (rank 4, the one Forever's rogue brews, 24, was 18). Every lower rank moves
-    with them. The attack power shares are server side and unchanged.
+    with them.
+  - The attack power shares rose with the base damage. They are server side, so no client row
+    states them: these are our counts of Forever combat logs on Warcraft Logs (zone 3000), every
+    third report that ended from 05:18 to 17:05 UTC on 5 December 2026 (753 reports read, 255
+    level 60 rogues), and for the time before the push the fights from 04:30 UTC on 4 December to
+    05:00 UTC on 5 December in 145 of the reports that began before it (102 rogues). A hit counts
+    when it is not a crit, has no resist, absorb, block or overkill and falls outside the rogue's
+    Kidney Shot, read before armor, for rogues whose main hand is not a dagger and who have no
+    talent on the spell (Garrote without Opportunity, the poisons without Vile Poisons or Venom,
+    the bleeds without Hemorrhage, Rupture's Serrated Blades divided out, Eviscerate's Coup de
+    Grace 3/3 and Aggression 3/3 divided out). The attack power is the character sheet's: the
+    logged attack power of the rogue's casts (for a tick or a poison the casts on both sides of
+    it, when they agree) less floor(14 x the main hand's average damage / 2.4), the weapon's part
+    the log's figure holds. Each share is the median of the rogues' medians, with a 95% range
+    bootstrapped over rogues; rogues, reports and hits follow it.
+    - Eviscerate, a Combo Point: 0.0288 before (0.0280 to 0.0297; 70 / 51 / 3,522) and 0.0325
+      after (0.0319 to 0.0332; 118 / 103 / 6,552), 1.13 times (1.09 to 1.17) where the base rose
+      1.113 times.
+    - Garrote, a tick: 0.0286 before (0.0272 to 0.0295; 42 / 37 / 937) and 0.0347 after (0.0341
+      to 0.0349; 97 / 85 / 3,046), 1.21 times (1.17 to 1.27) where the base rose 1.185 times.
+    - Deadly Poison, a tick and stack: 0.0087 before (0.0082 to 0.0088; 17 / 15 / 1,849) and
+      0.0118 after (0.0116 to 0.0120; 52 / 52 / 7,907), 1.36 times (1.33 to 1.45) where the base
+      rose 1.333 times. One, three and five stacks read 0.0115, 0.0120 and 0.0117 a stack.
+    - Instant Poison: 0.0089 before (0.0084 to 0.0093; 45 / 34 / 8,459) and 0.0110 after (0.0105
+      to 0.0114; 105 / 98 / 20,494), 1.23 times (1.17 to 1.32) where the base rose 1.205 times.
+    - Rupture, a tick at three to five Combo Points: 0.0341 after (0.0328 to 0.0344; 18 / 22 /
+      354); one and two points read 0.0122 and 0.0232 on 4 rogues each. Only 6 rogues cast it
+      before the push in these reports (0.027, 0.022 to 0.043), too few for a ratio of its own.
+    The engine takes the readings after the push: 0.0325 a Combo Point for Eviscerate, 0.0347 a
+    tick for Garrote, 0.011 for Instant Poison, 0.0118 a tick and stack for Deadly Poison, and for
+    Rupture 0.034 a tick from three Combo Points with the one and two point steps raised alike
+    (0.0113 and 0.0227). A kept share is outside every range but Rupture's, whose range after the
+    push still lies above 0.03. The shares of before the push (0.03, 0.03, 0.01 and 0.009, with
+    Rupture's 0.01 to 0.03) read 4 to 11% lower in the same count, so the new values are the
+    logged ones, not the old ones times the raise.
+    Two things the count had to set aside. 27 of the 213 rogue logs after 05:15 UTC still read
+    the values of before the push on every spell, some of them eleven hours on: a session that
+    began before the push keeps them. Each log is marked by its own base damage (the bases differ
+    11 to 33%, the shares a few percent) and only the new ones count; in 35 more the base is new
+    and Aggression still 15%, read apart. And a dagger main hand reads lower by the same rule
+    (Garrote 0.0339 on 33 rogues, Deadly Poison 0.0107 on 10, Instant Poison 0.0089 on 15): its
+    logged attack power less Strength and Agility is 88 higher at the median than a one-hand
+    weapon's, so the rule takes too little off, and those rogues are left out. By the rule the
+    share does not drift with the weapon's part (Garrote 0.0344, 0.0337 and 0.0346 on the thirds
+    of rogues by weapon part, 554 to 701), and 28 rogues whose attack power moved 120 or more in
+    a fight read a slope of 0.0349 a point of logged attack power, the weapon's part aside.
+    Reports with the most hits counted: 3AWvQNxcKnkMbXCm, JxnR8fHb6V9TQ4Cz, A2dQHxb49GhV7ZXD,
+    gxPm71AVd6wk9bpQ, KD7ZmLf1RJBNc9PQ, wQ4crPf3mBAg9LdG, wqFvkfDKZTnN8gG7, vKwgm16GqMYtrQAx,
+    xJcH17ZhrKnpygvB, 6D4jV7wmqhWFQ2rg, ytQfcY1BkxdrAbF8 and x9AR8fBHMwgGvT16; before the push
+    APdxy2JfRpQCY9bt, 7DNvQcVtpnBhm1L3, HpdFhbwKXTvxBWPz and rB8C9MP2pgRmyWvk.
   - Mutilate's hand strikes deal 100% weapon damage (were 90% under the notes of 2 November) and
     50% more against a poisoned target (was 20%).
+  - Coup de Grace multiplies Eviscerate beside Aggression (1.2 x 1.3 = 1.56 at 3/3 of each),
+    where the reference adds the two (1.5), from the same logs. A free fit of 8,488 Eviscerates
+    by 138 rogues with both at 3/3 reads the factor at 1.55 on the base alone (1.51 to 1.58) and
+    1.60 on the base and the Combo Points together (1.57 to 1.63). And the share only reads the
+    same across talents when the two multiply: 0.0320 on 5 rogues with Coup de Grace alone,
+    0.0314 on the 29 whose Aggression was still 15% and 0.0325 on the 118 with 30%, against
+    0.0372 and 0.0426 for the last two if the talents added.
   - Aggression raises Sinister Strike and Eviscerate 10/20/30% (was 5/10/15%), Hemorrhage deals
     145% weapon damage, 210% with a dagger (were 100% and 145%), and its debuff raises the rogue's
     Rupture and Garrote 40% (was 15%).

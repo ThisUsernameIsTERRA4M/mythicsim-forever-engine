@@ -66,11 +66,18 @@ impl Rogue {
         if rank == 0 {
             return;
         }
+        // Under Forever's rules Coup de Grace multiplies Eviscerate beside Aggression (1.2 x 1.3
+        // at 3/3 of each), as level 60 logs of 5 December 2026 read it; the reference adds the
+        // two (1.5). See the Rogue tuning of 4 December in `docs/mechanics.md`.
+        let kind = match sim.rules {
+            Rules::Forever => SpellModType::DamageDonePct,
+            Rules::GoReference => SpellModType::DamageDoneFlat,
+        };
         sim.add_static_mod(
             unit,
             SpellModConfig {
                 class_mask: masks::EVISCERATE,
-                kind: SpellModType::DamageDoneFlat,
+                kind,
                 float_value: spell_data().improved_eviscerate.fraction_at(rank),
                 ..SpellModConfig::default()
             },
