@@ -21,7 +21,7 @@ use crate::prepare::spell::{DefenseType, SpellConfig, SpellFlag};
 use crate::prepare::spelldata::Spell as Row;
 use crate::prepare::stats::{Stat, Stats};
 
-use super::spell_data::spell_data;
+use super::spell_data::{spell_data, windfury_totem_buff};
 use super::spells::{default_cast, flat_cost, spell_action};
 use super::{flags, flametongue_traits, masks, Shaman};
 
@@ -91,8 +91,9 @@ impl Shaman {
         let buff = data.windfury_totem_triggered.by_id(10610);
         let party_aura = data.windfury_totem_triggered.by_id(10612);
         let duration = rank.duration();
-        // Forever drops Improved Weapon Totems, so the buff's own attack power is the whole value.
-        let value = buff.effect_n(1).average(character_level());
+        // Forever drops Improved Weapon Totems, so the buff's own attack power is the whole value:
+        // the known rank's. The aura and the extra attack keep rank 3's id as their name.
+        let value = windfury_totem_buff().effect_n(1).average(character_level());
 
         let wf_proc_aura = sim
             .new_temporary_stats_aura(

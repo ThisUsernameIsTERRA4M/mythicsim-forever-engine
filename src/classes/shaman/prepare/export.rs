@@ -581,8 +581,9 @@ impl Shaman {
                         && grant.require_damage_dealt
                         && spend.require_damage_dealt =>
                 {
-                    let buff = data.windfury_totem_triggered.by_id(10610);
-                    let value = buff.effect_n(1).average(character_level());
+                    let value = super::spell_data::windfury_totem_buff()
+                        .effect_n(1)
+                        .average(character_level());
                     let bonus = Stats::from_pairs(&[(Stat::AttackPower, value)]);
                     let proc_id = sim.aura(proc_aura).action_id.clone().unwrap_or_default();
                     let white = ProcTrigger {
