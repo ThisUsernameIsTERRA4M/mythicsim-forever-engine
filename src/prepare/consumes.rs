@@ -86,8 +86,8 @@ pub(crate) const RESOURCE_HEALTH: i32 = 6;
 /// and healing potions (including rejuvenation and discolored potions) increased by 25%") and
 /// matches the Wowhead Forever tooltips: Greater Healing Potion 569 to 731, Superior 875 to 1125,
 /// Major 1313 to 2188. Major Rejuvenation Potion's health row is 2000 +- 10% (its tooltip prints
-/// only the mana roll). The Major Healthstone is the Wowhead Forever tooltip's flat 1800
-/// ("Instantly restores 1800 life."; the client row still reads 1440). The Major Discolored
+/// only the mana roll). The Major Healthstone is a flat 1800: the 8 Dec 2026 hotfix's +25%
+/// (hotfix push 114672, spell 11732 1440 -> 1800) and its Forever tooltip. The Major Discolored
 /// Healing Potion is left out: 75% of its heal comes back as damage over time.
 pub(crate) fn forever_instant_heal(item: i32) -> Option<(f64, f64)> {
     // (base, variance): the heal rolls base * (1 - variance / 2) to base * (1 + variance / 2).

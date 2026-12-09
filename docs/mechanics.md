@@ -1014,8 +1014,9 @@ the Go goldens and exporter uses. The departures:
   are the client's SpellEffect rows at 1.60.1.71346 (1750, 1000 and 650 with variance 0.5, 0.25
   and 0.25; 2000 with 0.2), which carry the 1 December 2026 hotfix's +25% and match the Wowhead
   Forever tooltips (Major Healing Potion "Restores 1313 to 2188 health"). The Major Healthstone
-  restores a flat 1800, the Wowhead Forever tooltip ("Instantly restores 1800 life."), though its
-  client row still reads 1440; the alchemist's stone does not raise it. A potion shares the potion
+  restores a flat 1800: the 8 December 2026 hotfix ("All ranks of Healthstone healing increased
+  by 25%", hotfix push 114672 moves spell 11732 from 1440 to 1800) and the Wowhead Forever tooltip
+  ("Instantly restores 1800 life."); the alchemist's stone does not raise it. A potion shares the potion
   category's 2 minute cooldown, the healthstone the conjured category's with the Demonic Rune. The
   heal is a gain of health, outside healing taken modifiers and the healing metrics. The Major
   Discolored Healing Potion is left out, as 75% of its heal comes back as damage over time. The
