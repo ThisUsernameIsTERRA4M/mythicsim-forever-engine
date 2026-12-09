@@ -79,6 +79,68 @@ pub(crate) const RESOURCE_ENERGY: i32 = 2;
 pub(crate) const RESOURCE_RAGE: i32 = 3;
 pub(crate) const RESOURCE_HEALTH: i32 = 6;
 
+/// Forever's instant heal of a healing potion or healthstone, by item: the least health it
+/// restores and the spread above that (Forever rules). The pinned data keeps Classic's amounts
+/// with no spread. A potion's is the client's SpellEffect row (base points, variance) at
+/// 1.60.1.71346, which carries the 1 December 2026 hotfix ("Health granted by bandages, food,
+/// and healing potions (including rejuvenation and discolored potions) increased by 25%") and
+/// matches the Wowhead Forever tooltips: Greater Healing Potion 569 to 731, Superior 875 to 1125,
+/// Major 1313 to 2188. Major Rejuvenation Potion's health row is 2000 +- 10% (its tooltip prints
+/// only the mana roll). The Major Healthstone is a flat 1800: the 8 Dec 2026 hotfix's +25%
+/// (hotfix push 114672, spell 11732 1440 -> 1800) and its Forever tooltip. The Major Discolored
+/// Healing Potion is left out: 75% of its heal comes back as damage over time.
+pub(crate) fn forever_instant_heal(item: i32) -> Option<(f64, f64)> {
+    // (base, variance): the heal rolls base * (1 - variance / 2) to base * (1 + variance / 2).
+    let (base, variance) = match item {
+        GREATER_HEALING_POTION => (650.0, 0.25),
+        SUPERIOR_HEALING_POTION => (1000.0, 0.25),
+        MAJOR_HEALING_POTION => (1750.0, 0.5),
+        MAJOR_REJUVENATION_POTION => (2000.0, 0.2),
+        MAJOR_HEALTHSTONE => (1800.0, 0.0),
+        _ => return None,
+    };
+    Some((base * (1.0 - variance / 2.0), base * variance))
+}
+
+pub(crate) const GREATER_HEALING_POTION: i32 = 1710;
+pub(crate) const SUPERIOR_HEALING_POTION: i32 = 3928;
+pub(crate) const MAJOR_HEALING_POTION: i32 = 13446;
+pub(crate) const MAJOR_REJUVENATION_POTION: i32 = 18253;
+pub(crate) const MAJOR_HEALTHSTONE: i32 = 9421;
+
+/// The healing potions and healthstones a rotation uses by item ID (Forever rules): they are
+/// registered as if listed, so a line that drinks one at low health is not dropped. The sim
+/// only lists the potion and conjured item the character picked.
+fn rotation_heal_items(env: &Environment) -> Vec<i32> {
+    fn walk(node: &serde_json::Value, out: &mut Vec<i32>) {
+        match node {
+            serde_json::Value::Object(map) => {
+                for (key, child) in map {
+                    if key == "itemId" {
+                        if let Some(id) = child.as_f64() {
+                            let id = id as i32;
+                            if forever_instant_heal(id).is_some() && !out.contains(&id) {
+                                out.push(id);
+                            }
+                        }
+                    }
+                    walk(child, out);
+                }
+            }
+            serde_json::Value::Array(items) => items.iter().for_each(|child| walk(child, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    if env.sim.rules != Rules::Forever {
+        return out;
+    }
+    if let Some(rotation) = env.sim.character(env.player).player.message("rotation") {
+        walk(&rotation.to_protojson(), &mut out);
+    }
+    out
+}
+
 /// Go `proto.SpellEffect`.
 #[derive(Clone, Debug)]
 pub(crate) struct SpellEffect {
@@ -722,8 +784,18 @@ fn resource_cooldown_type(current: u32, resource: i32) -> u32 {
 fn register_potion_cd(env: &mut Environment, consumes: &Message) -> Result<(), Refusal> {
     let unit = env.player;
     let default_potion = consumes.i32("pot_id");
-    for potion_id in consumes.ints("potions") {
-        let potion = consumable_by_id(potion_id as i32);
+    let mut potions: Vec<i32> = consumes
+        .ints("potions")
+        .into_iter()
+        .map(|id| id as i32)
+        .collect();
+    for item in rotation_heal_items(env) {
+        if !potions.contains(&item) {
+            potions.push(item);
+        }
+    }
+    for potion_id in potions {
+        let potion = consumable_by_id(potion_id);
         if potion.kind == CONSUMABLE_TYPE_POTION {
             let mcd = make_potion_activation_spell(env, potion.id)?;
             if default_potion == potion.id {
@@ -903,12 +975,23 @@ fn forever_potion_effect(env: &mut Environment, item_id: i32) -> Option<Option<A
 /// Go `registerConjuredCD`.
 fn register_conjured_cd(env: &mut Environment, consumes: &Message) -> Result<(), Refusal> {
     let unit = env.player;
-    for conjured_id in consumes.ints("conjured_items") {
+    let mut conjured: Vec<i32> = consumes
+        .ints("conjured_items")
+        .into_iter()
+        .map(|id| id as i32)
+        .collect();
+    for item in rotation_heal_items(env) {
+        let kind = consumable_by_id(item).kind;
+        if kind != CONSUMABLE_TYPE_POTION && !conjured.contains(&item) {
+            conjured.push(item);
+        }
+    }
+    for conjured_id in conjured {
         // The UI sends its whole eligible list, unfiltered by the consumable database.
-        if consumable_by_id(conjured_id as i32).id == 0 {
+        if consumable_by_id(conjured_id).id == 0 {
             continue;
         }
-        let mcd = make_conjured_activation_spell(env, conjured_id as i32)?;
+        let mcd = make_conjured_activation_spell(env, conjured_id)?;
         env.sim.add_major_cooldown(unit, mcd);
     }
     Ok(())

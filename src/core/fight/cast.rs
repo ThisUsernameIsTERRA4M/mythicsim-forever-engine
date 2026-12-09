@@ -1093,6 +1093,8 @@ impl<A: Agent> Fight<A> {
                 self.spend_rage(-amount / 10.0, metrics)
             }
             ResourceKind::Mana if self.has_mana_bar() => self.execute_mana_gain(amount, metrics),
+            // Forever's healing potions and healthstones heal the drinker's own bar.
+            ResourceKind::Health if amount > 0.0 => self.gain_health(amount, metrics),
             _ => {}
         }
     }

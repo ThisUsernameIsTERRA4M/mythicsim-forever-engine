@@ -11,12 +11,12 @@ use crate::contracts::prepared_v2::ActionId;
 use super::aura_helpers::ProcTrigger;
 use super::common_effects::{GOBLIN_SAPPER_ITEM, SPELL_BATCH_WINDOW};
 use super::consumes::{
-    basic_explosive, consumable_by_id, spell_effect_by_id, Consumable, CAUSTIC_SMOG_POTION,
-    DRAGONFIRE_POTION, EFFECT_TYPE_HEAL, EFFECT_TYPE_RESOURCE_GAIN, ELEMENTAL_PURGING_POTION,
-    RESOURCE_ENERGY, RESOURCE_MANA, RESOURCE_RAGE,
+    basic_explosive, consumable_by_id, forever_instant_heal, spell_effect_by_id, Consumable,
+    CAUSTIC_SMOG_POTION, DRAGONFIRE_POTION, EFFECT_TYPE_HEAL, EFFECT_TYPE_RESOURCE_GAIN,
+    ELEMENTAL_PURGING_POTION, RESOURCE_ENERGY, RESOURCE_HEALTH, RESOURCE_MANA, RESOURCE_RAGE,
 };
 use super::env::Environment;
-use super::sim::SpellId;
+use super::sim::{Rules, SpellId};
 use super::spell::{ProcMask, SpellFlag};
 use super::stats::{Stat, Stats};
 
@@ -215,6 +215,10 @@ fn potion_resource_effect(
                 "potion {item} effect {effect_id} restores {} over time or a resource Rust lacks",
                 e.resource_name
             ));
+        } else if let Some((min, spread)) = forever_health(env, item, &e) {
+            // Forever: the instant heal lands on the drinker's own health bar. The reference
+            // drinks it for nothing.
+            gains.push(json!({"resource": e.resource_name, "min": min, "spread": spread}));
         } else if !e.stats.is_zero() {
             unrepresented.push(format!(
                 "potion {item} effect {effect_id} applies a triggered stat aura"
@@ -235,13 +239,50 @@ fn potion_resource_effect(
     effect
 }
 
-/// The conjured cases of the item loop: `conjured_mana` or `conjured_energy`.
+/// Forever's instant heal of a potion or healthstone effect (`forever_instant_heal`), when the
+/// effect is one.
+fn forever_health(
+    env: &Environment,
+    item: i32,
+    effect: &super::consumes::SpellEffect,
+) -> Option<(f64, f64)> {
+    let instant_heal = effect.kind == EFFECT_TYPE_HEAL
+        && effect.resource_type == RESOURCE_HEALTH
+        && effect.aura_period_ms == 0;
+    if env.sim.rules != Rules::Forever || !instant_heal {
+        return None;
+    }
+    forever_instant_heal(item)
+}
+
+/// The conjured cases of the item loop: `conjured_mana` or `conjured_energy`. Under Forever
+/// rules a healthstone is a `potion_resource` of its heal alone: an instant gain of health that
+/// the alchemist's stone does not raise.
 fn conjured_effect(
     env: &Environment,
     consumable: &Consumable,
     unrepresented: &mut Vec<String>,
 ) -> Value {
     let item = consumable.id;
+    let heals: Vec<_> = consumable
+        .effect_ids
+        .iter()
+        .filter_map(|id| spell_effect_by_id(*id))
+        .map(|e| forever_health(env, item, &e).map(|heal| (e.resource_name, heal)))
+        .collect();
+    if !heals.is_empty() && consumable.buff_duration == 0 && heals.iter().all(Option::is_some) {
+        let gains: Vec<Value> = heals
+            .into_iter()
+            .flatten()
+            .map(|(resource, (min, spread))| {
+                json!({"resource": resource, "min": min, "spread": spread})
+            })
+            .collect();
+        return json!({
+            "kind": "potion_resource", "item_id": item, "rng_label": consumable.name,
+            "gains": gains, "stone_multiplier": 1.0,
+        });
+    }
     let selected = env.sim.character(env.player).consumables.i32("conjured_id") == item;
     let mut gains = Vec::new();
     let mut energy_gains = Vec::new();
