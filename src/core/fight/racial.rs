@@ -42,12 +42,13 @@ impl<A: Agent> Fight<A> {
     }
 
     /// The drain's `ApplyEffects`: a hit-only magic roll on a share of maximum health, and
-    /// the same amount of health back when it lands.
+    /// the damage times `heal_multiplier` in health back when it lands.
     pub(crate) fn touch_of_the_grave_drain(
         &mut self,
         spell: SpellId,
         target: Side,
         health_fraction: f64,
+        heal_multiplier: f64,
         metrics: usize,
     ) {
         let base = health_fraction * self.player_max_health();
@@ -59,7 +60,7 @@ impl<A: Agent> Fight<A> {
         };
         self.deal_damage(spell, result, false);
         if result.landed() {
-            self.gain_health(result.damage, metrics);
+            self.gain_health(result.damage * heal_multiplier, metrics);
         }
     }
 

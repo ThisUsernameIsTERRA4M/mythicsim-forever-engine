@@ -187,6 +187,11 @@ pub(crate) fn action_id_string(id: &crate::contracts::prepared_v2::ActionId) -> 
     out
 }
 
+/// Touch of the Grave's drain under Forever's rules since the hotfixes of 8 December 2026: 4% of
+/// maximum health (was 5%), healing 1.25 times the damage.
+pub(crate) const TOUCH_OF_THE_GRAVE_HEALTH_FRACTION_20261208: f64 = 0.04;
+pub(crate) const TOUCH_OF_THE_GRAVE_HEAL_MULTIPLIER_20261208: f64 = 1.25;
+
 /// Touch of the Grave, Berserking, Blood Fury and Elune's Light.
 fn racial_effects(env: &mut Environment, _unrepresented: &mut Vec<String>) -> Vec<Value> {
     use super::spell::ProcMask;
@@ -198,12 +203,22 @@ fn racial_effects(env: &mut Environment, _unrepresented: &mut Vec<String>) -> Ve
             "ClassWarrior" | "ClassPaladin" | "ClassRogue" => 0.2,
             _ => 0.3,
         };
-        effects.push(json!({
+        let mut effect = json!({
             "kind": "touch_of_the_grave", "trigger_aura": "Touch of the Grave", "drain_spell_id": 1260198,
             "proc_chance": chance,
             "proc_mask": (ProcMask::MELEE | ProcMask::RANGED | ProcMask::SPELL_DAMAGE).names(),
             "health_fraction": 0.05, "delay_ns": SPELL_BATCH_WINDOW,
-        }));
+        });
+        // Blizzard's hotfixes of 8 December 2026: "Touch of the Grave now does 4% of the
+        // Undead's maximum health as damage (was 5%) and now heals for 25% more (healing
+        // unchanged)", undoing for its damage the health of 1 December. Live hotfix push 114672
+        // carries it: the drain's (1260198) Health Leech of 4 with a 1.25 multiplier, and 4 on
+        // both auras' dummies (1260189, 1260201).
+        if env.sim.rules == super::sim::Rules::Forever {
+            effect["health_fraction"] = json!(TOUCH_OF_THE_GRAVE_HEALTH_FRACTION_20261208);
+            effect["heal_multiplier"] = json!(TOUCH_OF_THE_GRAVE_HEAL_MULTIPLIER_20261208);
+        }
+        effects.push(effect);
     }
     if let Some(aura) = env.sim.get_aura(player, "Berserking") {
         let a = env.sim.aura(aura);

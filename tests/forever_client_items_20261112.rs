@@ -356,6 +356,8 @@ fn five_defias_enforcer_pieces_proc_defias_juggernaut() {
         .expect("the five piece's listener is exported");
     assert_eq!(effect["kind"], "stat_proc");
     assert_eq!(effect["aura"], "Defias Juggernaut");
+    // Only a hit that deals damage rolls it since Blizzard's hotfixes of 8 December 2026.
+    assert_eq!(effect["require_damage"], true);
     // Both hands roll, each at its own weapon's speed over 60 sec.
     let chances = effect["chances"].as_array().unwrap();
     let tags: std::collections::BTreeSet<u64> = chances

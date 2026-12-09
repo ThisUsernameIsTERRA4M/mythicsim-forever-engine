@@ -173,8 +173,12 @@ pub(crate) fn defias_juggernaut_stats() -> Stats {
 }
 
 /// Defias Enforcer's Garb (5): the buff, and a listener on the set's aura that rolls 1 proc per
-/// minute on landed melee hits of either hand, through a manager an item swap rebuilds for the
-/// weapons in the hands, as Lightforge Armor's Crusader's Wrath does.
+/// minute on landed melee hits of either hand that dealt damage, through a manager an item swap
+/// rebuilds for the weapons in the hands, as Lightforge Armor's Crusader's Wrath does. Blizzard's
+/// hotfixes of 8 December 2026: "Fixed a bug where ... the Defias Enforcer's Garb set bonus could
+/// be incorrectly activated by non-damaging attacks or could be incorrectly activated twice by
+/// Execute." Until then a landed Sunder Armor rolled it too; an Execute rolls it once here, as
+/// it always did.
 fn defias_enforcers_garb_5(env: &mut Environment, aura: AuraId) {
     let unit = env.player;
     env.sim.new_temporary_stats_aura(
@@ -202,6 +206,7 @@ fn defias_enforcers_garb_5(env: &mut Environment, aura: AuraId) {
             callback: CallbackMask::ON_SPELL_HIT_DEALT,
             proc_mask: DEFIAS_JUGGERNAUT_MASK,
             outcome: HitOutcome::LANDED,
+            require_damage_dealt: true,
             dpm: Some(dpm),
             ..ProcTrigger::default()
         },

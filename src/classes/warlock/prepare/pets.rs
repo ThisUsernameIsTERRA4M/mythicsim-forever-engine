@@ -370,6 +370,7 @@ impl Warlock {
                         ..AutoAttackOptions::default()
                     },
                 );
+                sim.apply_pet_auto_attack_hotfix_20261208(pet);
             }
         }
 
