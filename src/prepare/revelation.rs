@@ -71,14 +71,15 @@ const FOREVER_CLASS_FLAGS: [(i32, [u32; 4]); 6] = [
     (25903, [0x0020_0000, 0x1_0000, 0, 0]),
 ];
 
-/// Light's Vigil's casts (ranks 1 to 3), which the Paladin buff names. Blizzard's hotfixes of 8
-/// December 2026: "The Revelation Enchant is no longer incorrectly consumed by the initial cast of
-/// Holy Shock and Light's Vigil, preventing those spells from critically striking. Now it should
-/// cause both a Holy Shock on a Light's Vigil target to critically strike and the Light's Vigil
-/// to critically strike." Under Forever's rules a vigil's cast leaves the buff for the Holy Shock
-/// that spends the vigil: that Holy Shock and the vigil's heals take its crit, and the Holy Shock's
-/// cast spends it after them.
-const LIGHTS_VIGIL_CASTS: [i32; 3] = [1310911, 1311590, 1311595];
+/// Light's Vigil's casts (ranks 1 to 3) and the party heals a vigil's Holy Shock triggers (the
+/// healer sim's), which the Paladin buff names. Blizzard's hotfixes of 8 December 2026: "The
+/// Revelation Enchant is no longer incorrectly consumed by the initial cast of Holy Shock and
+/// Light's Vigil, preventing those spells from critically striking. Now it should cause both a
+/// Holy Shock on a Light's Vigil target to critically strike and the Light's Vigil to critically
+/// strike." Under Forever's rules none of them spends the buff: a vigil's cast and its heals take
+/// its crit and leave it for the Holy Shock that spends the vigil, whose cast spends it after its
+/// own hit.
+const LIGHTS_VIGIL_SPELLS: [i32; 6] = [1310911, 1311590, 1311595, 1310912, 1311591, 1311596];
 
 /// The class flags the buff's mask is matched against: the registered spell's, else its row's,
 /// else (Forever's rules) its live client row's.
@@ -218,7 +219,7 @@ pub(crate) fn revelation_effect(
             channels.push(position);
         }
         let vigil_cast = env.sim.rules == Rules::Forever
-            && LIGHTS_VIGIL_CASTS.contains(&spell.action_id.spell_id);
+            && LIGHTS_VIGIL_SPELLS.contains(&spell.action_id.spell_id);
         if !spell.flags.matches(SpellFlag::CHANNELED | SpellFlag::PROC) && !vigil_cast {
             consuming.push(position);
         }

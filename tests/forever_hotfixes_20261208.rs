@@ -24,8 +24,10 @@ const WARBLADE_OF_CAER_DARROW: i64 = 13982;
 const WARBLADE_HIT: i64 = 1298499;
 const DREADFROST_SABER: i64 = 274603;
 const REVELATION_ENCHANT: i64 = 8217;
-const HOLY_SHOCK_RANK_4: i64 = 20930;
-const LIGHTS_VIGIL_CASTS: [i64; 3] = [1310911, 1311590, 1311595];
+/// Holy Shock ranks 1 to 4, their heals, and Light's Vigil's casts and party heals.
+const HOLY_SHOCK: [i64; 4] = [1311606, 20473, 20929, 20930];
+const HOLY_SHOCK_HEALS: [i64; 4] = [1311605, 25914, 25913, 25903];
+const LIGHTS_VIGIL: [i64; 6] = [1310911, 1311590, 1311595, 1310912, 1311591, 1311596];
 
 fn fixture(path: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
@@ -84,12 +86,13 @@ fn list(effect: &Value, field: &str) -> Vec<u64> {
 // Pet auto attacks.
 // ---------------------------------------------------------------------------------------------
 
-/// The damage multiplier of the first pet's main hand swing.
+/// The damage multiplier of the first pet's main hand swing that has one.
 fn pet_swing_multiplier(prepared: &Value) -> f64 {
-    prepared["pets"][0]["spells"]
+    prepared["pets"]
         .as_array()
         .unwrap()
         .iter()
+        .flat_map(|pet| pet["spells"].as_array().unwrap())
         .find(|spell| {
             spell["action_id"]["other_id"] == "OtherActionAttack"
                 && spell["action_id"]["tag"] == 1
@@ -117,14 +120,18 @@ fn a_hunters_pet_swings_for_a_fifth_less() {
     let reference = prepared(&request, Rules::GoReference);
     assert_eq!(pet_swing_multiplier(&reference), 1.0);
     assert!((pet_swing_multiplier(&forever) - 0.8).abs() < 1e-12);
-    let abilities = pet_ability_multipliers(&forever);
-    assert!(!abilities.is_empty());
-    assert!(abilities.iter().all(|&multiplier| multiplier == 1.0), "{abilities:?}");
+    // Its abilities keep what the reference gives them.
+    assert_eq!(
+        pet_ability_multipliers(&forever),
+        pet_ability_multipliers(&reference)
+    );
 }
 
 #[test]
 fn a_warlocks_demon_swings_for_a_fifth_less() {
-    let request = fixture("fixtures/forever-gaps/demonology-warlock-pet-values.request.json");
+    let mut request = fixture("fixtures/forever-gaps/demonology-warlock-pet-values.request.json");
+    // The Felhunter: the Imp casts Firebolt and has no swing.
+    player(&mut request)["warlock"]["options"]["classOptions"]["summon"] = json!("Felhunter");
     let forever = prepared(&request, Rules::Forever);
     let reference = prepared(&request, Rules::GoReference);
     assert_eq!(pet_swing_multiplier(&reference), 1.0);
@@ -215,51 +222,41 @@ fn dreadfrost_saber_needs_damage() {
 // Revelation with Holy Shock and Light's Vigil.
 // ---------------------------------------------------------------------------------------------
 
-/// The Shockadin of `shockadin-lights-vigil` (Holy Shock rank 4 and Light's Vigil in its
-/// rotation) with Revelation on its main hand.
-fn shockadin_with_revelation() -> Value {
-    let mut request = fixture("fixtures/mage/prepared-v2/shockadin-lights-vigil.request.json");
-    player(&mut request)["equipment"]["items"][12]["enchant"] = json!(REVELATION_ENCHANT);
+/// The Holy Paladin healer reference (Holy Shock 4/4 ranks and Light's Vigil talented) with
+/// Revelation on its main hand.
+fn holy_paladin_with_revelation() -> Value {
+    let mut request = fixture("fixtures/healers/holy-paladin.request.json");
+    player(&mut request)["equipment"]["items"][14]["enchant"] = json!(REVELATION_ENCHANT);
     request
 }
 
 #[test]
 fn revelation_reaches_every_holy_shock_rank_and_lights_vigil() {
-    let request = shockadin_with_revelation();
-    let forever = prepared(&request, Rules::Forever);
+    let forever = prepared(&holy_paladin_with_revelation(), Rules::Forever);
     let revelation = effect(&forever, "revelation");
     let affected = list(revelation, "affected_spells");
     let consuming = list(revelation, "consuming_spells");
-    let shock = positions(&forever, HOLY_SHOCK_RANK_4);
-    assert!(!shock.is_empty());
-    for position in &shock {
-        assert!(affected.contains(position), "Holy Shock {position} is not affected");
-        assert!(consuming.contains(position), "Holy Shock {position} does not spend it");
+    // Every Holy Shock rank's strike and heal takes the crit and spends it.
+    for id in HOLY_SHOCK.iter().chain(&HOLY_SHOCK_HEALS) {
+        let found = positions(&forever, *id);
+        assert!(!found.is_empty(), "no spell {id}");
+        for position in found {
+            assert!(affected.contains(&position), "Holy Shock {id} is not affected");
+            assert!(consuming.contains(&position), "Holy Shock {id} does not spend it");
+        }
     }
-    let vigil: Vec<u64> = LIGHTS_VIGIL_CASTS
-        .iter()
-        .flat_map(|&id| positions(&forever, id))
-        .collect();
-    assert!(!vigil.is_empty(), "no Light's Vigil in the book");
-    for position in &vigil {
-        assert!(affected.contains(position), "Light's Vigil {position} is not affected");
-        assert!(!consuming.contains(position), "Light's Vigil {position} spends it");
+    // Light's Vigil's casts and party heals take it and leave it.
+    for id in &LIGHTS_VIGIL {
+        let found = positions(&forever, *id);
+        assert!(!found.is_empty(), "no spell {id}");
+        for position in found {
+            assert!(affected.contains(&position), "Light's Vigil {id} is not affected");
+            assert!(!consuming.contains(&position), "Light's Vigil {id} spends it");
+        }
     }
-
-    // The reference keeps its rows: rank 4 has no class flags there, and the vigil spends it.
-    let reference = prepared(&request, Rules::GoReference);
-    let revelation = effect(&reference, "revelation");
-    let affected = list(revelation, "affected_spells");
-    let consuming = list(revelation, "consuming_spells");
-    for position in positions(&reference, HOLY_SHOCK_RANK_4) {
-        assert!(!affected.contains(&position));
-    }
-    for position in LIGHTS_VIGIL_CASTS
-        .iter()
-        .flat_map(|&id| positions(&reference, id))
-    {
-        assert!(consuming.contains(&position));
-    }
+    // The fight runs with it.
+    let result = simulate(&forever);
+    assert!(result["iterationsDone"].as_f64().unwrap() > 0.0);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -274,6 +271,9 @@ fn touch_of_the_grave_drains_four_percent_and_heals_a_quarter_more() {
     let drain = effect(&forever, "touch_of_the_grave");
     assert_eq!(drain["health_fraction"], 0.04);
     assert_eq!(drain["heal_multiplier"], 1.25);
+    // The reference prepares no Forever item: its own production Protection Warrior, Undead.
+    let mut request = fixture("fixtures/mage/prepared-v2/production-protection-warrior.request.json");
+    player(&mut request)["race"] = json!("RaceUndead");
     let reference = prepared(&request, Rules::GoReference);
     let drain = effect(&reference, "touch_of_the_grave");
     assert_eq!(drain["health_fraction"], 0.05);

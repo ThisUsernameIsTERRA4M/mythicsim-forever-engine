@@ -1882,8 +1882,8 @@ the Go goldens and exporter uses. The departures:
     the Paladin buff (1323419) names every Holy Shock rank and Light's Vigil. The pinned rows lack
     Holy Shock ranks 2 to 4 (20473, 20929, 20930) and their heals, so their live class flags
     (SpellClassOptions, 0x200000) come from the client; ranks 2 to 4 now take the crit and spend
-    the buff. A Light's Vigil cast takes the crit and leaves the buff for the Holy Shock that
-    spends the vigil.
+    the buff. A Light's Vigil cast, and in the healer sim the party heal a vigil's Holy Shock
+    triggers, take the crit and leave the buff for that Holy Shock to spend.
   - "Touch of the Grave now does 4% of the Undead's maximum health as damage (was 5%) and now heals
     for 25% more": the drain (1260198) is a Health Leech of 4 with a 1.25 multiplier in the push.
   - Healthstones' 25% more healing goes with the Healthstone work of engine PR #437 (Major
