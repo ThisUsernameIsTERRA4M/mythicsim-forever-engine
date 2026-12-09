@@ -172,24 +172,46 @@
           }
         },
         "condition": {
-          "cmp": {
-            "lhs": {
-              "auraNumStacks": {
-                "auraId": {
-                  "rank": 5,
-                  "spellId": 11597
-                },
-                "sourceUnit": {
-                  "type": "CurrentTarget"
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "auraNumStacks": {
+                      "auraId": {
+                        "rank": 5,
+                        "spellId": 11597
+                      },
+                      "sourceUnit": {
+                        "type": "CurrentTarget"
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "5"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "auraIsActive": {
+                      "auraId": {
+                        "spellId": 11198,
+                        "rank": 5,
+                        "tag": -1
+                      },
+                      "sourceUnit": {
+                        "type": "CurrentTarget"
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "5"
-              }
-            }
+            ]
           }
         }
       }

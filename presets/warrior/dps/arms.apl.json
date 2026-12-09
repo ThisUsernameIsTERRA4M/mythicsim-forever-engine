@@ -1123,6 +1123,22 @@
                     }
                   }
                 }
+              },
+              {
+                "not": {
+                  "val": {
+                    "auraIsActive": {
+                      "auraId": {
+                        "tag": -1,
+                        "rank": 5,
+                        "spellId": 11198
+                      },
+                      "sourceUnit": {
+                        "type": "CurrentTarget"
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
