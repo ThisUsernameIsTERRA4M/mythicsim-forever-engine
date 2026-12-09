@@ -708,7 +708,7 @@
 {"id":284079,"name":"High Clerist's Seal","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":11,"4":16,"5":5,"16":14},"ilvl":65}}}
 {"id":284086,"name":"Scarlet Executioner's Guise","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":24,"16":17,"20":15,"30":141},"ilvl":62}}}
 {"id":284091,"name":"Scarlet Forgemaster's Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"1":11,"2":11,"30":292},"ilvl":64}}}
-{"id":284097,"name":"Everstaring Abomination Eye","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":13,"16":14,"20":10},"ilvl":60}}}
+{"id":284097,"name":"Everstaring Abomination Eye","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":13,"16":6,"20":10},"ilvl":60}}}
 {"id":284104,"name":"Cultist's Cuffs","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"4":12,"5":12,"16":8,"30":33},"ilvl":58}}}
 {"id":284105,"name":"Wildhammer Soldier's Spaulders","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":13,"1":11,"30":111},"ilvl":57}}}
 {"id":284157,"name":"Ranger Lord's Longsword","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":64,"weapon_damage_max":121,"stats":{"1":9,"2":5},"ilvl":62}}}
