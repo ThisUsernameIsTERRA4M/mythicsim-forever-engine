@@ -765,7 +765,6 @@
 {"id":22328,"name":"Legplates of Vigilance","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":22,"20":10,"25":15,"30":575},"ilvl":63}}}
 {"id":22329,"name":"Scepter of Interminable Focus","type":"ItemTypeWeapon","weapon_type":"WeaponTypeOffHand","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"3":8,"16":8,"20":5,"21":14},"ilvl":63}}}
 {"id":22330,"name":"Shroud of Arcane Mastery","type":"ItemTypeBack","scaling_options":{"0":{"stats":{"2":10,"3":10,"15":4,"30":43},"ilvl":61}}}
-{"id":22331,"name":"Band of the Steadfast Hero","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":7,"2":12,"25":14},"ilvl":62}},"unique":true}
 {"id":22332,"name":"Blade of Necromancy","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":1.5,"scaling_options":{"0":{"weapon_damage_min":28,"weapon_damage_max":53,"stats":{"4":72,"5":72,"13":14},"ilvl":62}},"item_effects":[{"buff_id":1302109,"buff_name":"Necromancy (1302108)","effect_duration_ms":120000,"proc":{"icd_ms":120000,"proc_chance":0.05}}]}
 {"id":22333,"name":"Hammer of Divine Might","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":2.1,"scaling_options":{"0":{"weapon_damage_min":66,"weapon_damage_max":99,"stats":{"2":21,"3":26,"4":135,"5":45},"ilvl":62}}}
 {"id":22334,"name":"Band of Mending","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":7,"3":7,"4":31,"5":10,"16":6},"ilvl":62}},"unique":true}
@@ -774,7 +773,7 @@
 {"id":22337,"name":"Shroud of Domination","type":"ItemTypeBack","scaling_options":{"0":{"stats":{"0":17,"2":8,"30":45},"ilvl":63}}}
 {"id":22339,"name":"Rune Band of Wizardry","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":7,"4":13,"5":13,"20":10,"35":7},"ilvl":63}},"unique":true}
 {"id":22340,"name":"Pendant of Celerity","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"1":10,"20":10,"37":10},"ilvl":63}}}
-{"id":22343,"name":"Handguards of Savagery","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":13,"3":10,"17":74,"18":74,"30":231},"ilvl":63}}}
+{"id":22343,"name":"Handguards of Savagery","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":13,"3":10,"17":36,"18":36,"30":231},"ilvl":63}}}
 {"id":22394,"name":"Staff of Metanoia","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":2.1,"scaling_options":{"0":{"weapon_damage_min":66,"weapon_damage_max":99,"stats":{"2":15,"3":15,"4":135,"5":45,"16":22},"ilvl":62}}}
 {"id":22403,"name":"Nacreous Shell Necklace","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":7,"3":8,"4":9,"5":9,"20":10},"ilvl":61}}}
 {"id":22404,"name":"Willey's Back Scratcher","type":"ItemTypeWeapon","weapon_type":"WeaponTypeFist","hand_type":"HandTypeMainHand","weapon_speed":2.6,"scaling_options":{"0":{"weapon_damage_min":73,"weapon_damage_max":136,"stats":{"2":12,"17":16,"18":16},"ilvl":61}}}
