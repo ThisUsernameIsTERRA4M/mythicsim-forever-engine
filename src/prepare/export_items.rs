@@ -405,6 +405,9 @@ pub(crate) fn use_item_effect(
     if let Some(effect) = speed_on_use(env, spell) {
         return Some(vec![effect]);
     }
+    if let Some(effect) = super::juju_flurry::juju_flurry_effect(env, spell) {
+        return Some(vec![effect]);
+    }
     if DAMAGE_ON_USE_ITEMS.contains(&item) || forever_on_use_damage_item(env, item).is_some() {
         let effect = damage_on_use_effect(env, spell, unrepresented);
         return Some(if effect.is_null() {

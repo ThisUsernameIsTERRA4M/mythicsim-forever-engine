@@ -37,7 +37,10 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
 /// `MageOptions.staff_imbue_id` is the Mage's staff imbue scroll, by item id: Scroll of Imbue
 /// Accuracy (277494) or Scroll of Imbue Precision (277502), 0 for none
 /// (`src/classes/mage/prepare/staff_imbues.rs`).
-const FOREVER_FIELDS: [ForeverField; 7] = [
+///
+/// `ConsumesSpec.juju_flurry` uses Juju Flurry (item 12450) on cooldown
+/// (`src/prepare/juju_flurry.rs`).
+const FOREVER_FIELDS: [ForeverField; 8] = [
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -86,6 +89,13 @@ const FOREVER_FIELDS: [ForeverField; 7] = [
         "staffImbueId",
         1006,
         FieldKind::Int32,
+    ),
+    ForeverField::scalar(
+        "proto.ConsumesSpec",
+        "juju_flurry",
+        "jujuFlurry",
+        1007,
+        FieldKind::Bool,
     ),
 ];
 
