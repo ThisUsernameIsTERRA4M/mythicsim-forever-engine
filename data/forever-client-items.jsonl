@@ -370,6 +370,7 @@
 {"id":8753,"name":"Smooth Leather Helmet","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"30":108},"ilvl":57}}}
 {"id":8754,"name":"Twill Cover","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"30":53},"ilvl":56}}}
 {"id":8755,"name":"Light Plate Helmet","type":"ItemTypeHead","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"30":383},"ilvl":55}}}
+{"id":9333,"name":"Tarnished Silver Necklace","type":"ItemTypeNeck","scaling_options":{"0":{"ilvl":1}}}
 {"id":9978,"name":"Gahz'ridian Detector","type":"ItemTypeHead","scaling_options":{"0":{"ilvl":1}},"unique":true}
 {"id":11411,"name":"Large Bear Bone","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeMainHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":14,"weapon_damage_max":28,"ilvl":28}}}
 {"id":12468,"name":"Chilton Wand","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeWand","weapon_speed":0.5,"scaling_options":{"0":{"weapon_damage_min":13,"weapon_damage_max":24,"ilvl":53}}}
@@ -535,7 +536,7 @@
 {"id":276071,"name":"The Black Helm","type":"ItemTypeHead","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":13,"2":25,"25":8,"30":501},"ilvl":59}}}
 {"id":276072,"name":"Soulwoven Drape","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"4":20,"5":7,"16":12,"30":43},"ilvl":61}}}
 {"id":276073,"name":"Band of the Damned","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"3":11,"4":15,"5":15,"16":6},"ilvl":61}},"unique":true}
-{"id":276188,"name":"Eluvi'ana","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":13,"weapon_damage_max":26,"stats":{"1":0},"ilvl":15}},"unique":true}
+{"id":276188,"name":"Eluvi'ana","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":13,"weapon_damage_max":26,"ilvl":15}},"unique":true}
 {"id":276394,"name":"Luxurious Smoking Jacket","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":18,"4":17,"5":17,"30":84,"36":20},"ilvl":59}}}
 {"id":276395,"name":"Grimm's Packing Gloves","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":20,"20":10,"30":52},"ilvl":59}}}
 {"id":276396,"name":"Ezra's Seal of Authenticity","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":9,"2":12,"25":3,"28":6},"ilvl":59}},"unique":true}
@@ -708,7 +709,7 @@
 {"id":284079,"name":"High Clerist's Seal","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":11,"4":16,"5":5,"16":14},"ilvl":65}}}
 {"id":284086,"name":"Scarlet Executioner's Guise","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":24,"16":17,"20":15,"30":141},"ilvl":62}}}
 {"id":284091,"name":"Scarlet Forgemaster's Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"1":11,"2":11,"30":292},"ilvl":64}}}
-{"id":284097,"name":"Everstaring Abomination Eye","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":13,"16":14,"20":10},"ilvl":60}}}
+{"id":284097,"name":"Everstaring Abomination Eye","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":13,"16":6,"20":10},"ilvl":60}}}
 {"id":284104,"name":"Cultist's Cuffs","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"4":12,"5":12,"16":8,"30":33},"ilvl":58}}}
 {"id":284105,"name":"Wildhammer Soldier's Spaulders","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":13,"1":11,"30":111},"ilvl":57}}}
 {"id":284157,"name":"Ranger Lord's Longsword","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":64,"weapon_damage_max":121,"stats":{"1":9,"2":5},"ilvl":62}}}

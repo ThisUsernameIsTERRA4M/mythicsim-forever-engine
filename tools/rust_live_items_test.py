@@ -54,6 +54,24 @@ class ReadTooltipTest(unittest.TestCase):
         self.assertIsNone(live.read_tooltip({"missing": True}))
         self.assertIsNone(live.read_tooltip({"error": "Entity not found"}))
 
+    def test_one_stat_on_two_equip_lines_is_unreadable(self):
+        # Handguards of Savagery (22343) on 17 November 2026: Wowhead listed the Classic equip
+        # line beside the Forever one, and summing them gave the live row 74 attack power.
+        with self.assertRaises(live.client.Unreadable):
+            live.read_tooltip(
+                tooltip("Item Level 63", "Equip: +36 Attack Power.", "Equip: +38 Attack Power.")
+            )
+        with self.assertRaises(live.client.Unreadable):
+            live.read_tooltip(
+                tooltip("Item Level 62", "Equip: Increased Defense +7.", "Equip: Increased Defense +7.")
+            )
+
+    def test_different_stats_on_separate_equip_lines_are_read(self):
+        stated = live.read_tooltip(
+            tooltip("Item Level 63", "Equip: +36 Attack Power.", "Equip: Increased Defense +7.")
+        )
+        self.assertEqual(stated["stats"], {17: 36, 25: 7})
+
     def test_unknown_stat_line_is_unreadable(self):
         with self.assertRaises(live.client.Unreadable):
             live.read_tooltip(tooltip("Item Level 10", "+3 Luck"))

@@ -37,6 +37,9 @@ reference row). The rules, per stat of the row's base stats (scaling_options "0"
   attack power as attack power takes N for both, and a row that holds attack power alone keeps
   it alone, since Forever's preparation gives an item's attack power to ranged as well
   (src/prepare/items.rs);
+- a tooltip that states one stat on two "Equip:" lines is refused and listed, not summed: Wowhead
+  has shown an item's Classic equip line beside its Forever one (Handguards of Savagery, 22343:
+  +36 and +38 attack power, which gave the live row 74);
 - Forever adds an item's melee and spell hit (and crit) together and gives the sum to both
   (src/prepare/items.rs unify_gear_hit_and_crit), so a tooltip that states one kind ("Improves your
   chance to get a critical strike by 1.0%") drops the row's other kind (Classic's spell crit):
@@ -234,6 +237,7 @@ def read_tooltip(response):
             raise client.Unreadable(f"fractional bonus against {name}")
         out[key][mob_type] = out[key].get(mob_type, 0) + round(float(value))
 
+    equip_stated = {}  # stat index: the equip line that stated it
     for line in lines:
         if SET_BONUS.match(line) or client.SET_LINE.match(line):
             continue
@@ -285,6 +289,15 @@ def read_tooltip(response):
             # alone: preparation gives it to ranged too (changes() moves a row's equal ranged).
             if stats.get(ATTACK_POWER) and stats.get(RANGED_ATTACK_POWER) == stats[ATTACK_POWER]:
                 del stats[RANGED_ATTACK_POWER]
+            # Wowhead has shown an item's Classic equip line beside its Forever one ("Equip: +36
+            # Attack Power." and "Equip: +38 Attack Power." on Handguards of Savagery, 22343;
+            # "Increased Defense +7." twice on Band of the Steadfast Hero, 22331), and adding
+            # them gave the live rows 74 attack power and 14 defense. No item read so far states
+            # one stat on two equip lines, so such a tooltip is refused rather than summed.
+            for stat in stats:
+                if stat in equip_stated:
+                    raise client.Unreadable(f"two equip lines state stat {stat}: {equip_stated[stat]!r}, {line!r}")
+                equip_stated[stat] = line
             for stat, value in stats.items():
                 add(stat, value)
         elif match := USE_COOLDOWN.match(line):
