@@ -1350,6 +1350,26 @@ the Go goldens and exporter uses. The departures:
   while a staff is in the main hand at the pull and adds nothing on another weapon, and an item
   swap that changes the main hand is not ported (`src/classes/mage/prepare/staff_imbues.rs`,
   `tests/classes/mage/staff_imbues.rs`). Nothing changes without the field.
+- Juju Flurry, from a player request (Discord #tier-list-feedback-and-suggestions, 9 December
+  2026: the live client's stat panel shows haste, which Juju Flurry raises) and the live client's
+  rows as Wowhead Forever shows them (client 1.60.1, 9 December 2026): item 12450 (item level
+  60, binds when picked up) uses spell 16322 "Juju Flurry", Apply Aura: Mod Attack Speed (aura 9)
+  of 3 for 20 seconds, a Magic buff, instant, no global cooldown and no cost, flagged "Cannot be
+  used while shapeshifted". The item's cooldown is 60,000 ms and it names no cooldown category,
+  as Juju Power and Juju Might name none (`data/consumables.jsonl` gives them a 60 second
+  cooldown and no `category_id`, where the Zanzas share category 103), so it shares no timer with
+  another Juju or the potions. Aura 9 is melee attack speed alone, as the engine maps it for
+  every client row (`spelldata::speed`): Auto Shot and casts are unchanged, and it multiplies with
+  the other attack speed effects (Flurry, Windfury, enchants, Berserking), as the row names no
+  exclusive group. Neither row is in the pinned game data, so `src/prepare/juju_flurry.rs`
+  restates them as literals. A request opts in with `consumables.jujuFlurry: true`, a Rust-only
+  boolean of the consumables message (`FOREVER_FIELDS`, field 1007; the Go reference refuses
+  it). The use is a DPS major cooldown on its own one minute timer, prepared as an item use whose
+  self buff multiplies melee speed by 1.03 (`speed_on_use`), so a rotation that autocasts its
+  cooldowns uses it at the pull and again whenever the minute is up, as a player who keeps it on
+  cooldown does (it binds when picked up, so it is farmed rather than bought). A Druid registers
+  nothing: it fights in a form, where the item cannot be used (`tests/classes/juju_flurry.rs`).
+  Nothing changes without the field.
 - The Zul'Gurub crafted sets, from the client 1.60.1.70425 ItemSet and ItemSetSpell rows: Blood
   Tiger Harness needs Leatherworking and The Darksoul Blacksmithing (RequiredSkill 165 and 164
   at 300), as Bloodvine Garb needs Tailoring, and Bloodsoul Embrace and The Darksoul give their

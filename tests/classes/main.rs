@@ -8,6 +8,7 @@ mod global_cooldown;
 mod hunter;
 mod item_effects;
 mod item_swap;
+mod juju_flurry;
 #[path = "../support/live_items.rs"]
 mod live_items;
 mod mage;

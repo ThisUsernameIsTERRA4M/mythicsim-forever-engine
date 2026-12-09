@@ -348,6 +348,10 @@ pub(crate) fn apply_consume_effects(
     if consumables.bool("oil_of_immolation") {
         super::oil_of_immolation::register_oil_of_immolation(env);
     }
+    // MythicSim Rust-only, beyond the Go reference pin: Juju Flurry, used on cooldown.
+    if consumables.bool("juju_flurry") {
+        super::juju_flurry::register_juju_flurry(env);
+    }
 
     // Static imbues. Forever's Windfury Totem is a party aura, not Era's main-hand enchant
     // (#550), so it no longer displaces a main-hand stone or oil.
