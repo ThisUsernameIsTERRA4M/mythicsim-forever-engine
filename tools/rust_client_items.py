@@ -546,6 +546,8 @@ ENGINE_EFFECT = [
         # Spiderchitin Wrap 280016 and Matriarch's Prowlers 286616: the Feral Combat skill a
         # Druid's forms attack with (forever_effect_items.rs, FERAL_COMBAT_SKILL_ITEMS).
         "Equip: Increases Feral Combat +1.",
+        # The same line as Wowhead Forever words it since early December 2026.
+        "Equip: Increased Feral Combat +1.",
         # Fingerbreaker Stamp 276743: Strength while the wearer bleeds, which nothing in a fight
         # here causes, so the item is worn with its other lines (forever_effect_items.rs).
         "Equip: Increases Strength by 38 while affected by a Bleed.",
@@ -739,6 +741,9 @@ def tooltip_lines(tooltip):
     effects = re.search(r"<!--itemEffects:(\d+)-->", tooltip)
     # A rating inside an effect line sits in its own span: <span><!--rtg41-->60</span>.
     text = re.sub(r"<span>(?:<!--[^>]*?-->)?([\d.]+)</span>", r"\1", tooltip)
+    # A stat the item does not have sits in a hidden span right after the damage per second
+    # line, with no break between them (Eluvi'ana 276188: "+0 Agility").
+    text = re.sub(r'<span style="display: none">.*?</span>', "", text, flags=re.DOTALL)
     text = re.sub(r"<!--[^>]*?-->", "", text)
     text = re.sub(r'<div class="whtt-sellprice">.*?</div>', "", text, flags=re.DOTALL)
     # Wowhead's notes on where the item drops ("Dropped by: Zul'Alai", "Drop Chance: 66.67%",
@@ -816,7 +821,7 @@ def parse_tooltip(response):
             out["unique"] = True
         elif match := re.fullmatch(r"Classes: (.+)", line):
             out["classes"] = ["Class" + name.strip().replace(" ", "") for name in match.group(1).split(",")]
-        elif re.fullmatch(r"Durability \d+ / \d+|Requires Level \d+", line):
+        elif re.fullmatch(r"Durability \d+ / \d+|Requires Level \d+|Max Stack: \d+", line):
             pass
         elif match := ALL_RESISTANCES_LINE.fullmatch(line):
             for stat in RESISTANCES:

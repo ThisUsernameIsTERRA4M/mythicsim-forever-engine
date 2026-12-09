@@ -524,6 +524,13 @@ def item(class_id, subclass):
     return {"ClassID": str(class_id), "SubclassID": str(subclass)}
 
 
+# Live Wowhead Forever tooltips read 9 December 2026: a hidden "+0 Agility" span right after the
+# damage per second line, the Feral Combat line in its "Increased" wording, and a neck that stacks.
+ELUVIANA = {"name": "Eluvi'ana", "quality": 2, "tooltip": '<table><tr><td><!--nstart--><b class="q2">Eluvi\'ana</b><!--nend--><!--ndstart--><!--ndend--><span class="q"><br>Item Level <!--ilvl-->15</span><!--bo--><br>Binds when picked up<br>Unique<!--ue--><!--ue--><table width="100%"><tr><td>One-Hand</td><th><!--scstart2:7--><span class="q1">Sword</span><!--scend--></th></tr></table><!--rf--><table width="100%"><tr>\n    <td><span><!--dmg-->13 - 26 Damage</span></td>\n    <th>Speed <!--spd-->2.50</th>\n</tr></table><!--dps-->(7.80 damage per second)<!--br--><span style="display: none"><!--stat3-->+0 Agility</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Durability 50 / 50</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><span class="q">&quot;The Night Dancer.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>'}
+SPIDERCHITIN_WRAP = {"name": "Spiderchitin Wrap", "quality": 3, "tooltip": '<table><tr><td><!--nstart--><b class="q3">Spiderchitin Wrap</b><!--nend--><!--ndstart--><!--ndend--><span class="q"><br>Item Level <!--ilvl-->63</span><!--bo--><br>Binds when picked up<!--ue--><!--ue--><table width="100%"><tr><td>Chest</td><th><!--scstart4:2--><span class="q1">Leather</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->176 Armor</span><br><span><!--stat4-->+18 Strength</span><br><span><!--stat7-->+24 Stamina</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Durability 100 / 100</td></tr></table><table><tr><td>Requires Level <!--rlvl-->58<br><!--rr--><!--useText:0:1--><span id="useText1" class="q2">Equip: <!--useEffect:0:1--><a href="/forever/spell=1320726/increased-feral-combat" class="q2">Increased Feral Combat +1.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class="whtt-sellprice">Sell Price: <span class="moneygold">3</span> <span class="moneycopper">63</span></div><div class="whtt-extra whtt-droppedby">Dropped by: Venomridge</div><div class="whtt-extra whtt-dropchance">Drop Chance: 29.06%</div></td></tr></table>'}
+TARNISHED_NECKLACE = {"name": "Tarnished Silver Necklace", "quality": 0, "tooltip": '<table><tr><td><!--nstart--><b class="q0">Tarnished Silver Necklace</b><!--nend--><!--ndstart--><!--ndend--><span class="q"><br>Item Level <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width="100%"><tr><td>Neck</td><th><!--scstart4:-3--><span class="q1"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class="whtt-extra whtt-maxstack">Max Stack: 20</div><div class="whtt-sellprice">Sell Price: <span class="moneycopper">73</span></div></td></tr></table>'}
+
+
 class ParseTests(unittest.TestCase):
     def test_cloak_has_cloth_armor_in_the_back_slot(self):
         row = tool.row_for(1733, {**sparse(16, 15), "Display_lang": "Worn Cloak"}, item(4, 1), WORN_CLOAK)
@@ -605,6 +612,18 @@ class ParseTests(unittest.TestCase):
         test["tooltip"] = test["tooltip"].replace("Berserker Shackles", "Test Shackles")
         with self.assertRaisesRegex(tool.Unreadable, "development name"):
             tool.row_for(274600, None, {**item(4, 3), "InventoryType": "9"}, test)
+
+    def test_a_hidden_zero_stat_after_the_dps_line_is_not_read(self):
+        parsed = tool.parse_tooltip(ELUVIANA)
+        self.assertEqual(parsed["stats"], {})
+        self.assertEqual(parsed["damage"], (13, 26))
+
+    def test_feral_combat_reads_in_wowheads_increased_wording(self):
+        parsed = tool.parse_tooltip(SPIDERCHITIN_WRAP)
+        self.assertEqual(parsed["stats"], {0: 18, 2: 24})
+
+    def test_a_stacking_neck_reads_as_no_stats(self):
+        self.assertEqual(tool.parse_tooltip(TARNISHED_NECKLACE)["stats"], {})
 
     def test_equip_lines_read_as_the_reference_rows_hold_them(self):
         staff = tool.parse_tooltip(with_effects(SHACKLES, JORDAN_EFFECTS))
