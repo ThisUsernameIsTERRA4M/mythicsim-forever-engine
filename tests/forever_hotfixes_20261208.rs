@@ -11,8 +11,7 @@
 //!   heals for 25% more".
 
 use forever_engine::{
-    check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared,
-    Rules,
+    check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
 };
 use serde_json::{json, Value};
 use std::{fs, path::Path};
@@ -94,8 +93,7 @@ fn pet_swing_multiplier(prepared: &Value) -> f64 {
         .iter()
         .flat_map(|pet| pet["spells"].as_array().unwrap())
         .find(|spell| {
-            spell["action_id"]["other_id"] == "OtherActionAttack"
-                && spell["action_id"]["tag"] == 1
+            spell["action_id"]["other_id"] == "OtherActionAttack" && spell["action_id"]["tag"] == 1
         })
         .expect("the pet's swing")["damage_multiplier"]
         .as_f64()
@@ -115,7 +113,8 @@ fn pet_ability_multipliers(prepared: &Value) -> Vec<f64> {
 
 #[test]
 fn a_hunters_pet_swings_for_a_fifth_less() {
-    let request = fixture("fixtures/mage/prepared-v2/beast-mastery-hunter-tallstrider.request.json");
+    let request =
+        fixture("fixtures/mage/prepared-v2/beast-mastery-hunter-tallstrider.request.json");
     let forever = prepared(&request, Rules::Forever);
     let reference = prepared(&request, Rules::GoReference);
     assert_eq!(pet_swing_multiplier(&reference), 1.0);
@@ -145,7 +144,8 @@ fn a_warlocks_demon_swings_for_a_fifth_less() {
 /// The Protection Warrior of 5 December casting Sunder Armor alone, with no Windfury Totem, with
 /// this main hand.
 fn sunder_only_with(main_hand: i64) -> Value {
-    let mut request = fixture("fixtures/forever-gaps/protection-warrior-sunder-20261205.request.json");
+    let mut request =
+        fixture("fixtures/forever-gaps/protection-warrior-sunder-20261205.request.json");
     request["raid"]["parties"][0]["buffs"]
         .as_object_mut()
         .unwrap()
@@ -199,7 +199,10 @@ fn a_sunder_armor_rolls_no_frost_hit() {
         let frost_hit = action(&result, &json!({"spellId": hit}));
         let frost = total(frost_hit, "hits") + total(frost_hit, "crits");
         assert!(sunders > 0.0 && autos > 0.0);
-        assert_eq!(frost, autos, "{weapon}: {autos} autos and {sunders} Sunder Armor");
+        assert_eq!(
+            frost, autos,
+            "{weapon}: {autos} autos and {sunders} Sunder Armor"
+        );
     }
 }
 
@@ -212,7 +215,8 @@ fn dreadfrost_saber_needs_damage() {
         .unwrap()
         .iter()
         .find(|effect| {
-            effect["kind"] == "spell_data_damage_proc" && effect["trigger_aura"] == "Dreadfrost Saber"
+            effect["kind"] == "spell_data_damage_proc"
+                && effect["trigger_aura"] == "Dreadfrost Saber"
         })
         .expect("Dreadfrost Saber's proc");
     assert_eq!(saber["require_damage"], true, "{saber}");
@@ -241,8 +245,14 @@ fn revelation_reaches_every_holy_shock_rank_and_lights_vigil() {
         let found = positions(&forever, *id);
         assert!(!found.is_empty(), "no spell {id}");
         for position in found {
-            assert!(affected.contains(&position), "Holy Shock {id} is not affected");
-            assert!(consuming.contains(&position), "Holy Shock {id} does not spend it");
+            assert!(
+                affected.contains(&position),
+                "Holy Shock {id} is not affected"
+            );
+            assert!(
+                consuming.contains(&position),
+                "Holy Shock {id} does not spend it"
+            );
         }
     }
     // Light's Vigil's casts and party heals take it and leave it.
@@ -250,8 +260,14 @@ fn revelation_reaches_every_holy_shock_rank_and_lights_vigil() {
         let found = positions(&forever, *id);
         assert!(!found.is_empty(), "no spell {id}");
         for position in found {
-            assert!(affected.contains(&position), "Light's Vigil {id} is not affected");
-            assert!(!consuming.contains(&position), "Light's Vigil {id} spends it");
+            assert!(
+                affected.contains(&position),
+                "Light's Vigil {id} is not affected"
+            );
+            assert!(
+                !consuming.contains(&position),
+                "Light's Vigil {id} spends it"
+            );
         }
     }
     // The fight runs with it.
@@ -265,14 +281,16 @@ fn revelation_reaches_every_holy_shock_rank_and_lights_vigil() {
 
 #[test]
 fn touch_of_the_grave_drains_four_percent_and_heals_a_quarter_more() {
-    let mut request = fixture("fixtures/forever-gaps/protection-warrior-sunder-20261205.request.json");
+    let mut request =
+        fixture("fixtures/forever-gaps/protection-warrior-sunder-20261205.request.json");
     player(&mut request)["race"] = json!("RaceUndead");
     let forever = prepared(&request, Rules::Forever);
     let drain = effect(&forever, "touch_of_the_grave");
     assert_eq!(drain["health_fraction"], 0.04);
     assert_eq!(drain["heal_multiplier"], 1.25);
     // The reference prepares no Forever item: its own production Protection Warrior, Undead.
-    let mut request = fixture("fixtures/mage/prepared-v2/production-protection-warrior.request.json");
+    let mut request =
+        fixture("fixtures/mage/prepared-v2/production-protection-warrior.request.json");
     player(&mut request)["race"] = json!("RaceUndead");
     let reference = prepared(&request, Rules::GoReference);
     let drain = effect(&reference, "touch_of_the_grave");
