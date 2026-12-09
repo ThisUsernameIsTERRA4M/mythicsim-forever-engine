@@ -2829,6 +2829,8 @@ impl<A: Agent> Fight<A> {
                             }
                             let kind = |name: &str| match name {
                                 "ResourceTypeRage" => ResourceKind::Rage,
+                                // Forever's healing potions and healthstones.
+                                "ResourceTypeHealth" => ResourceKind::Health,
                                 _ => ResourceKind::Mana,
                             };
                             Some(SpellBehavior::PotionResource {
