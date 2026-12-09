@@ -24,6 +24,29 @@ use super::export::{
 use super::sim::{Duration, PowerBar, Sim, UnitId, UnitType};
 use super::stats::{Stat, Stats};
 
+/// A Hunter's pet's and a Warlock's demon's auto attacks under Forever's rules since Blizzard's
+/// hotfixes of 8 December 2026: "Pet auto attack damage reduced by 20%. This is a fix to a bug that
+/// caused pets to unintentionally receive an increase to the damage they dealt." Live hotfix push
+/// 114672 adds a MOD_AUTOATTACK_DAMAGE (aura 344) of -20 to Hunter Pet Scaling (415429, SpellEffect
+/// 1377932) and to Warlock Pet Scaling (416189). Auto attacks only: the Imp's Firebolt and the
+/// pets' abilities keep their damage. The tamed pet model was fitted to logs from before the fix:
+/// 167 level 60 pets swinging under a second in logs of 4 to 8 December read 1.80 times the swing
+/// before speed and multipliers at the median, and the 68 logged after the fix read 1.44 (0.80).
+pub(crate) const PET_AUTO_ATTACK_HOTFIX_20261208: f64 = 0.8;
+
+impl Sim {
+    /// The 8 December 2026 cut to a pet's auto attacks under Forever's rules, on the main hand
+    /// swing [`Sim::enable_auto_attacks`] has just configured.
+    pub(crate) fn apply_pet_auto_attack_hotfix_20261208(&mut self, pet: UnitId) {
+        if self.rules != super::sim::Rules::Forever {
+            return;
+        }
+        if let Some(config) = self.unit_mut(pet).auto_attacks.mh_config.as_mut() {
+            config.damage_multiplier *= PET_AUTO_ATTACK_HOTFIX_20261208;
+        }
+    }
+}
+
 /// Go `PetStatInheritance`: the stats a pet inherits from the owner stats it is given.
 /// Go `PetStatInheritance`. It takes the simulation, since a class's closure may read and
 /// keep the owner's state, as the hunter's crit offset does.

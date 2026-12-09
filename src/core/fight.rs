@@ -521,6 +521,7 @@ pub(crate) enum SpellBehavior<S> {
     /// health, healing the caster for the damage dealt.
     TouchOfTheGraveDrain {
         health_fraction: f64,
+        heal_multiplier: f64,
         metrics: usize,
     },
     /// Go sim/warrior/items.go Diamond Flask: the cast starts its self hot, whose last tick
@@ -1224,6 +1225,8 @@ pub(crate) struct StatProc {
     pub(crate) aura: AuraRef,
     /// The handler also adds a stack of the aura.
     pub(crate) add_stack: bool,
+    /// Only a landed hit that dealt damage rolls it.
+    pub(crate) require_damage: bool,
 }
 
 /// Go common/shared/shared_utils.go `applySpellDataProc`: a stat proc on the spells, heals and
@@ -3166,10 +3169,12 @@ impl<A: Agent> Fight<A> {
                         Effect::TouchOfTheGrave {
                             drain_spell_id,
                             health_fraction,
+                            heal_multiplier,
                             ..
                         } if id.spell_id == *drain_spell_id && id.tag == 0 => {
                             Some(SpellBehavior::TouchOfTheGraveDrain {
                                 health_fraction: *health_fraction,
+                                heal_multiplier: *heal_multiplier,
                                 metrics: resource(
                                     Side::Player,
                                     id.clone(),
@@ -5465,6 +5470,7 @@ impl<A: Agent> Fight<A> {
                 aura,
                 chances,
                 add_stack,
+                require_damage,
                 ..
             } = effect
             {
@@ -5480,6 +5486,7 @@ impl<A: Agent> Fight<A> {
                     rng_label: rng_label.clone(),
                     aura,
                     add_stack: *add_stack,
+                    require_damage: *require_damage,
                 });
             }
         }

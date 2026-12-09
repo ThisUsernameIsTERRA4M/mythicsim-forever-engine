@@ -915,8 +915,15 @@ impl<A: Agent> Fight<A> {
             }
             SpellBehavior::TouchOfTheGraveDrain {
                 health_fraction,
+                heal_multiplier,
                 metrics,
-            } => self.touch_of_the_grave_drain(spell, target, health_fraction, metrics),
+            } => self.touch_of_the_grave_drain(
+                spell,
+                target,
+                health_fraction,
+                heal_multiplier,
+                metrics,
+            ),
             SpellBehavior::Eureka => {
                 let aura = self.eureka.as_ref().expect("Eureka! is bound").aura;
                 self.activate_aura(aura);

@@ -178,13 +178,13 @@ the Go goldens and exporter uses. The departures:
   of the same debuff). The rotation reads the raid's Sunder Armor stacks for the warrior's spell,
   so a line that sunders below 5 stacks waits once the raid's ramp is full
   (`tests/forever_sunder_armor_20261205.rs`).
-- Iceblade Hacker's and Warblade of Caer Darrow's Frost hit also follows a landed hit that deals
-  no damage. In 19 reports with a warrior wielding Iceblade Hacker (vKn6Q14ABjqCzZR9,
+- Iceblade Hacker's and Warblade of Caer Darrow's Frost hit followed a landed hit that dealt no
+  damage until Blizzard's hotfixes of 8 December 2026 fixed it (below). In 19 reports with a warrior wielding Iceblade Hacker (vKn6Q14ABjqCzZR9,
   RBqfjA3ayXzhKvnC among them) the Frost hit lands about 420 ms after the hit that casts it:
   2,149 of 2,666 landed Sunder Armor casts (80.6%) had one on the same target 380 to 460 ms
   later, as Revenge (80.3%), Cleave (78.3%) and Shield Slam (76.7%) did, against 4.5% in a control
   window 180 to 260 ms after, 4 of 124 (3.2%) after a Sunder Armor that missed or was avoided,
-  and 2.3% after Thunder Clap, a spell hit. The reference casts it only off hits that dealt
+  and 2.3% after Thunder Clap, a spell hit. Both rules now cast it only off hits that dealt
   damage.
 - The armor debuff weapon procs share the target's minor armor reduction with Faerie Fire and
   Curse of Recklessness: Puncture Armor (Bashguuder and Rivenspike, 17315; Digmaster 5000 and
@@ -1845,6 +1845,50 @@ the Go goldens and exporter uses. The departures:
     raises the next Lightning Bolt's damage 3/6/9/12/15% by rank, a multiplier on top of the
     bolt's other percent talents that the bolt spends with the stacks (logs read five stacks at
     1.749 times the same shamans' bolts before the push, with Concussion 5/5, not 1.714).
+- Blizzard's WoW Forever hotfixes of 8 December 2026 (`tests/forever_hotfixes_20261208.rs`), live
+  hotfix push 114672 on client 1.60.1.71309, whose rows wago.tools carries for product wowf. The
+  reference keeps its own rules.
+  - "Pet auto attack damage reduced by 20%. This is a fix to a bug that caused pets to
+    unintentionally receive an increase to the damage they dealt." (Hunter and Warlock). The push
+    adds a MOD_AUTOATTACK_DAMAGE (aura 344) of -20 to Hunter Pet Scaling (415429, SpellEffect
+    1377932) and to Warlock Pet Scaling (416189). A tamed pet's and a demon's main hand swing deal
+    0.8 of what they did (`PET_AUTO_ATTACK_HOTFIX_20261208`); the Imp's Firebolt and the pets'
+    abilities keep theirs. The tamed pet model had been read from logs that carried the bug: in
+    Forever logs on Warcraft Logs (zone 3000) of 4 to 9 December (304 reports), level 60 pets
+    swinging faster than every 0.9 s read 1.80 times the swing before speed and multipliers at the
+    median (167 pets, 94,303 normal hits; the model's 1.2 s Cat with happiness and the Cat's 1.1
+    gives 1.65, and 1.90 with Unleashed Fury 5/5), and 1.44 after the push (68 pets, 40,140 hits,
+    0.80 of before). The demons follow
+    the same creature table, so they take the same cut.
+  - Summon Hawk's swings: "Fixed an issue where Summon Hawk's damage was previously reduced by too
+    much." The same logs read the hawks' normal swings at 0.776 of the model's fixed part plus
+    0.028 of the owner's attack power both before the push (241 hawks) and after it (85 hawks),
+    so the fix moved no swing a log shows, and the hawk keeps its model. No client row of the
+    push touches Summon Hawk.
+  - "Hunter pets were gaining too much hit chance, and now they gain hit chance from the Hunter's
+    Ranged Hit Chance." The pet already took its hunter's ranged hit chance (the owner's hit plus
+    ranged only hit, from 20 October), so nothing changes.
+  - Pet health and Mend Pet and Health Funnel healing up 25%: the pet's health plays no part in a
+    fight, and a pet's death part way is the request's `pet_uptime`. Mend Pet and Health Funnel
+    are not cast.
+  - "Fixed a bug where Iceblade Hacker, Warblade of Caer Darrow, Dreadfrost Saber, and the Defias
+    Enforcer's Garb set bonus could be incorrectly activated by non-damaging attacks or could be
+    incorrectly activated twice by Execute." Iceblade Hacker's and Warblade of Caer Darrow's Frost
+    hit and the five piece's Defias Juggernaut now take only a landed hit that dealt damage
+    (`require_damage` on its `stat_proc`). Dreadfrost Saber's frost hit already did. An Execute
+    rolled each once already: only Windfury Totem gives a second roll, through its own attack.
+  - "The Revelation Enchant is no longer incorrectly consumed by the initial cast of Holy Shock and
+    Light's Vigil, preventing those spells from critically striking." Wowhead's Forever tooltip of
+    the Paladin buff (1323419) names every Holy Shock rank and Light's Vigil. The pinned rows lack
+    Holy Shock ranks 2 to 4 (20473, 20929, 20930) and their heals, so their live class flags
+    (SpellClassOptions, 0x200000) come from the client; ranks 2 to 4 now take the crit and spend
+    the buff. A Light's Vigil cast takes the crit and leaves the buff for the Holy Shock that
+    spends the vigil.
+  - "Touch of the Grave now does 4% of the Undead's maximum health as damage (was 5%) and now heals
+    for 25% more": the drain (1260198) is a Health Leech of 4 with a 1.25 multiplier in the push.
+  - Healthstones' 25% more healing goes with the Healthstone work of engine PR #437 (Major
+    Healthstone, 1800). The food and drink, Lesser Arcanum of Constitution and the absorb items
+    heal or shield the player only, which no damage sim reads.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

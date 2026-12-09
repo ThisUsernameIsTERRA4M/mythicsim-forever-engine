@@ -2017,8 +2017,8 @@ struct ProcDamageItem {
 /// melee_procs.go `procDamageItems`: a listener on landed hits at a legacy proc manager's rate
 /// that casts a hit of a Go literal range at once on the unit hit. Heart of Wyrmthalak is a
 /// magic hit on melee and ranged hits. Iceblade Hacker and Warblade of Caer Darrow are Frost hits
-/// of the melee defense type on the landed melee hits that dealt damage (under Forever's rules,
-/// damage or none: `classic_items.rs` `melee_frost_proc`), at a fixed chance of 1 on
+/// of the melee defense type on the landed melee hits that dealt damage
+/// (`classic_items.rs` `melee_frost_proc`), at a fixed chance of 1 on
 /// the hand holding the weapon. Their client rows carry the always-hit attribute (the fork's
 /// patch 112), so they roll the crit and never miss, dodge or parry
 /// (`OutcomeMeleeCritOnly`); a magic hit rolls the magic table.
@@ -2097,10 +2097,7 @@ fn proc_damage_item_effects(env: &Environment, unrepresented: &mut Vec<String>) 
             outcome: HitOutcome::LANDED,
             ..ProcTrigger::default()
         };
-        // Under Forever's rules the melee Frost hits follow a landed hit that deals no damage
-        // too (Sunder Armor): `classic_items.rs` `melee_frost_proc`.
-        let require_damage = item.require_damage
-            && !(item.defense == DefenseType::Melee && env.sim.rules == super::sim::Rules::Forever);
+        let require_damage = item.require_damage;
         let mut effect = json!({
             "kind": "spell_data_damage_proc", "trigger_aura": label,
             "trigger_spells": proc_trigger_spells(env, &listener),
@@ -2938,14 +2935,20 @@ fn set_stat_proc_effects(env: &Environment, unrepresented: &mut Vec<String>) -> 
             continue;
         };
         let id = ActionId::spell(aura_id);
-        effects.push(json!({
+        let mut effect = json!({
             "kind": "stat_proc", "trigger_aura": set_aura, "rng_label": name, "aura": aura_label,
             "chances": dpm_chances(env, dpm, |spell| {
                 spell.proc_mask.matches(mask) && !spell.flags.matches(SpellFlag::PROC)
             }),
             "gain_log": format!("Gained {} from {}.", flat_string(&stats), action_id_string(&id)),
             "expire_log": format!("Lost {} from fading {}.", flat_string(&stats), action_id_string(&id)),
-        }));
+        });
+        // Defias Juggernaut rolls on hits that dealt damage only (the hotfixes of 8 December
+        // 2026, `forever_client_sets.rs` `defias_enforcers_garb_5`).
+        if set_aura == super::forever_client_sets::DEFIAS_ENFORCERS_GARB_5 {
+            effect["require_damage"] = json!(true);
+        }
+        effects.push(effect);
     }
     effects
 }

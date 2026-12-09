@@ -177,16 +177,15 @@ fn freezing_band(env: &mut Environment) {
 }
 
 /// Iceblade Hacker and Warblade of Caer Darrow: melee attacks with this weapon deal Frost
-/// damage, only on the hand holding it, like every generated weapon proc.
+/// damage, only on the hand holding it, like every generated weapon proc, off the landed hits
+/// that dealt damage.
 ///
-/// Under Forever's rules a landed hit that deals no damage casts it too. In public Forever combat logs (December
-/// 2026, 19 dungeon reports of a warrior wielding Iceblade Hacker) the Frost hit lands about
-/// 420 ms after the hit that casts it: 2,149 of 2,666 landed Sunder Armor casts (80.6%) had one
-/// on the same target 380 to 460 ms later, as Revenge (80.3%), Cleave (78.3%) and Shield Slam
-/// (76.7%) did, against 4.5% in a control window 180 to 260 ms after and 4 of 124 (3.2%) after
-/// a Sunder Armor that missed or was avoided.
+/// Public Forever combat logs of early December 2026 showed the Frost hit after landed hits that
+/// dealt none too (80.6% of 2,666 landed Sunder Armor casts), which Forever's rules followed until
+/// Blizzard's hotfixes of 8 December 2026: "Fixed a bug where Iceblade Hacker, Warblade of Caer
+/// Darrow, Dreadfrost Saber, and the Defias Enforcer's Garb set bonus could be incorrectly
+/// activated by non-damaging attacks". Both rules now take hits that dealt damage only.
 fn melee_frost_proc(env: &mut Environment, name: &str, item_id: i32, spell_id: i32, damage: f64) {
-    let require_damage_dealt = env.sim.rules != super::sim::Rules::Forever;
     let trigger_dpm: TriggerDpmFn =
         Rc::new(move |sim, unit| dynamic_legacy_proc_for_weapon(sim, unit, item_id, 0.0, 1.0));
     apply_proc_damage_effect(
@@ -209,7 +208,7 @@ fn melee_frost_proc(env: &mut Environment, name: &str, item_id: i32, spell_id: i
                 callback: CallbackMask::ON_SPELL_HIT_DEALT,
                 proc_mask: ProcMask::MELEE,
                 outcome: HitOutcome::LANDED,
-                require_damage_dealt,
+                require_damage_dealt: true,
                 proc_chance: 1.0,
                 ..ProcTrigger::default()
             },

@@ -2067,6 +2067,10 @@ pub enum Effect {
         proc_mask: Vec<String>,
         health_fraction: f64,
         delay_ns: i64,
+        /// The health the caster gains for each point of damage the drain deals: 1.25 under
+        /// Forever's rules since the hotfixes of 8 December 2026.
+        #[serde(default = "one", skip_serializing_if = "is_one")]
+        heal_multiplier: f64,
     },
     /// The Troll racial Berserking: a major cooldown whose aura multiplies attack speed and
     /// then cast speed.
@@ -2547,6 +2551,10 @@ pub enum Effect {
         /// does.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         add_stack: bool,
+        /// Only a landed hit that dealt damage rolls it, as Defias Juggernaut since the hotfixes
+        /// of 8 December 2026.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        require_damage: bool,
     },
     /// Paladin talents_holy.go Illumination: a heal crit's chance to return a share of the
     /// heal's base cost, a batch window later.

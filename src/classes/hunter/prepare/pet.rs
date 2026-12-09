@@ -344,6 +344,7 @@ pub(super) fn new_hunter_pet(sim: &mut Sim, hunter: &mut Hunter) {
             ..AutoAttackOptions::default()
         },
     );
+    sim.apply_pet_auto_attack_hotfix_20261208(pet);
 
     // Happiness.
     sim.unit_mut(pet).pseudo_stats.damage_dealt_multiplier *= 1.25;

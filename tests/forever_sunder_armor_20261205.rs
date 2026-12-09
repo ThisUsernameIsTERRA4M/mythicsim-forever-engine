@@ -4,8 +4,9 @@
 //! for the whole fight. Public Forever combat logs (28 dungeon reports with both debuffs) show
 //! warriors casting Sunder Armor 73 times on targets under Expose Armor, each cast going through
 //! (hits, misses, dodges and parries logged) and none applying the debuff; a cast on a debuff at
-//! 5 stacks refreshes it (1,812 refreshes). Iceblade Hacker's Frost hit follows 80.6% of landed
-//! Sunder Armor casts in the same logs, as it follows Revenge and Cleave.
+//! 5 stacks refreshes it (1,812 refreshes). Iceblade Hacker's Frost hit followed 80.6% of landed
+//! Sunder Armor casts in the same logs, until Blizzard's hotfixes of 8 December 2026 took the
+//! non-damaging attacks off it.
 
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json, simulate_prepared,
@@ -143,7 +144,7 @@ fn without_the_raids_armor_debuffs_the_warrior_stacks_its_own() {
 }
 
 #[test]
-fn iceblade_hacker_hits_off_a_landed_sunder_armor() {
+fn iceblade_hacker_skips_a_landed_sunder_armor() {
     let mut request = request(true, true, 200);
     sunder_only(&mut request, false);
     request["raid"]["parties"][0]["buffs"]
@@ -161,10 +162,7 @@ fn iceblade_hacker_hits_off_a_landed_sunder_armor() {
     let frost_hit = action(&result, &json!({"spellId": ICEBLADE_HIT}));
     let frost = total(frost_hit, "hits") + total(frost_hit, "crits");
     assert!(sunders > 0.0);
-    // A chance of 1 on every landed main hand hit, damage or none.
-    assert_eq!(
-        frost,
-        autos + sunders,
-        "{autos} autos and {sunders} Sunder Armor"
-    );
+    // A chance of 1 on every landed main hand hit that deals damage: since the hotfixes of 8
+    // December 2026 Sunder Armor, which deals none, rolls nothing.
+    assert_eq!(frost, autos, "{autos} autos and {sunders} Sunder Armor");
 }

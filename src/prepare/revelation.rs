@@ -57,6 +57,48 @@ fn class_buff(class: &str, rules: Rules) -> Option<(i32, [u32; 4])> {
     })
 }
 
+/// Spells the pinned rows lack whose live client rows (SpellClassOptions, client 1.60.1.71309)
+/// carry a class mask, by id: Holy Shock ranks 2 to 4 and their heals. The Paladin buff's mask
+/// (0xc0200400 in its first word) names Holy Shock's 0x200000, and Wowhead's Forever tooltip of
+/// the buff lists every Holy Shock rank. Read under Forever's rules only; the reference reads the
+/// pinned rows, where these ids answer nothing.
+const FOREVER_CLASS_FLAGS: [(i32, [u32; 4]); 6] = [
+    (20473, [0x0020_0000, 0, 0, 0]),
+    (20929, [0x0020_0000, 0, 0, 0]),
+    (20930, [0x0020_0000, 0, 0, 0]),
+    (25914, [0x0020_0000, 0x1_0000, 0, 0]),
+    (25913, [0x0020_0000, 0x1_0000, 0, 0]),
+    (25903, [0x0020_0000, 0x1_0000, 0, 0]),
+];
+
+/// Light's Vigil's casts (ranks 1 to 3), which the Paladin buff names. Blizzard's hotfixes of 8
+/// December 2026: "The Revelation Enchant is no longer incorrectly consumed by the initial cast of
+/// Holy Shock and Light's Vigil, preventing those spells from critically striking. Now it should
+/// cause both a Holy Shock on a Light's Vigil target to critically strike and the Light's Vigil
+/// to critically strike." Under Forever's rules a vigil's cast leaves the buff for the Holy Shock
+/// that spends the vigil: that Holy Shock and the vigil's heals take its crit, and the Holy Shock's
+/// cast spends it after them.
+const LIGHTS_VIGIL_CASTS: [i32; 3] = [1310911, 1311590, 1311595];
+
+/// The class flags the buff's mask is matched against: the registered spell's, else its row's,
+/// else (Forever's rules) its live client row's.
+fn class_flags_of(spell: &Spell, rules: Rules) -> ClassFlags {
+    let id = spell.action_id.spell_id;
+    let mut flags = spell.class_flags;
+    if flags.is_zero() {
+        flags = store::find(id).class_flags;
+    }
+    if flags.is_zero() && rules == Rules::Forever {
+        if let Some((_, mask)) = FOREVER_CLASS_FLAGS.iter().find(|(row, _)| *row == id) {
+            flags = ClassFlags {
+                family: 10,
+                mask: *mask,
+            };
+        }
+    }
+    flags
+}
+
 /// The trigger every spell hit, heal and tick passes before its own rule.
 fn listener() -> ProcTrigger {
     ProcTrigger {
@@ -167,10 +209,7 @@ pub(crate) fn revelation_effect(
     let (mut affected, mut consuming, mut channels) = (Vec::new(), Vec::new(), Vec::new());
     for (position, &id) in spellbook.iter().enumerate() {
         let spell = env.sim.spell(id);
-        let mut flags = spell.class_flags;
-        if flags.is_zero() {
-            flags = store::find(spell.action_id.spell_id).class_flags;
-        }
+        let flags = class_flags_of(spell, env.sim.rules);
         if spell.action_id.spell_id == 0 || !mask.matches(&flags) {
             continue;
         }
@@ -178,7 +217,9 @@ pub(crate) fn revelation_effect(
         if spell.flags.matches(SpellFlag::CHANNELED) {
             channels.push(position);
         }
-        if !spell.flags.matches(SpellFlag::CHANNELED | SpellFlag::PROC) {
+        let vigil_cast = env.sim.rules == Rules::Forever
+            && LIGHTS_VIGIL_CASTS.contains(&spell.action_id.spell_id);
+        if !spell.flags.matches(SpellFlag::CHANNELED | SpellFlag::PROC) && !vigil_cast {
             consuming.push(position);
         }
     }

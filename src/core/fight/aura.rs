@@ -1521,7 +1521,9 @@ impl<A: Agent> Fight<A> {
                     AuraBehavior::StatProc(proc) if dealt => {
                         // Go AttachProcTriggerCallback: landed hits the manager hears, its roll
                         // under the trigger's name, then the handler a batch window later.
-                        if result.outcome & super::OUTCOME_LANDED == 0 {
+                        if result.outcome & super::OUTCOME_LANDED == 0
+                            || (self.stat_procs[proc].require_damage && result.damage <= 0.0)
+                        {
                             continue;
                         }
                         let Some(chance) = self.stat_procs[proc].chances[spell] else {
