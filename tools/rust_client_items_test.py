@@ -1047,7 +1047,16 @@ class CommittedFileTests(unittest.TestCase):
         for item_id in range(226993, 227001):
             self.assertEqual(rows[item_id]["set_name"], "Soulforge Armor")
             self.assertEqual(rows[item_id]["set_id"], tool.REFERENCE_SETS["Soulforge Armor"])
-        self.assertEqual(sum("set_name" in row for row in rows.values()), 19)
+        # Every revealed Tier 1 set has exactly one client row per armor slot.
+        for set_id in range(2098, 2116):
+            members = [row for row in rows.values() if row.get("set_id") == set_id]
+            self.assertCountEqual(
+                [row["type"] for row in members],
+                ["ItemTypeHead", "ItemTypeShoulder", "ItemTypeChest", "ItemTypeHands", "ItemTypeLegs", "ItemTypeFeet"],
+            )
+            for row in members:
+                self.assertEqual(tool.REFERENCE_SETS[row["set_name"]], set_id)
+
 
     def test_a_real_item_with_a_development_name_is_taken(self):
         self.assertTrue(tool.JUNK_NAME.search("Old Leather Jacket"))

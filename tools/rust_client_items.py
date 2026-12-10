@@ -563,11 +563,6 @@ ENGINE_EFFECT = [
         # Lightcrest Hammer 276419.
         "Chance on hit: Smites a target for 105 Holy damage. Deals 2 times as much damage to "
         "Undead.",
-        # Spiderchitin Wrap 280016 and Matriarch's Prowlers 286616: the Feral Combat skill a
-        # Druid's forms attack with (forever_effect_items.rs, FERAL_COMBAT_SKILL_ITEMS).
-        "Equip: Increases Feral Combat +1.",
-        # The same line as Wowhead Forever words it since early December 2026.
-        "Equip: Increased Feral Combat +1.",
         # Fingerbreaker Stamp 276743: Strength while the wearer bleeds, which nothing in a fight
         # here causes, so the item is worn with its other lines (forever_effect_items.rs).
         "Equip: Increases Strength by 38 while affected by a Bleed.",
@@ -877,6 +872,10 @@ def parse_tooltip(response):
             # PseudoStatMeleeHastePercent, RangedHastePercent and SpellHastePercent.
             for index in (20, 21, 22):
                 pseudo[index] = pseudo.get(index, 0) + float(match.group(1))
+        elif line in {"Equip: Increases Feral Combat +1.", "Equip: Increased Feral Combat +1."}:
+            # Keep in sync with FERAL_COMBAT_SKILL_ITEMS. Other IDs need an engine handler.
+            equip_lines += 1
+            out["feral_skill"] = True
         elif match := SKILL_LINE.fullmatch(line):
             equip_lines += 1
             pseudo = out.setdefault("pseudo", {})
@@ -949,6 +948,8 @@ def row_for(item_id, sparse, item, response):
             raise Unreadable("development name")
         if parsed.get("slot") != SLOT_WORD.get(inventory):
             raise Unreadable(f"slot {parsed.get('slot')!r} differs from InventoryType {inventory}")
+    if parsed.get("feral_skill") and item_id not in (280016, 280988, 286616):
+        raise Unreadable("Feral Combat skill is not registered for this item")
     row = {"id": item_id, "name": name}
     item_class = int(item["ClassID"])
     if item_class == QUEST_CLASS:
@@ -1047,6 +1048,8 @@ def row_for(item_id, sparse, item, response):
 def bonus_row(item_id, name, parsed):
     """The data/forever-client-item-bonuses.jsonl row of an item whose tooltip states attack power
     or spell damage against creature types, or None."""
+    if parsed.get("feral_skill") and item_id not in (280016, 280988, 286616):
+        raise Unreadable("Feral Combat skill is not registered for this item")
     row = {"id": item_id, "name": name}
     for key, field in (("versus", "melee_attack_power_versus"), ("versus_spell", "spell_damage_versus")):
         if parsed.get(key):

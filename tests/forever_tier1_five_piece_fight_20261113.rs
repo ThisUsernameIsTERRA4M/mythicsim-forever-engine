@@ -1,15 +1,12 @@
-//! The fight side of three Tier 1 5 piece bonuses (ItemSets 2100, 2098 and 2105, client
-//! 1.60.1.70425). No request reaches five pieces (an item goes to the slot its type names), so the
-//! unit tests of `src/prepare/client_set_effects/tests.rs` read what the export writes with the
-//! pieces counted beside the equipment, and these tests set those fields in a prepared export and
-//! run the fight:
+//! Fight-level checks for Tier 1 set behavior and the cooldown floor. These tests override a
+//! single prepared field to isolate it from gear stats.
 //!
 //! - Demonheart Raiment: Life Tap's mana is 20% more with the health it spends unchanged
 //!   (`mana_bonus`).
 //! - Manaflare Regalia (hotfix push 114670): Combustion lasts until four crits, not three
 //!   (`max_crits`). Its crit per stack set to 100 makes every Fire hit under it crit, so the buff
 //!   ends on a known cast.
-//! - Raiments of Conviction: a Devouring Plague cooldown below zero is no cooldown.
+//! - A cooldown reduced below zero is floored at zero.
 
 use forever_engine::{prepare_json_with, simulate_prepared, Rules};
 use serde_json::{json, Value};

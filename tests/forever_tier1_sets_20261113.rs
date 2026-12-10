@@ -2,8 +2,7 @@
 //! ItemSetSpell spells of client 1.60.1.70425 (`src/prepare/client_set_effects.rs` and each
 //! class's items module). The reference registers none of the damage and tank sets, and four
 //! crafted pieces of each are in `data/items.jsonl`, so a request reaches the 2, 3 and 4 piece
-//! bonuses here. The 5 piece bonuses, which no request can reach (an item goes to the slot its
-//! type names), are checked in `src/prepare/client_set_effects.rs` with the pieces a test adds.
+//! bonuses here. The 5 piece bonuses are also checked in `src/prepare/client_set_effects.rs` with the pieces a test adds.
 //!
 //! A bonus is read as the change it makes beyond the pieces' own stats: what the nth piece adds
 //! to a stat with the n-1 before it, less what that piece adds alone.
@@ -481,20 +480,6 @@ fn four_spiritcaller_pieces_grant_power_against_any_target() {
     ] {
         let added = bonus(set, 4, |prepared| stat(prepared, name));
         assert!(near(added, expected), "{} {name}: {added}", set.name);
-    }
-}
-
-/// The flat four-piece power is independent of creature type and of the fourth piece's stats.
-#[test]
-fn four_pieces_grant_the_flat_power_in_the_revealed_tooltip() {
-    for set in ALL.iter().copied().filter(|set| !set.versus.is_empty()) {
-        let (stat_name, amount) = if set.spells {
-            ("SpellDamage", 14.0)
-        } else {
-            ("AttackPower", 24.0)
-        };
-        let added = bonus(set, 4, |prepared| stat(prepared, stat_name));
-        assert!(near(added, amount), "{} {stat_name}: {added}", set.name);
     }
 }
 

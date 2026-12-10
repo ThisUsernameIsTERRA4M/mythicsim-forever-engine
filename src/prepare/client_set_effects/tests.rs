@@ -1,8 +1,5 @@
-//! The 5 piece bonuses of the Tier 1 class sets (ItemSets 2098 to 2115), which no request can reach:
-//! an item goes to the slot its type names, so only four crafted pieces of a set can be worn. The
-//! tests count extra pieces beside the equipment (`item_sets::EXTRA_PIECES`) and read the
-//! prepared input a class gets with five pieces against four. The 2, 3 and 4 piece bonuses are
-//! checked end to end in `tests/forever_tier1_sets_20261113.rs`.
+//! Isolate the five-piece effects by counting extra set members beside the equipment.
+//! The integration tests also exercise actual equipped pieces.
 
 use serde_json::{json, Value};
 
@@ -151,6 +148,32 @@ fn cooldowns(case: &Case, class_spell: &str) -> (f64, f64) {
             / 1e9
     };
     (read(4), read(5))
+}
+
+/// Keep equipment and talents constant to isolate the four-piece stats from the pieces.
+#[test]
+fn four_piece_sets_grant_power_without_a_matching_creature() {
+    for (cases, stat, amount) in [
+        (
+            &[&ROGUE, &HUNTER, &ARMS, &FERAL, &ENHANCEMENT][..],
+            "RangedAttackPower",
+            24.0,
+        ),
+        (
+            &[&MAGE, &WARLOCK, &SHADOW, &BALANCE, &ELEMENTAL][..],
+            "HealingPower",
+            14.0,
+        ),
+    ] {
+        for case in cases {
+            let value = |pieces| {
+                with_pieces(case, pieces).unwrap()["player"]["stats"][stat]
+                    .as_f64()
+                    .unwrap()
+            };
+            assert_eq!(value(4) - value(3), amount, "{} {stat}", case.set);
+        }
+    }
 }
 
 #[test]
