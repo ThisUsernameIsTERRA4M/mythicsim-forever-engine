@@ -574,11 +574,7 @@ fn spiritcallers_rage_3(env: &mut Environment, aura: AuraId) {
 
 /// Tier 1 Enhancement: +36 Attack Power against Elementals.
 fn spiritcallers_rage_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_stats_buff(
-        aura,
-        Stats::from_pairs(&[(Stat::AttackPower, 24.0), (Stat::RangedAttackPower, 24.0)]),
-    );
-    env.sim.attach_versus_attack_power(aura, ELEMENTAL, 36.0);
+    env.sim.attach_tier1_attack_power(aura, ELEMENTAL);
     env.sim.expose_to_apl(aura, 1301090);
 }
 
@@ -612,11 +608,7 @@ fn spiritcallers_storm_3(env: &mut Environment, aura: AuraId) {
 /// Tier 1 Elemental: increases damage done by your spells and effects by up to 21 when fighting
 /// Elementals.
 fn spiritcallers_storm_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_stats_buff(
-        aura,
-        Stats::from_pairs(&[(Stat::SpellDamage, 14.0), (Stat::HealingPower, 14.0)]),
-    );
-    env.sim.attach_versus_spell_damage(aura, ELEMENTAL, 21.0);
+    env.sim.attach_tier1_spell_power(aura, ELEMENTAL);
     env.sim.expose_to_apl(aura, 1301092);
 }
 

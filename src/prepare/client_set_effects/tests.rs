@@ -230,7 +230,7 @@ fn the_ferals_five_piece_takes_a_second_off_shifting_power() {
 }
 
 #[test]
-fn the_balance_five_piece_lengthens_insect_swarm_by_three_seconds() {
+fn the_balance_five_piece_lengthens_insect_swarm_by_four_seconds() {
     let flat = |pieces| {
         let prepared = with_pieces(&BALANCE, pieces).unwrap();
         spell(&prepared, "insect_swarm")["dot"]["base_duration_flat_ns"]
@@ -238,7 +238,7 @@ fn the_balance_five_piece_lengthens_insect_swarm_by_three_seconds() {
             .unwrap()
             / 1e9
     };
-    assert_eq!(flat(5) - flat(4), 3.0);
+    assert_eq!(flat(5) - flat(4), 4.0);
 }
 
 /// The effect of a kind in a prepared export.
@@ -334,21 +334,9 @@ fn the_mages_five_piece_takes_a_minute_off_arcane_power() {
 }
 
 #[test]
-fn the_priests_five_piece_leaves_devouring_plague_no_cooldown() {
-    let cooldown = |pieces| {
-        let prepared = with_pieces(&SHADOW, pieces).unwrap();
-        let spells = prepared["player"]["spells"].as_array().unwrap();
-        let plague: Vec<f64> = spells
-            .iter()
-            .filter(|spell| spell["class_spell"] == "devouring_plague")
-            .map(|spell| spell["cd"]["duration_ns"].as_f64().unwrap() / 1e9)
-            .collect();
-        assert!(!plague.is_empty());
-        plague
-    };
-    // 24 sec less 60 sec is below zero, which the export floors.
-    assert!(cooldown(4).iter().all(|cd| *cd == 24.0));
-    assert!(cooldown(5).iter().all(|cd| *cd == 0.0));
+fn the_priests_five_piece_shortens_shadow_word_death() {
+    assert_eq!(cooldowns(&SHADOW, "shadow_word_death"), (18.0, 15.0));
+    assert_eq!(cooldowns(&SHADOW, "devouring_plague"), (24.0, 24.0));
 }
 
 /// The five piece bonuses that are applied are reached: each set registers its status aura.

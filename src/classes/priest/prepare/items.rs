@@ -201,14 +201,7 @@ fn absolution_regalia_4(env: &mut Environment, aura: AuraId) {
 ///   no rotation casts).
 /// - (4) "Increases damage done by your spells and effects by up to 21 when fighting Undead."
 ///   Spell 1301087: spell damage versus a creature type (59, mask 32) of 21.
-/// - (5) "Reduces the cooldown of your Devouring Plague spell by 60 sec." Spell 1301706: a
-///   cooldown mod (107, misc 11) of -60000 ms on mask [0, 0, 0, 16] of family 6, which is
-///   Devouring Plague (2944 to 19278). The row's category cooldown is 24 sec (the 16 October 2026
-///   beta notes' figure; `register_devouring_plague_spell`), so the row's -60 sec leaves nothing:
-///   the model applies it as written, a `CooldownFlat` mod on the Devouring Plague mask, and
-///   assumes a cooldown driven below zero is no cooldown. The mod keeps the negative sum so it
-///   stays reversible; the exported cooldown (`TimerNames::cooldown`) and the fight's
-///   rotation reads floor it at zero.
+/// - (5) The December 10 tooltip of spell 1301706 reduces Shadow Word: Death's cooldown by 3 sec.
 pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[ClientItemSet {
     set: ItemSet {
         id: 2105,
@@ -240,19 +233,19 @@ fn raiments_of_conviction_3(env: &mut Environment, aura: AuraId) {
 /// Tier 1 Shadow: increases damage done by your spells and effects by up to 21 when fighting
 /// Undead.
 fn raiments_of_conviction_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_spell_damage(aura, UNDEAD, 21.0);
+    env.sim.attach_tier1_spell_power(aura, UNDEAD);
     env.sim.expose_to_apl(aura, 1301087);
 }
 
-/// Tier 1 Shadow: reduces the cooldown of your Devouring Plague spell by 60 sec.
+/// Tier 1 Shadow: reduces Shadow Word: Death's cooldown by 3 sec.
 fn raiments_of_conviction_5(env: &mut Environment, aura: AuraId) {
     let sim = &mut env.sim;
     sim.attach_spell_mod(
         aura,
         SpellModConfig {
-            class_mask: masks::DEVOURING_PLAGUE,
+            class_mask: masks::SHADOW_WORD_DEATH,
             kind: SpellModType::CooldownFlat,
-            time_value: -60 * SECOND,
+            time_value: -3 * SECOND,
             ..SpellModConfig::default()
         },
     );

@@ -484,6 +484,20 @@ fn four_spiritcaller_pieces_grant_power_against_any_target() {
     }
 }
 
+/// The flat four-piece power is independent of creature type and of the fourth piece's stats.
+#[test]
+fn four_pieces_grant_the_flat_power_in_the_revealed_tooltip() {
+    for set in ALL.iter().copied().filter(|set| !set.versus.is_empty()) {
+        let (stat_name, amount) = if set.spells {
+            ("SpellDamage", 14.0)
+        } else {
+            ("AttackPower", 24.0)
+        };
+        let added = bonus(set, 4, |prepared| stat(prepared, stat_name));
+        assert!(near(added, amount), "{} {stat_name}: {added}", set.name);
+    }
+}
+
 /// (4) Attack power or spell damage against a creature type holds when every target is of it, and
 /// is inert against any other: prepared and run, never refused.
 #[test]

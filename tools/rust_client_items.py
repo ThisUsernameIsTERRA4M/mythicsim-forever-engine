@@ -145,9 +145,24 @@ CLIENT_SETS = {"Krol'dok Battlegear": 2135, "Defias Enforcer's Garb": 2136}
 REFERENCE_SETS = {
     "The Gladiator": 1,
     "Soulforge Armor": 1673,
+    "Manaflare Regalia": 2098,
+    "Grimstitch Armor": 2099,
+    "Demonheart Raiment": 2100,
+    "Wildstalker Armor": 2101,
+    "Battlegear of Glory": 2102,
+    "Battleplate of Glory": 2103,
+    "Vestments of Conviction": 2104,
+    "Raiments of Conviction": 2105,
+    "Justice Battlegear": 2106,
+    "Justice Armor": 2107,
+    "Justice Battleplate": 2108,
     "The Spiritcaller": 2109,
     "The Spiritcaller's Rage": 2110,
     "The Spiritcaller's Storm": 2111,
+    "Grovekeeper Raiment": 2112,
+    "Grovekeeper Rage": 2113,
+    "Grovekeeper Eclipse": 2114,
+    "Grovekeeper Ferocity": 2115,
 }
 # Soulforge Armor (ItemSet 1673) is the reissued Tier 0.5 Paladin set: its reference rows are
 # 226969 to 226992, and the client adds Soulforge Boots 226999 of the same set. The pieces count
@@ -856,6 +871,12 @@ def parse_tooltip(response):
             out.setdefault("fractional_rating", []).append(listed)
             for stat, value in FRACTIONAL_RATING_LINES[listed][1].items():
                 out["stats"][stat] = out["stats"].get(stat, 0) + value
+        elif match := re.fullmatch(rf"Equip: Increases your attack speed and casting speed by {NUMBER}%\.", line):
+            equip_lines += 1
+            pseudo = out.setdefault("pseudo", {})
+            # PseudoStatMeleeHastePercent, RangedHastePercent and SpellHastePercent.
+            for index in (20, 21, 22):
+                pseudo[index] = pseudo.get(index, 0) + float(match.group(1))
         elif match := SKILL_LINE.fullmatch(line):
             equip_lines += 1
             pseudo = out.setdefault("pseudo", {})
@@ -877,6 +898,14 @@ def parse_tooltip(response):
                 raise Unreadable(f"fractional attack power in {line!r}")
             versus = out.setdefault("versus", {})
             versus[mob_type] = versus.get(mob_type, 0) + round(value)
+        elif line.startswith("Equip:") and line.endswith(" while in Snowy areas."):
+            stats = equip_stats(line.removesuffix(" while in Snowy areas."))
+            if stats is None:
+                raise Unreadable(f"unread Snowy area effect: {line!r}")
+            equip_lines += 1
+            snowy = out.setdefault("snowy_stats", {})
+            for stat, value in stats.items():
+                snowy[stat] = snowy.get(stat, 0) + value
         elif line.startswith("Equip:") and (stats := equip_stats(line)) is not None:
             equip_lines += 1
             for stat, value in stats.items():
@@ -988,6 +1017,11 @@ def row_for(item_id, sparse, item, response):
     if stats:
         option["stats"] = {str(key): stats[key] for key in sorted(stats)}
     option["ilvl"] = parsed["ilvl"]
+    if "snowy_stats" in parsed:
+        option["area_stats"] = [{
+            "area_type": "AreaTypeSnowy",
+            "stats": {str(k): v for k, v in sorted(parsed["snowy_stats"].items())},
+        }]
     row["scaling_options"] = {"0": option}
     if parsed.get("season_of_discovery_note") and item_id not in WORN_SEASON_OF_DISCOVERY_ITEMS:
         raise Unreadable("a Season of Discovery item")

@@ -116,7 +116,7 @@ fn justice_battlegear_2(env: &mut Environment, aura: AuraId) {
 /// Retribution and the pieces are Paladin plate; the effect has no class mask, so the family
 /// changes nothing here.
 fn justice_battlegear_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_attack_power(aura, UNDEAD, 36.0);
+    env.sim.attach_tier1_attack_power(aura, UNDEAD);
     env.sim.expose_to_apl(aura, 1301084);
 }
 

@@ -600,11 +600,8 @@ impl Hunter {
 ///   share under Forever's rules (`hotfix_113554`).
 /// - (4) "+36 Attack Power against Beasts." Spell 1301078: melee attack power versus a creature
 ///   type (102, mask 1) of 36. It is melee only, as the aura is, so ranged attacks never read it.
-/// - (5) "Reduces the cooldown of your Aimed Shot and Multi-Shot abilities by 1 sec." Spell
-///   1301252: a cooldown mod (107, misc 11) of -1000 ms on mask 131072 of family 9, which in the
-///   client data is Aimed Shot's (19434 to 20902) alone: Multi-Shot (2643) carries 4096. The
-///   tooltip names both and the beta puts both on one 6 sec cooldown, so both are applied, as
-///   the tooltip states them.
+/// - (5) The December 10 tooltip of spell 1301252 reduces Aimed Shot, Multi-Shot and Strider
+///   Kick cooldowns by 1 sec. Multi-Shot and Strider Kick share a timer.
 pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[ClientItemSet {
     set: ItemSet {
         id: 2101,
@@ -642,11 +639,11 @@ fn wildstalker_armor_3(env: &mut Environment, aura: AuraId) {
 
 /// Tier 1 Hunter: +36 Attack Power against Beasts.
 fn wildstalker_armor_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_attack_power(aura, BEAST, 36.0);
+    env.sim.attach_tier1_attack_power(aura, BEAST);
     env.sim.expose_to_apl(aura, 1301078);
 }
 
-/// Tier 1 Hunter: reduces the cooldown of your Aimed Shot and Multi-Shot abilities by 1 sec.
+/// Tier 1 Hunter: reduces Aimed Shot, Multi-Shot and Strider Kick cooldowns by 1 sec.
 fn wildstalker_armor_5(env: &mut Environment, aura: AuraId) {
     let sim = &mut env.sim;
     sim.attach_spell_mod(
@@ -655,7 +652,7 @@ fn wildstalker_armor_5(env: &mut Environment, aura: AuraId) {
             time_value: -SECOND,
             ..mod_config(
                 SpellModType::CooldownFlat,
-                masks::AIMED_SHOT | masks::MULTI_SHOT,
+                masks::AIMED_SHOT | masks::MULTI_SHOT | masks::STRIDER_KICK,
             )
         },
     );
