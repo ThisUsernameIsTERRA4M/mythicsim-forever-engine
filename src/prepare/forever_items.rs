@@ -114,8 +114,8 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             env.sim.add_feral_combat_skill(unit, amount);
             return Ok(true);
         }
-        if let Some(bonus) = versus_attack_power(item) {
-            versus_attack_power_item(env, item, &bonus);
+        if let Some(bonus) = item_bonuses(item) {
+            register_item_bonus_aura(env, item, &bonus);
             return Ok(true);
         }
         if item == THRASH_BLADE {
@@ -233,24 +233,23 @@ pub(crate) fn chance_on_hit_registrations(item: i32) -> Vec<(ProcKind, SpellData
     found
 }
 
-/// An item's melee attack power and spell damage against creature types, as its equip lines state
-/// them ("Equip: +33 Attack Power against Undead.", "Equip: Increases damage done to Humanoids by
-/// magical spells and effects by up to 10."), which the item row cannot hold.
+/// An item's equipped bonuses that the base stat array cannot represent.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct VersusAttackPower {
+pub(crate) struct ItemBonuses {
     /// The item's name, which its permanent aura is labelled with.
     pub(crate) name: String,
     /// The attack power, melee and ranged, by the request's creature type (`MobTypeUndead`).
     pub(crate) bonuses: Vec<(String, f64)>,
     /// The spell damage by the request's creature type, as Mark of the Champion's.
     pub(crate) spell_bonuses: Vec<(String, f64)>,
+    pub(crate) health_per_five: f64,
 }
 
-/// The creature type bonuses of an item of the live client (`data/forever-client-item-bonuses.jsonl`,
+/// The supplemental equip bonuses of an item of the live client (`data/forever-client-item-bonuses.jsonl`,
 /// written by `tools/rust_client_items.py`) or of a reference item whose live tooltip states them
 /// (`data/forever-live-item-bonuses.jsonl`, written by `tools/rust_live_items.py`: Royal Seal of
 /// Eldre'Thalas's "+45 Attack Power against Demons"), read under Forever's rules only.
-pub(crate) fn versus_attack_power(item: i32) -> Option<VersusAttackPower> {
+pub(crate) fn item_bonuses(item: i32) -> Option<ItemBonuses> {
     let (file, text) = crate::data::CLIENT_ITEM_BONUSES
         .row(i64::from(item))
         .map(|text| ("forever-client-item-bonuses.jsonl", text))
@@ -269,18 +268,16 @@ pub(crate) fn versus_attack_power(item: i32) -> Option<VersusAttackPower> {
             .filter_map(|(mob_type, value)| Some((mob_type.clone(), value.as_f64()?)))
             .collect()
     };
-    Some(VersusAttackPower {
+    Some(ItemBonuses {
         name: row["name"].as_str()?.to_string(),
         bonuses: by_type("melee_attack_power_versus"),
         spell_bonuses: by_type("spell_damage_versus"),
+        health_per_five: row["health_per_five"].as_f64().unwrap_or(0.0),
     })
 }
 
-/// An item with a creature type attack power bonus: a permanent aura, which an item swap toggles
-/// as it does Mark of the Champion's, that the export turns into a `mob_type_bonus` effect when
-/// every target is of a type the bonus names. A target of another type never takes it, as Go reads
-/// the target's own type, so nothing else needs describing.
-fn versus_attack_power_item(env: &mut Environment, item: i32, bonus: &VersusAttackPower) {
+/// Register one permanent, swappable aura for this item's exported equip bonuses.
+fn register_item_bonus_aura(env: &mut Environment, item: i32, bonus: &ItemBonuses) {
     let unit = env.player;
     let aura = env.sim.register_aura(
         unit,

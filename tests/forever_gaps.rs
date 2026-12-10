@@ -467,6 +467,42 @@ fn retribution_swaps_onto_thunderfury_and_runeblade_run() {
     assert!(resource_gain(&player, 17625, "ResourceTypeHealth") > 0.0);
 }
 
+/// Onyxia Blood Talisman restores 12 health per five seconds while equipped.
+#[test]
+fn onyxia_blood_talisman_regenerates_health_in_combat() {
+    let mut request = request("protection-warrior-fire-hardened-hauberk");
+    request["encounter"]["duration"] = json!(120);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"] = json!({"iterations": 1, "randomSeed": "42"});
+    for equipped in [false, true] {
+        if equipped {
+            request["raid"]["parties"][0]["players"][0]["equipment"]["items"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"id": 18406}));
+        }
+        let value =
+            prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever).unwrap();
+        let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
+        check_prepared(&prepared).unwrap();
+        let result = simulate_prepared(&prepared).unwrap().result;
+        let resources = result["raidMetrics"]["parties"][0]["players"][0]["resources"]
+            .as_array()
+            .unwrap();
+        let health = resources
+            .iter()
+            .find(|row| row["type"] == "ResourceTypeHealth" && row["id"]["itemId"] == 18406);
+        assert_eq!(health.is_some(), equipped);
+        if let Some(health) = health {
+            assert_eq!(health["events"], 59);
+            let gain = health["gain"].as_f64().unwrap();
+            let actual = health["actualGain"].as_f64().unwrap();
+            assert!((gain - 286.032).abs() < 1e-6);
+            assert!(actual > 0.0 && actual <= gain);
+        }
+    }
+}
+
 /// The Gorilla's Thunderstomp (1264455) strikes every target of a five-target fight.
 #[test]
 fn thunderstomp_strikes_several_targets() {
