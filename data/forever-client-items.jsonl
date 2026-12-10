@@ -576,6 +576,7 @@
 {"id":277559,"name":"Shen'dralar Relic","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"2":9,"35":7,"36":7,"37":7,"38":7,"39":7},"ilvl":60}},"unique":true}
 {"id":278567,"name":"Stromgarde Hood","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"20":5,"30":42,"31":110},"ilvl":39}}}
 {"id":278570,"name":"Mardenholde Armbands","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":10,"3":10,"9":15,"30":39},"ilvl":63}}}
+{"id":278992,"name":"Barrow Bastion","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":15,"25":6,"27":44,"28":12,"30":2468,"38":10},"ilvl":65}}}
 {"id":279448,"name":"Bloodsplattered Bandana","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":17,"21":14,"30":117},"ilvl":55}}}
 {"id":279473,"name":"Makeshift Belt","type":"ItemTypeWaist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":12,"4":6,"5":6,"16":10,"30":40},"ilvl":55}}}
 {"id":279474,"name":"Dustwallow Dirk","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeOneHand","weapon_speed":1.7,"scaling_options":{"0":{"weapon_damage_min":43,"weapon_damage_max":81,"stats":{"1":6,"2":10},"ilvl":55}}}
