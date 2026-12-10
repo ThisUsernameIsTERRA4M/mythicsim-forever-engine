@@ -140,10 +140,15 @@ QUEST_RANGED_SLOT = 26
 CLIENT_SETS = {"Krol'dok Battlegear": 2135, "Defias Enforcer's Garb": 2136}
 # Sets whose other pieces are reference rows carrying set_name and set_id, with the ItemSet ID, to
 # which the Forever client adds a piece. The new piece's row carries the same two fields, so the
-# six pieces count as one set. Preparation registers no bonus for these sets, for the reference
-# pieces or the new one. The Gladiator (ItemSet 1): Savage Gladiator Shoulders 277117 beside the
+# pieces count together. The Gladiator (ItemSet 1): Savage Gladiator Shoulders 277117 beside the
 # five Classic pieces 11726 to 11731.
-REFERENCE_SETS = {"The Gladiator": 1, "Soulforge Armor": 1673}
+REFERENCE_SETS = {
+    "The Gladiator": 1,
+    "Soulforge Armor": 1673,
+    "The Spiritcaller": 2109,
+    "The Spiritcaller's Rage": 2110,
+    "The Spiritcaller's Storm": 2111,
+}
 # Soulforge Armor (ItemSet 1673) is the reissued Tier 0.5 Paladin set: its reference rows are
 # 226969 to 226992, and the client adds Soulforge Boots 226999 of the same set. The pieces count
 # together by set_id; preparation gives them Soulforge Armor's bonuses by name
