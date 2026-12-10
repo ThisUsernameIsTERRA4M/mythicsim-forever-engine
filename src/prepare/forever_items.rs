@@ -105,13 +105,12 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         if super::forever_mana_procs::apply_item(env, item) {
             return Ok(true);
         }
-        if let Some(amount) = super::forever_effect_items::feral_combat_skill(item) {
-            let unit = env.player;
-            env.sim.add_feral_combat_skill(unit, amount);
+        if is_raid_equip_effect(item) {
+            apply_raid_equip_effect(env, item);
             return Ok(true);
         }
-        if let Some(bonus) = versus_attack_power(item) {
-            versus_attack_power_item(env, item, &bonus);
+        if let Some(bonus) = item_bonuses(item) {
+            register_item_bonus_aura(env, item, &bonus);
             return Ok(true);
         }
         if item == THRASH_BLADE {
@@ -175,6 +174,46 @@ fn chance_on_hit_defense(env: &mut Environment, cfg: &SpellDataProc) {
     }
 }
 
+/// Movement and threat bonuses from the Forever raid items' equip spells.
+pub(crate) fn is_raid_equip_effect(item: i32) -> bool {
+    matches!(item, 278211 | 278316 | 278299 | 278929 | 279493 | 278540)
+}
+
+fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
+    use super::spelldata::area::AreaType;
+    let (name, spell, movement, threat) = match item {
+        278211 if super::shared_auras::in_area(env, AreaType::ForestGrassland) => {
+            ("Grovewalker", 1306076, 0.05, 1.0)
+        }
+        278316 if super::shared_auras::in_area(env, AreaType::Snowy) => {
+            ("Froststrider", 1306908, 0.03, 1.0)
+        }
+        278299 => ("Robe of Veiled Stars", 1298505, 0.0, 0.96),
+        278929 => ("Moonmist Mask", 1298502, 0.0, 0.98),
+        279493 => ("Chillhowl's Dominion", 1292684, 0.0, 1.02),
+        278540 => ("Starlight Throwing Knives", 1292683, 0.0, 1.01),
+        _ => return,
+    };
+    let aura = env.sim.register_aura(
+        env.player,
+        AuraConfig {
+            label: name.to_string(),
+            action_id: Some(ActionId::spell(spell)),
+            ..AuraConfig::default()
+        },
+    );
+    let aura = env.sim.make_permanent(aura);
+    if movement > 0.0 {
+        env.sim.new_passive_movement_speed_effect(aura, movement);
+    } else {
+        env.sim.attach_multiplicative_pseudo_stat_buff(
+            aura,
+            super::aura_helpers::PseudoStatField::ThreatMultiplier,
+            threat,
+        );
+    }
+}
+
 /// The Forever chance on hit registrations of an item, expanded to its variant: the reference's,
 /// then the live client items' (`forever_effect_items`).
 pub(crate) fn chance_on_hit_registrations(item: i32) -> Vec<(ProcKind, SpellDataProc)> {
@@ -192,24 +231,24 @@ pub(crate) fn chance_on_hit_registrations(item: i32) -> Vec<(ProcKind, SpellData
     found
 }
 
-/// An item's melee attack power and spell damage against creature types, as its equip lines state
-/// them ("Equip: +33 Attack Power against Undead.", "Equip: Increases damage done to Humanoids by
-/// magical spells and effects by up to 10."), which the item row cannot hold.
+/// An item's equipped bonuses that the base stat array cannot represent.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct VersusAttackPower {
+pub(crate) struct ItemBonuses {
     /// The item's name, which its permanent aura is labelled with.
     pub(crate) name: String,
     /// The attack power, melee and ranged, by the request's creature type (`MobTypeUndead`).
     pub(crate) bonuses: Vec<(String, f64)>,
     /// The spell damage by the request's creature type, as Mark of the Champion's.
     pub(crate) spell_bonuses: Vec<(String, f64)>,
+    pub(crate) health_per_five: f64,
+    pub(crate) area_health_per_five: Vec<(String, f64)>,
 }
 
-/// The creature type bonuses of an item of the live client (`data/forever-client-item-bonuses.jsonl`,
+/// The supplemental equip bonuses of an item of the live client (`data/forever-client-item-bonuses.jsonl`,
 /// written by `tools/rust_client_items.py`) or of a reference item whose live tooltip states them
 /// (`data/forever-live-item-bonuses.jsonl`, written by `tools/rust_live_items.py`: Royal Seal of
 /// Eldre'Thalas's "+45 Attack Power against Demons"), read under Forever's rules only.
-pub(crate) fn versus_attack_power(item: i32) -> Option<VersusAttackPower> {
+pub(crate) fn item_bonuses(item: i32) -> Option<ItemBonuses> {
     let (file, text) = crate::data::CLIENT_ITEM_BONUSES
         .row(i64::from(item))
         .map(|text| ("forever-client-item-bonuses.jsonl", text))
@@ -228,18 +267,17 @@ pub(crate) fn versus_attack_power(item: i32) -> Option<VersusAttackPower> {
             .filter_map(|(mob_type, value)| Some((mob_type.clone(), value.as_f64()?)))
             .collect()
     };
-    Some(VersusAttackPower {
+    Some(ItemBonuses {
         name: row["name"].as_str()?.to_string(),
         bonuses: by_type("melee_attack_power_versus"),
         spell_bonuses: by_type("spell_damage_versus"),
+        area_health_per_five: by_type("area_health_per_five"),
+        health_per_five: row["health_per_five"].as_f64().unwrap_or(0.0),
     })
 }
 
-/// An item with a creature type attack power bonus: a permanent aura, which an item swap toggles
-/// as it does Mark of the Champion's, that the export turns into a `mob_type_bonus` effect when
-/// every target is of a type the bonus names. A target of another type never takes it, as Go reads
-/// the target's own type, so nothing else needs describing.
-fn versus_attack_power_item(env: &mut Environment, item: i32, bonus: &VersusAttackPower) {
+/// Register one permanent, swappable aura for this item's exported equip bonuses.
+fn register_item_bonus_aura(env: &mut Environment, item: i32, bonus: &ItemBonuses) {
     let unit = env.player;
     let aura = env.sim.register_aura(
         unit,

@@ -544,7 +544,7 @@ fn battlegear_of_glory_3(env: &mut Environment, aura: AuraId) {
 
 /// Tier 1 Arms and Fury: +36 Attack Power against Humanoids.
 fn battlegear_of_glory_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_attack_power(aura, HUMANOID, 36.0);
+    env.sim.attach_tier1_attack_power(aura, HUMANOID);
     env.sim.expose_to_apl(aura, 1301095);
 }
 

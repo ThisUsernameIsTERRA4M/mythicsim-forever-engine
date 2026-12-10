@@ -426,11 +426,7 @@ pub(crate) static ITEM_SETS: &[ItemSet] = &[
 ///   nothing registers Nature's Grasp (a root, which no rotation casts).
 /// - (4) "Increases damage done by your spells and effects by up to 21 when fighting Demons."
 ///   Spell 1301073: spell damage versus a creature type (59, mask 4) of 21.
-/// - (5) "Increases the duration of your Insect Swarm spell by 3 sec." Spell 1301242: a duration
-///   mod (107, misc 1) of +3000 ms on mask 2097152 of family 7, which is Insect Swarm (5570 to
-///   24977). Insect Swarm ticks every 2 sec for 12, so the 15 sec is 7.5 ticks, which the dot
-///   rounds to even: 8 ticks. Whether the game ticks 7 or 8 times is not stated by the row or
-///   the tooltip.
+/// - (5) The December 10 tooltip of spell 1301242 adds 4 sec to Insect Swarm, two 2 sec ticks.
 ///
 /// Grovekeeper Ferocity:
 ///
@@ -548,11 +544,11 @@ fn grovekeeper_eclipse_3(env: &mut Environment, aura: AuraId) {
 /// Tier 1 Balance: increases damage done by your spells and effects by up to 21 when fighting
 /// Demons.
 fn grovekeeper_eclipse_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_spell_damage(aura, DEMON, 21.0);
+    env.sim.attach_tier1_spell_power(aura, DEMON);
     env.sim.expose_to_apl(aura, 1301073);
 }
 
-/// Tier 1 Balance: increases the duration of your Insect Swarm spell by 3 sec.
+/// Tier 1 Balance: increases the duration of your Insect Swarm spell by 4 sec.
 fn grovekeeper_eclipse_5(env: &mut Environment, aura: AuraId) {
     let sim = &mut env.sim;
     sim.attach_spell_mod(
@@ -560,7 +556,7 @@ fn grovekeeper_eclipse_5(env: &mut Environment, aura: AuraId) {
         SpellModConfig {
             class_mask: masks::INSECT_SWARM,
             kind: SpellModType::DurationFlat,
-            time_value: 3 * SECOND,
+            time_value: 4 * SECOND,
             ..SpellModConfig::default()
         },
     );
@@ -582,7 +578,7 @@ fn grovekeeper_ferocity_3(env: &mut Environment, aura: AuraId) {
 
 /// Tier 1 Feral: +36 Attack Power against Demons.
 fn grovekeeper_ferocity_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_attack_power(aura, DEMON, 36.0);
+    env.sim.attach_tier1_attack_power(aura, DEMON);
     env.sim.expose_to_apl(aura, 1301075);
 }
 

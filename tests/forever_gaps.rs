@@ -467,6 +467,80 @@ fn retribution_swaps_onto_thunderfury_and_runeblade_run() {
     assert!(resource_gain(&player, 17625, "ResourceTypeHealth") > 0.0);
 }
 
+/// The talisman and the veil regenerate health independently, including when worn together.
+#[test]
+fn onyxia_items_regenerate_health_while_equipped() {
+    let mut base = request("protection-warrior-fire-hardened-hauberk");
+    base["encounter"]["duration"] = json!(120);
+    base["encounter"]["durationVariation"] = json!(0);
+    base["simOptions"] = json!({"iterations": 1, "randomSeed": "42"});
+    for (talisman, veil) in [(false, false), (true, false), (false, true), (true, true)] {
+        let mut request = base.clone();
+        let items = request["raid"]["parties"][0]["players"][0]["equipment"]["items"]
+            .as_array_mut()
+            .unwrap();
+        if talisman {
+            items.push(json!({"id": 18406}));
+        }
+        if veil {
+            let cloak = items.iter_mut().find(|slot| slot["id"] == 281319).unwrap();
+            *cloak = json!({"id": 278550});
+        }
+        let value =
+            prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever).unwrap();
+        let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
+        check_prepared(&prepared).unwrap();
+        let result = simulate_prepared(&prepared).unwrap().result;
+        let resources = result["raidMetrics"]["parties"][0]["players"][0]["resources"]
+            .as_array()
+            .unwrap();
+        for (item, equipped, per_five) in [(18406, talisman, 12.0), (278550, veil, 15.0)] {
+            let health = resources
+                .iter()
+                .find(|row| row["type"] == "ResourceTypeHealth" && row["id"]["itemId"] == item);
+            assert_eq!(health.is_some(), equipped, "item {item}");
+            if let Some(health) = health {
+                assert_eq!(health["events"], 59);
+                let gain = health["gain"].as_f64().unwrap();
+                let actual = health["actualGain"].as_f64().unwrap();
+                assert!((gain - 59.0 * 2.02 * per_five / 5.0).abs() < 1e-6);
+                assert!(
+                    actual > 0.0 && actual <= gain + 1e-8,
+                    "item {item}: actual {actual}, attempted {gain}"
+                );
+            }
+        }
+    }
+}
+
+/// Sporebloom Bracers' 30 HP5 only ticks while the encounter is in a swamp.
+#[test]
+fn sporebloom_health_per_five_requires_a_swamp() {
+    let mut input = request("protection-warrior-fire-hardened-hauberk");
+    input["encounter"]["duration"] = json!(12);
+    input["encounter"]["durationVariation"] = json!(0);
+    input["simOptions"] = json!({"iterations": 1, "randomSeed": "42"});
+    input["raid"]["parties"][0]["players"][0]["equipment"]["items"][5] = json!({"id": 278250});
+    for (areas, expected) in [(json!([]), false), (json!(["AreaTypeSwamp"]), true)] {
+        input["encounter"]["areaTypes"] = areas;
+        let prepared =
+            prepare_json_with(input.to_string().as_bytes(), "sporebloom", Rules::Forever).unwrap();
+        let prepared: PreparedV2 = serde_json::from_value(prepared).unwrap();
+        let result = simulate_prepared(&prepared).unwrap().result;
+        let resources = result["raidMetrics"]["parties"][0]["players"][0]["resources"]
+            .as_array()
+            .unwrap();
+        let row = resources
+            .iter()
+            .find(|r| r["type"] == "ResourceTypeHealth" && r["id"]["itemId"] == 278250);
+        assert_eq!(row.is_some(), expected);
+        if let Some(row) = row {
+            assert_eq!(row["events"], 5);
+            assert!((row["gain"].as_f64().unwrap() - 60.6).abs() < 1e-6);
+        }
+    }
+}
+
 /// The Gorilla's Thunderstomp (1264455) strikes every target of a five-target fight.
 #[test]
 fn thunderstomp_strikes_several_targets() {

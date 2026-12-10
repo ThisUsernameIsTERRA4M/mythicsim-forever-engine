@@ -532,6 +532,30 @@ TARNISHED_NECKLACE = {"name": "Tarnished Silver Necklace", "quality": 0, "toolti
 
 
 class ParseTests(unittest.TestCase):
+    def test_hyjal_equip_stats_apply_only_in_their_named_area(self):
+        for line, area, stats in [
+            ("Restores 10 Mana per 5 sec in Wasteland areas.", "AreaTypeWasteland", {"34": 10}),
+            ("Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Haunted areas.", "AreaTypeHaunted", {"4": 18, "5": 6}),
+        ]:
+            with self.subTest(area=area):
+                tooltip = {"name": "Fixture", "tooltip": f"Fixture<br>Item Level 65<br>Feet<br>Equip: {line}"}
+                row = tool.row_for(1, None, {**item(4, 4), "InventoryType": "8"}, tooltip)
+                option = row["scaling_options"]["0"]
+                self.assertEqual(option["area_stats"], [{"area_type": area, "stats": stats}])
+                self.assertNotIn("stats", option)
+
+    def test_snowy_gear_has_one_copy_of_the_equip_stat_outside_the_area(self):
+        for equip, stats in [
+            ("Improves your chance to get a critical strike by 1.0%.", {"21": 14}),
+            ("Increases damage and healing done by up to 21 for all magical spells and effects.", {"4": 21, "5": 21}),
+        ]:
+            with self.subTest(equip=equip):
+                text = f"Fixture<br>Item Level 65<br>Feet<br>Equip: {equip} This effect is doubled in Snowy areas."
+                row = tool.row_for(1, None, {**item(4, 4), "InventoryType": "8"}, {"name": "Fixture", "tooltip": text})
+                option = row["scaling_options"]["0"]
+                self.assertEqual(option["stats"], stats)
+                self.assertEqual(option["area_stats"], [{"area_type": "AreaTypeSnowy", "stats": stats}])
+
     def test_cloak_has_cloth_armor_in_the_back_slot(self):
         row = tool.row_for(1733, {**sparse(16, 15), "Display_lang": "Worn Cloak"}, item(4, 1), WORN_CLOAK)
         self.assertEqual(
@@ -663,6 +687,15 @@ class ParseTests(unittest.TestCase):
             tool.dump_row(tool.bonus_row(279885, row["name"], parsed)),
             '{"id":279885,"name":"Ceremonial Mallet","melee_attack_power_versus":{"MobTypeUndead":33}}',
         )
+
+    def test_health_regeneration_survives_the_client_item_import(self):
+        name = "Regent's Veil"
+        html = WORN_CLOAK["tooltip"].replace(WORN_CLOAK["name"], name)
+        html = html.replace("13 Armor", "50 Armor<br>Restores +15 health per 5 sec.")
+        parsed = tool.parse_tooltip({**WORN_CLOAK, "name": name, "tooltip": html})
+        self.assertEqual(tool.bonus_row(278550, name, parsed), {
+            "id": 278550, "name": "Regent's Veil", "health_per_five": 15,
+        })
 
     def test_an_item_without_a_creature_type_bonus_has_no_bonus_row(self):
         self.assertIsNone(tool.bonus_row(274600, "Berserker Shackles", tool.parse_tooltip(SHACKLES)))
@@ -1047,7 +1080,16 @@ class CommittedFileTests(unittest.TestCase):
         for item_id in range(226993, 227001):
             self.assertEqual(rows[item_id]["set_name"], "Soulforge Armor")
             self.assertEqual(rows[item_id]["set_id"], tool.REFERENCE_SETS["Soulforge Armor"])
-        self.assertEqual(sum("set_name" in row for row in rows.values()), 19)
+        # Every revealed Tier 1 set has exactly one client row per armor slot.
+        for set_id in range(2098, 2116):
+            members = [row for row in rows.values() if row.get("set_id") == set_id]
+            self.assertCountEqual(
+                [row["type"] for row in members],
+                ["ItemTypeHead", "ItemTypeShoulder", "ItemTypeChest", "ItemTypeHands", "ItemTypeLegs", "ItemTypeFeet"],
+            )
+            for row in members:
+                self.assertEqual(tool.REFERENCE_SETS[row["set_name"]], set_id)
+
 
     def test_a_real_item_with_a_development_name_is_taken(self):
         self.assertTrue(tool.JUNK_NAME.search("Old Leather Jacket"))

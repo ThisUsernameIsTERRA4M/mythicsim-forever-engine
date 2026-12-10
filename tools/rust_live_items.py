@@ -266,6 +266,8 @@ def read_tooltip(response):
         elif match := client.REGEN_LINE.match(line):
             if match.group(2) == "mana":
                 add(34, int(match.group(1)))
+            else:
+                out["health_per_five"] = int(match.group(1))
         elif match := client.SKILL_LINE.fullmatch(line):
             index = client.WEAPON_SKILLS[match.group(1)]
             out["skills"][index] = out["skills"].get(index, 0) + int(match.group(2))
@@ -390,7 +392,10 @@ def changes(row, live):
             continue
         if new is None:
             name = DROPPABLE.get(stat)
-            if name and name.lower() not in text and stat not in effects:
+            # Ring of Binding replaced its legacy armor with a stated bonus armor line.
+            if stat == STAT_ARMOR and row.get("type") == "ItemTypeFinger" and STAT_BONUS_ARMOR in stated and stat not in effects:
+                stats[stat] = None
+            elif name and name.lower() not in text and stat not in effects:
                 stats[stat] = None
             elif unstated(stat, stated, live, effects):
                 stats[stat] = None
@@ -413,6 +418,10 @@ def changes(row, live):
     speed = row.get("weapon_speed")
     if speed and live.get("speed") and abs(speed - live["speed"]) > 0.001:
         out["speed"] = live["speed"]
+    # Build 71091 removed Blood of the Broodmother and raised the passive health regeneration.
+    if row["id"] == 18406 and live.get("health_per_five") and "Use:" not in live["text"]:
+        if any(effect.get("buff_id") == 1287808 for effect in row.get("item_effects", [])):
+            out["remove_effect"] = 1287808
     cooldown = cooldown_change(row, live)
     if cooldown is not None:
         out["cooldown_ms"] = cooldown
@@ -468,8 +477,9 @@ def stale_change(row, reference, live):
 
 
 def bonus_row(item_id, name, live):
-    """The data/forever-live-item-bonuses.jsonl row of an item of VERSUS_ITEMS whose tooltip
-    states attack power or spell damage against creature types, or None."""
+    """Equip bonuses stated on verified live items that the base stat array cannot represent."""
+    if item_id == 18406 and live.get("health_per_five"):
+        return {"id": item_id, "name": name, "health_per_five": live["health_per_five"]}
     if item_id not in VERSUS_ITEMS:
         return None
     return client.bonus_row(item_id, name, live)
@@ -502,6 +512,10 @@ def live_row(row, change):
             row["pseudo_stats"] = change["pseudo_stats"]
         else:
             row.pop("pseudo_stats", None)
+    if "remove_effect" in change:
+        row["item_effects"] = [effect for effect in row["item_effects"] if effect.get("buff_id") != change["remove_effect"]]
+        if not row["item_effects"]:
+            del row["item_effects"]
     if "class_allowlist" in change:
         if change["class_allowlist"]:
             row["class_allowlist"] = change["class_allowlist"]
@@ -643,8 +657,10 @@ def check():
         if row["id"] not in reference:
             problems.append("is not an id items.jsonl holds")
         fields = set(row) - {"id", "name"}
-        if not fields or not fields <= {"melee_attack_power_versus", "spell_damage_versus"}:
-            problems.append("does not have id, name and melee_attack_power_versus or spell_damage_versus")
+        if "health_per_five" in fields and not (isinstance(row["health_per_five"], int) and row["health_per_five"] > 0):
+            problems.append("health_per_five must be a positive integer")
+        if not fields or not fields <= {"melee_attack_power_versus", "spell_damage_versus", "health_per_five"}:
+            problems.append("has no recognized live item bonus")
         if client.dump_row(row) != line:
             problems.append("is not written as dump_row writes it")
         if problems:

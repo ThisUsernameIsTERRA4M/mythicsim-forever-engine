@@ -5,7 +5,7 @@
 
 use super::character::constants::DEFENSE_RATING_PER_DEFENSE_LEVEL;
 use super::sim::{AuraId, Sim};
-use super::stats::Stat;
+use super::stats::{Stat, Stats};
 
 /// The request's creature types the Tier 1 bonuses name, by the SpellEffect's creature type mask
 /// (`Misc`: 1 Beast, 4 Demon, 8 Elemental, 32 Undead, 64 Humanoid).
@@ -61,37 +61,42 @@ impl Sim {
         self.attach_stat_buff(aura, Stat::ExpertiseRating, 12.0)
     }
 
-    /// A set bonus of "+n Attack Power against `creature type`": melee attack power while every
-    /// target is of the type, and nothing against any other.
-    pub(crate) fn attach_versus_attack_power(
+    /// The December 10 Tier 1 four-piece tooltips grant 24 flat power as well as melee attack power
+    /// against the named creature type.
+    pub(crate) fn attach_tier1_attack_power(
         &mut self,
         aura: AuraId,
         mob_type: &'static str,
-        attack_power: f64,
     ) -> AuraId {
+        self.attach_stats_buff(
+            aura,
+            Stats::from_pairs(&[(Stat::AttackPower, 24.0), (Stat::RangedAttackPower, 24.0)]),
+        );
         self.versus_bonuses.push(VersusBonus {
             aura,
             mob_type,
-            melee_attack_power: attack_power,
+            melee_attack_power: 36.0,
             spell_damage: 0.0,
         });
         aura
     }
 
-    /// A set bonus of "Increases damage done by your spells and effects by up to n when fighting
-    /// `creature type`": spell damage while every target is of the type, and nothing against any
-    /// other.
-    pub(crate) fn attach_versus_spell_damage(
+    /// The December 10 Tier 1 four-piece tooltips grant 14 flat power as well as spell damage
+    /// against the named creature type.
+    pub(crate) fn attach_tier1_spell_power(
         &mut self,
         aura: AuraId,
         mob_type: &'static str,
-        spell_damage: f64,
     ) -> AuraId {
+        self.attach_stats_buff(
+            aura,
+            Stats::from_pairs(&[(Stat::SpellDamage, 14.0), (Stat::HealingPower, 14.0)]),
+        );
         self.versus_bonuses.push(VersusBonus {
             aura,
             mob_type,
             melee_attack_power: 0.0,
-            spell_damage,
+            spell_damage: 21.0,
         });
         aura
     }

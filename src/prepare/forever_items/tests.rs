@@ -260,18 +260,18 @@ mod exports {
 #[test]
 fn the_ceremonial_mallets_bonus_is_melee_attack_power_against_undead() {
     // "Equip: +33 Attack Power against Undead." (Wowhead Forever tooltip, 9 November 2026).
-    let bonus = versus_attack_power(279885).unwrap();
+    let bonus = item_bonuses(279885).unwrap();
     assert_eq!(bonus.name, "Ceremonial Mallet");
     assert_eq!(bonus.bonuses, vec![("MobTypeUndead".to_string(), 33.0)]);
     assert!(bonus.spell_bonuses.is_empty());
-    assert!(versus_attack_power(274600).is_none());
+    assert!(item_bonuses(274600).is_none());
 }
 
 #[test]
 fn couriers_clasps_bonus_is_spell_damage_against_humanoids() {
     // "Equip: Increases damage done to Humanoids by magical spells and effects by up to 10."
     // (Wowhead Forever tooltip, 9 November 2026).
-    let bonus = versus_attack_power(279833).unwrap();
+    let bonus = item_bonuses(279833).unwrap();
     assert_eq!(bonus.name, "Courier's Clasp");
     assert!(bonus.bonuses.is_empty());
     assert_eq!(
@@ -281,7 +281,7 @@ fn couriers_clasps_bonus_is_spell_damage_against_humanoids() {
 }
 
 #[test]
-fn every_creature_type_bonus_belongs_to_a_client_item_and_names_a_creature_type() {
+fn client_item_bonuses_have_an_item_and_valid_bonus_values() {
     let creature_types = [
         "MobTypeBeast",
         "MobTypeDemon",
@@ -299,9 +299,12 @@ fn every_creature_type_bonus_belongs_to_a_client_item_and_names_a_creature_type(
                 .is_some(),
             "item {id} has no client item row"
         );
-        let bonus = versus_attack_power(id).unwrap();
+        let bonus = item_bonuses(id).unwrap();
         assert!(
-            !bonus.bonuses.is_empty() || !bonus.spell_bonuses.is_empty(),
+            !bonus.bonuses.is_empty()
+                || !bonus.spell_bonuses.is_empty()
+                || bonus.health_per_five > 0.0
+                || !bonus.area_health_per_five.is_empty(),
             "item {id}"
         );
         for (mob_type, power) in bonus.bonuses.into_iter().chain(bonus.spell_bonuses) {
@@ -322,10 +325,26 @@ fn every_live_creature_type_bonus_belongs_to_a_reference_item() {
             crate::data::CLIENT_ITEM_BONUSES.row(id).is_none(),
             "item {id} is in both bonus files"
         );
-        let bonus = versus_attack_power(i32::try_from(id).unwrap()).unwrap();
-        assert!(!bonus.bonuses.is_empty() || !bonus.spell_bonuses.is_empty());
+        let bonus = item_bonuses(i32::try_from(id).unwrap()).unwrap();
+        assert!(
+            !bonus.bonuses.is_empty()
+                || !bonus.spell_bonuses.is_empty()
+                || bonus.health_per_five > 0.0
+        );
     }
     // Royal Seal of Eldre'Thalas, the Hunter's: "Equip: +45 Attack Power against Demons."
-    let seal = versus_attack_power(18473).unwrap();
+    let seal = item_bonuses(18473).unwrap();
     assert_eq!(seal.bonuses, vec![("MobTypeDemon".to_string(), 45.0)]);
+}
+
+#[test]
+fn onyxia_blood_talisman_has_passive_health_regeneration_in_forever() {
+    let bonus = item_bonuses(18406).unwrap();
+    assert_eq!(bonus.health_per_five, 12.0);
+    assert!(bonus.spell_bonuses.is_empty() && bonus.bonuses.is_empty());
+    let forever =
+        super::super::items::database_item_under(18406, super::super::sim::Rules::Forever).unwrap();
+    assert!(forever.item_effects.is_empty());
+    let reference = super::super::items::database_item(18406).unwrap();
+    assert_eq!(reference.item_effects[0].i32("buff_id"), 1287808);
 }

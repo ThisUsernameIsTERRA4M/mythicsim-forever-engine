@@ -474,7 +474,9 @@ pub(crate) fn apply_creature_type_damage(env: &mut Environment, item: i32) {
 ///
 /// Matriarch's Prowlers (286616), leather feet, carry the same line and the same equip spell
 /// (ItemEffect 238174, client 1.60.1.70938, 14 November 2026).
-pub(crate) const FERAL_COMBAT_SKILL_ITEMS: [(i32, f64); 2] = [(280016, 1.0), (286616, 1.0)];
+/// Grovekeeper Armor (280988) and Sorlandris (278477) also grant +1 in their December 10 tooltips.
+pub(crate) const FERAL_COMBAT_SKILL_ITEMS: [(i32, f64); 4] =
+    [(278477, 1.0), (280016, 1.0), (280988, 1.0), (286616, 1.0)];
 
 /// The Feral Combat skill the item raises, if it is one of these.
 pub(crate) fn feral_combat_skill(item: i32) -> Option<f64> {

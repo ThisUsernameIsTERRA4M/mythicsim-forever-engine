@@ -242,20 +242,50 @@ fn smite_hits_for_a_hundred_and_five() {
 // Spiderchitin Wrap.
 // ---------------------------------------------------------------------------------------------
 
-/// The wrap prepares and runs on the Feral Bear and raises the skill the bear's attacks take by
-/// one; the bear in no chest has none above base.
+/// Spiderchitin Wrap and Grovekeeper Armor each add one point to the skill a bear attacks with.
 #[test]
-fn the_wrap_raises_a_druids_feral_combat_skill() {
-    let with = prepared(&bear(&[(CHEST, json!({ "id": SPIDERCHITIN_WRAP }))]));
+fn the_chests_raise_a_druids_feral_combat_skill() {
     let without = prepared(&bear(&[(CHEST, json!({}))]));
-    simulate(&with);
     assert_eq!(main_hand_skill(&without), 0.0);
-    assert_eq!(main_hand_skill(&with), 1.0);
-    // The table the bear's attacks read moves by the one point.
-    assert_ne!(
-        with["melee"]["main_hand_skill"]["miss_chance"],
-        with["melee"]["base_miss_chance"]
-    );
+    for id in [SPIDERCHITIN_WRAP, 280988] {
+        let with = prepared(&bear(&[(CHEST, json!({ "id": id }))]));
+        simulate(&with);
+        assert_eq!(main_hand_skill(&with), 1.0, "item {id}");
+        assert_ne!(
+            with["melee"]["main_hand_skill"]["miss_chance"],
+            with["melee"]["base_miss_chance"]
+        );
+    }
+}
+
+/// Sorlandris grants the same proficiency in Bear Form as the armor pieces.
+#[test]
+fn sorlandris_raises_a_bears_feral_combat_skill() {
+    let without = prepared(&bear(&[(12, json!({}))]));
+    let with = prepared(&bear(&[(12, json!({"id": 278477}))]));
+    assert_eq!(main_hand_skill(&with), main_hand_skill(&without) + 1.0);
+    simulate(&with);
+
+    let mut swapping = bear(&[]);
+    let mut swap_items = vec![json!({}); 17];
+    swap_items[MAIN_HAND] = json!({"id": 278477});
+    player(&mut swapping)["enableItemSwap"] = json!(true);
+    player(&mut swapping)["itemSwap"] = json!({"items": swap_items});
+    let value = prepared(&swapping);
+    assert_eq!(main_hand_skill(&value), 0.0);
+    let swap = value["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["kind"] == "item_swap")
+        .unwrap();
+    assert!(swap["swapped"].as_array().unwrap().iter().any(|change| {
+        change["path"]
+            .as_str()
+            .is_some_and(|path| path.contains("main_hand_skill"))
+            && (change["value"]["skill"] == 1.0 || change["value"] == 1.0)
+    }));
+    simulate(&value);
 }
 
 /// The row is the tooltip's leather chest: 176 Armor, +18 Strength and +24 Stamina, before the

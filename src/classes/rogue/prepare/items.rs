@@ -612,7 +612,7 @@ fn grimstitch_armor_3(env: &mut Environment, aura: AuraId) {
 
 /// Tier 1 Rogue: +36 Attack Power against Humanoids.
 fn grimstitch_armor_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_attack_power(aura, HUMANOID, 36.0);
+    env.sim.attach_tier1_attack_power(aura, HUMANOID);
     env.sim.expose_to_apl(aura, 1301088);
 }
 

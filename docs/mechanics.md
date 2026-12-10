@@ -2639,12 +2639,14 @@ the Go goldens and exporter uses. The departures:
     The (4) bonus is 12 Expertise rating, or melee attack power (aura 102) or spell damage (aura
     59) against one creature type, which is applied only when every target is of that type, as
     Ceremonial Mallet's and Courier's Clasp's are, and is inert, not refused, against any other.
-    The Hunter's melee attack power against Beasts is never read by ranged attacks.
+    The December 10 Forever tooltips also grant 24 flat attack power or 14 flat spell damage and
+    healing on the sets with a creature-type bonus. The Hunter's melee bonus against Beasts
+    applies to melee attacks. Its flat attack power also applies to ranged attacks.
   - The (3) and (5) bonuses that name a cooldown, cost or duration are spell mods on the class
     mask the row names: Kidney Shot, every trap (Explosive, Freezing and Immolation Trap, one
     shared cooldown), Intimidating Shout, Challenging Shout (-300 sec), Last Stand (-60 sec),
-    Lightning Mastery (-30 sec), Arcane Power (-60 sec), Stormstrike, Shifting Power, Aimed Shot
-    and Multi-Shot, Eviscerate's cost and Insect Swarm's duration. Bloodrage (Arms and Fury 5
+    Lightning Mastery (-30 sec), Arcane Power (-60 sec), Stormstrike, Shifting Power, Aimed Shot,
+    Multi-Shot and Strider Kick, Eviscerate's cost and Insect Swarm's duration (+4 sec). Bloodrage (Arms and Fury 5
     piece, -30 sec) and Barkskin (Guardian 5 piece, -20 sec) carry no class spell mask here, so
     their registrations read the bonus's status aura and shorten their own cooldown. The Hunter's row mask is Aimed Shot's alone and the Rogue's Eviscerate's alone
     (Multi-Shot carries 4096 and Envenom has no class flags); the tooltips name both spells, and
@@ -2652,8 +2654,7 @@ the Go goldens and exporter uses. The departures:
     registers (Counterspell, Banish, Shackle Undead, Earthbind Totem, Challenging Roar, Nature's
     Grasp, Hibernate, the totems' radius) is its status aura alone, as is the Restoration Druid's
     Rebirth range and cost.
-  - Three 5 piece bonuses are modelled beyond a plain spell mod. No request reaches five pieces
-    yet, since an item goes to the slot its type names, so the unit tests count extra pieces.
+  - Six level 65 pieces per set are equippable as of December 10. The five-piece effects include:
     - Warlock, Demonheart Raiment: Life Tap generates 20% more mana at no more health. The health
       spent stays (base + Spirit) times Improved Life Tap's multiplier and the mana is that times
       1.20 (the two multiply). Demonic Energies' demon share is taken from the boosted mana. The
@@ -2663,7 +2664,5 @@ the Go goldens and exporter uses. The departures:
       Frost's chance gains five points on every roll (added to the effect's `proc_chance`). A
       talent not taken leaves its part with nothing to change. Before the hotfix the bonus was
       three Frostfire Bolt chances, now gone.
-    - Shadow Priest, Raiments of Conviction: -60 sec on Devouring Plague, whose cooldown is 24 sec,
-      so it has none. The spell mod keeps the negative sum, so it stays reversible, and the
-      exported cooldown and the fight's rotation reads floor a cooldown at zero.
+    - Shadow Priest, Raiments of Conviction: Shadow Word: Death's cooldown falls from 18 to 15 sec.
 

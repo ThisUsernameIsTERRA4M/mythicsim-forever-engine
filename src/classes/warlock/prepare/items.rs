@@ -505,7 +505,7 @@ fn demonheart_raiment_3(env: &mut Environment, aura: AuraId) {
 /// Tier 1 Warlock: increases damage done by your spells and effects by up to 21 when fighting
 /// Demons.
 fn demonheart_raiment_4(env: &mut Environment, aura: AuraId) {
-    env.sim.attach_versus_spell_damage(aura, DEMON, 21.0);
+    env.sim.attach_tier1_spell_power(aura, DEMON);
     env.sim.expose_to_apl(aura, 1301094);
 }
 
