@@ -174,21 +174,24 @@ fn chance_on_hit_defense(env: &mut Environment, cfg: &SpellDataProc) {
     }
 }
 
-/// The permanent movement and threat effects on two December 10 Hyjal Summit drops.
+/// Movement and threat bonuses from the Forever raid items' equip spells.
 pub(crate) fn is_raid_equip_effect(item: i32) -> bool {
-    matches!(item, 278211 | 278299)
+    matches!(item, 278211 | 278316 | 278299 | 278929 | 279493 | 278540)
 }
 
 fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
-    let (name, spell) = match item {
-        278211 => {
-            use super::spelldata::area::AreaType;
-            if !super::shared_auras::in_area(env, AreaType::ForestGrassland) {
-                return;
-            }
-            ("Grovewalker", 1306076)
+    use super::spelldata::area::AreaType;
+    let (name, spell, movement, threat) = match item {
+        278211 if super::shared_auras::in_area(env, AreaType::ForestGrassland) => {
+            ("Grovewalker", 1306076, 0.05, 1.0)
         }
-        278299 => ("Robe of Veiled Stars", 1298505),
+        278316 if super::shared_auras::in_area(env, AreaType::Snowy) => {
+            ("Froststrider", 1306908, 0.03, 1.0)
+        }
+        278299 => ("Robe of Veiled Stars", 1298505, 0.0, 0.96),
+        278929 => ("Moonmist Mask", 1298502, 0.0, 0.98),
+        279493 => ("Chillhowl's Dominion", 1292684, 0.0, 1.02),
+        278540 => ("Starlight Throwing Knives", 1292683, 0.0, 1.01),
         _ => return,
     };
     let aura = env.sim.register_aura(
@@ -200,13 +203,13 @@ fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
         },
     );
     let aura = env.sim.make_permanent(aura);
-    if item == 278211 {
-        env.sim.new_passive_movement_speed_effect(aura, 0.05);
+    if movement > 0.0 {
+        env.sim.new_passive_movement_speed_effect(aura, movement);
     } else {
         env.sim.attach_multiplicative_pseudo_stat_buff(
             aura,
             super::aura_helpers::PseudoStatField::ThreatMultiplier,
-            0.96,
+            threat,
         );
     }
 }
@@ -238,6 +241,7 @@ pub(crate) struct ItemBonuses {
     /// The spell damage by the request's creature type, as Mark of the Champion's.
     pub(crate) spell_bonuses: Vec<(String, f64)>,
     pub(crate) health_per_five: f64,
+    pub(crate) area_health_per_five: Vec<(String, f64)>,
 }
 
 /// The supplemental equip bonuses of an item of the live client (`data/forever-client-item-bonuses.jsonl`,
@@ -267,6 +271,7 @@ pub(crate) fn item_bonuses(item: i32) -> Option<ItemBonuses> {
         name: row["name"].as_str()?.to_string(),
         bonuses: by_type("melee_attack_power_versus"),
         spell_bonuses: by_type("spell_damage_versus"),
+        area_health_per_five: by_type("area_health_per_five"),
         health_per_five: row["health_per_five"].as_f64().unwrap_or(0.0),
     })
 }

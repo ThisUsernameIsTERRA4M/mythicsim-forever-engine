@@ -303,7 +303,8 @@ fn client_item_bonuses_have_an_item_and_valid_bonus_values() {
         assert!(
             !bonus.bonuses.is_empty()
                 || !bonus.spell_bonuses.is_empty()
-                || bonus.health_per_five > 0.0,
+                || bonus.health_per_five > 0.0
+                || !bonus.area_health_per_five.is_empty(),
             "item {id}"
         );
         for (mob_type, power) in bonus.bonuses.into_iter().chain(bonus.spell_bonuses) {

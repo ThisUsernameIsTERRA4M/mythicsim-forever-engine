@@ -3070,12 +3070,19 @@ pub(crate) fn gear_proc_effects(env: &Environment, unrepresented: &mut Vec<Strin
             if aura_named(env, &bonus.name).is_none() {
                 continue;
             }
-            if bonus.health_per_five > 0.0 {
+            let health_per_five = bonus.health_per_five
+                + bonus
+                    .area_health_per_five
+                    .iter()
+                    .filter(|(area, _)| env.encounter.area_types.contains(area))
+                    .map(|(_, amount)| amount)
+                    .sum::<f64>();
+            if health_per_five > 0.0 {
                 // Forever health ticks were measured at 2.02 seconds. HP5 applies in full in combat.
                 let period_ns = 2020 * super::sim::MILLISECOND;
                 effects.push(json!({
                     "kind": "health_regen_aura", "aura": bonus.name, "period_ns": period_ns,
-                    "health": bonus.health_per_five * period_ns as f64 / (5 * super::sim::SECOND) as f64,
+                    "health": health_per_five * period_ns as f64 / (5 * super::sim::SECOND) as f64,
                     "metrics_action_id": {"item_id": item},
                 }));
             }
