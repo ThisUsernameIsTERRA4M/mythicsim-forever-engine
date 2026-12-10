@@ -461,6 +461,29 @@ fn the_other_three_piece_bonuses_name_no_spell_the_engine_has() {
     }
 }
 
+/// The revealed Shaman sets also grant flat power at four pieces. Their crafted and newly
+/// revealed pieces count together, and the item stats themselves cancel in the comparison.
+#[test]
+fn four_spiritcaller_pieces_grant_power_against_any_target() {
+    let rage = Set {
+        pieces: [280954, 273933, 280956, 280953],
+        ..ENHANCEMENT
+    };
+    let storm = Set {
+        pieces: [280960, 276539, 280962, 280959],
+        ..ELEMENTAL
+    };
+    for (set, name, expected) in [
+        (&rage, "AttackPower", 24.0),
+        (&rage, "RangedAttackPower", 24.0),
+        (&storm, "SpellDamage", 14.0),
+        (&storm, "HealingPower", 14.0),
+    ] {
+        let added = bonus(set, 4, |prepared| stat(prepared, name));
+        assert!(near(added, expected), "{} {name}: {added}", set.name);
+    }
+}
+
 /// (4) Attack power or spell damage against a creature type holds when every target is of it, and
 /// is inert against any other: prepared and run, never refused.
 #[test]

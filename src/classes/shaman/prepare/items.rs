@@ -507,7 +507,8 @@ fn wushoolays_charm_of_spirits(sim: &mut Sim, unit: UnitId) {
 ///   a totem (`shaman/prepare/totems.rs` holds no radius), so a party aura reaches the party
 ///   whatever its radius.
 /// - (4) "+36 Attack Power against Elementals." Spell 1301090: melee attack power versus a
-///   creature type (102, mask 8) of 36.
+///   creature type (102, mask 8) of 36. The December 10 Forever tooltip also grants +24 Attack
+///   Power (1335843) against every target at four pieces.
 /// - (5) "Reduces the cooldown of your Stormstrike ability by 0.5 sec." Spell 1301709: a cooldown
 ///   mod (107, misc 11) of -500 ms on mask [0, 16] of family 11, which is Stormstrike (17364, an
 ///   8 sec cooldown).
@@ -519,7 +520,8 @@ fn wushoolays_charm_of_spirits(sim: &mut Sim, unit: UnitId) {
 ///   mod (107, misc 11) of -2000 ms on Earthbind Totem (2484). Applied with no effect: nothing
 ///   registers Earthbind Totem (a slow, which no rotation casts).
 /// - (4) "Increases damage done by your spells and effects by up to 21 when fighting Elementals."
-///   Spell 1301092: spell damage versus a creature type (59, mask 8) of 21.
+///   Spell 1301092: spell damage versus a creature type (59, mask 8) of 21. The December 10 Forever tooltip also
+///   grants 14 spell damage and healing (1335846) against every target at four pieces.
 /// - (5) "Reduces the cooldown of your Lightning Mastery spell by 30 sec." Spell 1301711 after
 ///   hotfix push 114670 (client 1.60.1.71139, the Wowhead Forever tooltip of 5 December 2026;
 ///   before it the bonus took 1 sec off Lava Burst): a cooldown mod (107, misc 11) of -30000 ms
@@ -572,6 +574,10 @@ fn spiritcallers_rage_3(env: &mut Environment, aura: AuraId) {
 
 /// Tier 1 Enhancement: +36 Attack Power against Elementals.
 fn spiritcallers_rage_4(env: &mut Environment, aura: AuraId) {
+    env.sim.attach_stats_buff(
+        aura,
+        Stats::from_pairs(&[(Stat::AttackPower, 24.0), (Stat::RangedAttackPower, 24.0)]),
+    );
     env.sim.attach_versus_attack_power(aura, ELEMENTAL, 36.0);
     env.sim.expose_to_apl(aura, 1301090);
 }
@@ -606,6 +612,10 @@ fn spiritcallers_storm_3(env: &mut Environment, aura: AuraId) {
 /// Tier 1 Elemental: increases damage done by your spells and effects by up to 21 when fighting
 /// Elementals.
 fn spiritcallers_storm_4(env: &mut Environment, aura: AuraId) {
+    env.sim.attach_stats_buff(
+        aura,
+        Stats::from_pairs(&[(Stat::SpellDamage, 14.0), (Stat::HealingPower, 14.0)]),
+    );
     env.sim.attach_versus_spell_damage(aura, ELEMENTAL, 21.0);
     env.sim.expose_to_apl(aura, 1301092);
 }
