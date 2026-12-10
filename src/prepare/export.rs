@@ -1298,8 +1298,8 @@ pub(crate) fn export_state(
         // A multidot of a Warlock's bane skips a target holding the Warlock's other bane
         // (docs/mechanics.md); the reference casts it there, which fades the other bane.
         prepared["player"]["multidot_keeps_other_bane"] = json!(true);
-        // Hellfire burns the Warlock's own bar and stops before a tick would kill; the raid's
-        // healing covers Life Tap (docs/mechanics.md). The reference burns and taps past zero.
+        // Forever checks Hellfire's next tick and a solo levelling Warlock's Life Tap cost.
+        // At level 60 the raid covers Life Tap (docs/mechanics.md).
         prepared["player"]["hellfire_health_floor"] = json!(true);
         // A healer sim counts only the share of each heal real healers do not overheal
         // (docs/mechanics.md); the reference counts every heal in full.
