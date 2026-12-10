@@ -390,7 +390,10 @@ def changes(row, live):
             continue
         if new is None:
             name = DROPPABLE.get(stat)
-            if name and name.lower() not in text and stat not in effects:
+            # Ring of Binding replaced its legacy armor with a stated bonus armor line.
+            if stat == STAT_ARMOR and row.get("type") == "ItemTypeFinger" and STAT_BONUS_ARMOR in stated and stat not in effects:
+                stats[stat] = None
+            elif name and name.lower() not in text and stat not in effects:
                 stats[stat] = None
             elif unstated(stat, stated, live, effects):
                 stats[stat] = None

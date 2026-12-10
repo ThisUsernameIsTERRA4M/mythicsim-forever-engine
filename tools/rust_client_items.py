@@ -395,6 +395,7 @@ EQUIP_STATS = [
         rf"Increases damage and healing done by magical spells and effects by up to {NUMBER}",
         [(4, 1, 1), (5, 1, 1)],
     ),
+    (rf"Increases damage and healing done by up to {NUMBER} for all magical spells and effects", [(4, 1, 1), (5, 1, 1)]),
     (rf"Increases healing done by spells and effects by up to {NUMBER}", [(4, 1, 1)]),
     # Damage alone is spell damage (Moss Cinch, 12: 12), healing alone healing power (Death
     # Speaker Scepter, 68: 68).
@@ -856,6 +857,15 @@ def parse_tooltip(response):
             equip_lines += 1
             area = out.setdefault("area_stats", {}).setdefault("AreaTypeWasteland", {})
             area[34] = area.get(34, 0) + int(match.group(1))
+        elif line.startswith("Equip:") and line.endswith(" This effect is doubled in Snowy areas."):
+            stats = equip_stats(line.removesuffix(" This effect is doubled in Snowy areas."))
+            if stats is None:
+                raise Unreadable(f"unread doubled area effect: {line!r}")
+            equip_lines += 1
+            snow = out.setdefault("area_stats", {}).setdefault("AreaTypeSnowy", {})
+            for stat, value in stats.items():
+                out["stats"][stat] = out["stats"].get(stat, 0) + value
+                snow[stat] = snow.get(stat, 0) + value
         elif line.startswith("Equip:") and line.endswith((" while in Snowy areas.", " while in Haunted areas.")):
             base, _, terrain = line.rpartition(" while in ")
             stats = equip_stats(base)

@@ -544,6 +544,18 @@ class ParseTests(unittest.TestCase):
                 self.assertEqual(option["area_stats"], [{"area_type": area, "stats": stats}])
                 self.assertNotIn("stats", option)
 
+    def test_snowy_gear_has_one_copy_of_the_equip_stat_outside_the_area(self):
+        for equip, stats in [
+            ("Improves your chance to get a critical strike by 1.0%.", {"21": 14}),
+            ("Increases damage and healing done by up to 21 for all magical spells and effects.", {"4": 21, "5": 21}),
+        ]:
+            with self.subTest(equip=equip):
+                text = f"Fixture<br>Item Level 65<br>Feet<br>Equip: {equip} This effect is doubled in Snowy areas."
+                row = tool.row_for(1, None, {**item(4, 4), "InventoryType": "8"}, {"name": "Fixture", "tooltip": text})
+                option = row["scaling_options"]["0"]
+                self.assertEqual(option["stats"], stats)
+                self.assertEqual(option["area_stats"], [{"area_type": "AreaTypeSnowy", "stats": stats}])
+
     def test_cloak_has_cloth_armor_in_the_back_slot(self):
         row = tool.row_for(1733, {**sparse(16, 15), "Display_lang": "Worn Cloak"}, item(4, 1), WORN_CLOAK)
         self.assertEqual(

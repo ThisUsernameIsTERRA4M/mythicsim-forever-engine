@@ -78,6 +78,11 @@ class ReadTooltipTest(unittest.TestCase):
 
 
 class ChangesTest(unittest.TestCase):
+    def test_ring_armor_replaced_with_bonus_armor(self):
+        stated = live.read_tooltip(tooltip("Item Level 65", "+50 Armor"))
+        updated, _ = live.refreshed_row(row({30: 60}), stated)
+        self.assertEqual(updated["scaling_options"]["0"]["stats"], {"31": 50})
+
     def test_generic_attack_power_moves_ranged_with_it(self):
         stated = live.read_tooltip(tooltip("Item Level 58", "Equip: +12 Attack Power."))
         self.assertEqual(live.changes(row({17: 20, 18: 20}), stated), {"stats": {17: 12, 18: 12}, "ilvl": 58})
