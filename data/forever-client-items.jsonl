@@ -599,6 +599,7 @@
 {"id":278253,"name":"Fallen Grove Sabatons","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":21,"4":29,"5":10,"16":13,"30":507},"ilvl":65,"area_stats":[{"area_type":"AreaTypeWasteland","stats":{"34":10}}]}}}
 {"id":278254,"name":"Footwraps of the Fallen Watch","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":20,"4":19,"5":19,"16":14,"30":69},"ilvl":65}}}
 {"id":278266,"name":"Legionstriders","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":24,"3":10,"17":32,"18":32,"30":286},"ilvl":65}}}
+{"id":278269,"name":"Basaltus' Seal","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":18,"25":6,"27":21},"ilvl":65}},"unique":true}
 {"id":278270,"name":"Decayer's Drape","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"15":7,"20":10,"30":50},"ilvl":65}}}
 {"id":278271,"name":"Seed of Unreason","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"16":9,"17":36,"18":36,"21":14},"ilvl":65}}}
 {"id":278275,"name":"Cuirass of the Broken Oath","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":26,"2":24,"3":16,"21":14,"30":416},"ilvl":65}}}
@@ -634,6 +635,7 @@
 {"id":278450,"name":"Phantomspeaker Mask","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":18,"3":23,"4":31,"5":10,"16":21,"30":338},"ilvl":65,"area_stats":[{"area_type":"AreaTypeHaunted","stats":{"4":18,"5":6}}]}}}
 {"id":278473,"name":"Sky-Shorn Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":14,"2":13,"3":12,"30":182},"ilvl":65}}}
 {"id":278475,"name":"Gorget of Remorse","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"0":16,"2":13,"16":5,"20":5,"24":5},"ilvl":65}}}
+{"id":278477,"name":"Sorlandris, Branch of a Thousand Shapes","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":132,"weapon_damage_max":199,"stats":{"0":15,"1":24,"2":18,"3":15},"ilvl":65}}}
 {"id":278508,"name":"Last Seer's Handwraps","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":21,"4":33,"5":11,"16":10,"30":63},"ilvl":65}}}
 {"id":278509,"name":"Vest of the Lightless Sky","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":23,"1":18,"2":23,"21":14,"30":197},"ilvl":65}}}
 {"id":278510,"name":"Thunderwake Handguards","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":18,"3":14,"4":20,"5":20,"20":10,"30":260},"ilvl":65}}}

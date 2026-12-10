@@ -258,6 +258,36 @@ fn the_chests_raise_a_druids_feral_combat_skill() {
     }
 }
 
+/// Sorlandris grants the same proficiency in Bear Form as the armor pieces.
+#[test]
+fn sorlandris_raises_a_bears_feral_combat_skill() {
+    let without = prepared(&bear(&[(12, json!({}))]));
+    let with = prepared(&bear(&[(12, json!({"id": 278477}))]));
+    assert_eq!(main_hand_skill(&with), main_hand_skill(&without) + 1.0);
+    simulate(&with);
+
+    let mut swapping = bear(&[]);
+    let mut swap_items = vec![json!({}); 17];
+    swap_items[MAIN_HAND] = json!({"id": 278477});
+    player(&mut swapping)["enableItemSwap"] = json!(true);
+    player(&mut swapping)["itemSwap"] = json!({"items": swap_items});
+    let value = prepared(&swapping);
+    assert_eq!(main_hand_skill(&value), 0.0);
+    let swap = value["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["kind"] == "item_swap")
+        .unwrap();
+    assert!(swap["swapped"].as_array().unwrap().iter().any(|change| {
+        change["path"]
+            .as_str()
+            .is_some_and(|path| path.contains("main_hand_skill"))
+            && (change["value"]["skill"] == 1.0 || change["value"] == 1.0)
+    }));
+    simulate(&value);
+}
+
 /// The row is the tooltip's leather chest: 176 Armor, +18 Strength and +24 Stamina, before the
 /// bear's own multipliers.
 #[test]

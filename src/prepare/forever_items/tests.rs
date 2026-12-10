@@ -281,7 +281,7 @@ fn couriers_clasps_bonus_is_spell_damage_against_humanoids() {
 }
 
 #[test]
-fn every_creature_type_bonus_belongs_to_a_client_item_and_names_a_creature_type() {
+fn client_item_bonuses_have_an_item_and_valid_bonus_values() {
     let creature_types = [
         "MobTypeBeast",
         "MobTypeDemon",
@@ -301,7 +301,9 @@ fn every_creature_type_bonus_belongs_to_a_client_item_and_names_a_creature_type(
         );
         let bonus = item_bonuses(id).unwrap();
         assert!(
-            !bonus.bonuses.is_empty() || !bonus.spell_bonuses.is_empty(),
+            !bonus.bonuses.is_empty()
+                || !bonus.spell_bonuses.is_empty()
+                || bonus.health_per_five > 0.0,
             "item {id}"
         );
         for (mob_type, power) in bonus.bonuses.into_iter().chain(bonus.spell_bonuses) {

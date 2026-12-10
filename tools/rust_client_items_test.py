@@ -688,6 +688,15 @@ class ParseTests(unittest.TestCase):
             '{"id":279885,"name":"Ceremonial Mallet","melee_attack_power_versus":{"MobTypeUndead":33}}',
         )
 
+    def test_health_regeneration_survives_the_client_item_import(self):
+        name = "Regent's Veil"
+        html = WORN_CLOAK["tooltip"].replace(WORN_CLOAK["name"], name)
+        html = html.replace("13 Armor", "50 Armor<br>Restores +15 health per 5 sec.")
+        parsed = tool.parse_tooltip({**WORN_CLOAK, "name": name, "tooltip": html})
+        self.assertEqual(tool.bonus_row(278550, name, parsed), {
+            "id": 278550, "name": "Regent's Veil", "health_per_five": 15,
+        })
+
     def test_an_item_without_a_creature_type_bonus_has_no_bonus_row(self):
         self.assertIsNone(tool.bonus_row(274600, "Berserker Shackles", tool.parse_tooltip(SHACKLES)))
 

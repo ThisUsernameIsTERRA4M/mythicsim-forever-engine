@@ -467,19 +467,24 @@ fn retribution_swaps_onto_thunderfury_and_runeblade_run() {
     assert!(resource_gain(&player, 17625, "ResourceTypeHealth") > 0.0);
 }
 
-/// Onyxia Blood Talisman restores 12 health per five seconds while equipped.
+/// The talisman and the veil regenerate health independently, including when worn together.
 #[test]
-fn onyxia_blood_talisman_regenerates_health_in_combat() {
-    let mut request = request("protection-warrior-fire-hardened-hauberk");
-    request["encounter"]["duration"] = json!(120);
-    request["encounter"]["durationVariation"] = json!(0);
-    request["simOptions"] = json!({"iterations": 1, "randomSeed": "42"});
-    for equipped in [false, true] {
-        if equipped {
-            request["raid"]["parties"][0]["players"][0]["equipment"]["items"]
-                .as_array_mut()
-                .unwrap()
-                .push(json!({"id": 18406}));
+fn onyxia_items_regenerate_health_while_equipped() {
+    let mut base = request("protection-warrior-fire-hardened-hauberk");
+    base["encounter"]["duration"] = json!(120);
+    base["encounter"]["durationVariation"] = json!(0);
+    base["simOptions"] = json!({"iterations": 1, "randomSeed": "42"});
+    for (talisman, veil) in [(false, false), (true, false), (false, true), (true, true)] {
+        let mut request = base.clone();
+        let items = request["raid"]["parties"][0]["players"][0]["equipment"]["items"]
+            .as_array_mut()
+            .unwrap();
+        if talisman {
+            items.push(json!({"id": 18406}));
+        }
+        if veil {
+            let cloak = items.iter_mut().find(|slot| slot["id"] == 281319).unwrap();
+            *cloak = json!({"id": 278550});
         }
         let value =
             prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever).unwrap();
@@ -489,16 +494,21 @@ fn onyxia_blood_talisman_regenerates_health_in_combat() {
         let resources = result["raidMetrics"]["parties"][0]["players"][0]["resources"]
             .as_array()
             .unwrap();
-        let health = resources
-            .iter()
-            .find(|row| row["type"] == "ResourceTypeHealth" && row["id"]["itemId"] == 18406);
-        assert_eq!(health.is_some(), equipped);
-        if let Some(health) = health {
-            assert_eq!(health["events"], 59);
-            let gain = health["gain"].as_f64().unwrap();
-            let actual = health["actualGain"].as_f64().unwrap();
-            assert!((gain - 286.032).abs() < 1e-6);
-            assert!(actual > 0.0 && actual <= gain);
+        for (item, equipped, per_five) in [(18406, talisman, 12.0), (278550, veil, 15.0)] {
+            let health = resources
+                .iter()
+                .find(|row| row["type"] == "ResourceTypeHealth" && row["id"]["itemId"] == item);
+            assert_eq!(health.is_some(), equipped, "item {item}");
+            if let Some(health) = health {
+                assert_eq!(health["events"], 59);
+                let gain = health["gain"].as_f64().unwrap();
+                let actual = health["actualGain"].as_f64().unwrap();
+                assert!((gain - 59.0 * 2.02 * per_five / 5.0).abs() < 1e-6);
+                assert!(
+                    actual > 0.0 && actual <= gain + 1e-8,
+                    "item {item}: actual {actual}, attempted {gain}"
+                );
+            }
         }
     }
 }

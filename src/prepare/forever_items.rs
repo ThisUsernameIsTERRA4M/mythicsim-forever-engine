@@ -109,11 +109,6 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             apply_raid_equip_effect(env, item);
             return Ok(true);
         }
-        if let Some(amount) = super::forever_effect_items::feral_combat_skill(item) {
-            let unit = env.player;
-            env.sim.add_feral_combat_skill(unit, amount);
-            return Ok(true);
-        }
         if let Some(bonus) = item_bonuses(item) {
             register_item_bonus_aura(env, item, &bonus);
             return Ok(true);

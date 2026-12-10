@@ -851,6 +851,8 @@ def parse_tooltip(response):
         elif match := REGEN_LINE.match(line):
             if match.group(2) == "mana":
                 out["stats"][34] = out["stats"].get(34, 0) + int(match.group(1))
+            else:
+                out["health_per_five"] = out.get("health_per_five", 0) + int(match.group(1))
         elif SET_LINE.match(line):
             raise Unreadable("a set piece")
         elif match := re.fullmatch(r"Equip: Restores (\d+) Mana per 5 sec in Wasteland areas\.", line):
@@ -969,7 +971,7 @@ def row_for(item_id, sparse, item, response):
             raise Unreadable(f"slot {parsed.get('slot')!r} differs from InventoryType {inventory}")
     if parsed.get("robe_threat") and item_id != 278299:
         raise Unreadable("threat reduction is not registered for this item")
-    if parsed.get("feral_skill") and item_id not in (280016, 280988, 286616):
+    if parsed.get("feral_skill") and item_id not in (278477, 280016, 280988, 286616):
         raise Unreadable("Feral Combat skill is not registered for this item")
     row = {"id": item_id, "name": name}
     item_class = int(item["ClassID"])
@@ -1067,11 +1069,12 @@ def row_for(item_id, sparse, item, response):
 
 
 def bonus_row(item_id, name, parsed):
-    """The data/forever-client-item-bonuses.jsonl row of an item whose tooltip states attack power
-    or spell damage against creature types, or None."""
-    if parsed.get("feral_skill") and item_id not in (280016, 280988, 286616):
+    """An item's supplemental equipped bonuses that the base stat array cannot represent."""
+    if parsed.get("feral_skill") and item_id not in (278477, 280016, 280988, 286616):
         raise Unreadable("Feral Combat skill is not registered for this item")
     row = {"id": item_id, "name": name}
+    if health := parsed.get("health_per_five"):
+        row["health_per_five"] = health
     for key, field in (("versus", "melee_attack_power_versus"), ("versus_spell", "spell_damage_versus")):
         if parsed.get(key):
             row[field] = dict(sorted(parsed[key].items()))
@@ -1201,11 +1204,12 @@ def check():
         if row["id"] not in ids:
             problems.append(f"is not an item {OUT.name} holds")
         fields = set(row) - {"id", "name"}
-        if not fields or not fields <= {"melee_attack_power_versus", "spell_damage_versus"}:
-            problems.append("does not have id, name and melee_attack_power_versus or spell_damage_versus")
-        elif any(
-            not row[field] or not set(row[field]) <= set(CREATURE_TYPES.values()) for field in fields
-        ):
+        versus = {"melee_attack_power_versus", "spell_damage_versus"}
+        if not fields or not fields <= versus | {"health_per_five"}:
+            problems.append("has no recognized bonus or has an unknown bonus field")
+        if "health_per_five" in row and (type(row["health_per_five"]) is not int or row["health_per_five"] <= 0):
+            problems.append("health_per_five must be a positive integer")
+        if any(not row[field] or not set(row[field]) <= set(CREATURE_TYPES.values()) for field in fields & versus):
             problems.append("names a creature type the tool does not write")
         if dump_row(row) != line:
             problems.append("is not written as dump_row writes it")
