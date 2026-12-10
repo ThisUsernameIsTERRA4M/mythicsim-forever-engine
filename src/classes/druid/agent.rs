@@ -1399,6 +1399,13 @@ impl Agent for DruidAgent {
         if tag == items::BOUNTY_ENERGY_TAG {
             let bounty = fight.agent.natures_bounty.clone().expect("bound");
             bounty.energy_tick(fight);
+        } else if tag == Bloom::EXPIRY_TAG {
+            fight
+                .agent
+                .bloom
+                .clone()
+                .expect("Bloom is bound")
+                .bloom(fight);
         }
     }
 

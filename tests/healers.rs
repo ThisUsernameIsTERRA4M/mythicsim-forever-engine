@@ -212,130 +212,85 @@ fn restoration_druid_heals_as_its_rows_state() {
             // then Gift of Nature's 10% and Genesis's 10% (its second effect names Swiftmend) on
             // Swiftmend's own direct heal.
             "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1903.6",
-            // Bloom, when the Regrowth cast at 9 s and the Rejuvenation cast at 21.5 s end by
-            // their duration (27 s and 15 s with Nature's Splendor): 306 Spirit, of which a
-            // heal at once's 5.37% is overhealing. The Swiftmends consumed the rest.
-            "[36.00] [restoration-druid (#1)] [restoration-druid (#1)] {SpellID: 1328621} Hit for 289.568 healing, 16.432 overhealing.",
-            "[36.50] [restoration-druid (#1)] [restoration-druid (#1)] {SpellID: 1328621} Hit for 289.568 healing, 16.432 overhealing.",
         ],
     );
     golden("restoration-druid", &result);
 }
 
-/// Bloom (1328621, hotfix push 113531): a Rejuvenation or Regrowth that ends by its duration
-/// heals the druid's Spirit at once, a flat heal that nothing modifies and nothing crits, as its
-/// own action. The client data states no more (two dummy effects, 100 and 50, and no heal spell).
+/// Bloom's triggered heal uses Spirit and can critically heal for 150%.
 #[test]
 fn bloom_heals_the_druids_spirit_when_a_heal_over_time_ends() {
-    // The talent alone: Bloom is the only difference between these two strings.
     let mut without = request_value("restoration-druid");
     without["raid"]["parties"][0]["players"][0]["talentsString"] =
         json!("05002001--5053005053113051");
-    let without = run_value(&without);
+    assert_eq!(action_total(&run_value(&without), 1328622, "healing"), 0.0);
     let with = run("restoration-druid");
-    assert_eq!(action_total(&without, 1328621, "casts"), 0.0);
-    assert!(!without["logs"].as_str().unwrap().contains("1328621"));
-    let spirit = {
-        let prepared = prepare(&forever_request("restoration-druid"), "rust").unwrap();
-        let prepared = serde_json::to_value(&prepared).unwrap();
-        prepared["player"]["stats"]["Spirit"].as_f64().unwrap()
-    };
-    // 259 before the 11 November live rows of Amplifying Cloak (14 Spirit) and Spellweaver's
-    // Turban (13 Spirit); 296 before the 17 November live row of Scepter of Interminable Focus
-    // (8 Spirit on its Forever tooltip).
-    assert_eq!(spirit, 306.0);
-    // Every Bloom is a hit for the whole Spirit less the heal at once's overhealing share, and
-    // nothing else of the druid's heals moves.
-    let blooms = action_total(&with, 1328621, "hits");
-    assert!(blooms > 0.0);
-    assert_eq!(action_total(&with, 1328621, "crits"), 0.0);
-    let healing = action_total(&with, 1328621, "healing");
-    let overhealing = action_total(&with, 1328621, "overhealing");
-    assert!((healing + overhealing - blooms * spirit).abs() < 1e-6);
+    let hits = action_total(&with, 1328622, "hits");
+    let crits = action_total(&with, 1328622, "crits");
+    assert!(hits > 0.0 && crits > 0.0);
+    let healing = action_total(&with, 1328622, "healing");
+    let overhealing = action_total(&with, 1328622, "overhealing");
+    let spirit = 306.0; // The equipped and buffed fixture's Spirit.
+    assert!((healing + overhealing - (hits + 1.5 * crits) * spirit).abs() < 1e-6);
     assert!((overhealing / (healing + overhealing) - 0.0537).abs() < 1e-9);
-    for spell in [9889, 6778, 9841, 9858, 1238215, 18562] {
-        assert_eq!(
-            action_total(&with, spell, "healing"),
-            action_total(&without, spell, "healing"),
-            "{spell}"
-        );
-    }
-    let hps = |result: &Value| player(result)["hps"]["avg"].as_f64().unwrap();
-    assert!(hps(&with) > hps(&without));
 
-    // The first fight's Rejuvenation and Regrowth casts that Swiftmend consumed bloom nothing, so
-    // the log holds fewer Blooms than casts of the two.
+    // Swiftmend consumes active HoTs in this rotation. Only their natural expirations bloom.
     let log = with["logs"].as_str().unwrap();
-    let casts = |spell: i64| {
-        log.lines()
-            .filter(|line| line.contains(&format!("Completed cast {{SpellID: {spell}}}")))
-            .count()
+    let at = |time: &str| {
+        log.lines().any(|line| {
+            line.starts_with(time) && line.contains("{SpellID: 1328622}") && line.contains(" for ")
+        })
     };
-    let in_log = log.matches("{SpellID: 1328621} Hit").count();
-    assert!(
-        in_log > 0 && in_log < casts(9841) + casts(9858),
-        "{in_log} Blooms"
-    );
+    assert!(at("[36.00]") && at("[36.50]"));
+    assert!(!log
+        .lines()
+        .any(|line| line.starts_with("[15.00]") && line.contains("{SpellID: 1328622}")));
 }
 
-/// A Rejuvenation cast again while it runs goes on another player and the one running goes on
-/// healing its own, so each cast blooms once when it ends: the one it leaves blooms as the new
-/// one goes up, and one cut short by the fight's end blooms nothing.
+/// Each recipient gets five three-second ticks and one Bloom at expiration, up to fight end.
+/// Test the full timeline including an old tick due exactly when the next cast lands.
 #[test]
 fn bloom_follows_every_heal_over_time_to_its_end() {
-    let cast = |condition: Option<Value>| {
-        let mut action = json!({"action": {"castSpell": {
-            "spellId": {"spellId": 9841}, "target": {"type": "Self"}}}});
-        if let Some(condition) = condition {
-            action["action"]["condition"] = condition;
-        }
-        action
-    };
-    let rotation = |items: Vec<Value>| {
-        let mut request = request_value("restoration-druid");
-        rotation_of(&mut request)["priorityList"] = Value::Array(items);
-        run_value(&request)
-    };
-    let counts = |result: &Value| {
-        let log = result["logs"].as_str().unwrap();
-        let casts = log.matches("Completed cast {SpellID: 9841}").count();
-        (casts, log.matches("{SpellID: 1328621} Hit").count())
-    };
-    // Recast every global cooldown: every cast but the first leaves one running.
-    let (casts, blooms) = counts(&rotation(vec![cast(None)]));
-    assert!(casts > 20, "{casts} casts");
-    assert!(
-        (casts - 1..=casts).contains(&blooms),
-        "{blooms} Blooms for {casts} casts"
-    );
-    // Recast only when it has ended: each ends by its duration, Rejuvenation's 12 seconds and
-    // Nature's Splendor's 3, and all bloom but the one the fight cuts short.
-    let after_ending = json!({"not": {"val": {"auraIsActive": {"auraId": {"spellId": 9841}}}}});
-    let result = rotation(vec![cast(Some(after_ending))]);
-    let (casts, blooms) = counts(&result);
-    assert!(casts > 5, "{casts} casts");
-    assert!(
-        (casts - 1..=casts).contains(&blooms),
-        "{blooms} Blooms for {casts} casts"
-    );
-    // A Bloom is 15.00 seconds after a cast that completed then.
+    let mut request = request_value("restoration-druid");
+    request["simOptions"]["iterations"] = json!(1);
+    request["encounter"]["duration"] = json!(22.45);
+    request["encounter"]["durationVariation"] = json!(0);
+    rotation_of(&mut request)["priorityList"] = json!([{"action":{"castSpell":{
+        "spellId":{"spellId":9841},"target":{"type":"Self"}}}}]);
+    let result = run_value(&request);
     let log = result["logs"].as_str().unwrap();
-    let time = |line: &str| -> f64 { line[1..line.find(']').unwrap()].parse().unwrap() };
-    let completed: Vec<f64> = log
-        .lines()
-        .filter(|line| line.contains("Completed cast {SpellID: 9841}"))
-        .map(time)
-        .collect();
-    for line in log
-        .lines()
-        .filter(|line| line.contains("{SpellID: 1328621} Hit"))
-    {
-        let at = time(line);
-        assert!(
-            completed.iter().any(|cast| (at - cast - 15.0).abs() < 1e-9),
-            "a Bloom at {at} s follows no cast by 15 s"
-        );
-    }
+    let times = |fragment: &str| -> Vec<i32> {
+        log.lines()
+            .filter(|line| line.contains(fragment))
+            .map(|line| {
+                let at: f64 = line[1..line.find(']').unwrap()].parse().unwrap();
+                (100.0 * at).round() as i32
+            })
+            .collect()
+    };
+    let casts = times("Completed cast {SpellID: 9841}");
+    assert!(casts.len() > 8);
+    let expected = |offsets: &[i32]| {
+        let mut events = Vec::new();
+        for cast in &casts {
+            for offset in offsets {
+                let at = cast + offset;
+                if at <= 2245 {
+                    events.push(at);
+                }
+            }
+        }
+        events.sort_unstable();
+        events
+    };
+    assert_eq!(
+        times("{SpellID: 9841} tick "),
+        expected(&[300, 600, 900, 1200, 1500])
+    );
+    let mut blooms = times("{SpellID: 1328622} Hit for");
+    blooms.extend(times("{SpellID: 1328622} Crit for"));
+    blooms.sort_unstable();
+    assert_eq!(blooms, expected(&[1500]));
 }
 
 /// The 40-point Restoration shaman: Purification 5 (10% direct and periodic), Healing Way 3

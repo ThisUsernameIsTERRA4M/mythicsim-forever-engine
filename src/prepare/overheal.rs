@@ -1,7 +1,7 @@
 //! MythicSim's healer sims under Forever's rules: the share of each heal that real healers
 //! overheal, so healing per second counts the healing that lands, not every heal in full.
 //!
-//! The shares are measured on Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
+//! Except for Holy Binding, the shares are measured on Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
 //! 2026, 74 public reports, `validation/2026-10-24-healer-overheal.json`): each heal's
 //! overhealing over its total healing, pooled over every Holy and Discipline Priest, Holy
 //! Paladin, Restoration Druid and Restoration Shaman who cast it. A heal those logs do not hold,
@@ -28,6 +28,9 @@ const HEALER_SPECS: &[&str] = &[
 /// Measured shares, by the heal's client name. Regrowth's direct heal and its ticks share one
 /// log row, so they share one share; Healing Stream Totem's is its heal's.
 const MEASURED: &[(&str, f64)] = &[
+    // The copied heal lands on the priest. Three raid kills recorded 142084 overhealing
+    // and 19721 effective healing.
+    ("Holy Binding", 142084.0 / 161805.0),
     ("Renew", 0.1606),
     ("Rejuvenation", 0.1776),
     ("Heal", 0.0388),
@@ -69,13 +72,13 @@ const ESTIMATED: &[(&str, f64)] = &[
     ("Wild Growth", GROUP),
     ("Light's Vigil", GROUP),
     // Bloom heals the player a heal over time just ended on, at once and for its Spirit: the
-    // logs hold no Bloom yet (a push 113531 talent), so it takes the share of a heal at once.
+    // calibration sample predates Bloom, so the default is the direct healing estimate.
     ("Bloom", DIRECT),
 ];
 
 /// Heals whose spell id has no client row of its own, by their class spell: the Holy Paladin's
 /// Holy Shock heal runs under the Go reference's 25903, and the Druid's Bloom under its
-/// talent's id (1328621), which the store lacks.
+/// triggered heal (1328622).
 const CLASS_SPELLS: &[(&str, &str)] = &[("holy_shock_heal", "Holy Shock"), ("bloom", "Bloom")];
 
 /// Whether the player's spec is one of MythicSim's healer sims.
@@ -122,7 +125,13 @@ pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
                 .find(|(name, _)| *name == class_spell)
                 .map(|&(_, heal)| heal)
         });
-        if let Some(share) = share(&find(id).name).or_else(|| class_spell.and_then(share)) {
+        let row = find(id);
+        let name = if id == 1_328_570 {
+            "Holy Binding"
+        } else {
+            class_spell.unwrap_or(&row.name)
+        };
+        if let Some(share) = share(name) {
             entries.push(json!({"spell_id": id, "fraction": share}));
         }
     }
