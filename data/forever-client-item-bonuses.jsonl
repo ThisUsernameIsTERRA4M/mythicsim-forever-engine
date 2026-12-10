@@ -21,6 +21,7 @@
 {"id":278435,"name":"Bands of the Abyss","melee_attack_power_versus":{"MobTypeUndead":24}}
 {"id":278449,"name":"Tunic of the Restless","melee_attack_power_versus":{"MobTypeUndead":21}}
 {"id":278473,"name":"Sky-Shorn Bracers","melee_attack_power_versus":{"MobTypeDragonkin":15}}
+{"id":278478,"name":"Temerabor, Greatsword of Reckoning","melee_attack_power_versus":{"MobTypeHumanoid":27}}
 {"id":278511,"name":"Kaldorei Resistance Leggings","melee_attack_power_versus":{"MobTypeDemon":30}}
 {"id":278524,"name":"Moon Guard Warhelm","melee_attack_power_versus":{"MobTypeDemon":21}}
 {"id":278537,"name":"Great-Horn Gauntlets","melee_attack_power_versus":{"MobTypeBeast":21}}

@@ -698,6 +698,7 @@
 {"id":278474,"name":"Legplates of Mourning","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":19,"3":25,"4":31,"5":10,"30":646,"34":8},"ilvl":65}}}
 {"id":278475,"name":"Gorget of Remorse","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"0":16,"2":13,"16":5,"20":5,"24":5},"ilvl":65}}}
 {"id":278477,"name":"Sorlandris, Branch of a Thousand Shapes","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":132,"weapon_damage_max":199,"stats":{"0":15,"1":24,"2":18,"3":15},"ilvl":65}}}
+{"id":278478,"name":"Temerabor, Greatsword of Reckoning","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeTwoHand","weapon_speed":3.3,"scaling_options":{"0":{"weapon_damage_min":162,"weapon_damage_max":244,"stats":{"0":30,"1":19,"2":19},"ilvl":65}}}
 {"id":278481,"name":"Final Bloom Spaulders","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":19,"4":53,"5":18,"30":312,"34":4},"ilvl":65}}}
 {"id":278486,"name":"Mortal King Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":25,"1":14,"2":24,"21":14,"30":646},"ilvl":65}}}
 {"id":278496,"name":"Starbreaker Gauntlets","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":23,"2":19,"10":19,"21":14,"30":298},"ilvl":75}}}
