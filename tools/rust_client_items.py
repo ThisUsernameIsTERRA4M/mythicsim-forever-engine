@@ -517,6 +517,20 @@ NO_FIGHT_EFFECT = [
         # Amulet of Draconic Subversion 16787: its use, Illusion: Black Dragonkin (19937), is a
         # transform (aura 56) and a forced faction reaction (aura 139), nothing a fight reads.
         r"Use: Use to disguise yourself as a member of the Black Dragonflight\.",
+        # Items players wore into refused sims on 10 December 2026. Robe of Withered Boughs 278236:
+        # a root and snare resistance (Resist Snare/Root 15, 1306362: aura 117 twice), which no
+        # target here casts. Key to the Kingdom 228166: opens a lock (spell 1305400, effect 33).
+        # Deceit 228162: a decoy that draws nearby creatures (spell 1305416), which only controls
+        # enemies. The Hanging Thread 278939: negates a knockback (Hanging Thread 17330), which
+        # no target here causes. Dreampiercer 278202: dispels a magic effect on the target
+        # (Dispel Magic 16908, effect 38), and a target here carries no magic effect.
+        r"Equip: Reduces the hit chance of Root and Snare effects against you by \d+%\.",
+        r"Use: Open a difficult lock\. \(2 Days Cooldown\)",
+        r"Use: Deceive enemies with a look-alike, causing nearby creatures to attack it for \d+ "
+        r"sec\. \(10 Min Cooldown\)",
+        r"Use: Negates the next Knockback effect taken within \d+ sec, but prevents jumping while "
+        r"active\. \(3 Min Cooldown\)",
+        r"Chance on hit: Dispels a magic effect on the current foe\.",
     ]
 ]
 # Use, chance on hit and equip lines the engine models by hand
@@ -580,6 +594,8 @@ ENGINE_EFFECT = [
         # Bolt's Charged Eyeball 280032: Grounded Electroshocks (EQUIP_DAMAGE_PROC_ITEMS).
         "Equip: Dealing damage has a chance to deal 60 Nature damage to you or your current "
         "target. Deals 3 times as much damage to Dinosaurs. (Proc chance: 15%, 3s cooldown)",
+        # Vaelorian's Clutches 278264: off hand hit (OFF_HAND_HIT_ITEMS).
+        "Equip: Improves your chance to hit with Off Hand attacks by 2.0%.",
     ]
 ]
 # Uses the engine never presses, by the exact line of the item it names: the item is taken with
@@ -630,6 +646,28 @@ UNSTATED_PROC = [
         "Equip: Chance to embed a seed into enemy humanoids, beasts, or dragonkin hit by your "
         "abilities or spells. If the creature is slain within 30 seconds of the seed being "
         "embedded, a Healing Blossom will grow from its corpse. (Proc chance: 40%, 2m cooldown)",
+        # Raid drops players wore into refused sims on 10 December 2026. Each is a chance on hit
+        # (ItemEffect trigger type 2) whose tooltip states no chance and no procs per minute, and
+        # whose spell has no SpellAuraOptions row at client 1.60.1.71346, so no row states a rate.
+        # The items are worn without the proc. Featherstorm Longbow 278219: Storm Shot (1306765,
+        # SpellEffect 1334310: 105 Nature, variance 0.39).
+        "Chance on hit: Strike your ranged target with a Storm Shot for 85 to 125 Nature damage.",
+        # Wyr'raendor, the Rotcleaver 278217: Rotcleaver (1306622). Its 30 attack power against
+        # Elementals is a creature type bonus and applies.
+        "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals "
+        "3 times as much damage to Plants and Undead.",
+        # Abysswalker Greathammer 280206: Light in the Dark (1307940). Its 33 attack power against
+        # Undead applies.
+        "Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage "
+        "to Undead and Demons.",
+        # Hexcalibur 278661: Hexcalibur (1308843), 50 spell damage and healing for 10 sec.
+        "Chance on hit: Increases damage and healing done by magical spells and effects by up to "
+        "50 for 10 sec.",
+        # Matron's Call 278551: its equip spell (1305732, SpellAuraOptions 247014: ProcChance 100
+        # on healing, 45 sec recovery) summons an Onyxia Whelpling (1305718), and no client row
+        # states what the whelpling deals.
+        "Equip: Healing spells have a chance to call forth an Onyxia Whelpling to protect you in "
+        "battle for 15 sec. (45s cooldown)",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row
@@ -700,8 +738,12 @@ FRACTIONAL_RATING_LINES = {
 }
 FRACTIONAL_RATING_ITEMS = {line: item_id for item_id, (line, _) in FRACTIONAL_RATING_LINES.items()}
 # A clause that doubles an equip line in a city or stronghold, where no fight is (Black Horn
-# Necklace 279863): the line reads as its base amount.
-CITY_CLAUSE = re.compile(r" This effect is doubled in Strongholds and Cities\.$")
+# Necklace 279863): the line reads as its base amount. So does a line doubled in or on water
+# (Stillwater Striders 278930) or at night (Moonwoven Leggings 278203): a fight here states no
+# water and no time of day, so the item is worn at its base amount everywhere.
+CITY_CLAUSE = re.compile(
+    r" This effect is doubled (?:in Strongholds and Cities|while in or on Water|at Night)\.$"
+)
 
 
 # The creature types an equip line names, by the request's MobType enum (proto.MobType).

@@ -2546,6 +2546,28 @@ the Go goldens and exporter uses. The departures:
     proc's cast, the heal's own included, rolls nothing. The heal counts as healing on the
     wearer and changes no damage. Deathmist Raiment (ItemSet 1681) lists the same spell at four
     pieces in the client; that set registers no bonus here, as before.
+- Raid gear refused on 10 and 11 December 2026 (`tests/forever_refusals_20261211.rs`): fourteen
+  rows written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 11
+  December, checked against the Item rows of client 1.60.1.71346 (Deceit 228162, Key to the
+  Kingdom 228166, Dreampiercer 278202, Moonwoven Leggings 278203, Wyr'raendor 278217,
+  Featherstorm Longbow 278219, Robe of Withered Boughs 278236, Vaelorian's Clutches 278264,
+  Boots of Hidden Tracks 278503, Matron's Call 278551, Hexcalibur 278661, Stillwater Striders
+  278930, The Hanging Thread 278939, Abysswalker Greathammer 280206).
+  - Stated numbers apply: stats, spell damage and healing, Key to the Kingdom's 5 spell
+    penetration, the attack power against Demons, Elementals and Undead (creature type bonus
+    rows), and Vaelorian's Clutches' "Improves your chance to hit with Off Hand attacks by 2.0%"
+    (Increased Off Hand Hit 02, 1306681: a hit chance aura of 2, SpellEffect 1334173), a hit bonus
+    on the off hand's white and special attacks held by the item's aura
+    (`forever_effect_items::OFF_HAND_HIT_ITEMS`), in the shape of Dual Wield Specialization's.
+  - Stillwater Striders' 1% crit "doubled while in or on Water" and Moonwoven Leggings' 22
+    healing and 7 damage "doubled at Night" are worn at their base amounts: a fight here states
+    no water and no time of day.
+  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Wyr'raendor
+    (Rotcleaver 1306622), Abysswalker Greathammer (Light in the Dark 1307940) and Hexcalibur
+    (1308843), whose tooltips state no chance and whose spells have no SpellAuraOptions row, and
+    Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
+    Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
+    a dispel on the target, root and snare resistance and stealth level.
 - Classic stats the live rows kept where the Wowhead Forever tooltip no longer states them
   (`tests/forever_live_items_20261115.rs`, 15 November 2026). `tools/rust_live_items.py` dropped
   a stat the tooltip does not state only for primary stats, resistances, spell penetration, mana

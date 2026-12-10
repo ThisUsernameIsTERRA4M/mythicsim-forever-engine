@@ -7,6 +7,7 @@
 {"id":276738,"name":"Katerina's Shanker","melee_attack_power_versus":{"MobTypeHumanoid":21}}
 {"id":278209,"name":"Bandalar's Grasp","spell_damage_versus":{"MobTypeDemon":18}}
 {"id":278214,"name":"Rootbreaker Boots","melee_attack_power_versus":{"MobTypeElemental":30}}
+{"id":278217,"name":"Wyr'raendor, the Rotcleaver","melee_attack_power_versus":{"MobTypeElemental":30}}
 {"id":278221,"name":"Eventide Blade","spell_damage_versus":{"MobTypeUndead":12}}
 {"id":278222,"name":"Beastbreaker","melee_attack_power_versus":{"MobTypeBeast":15}}
 {"id":278227,"name":"Dreadmire Hatchet","melee_attack_power_versus":{"MobTypeElemental":21}}
@@ -15,6 +16,7 @@
 {"id":278251,"name":"Blightbark Hauberk","spell_damage_versus":{"MobTypeElemental":16}}
 {"id":278254,"name":"Footwraps of the Fallen Watch","spell_damage_versus":{"MobTypeUndead":19}}
 {"id":278260,"name":"Wraithfang Knives","melee_attack_power_versus":{"MobTypeUndead":9}}
+{"id":278264,"name":"Vaelorian's Clutches","melee_attack_power_versus":{"MobTypeDemon":33}}
 {"id":278266,"name":"Legionstriders","melee_attack_power_versus":{"MobTypeDemon":18}}
 {"id":278390,"name":"Godhunter Grips","melee_attack_power_versus":{"MobTypeBeast":15}}
 {"id":278395,"name":"Band of the Bound Wyrm","spell_damage_versus":{"MobTypeDemon":12}}
@@ -40,6 +42,7 @@
 {"id":279885,"name":"Ceremonial Mallet","melee_attack_power_versus":{"MobTypeUndead":33}}
 {"id":279893,"name":"Nama's Cherished Necklace","melee_attack_power_versus":{"MobTypeHumanoid":19}}
 {"id":279910,"name":"Beastslayer's Trident","melee_attack_power_versus":{"MobTypeBeast":33}}
+{"id":280206,"name":"Abysswalker Greathammer","melee_attack_power_versus":{"MobTypeUndead":33}}
 {"id":282085,"name":"Dragonblood Greatsword","melee_attack_power_versus":{"MobTypeDragonkin":42}}
 {"id":284072,"name":"Scarlet Judge's Mace","spell_damage_versus":{"MobTypeUndead":11}}
 {"id":284091,"name":"Scarlet Forgemaster's Bindings","melee_attack_power_versus":{"MobTypeUndead":33}}

@@ -409,7 +409,9 @@
 {"id":226999,"name":"Soulforge Boots","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","set_name":"Soulforge Armor","set_id":1673,"scaling_options":{"0":{"stats":{"0":12,"2":13,"3":12,"4":12,"5":12,"16":10,"30":470,"34":4},"ilvl":60}},"class_allowlist":["ClassPaladin"]}
 {"id":227000,"name":"Soulforge Chest","type":"ItemTypeChest","armor_type":"ArmorTypePlate","set_name":"Soulforge Armor","set_id":1673,"scaling_options":{"0":{"stats":{"0":16,"2":17,"3":17,"4":14,"5":14,"16":12,"21":14,"30":684},"ilvl":60}},"class_allowlist":["ClassPaladin"]}
 {"id":227935,"name":"Hammer of the Fallen Thane","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeMainHand","weapon_speed":2.2,"scaling_options":{"0":{"weapon_damage_min":39,"weapon_damage_max":74,"stats":{"2":5,"3":10,"4":68,"5":68,"34":2},"ilvl":59}}}
+{"id":228162,"name":"Deceit","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeMainHand","weapon_speed":1.6,"scaling_options":{"0":{"weapon_damage_min":53,"weapon_damage_max":98,"stats":{"2":7,"28":12},"ilvl":65}}}
 {"id":228165,"name":"Dragonslayer's Javelin","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeThrown","weapon_speed":2.6,"scaling_options":{"0":{"weapon_damage_min":77,"weapon_damage_max":144,"stats":{"2":8,"17":12,"18":12,"21":7},"ilvl":65}}}
+{"id":228166,"name":"Key to the Kingdom","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.3,"scaling_options":{"0":{"weapon_damage_min":120,"weapon_damage_max":181,"stats":{"2":27,"3":20,"4":94,"5":94,"15":5,"16":17},"ilvl":65}}}
 {"id":250101,"name":"Summit Guardian Polearm","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":0.5,"scaling_options":{"0":{"weapon_damage_min":1,"weapon_damage_max":1,"ilvl":1}}}
 {"id":250217,"name":"Purveyor of Light","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeOneHand","weapon_speed":2,"scaling_options":{"0":{"weapon_damage_min":1,"weapon_damage_max":2,"ilvl":1}}}
 {"id":254679,"name":"Stillwind String","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeBow","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":33,"weapon_damage_max":63,"stats":{"17":22,"18":22,"20":10},"ilvl":69}}}
@@ -575,6 +577,8 @@
 {"id":277557,"name":"Skarr's Broken Gauntlet","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"36":15},"ilvl":60}},"unique":true}
 {"id":277558,"name":"Mushgog's Crown of Thorns","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"39":15},"ilvl":60}},"unique":true}
 {"id":277559,"name":"Shen'dralar Relic","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"2":9,"35":7,"36":7,"37":7,"38":7,"39":7},"ilvl":60}},"unique":true}
+{"id":278202,"name":"Dreampiercer","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":147,"weapon_damage_max":222,"stats":{"0":21,"2":18,"16":14},"ilvl":65}}}
+{"id":278203,"name":"Moonwoven Leggings","type":"ItemTypeLegs","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":22,"3":15,"4":22,"5":7,"30":88,"34":12},"ilvl":65}}}
 {"id":278204,"name":"Wildkeeper's Cord","type":"ItemTypeWaist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":18,"3":14,"20":15,"30":111,"34":5},"ilvl":65}}}
 {"id":278205,"name":"Longwatch Handguards","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":27,"3":13,"21":14,"30":260},"ilvl":65}}}
 {"id":278206,"name":"Dreamcaller's Visage","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":27,"3":13,"4":40,"5":13,"30":338,"34":8},"ilvl":65}}}
@@ -586,12 +590,15 @@
 {"id":278213,"name":"Stormroot Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":10,"4":21,"5":21,"16":10,"30":182,"38":7},"ilvl":65}}}
 {"id":278214,"name":"Rootbreaker Boots","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":18,"1":13,"2":14,"30":507,"38":11},"ilvl":65}}}
 {"id":278215,"name":"Drape of the Black Thorn","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":18,"17":14,"18":14,"21":14,"30":50},"ilvl":65}}}
+{"id":278217,"name":"Wyr'raendor, the Rotcleaver","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":167,"weapon_damage_max":251,"stats":{"0":27,"2":23},"ilvl":65}}}
+{"id":278219,"name":"Featherstorm Longbow","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeBow","weapon_speed":2.9,"scaling_options":{"0":{"weapon_damage_min":74,"weapon_damage_max":139,"ilvl":65}}}
 {"id":278220,"name":"Stormwraith's Talon","type":"ItemTypeWeapon","weapon_type":"WeaponTypeFist","hand_type":"HandTypeOneHand","weapon_speed":2.1,"scaling_options":{"0":{"weapon_damage_min":69,"weapon_damage_max":129,"stats":{"1":6,"2":15,"21":7},"ilvl":65}}}
 {"id":278221,"name":"Eventide Blade","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":2.2,"scaling_options":{"0":{"weapon_damage_min":48,"weapon_damage_max":90,"stats":{"2":10,"4":94,"5":94,"21":14},"ilvl":65}}}
 {"id":278222,"name":"Beastbreaker","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeOneHand","weapon_speed":1.9,"scaling_options":{"0":{"weapon_damage_min":62,"weapon_damage_max":117,"stats":{"2":7,"17":18,"18":18},"ilvl":65}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278223,"name":"Fang of the Forlorn","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeMainHand","weapon_speed":1.7,"scaling_options":{"0":{"weapon_damage_min":37,"weapon_damage_max":70,"stats":{"2":13,"4":176,"5":58,"16":12},"ilvl":65,"area_stats":[{"area_type":"AreaTypeSnowy","stats":{"4":18,"5":6}}]}}}
 {"id":278227,"name":"Dreadmire Hatchet","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeOneHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":89,"weapon_damage_max":166,"stats":{"0":11,"2":13},"ilvl":65}}}
 {"id":278228,"name":"Halberd of Regret","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":118,"weapon_damage_max":177,"stats":{"0":16,"1":10,"2":30,"25":10,"39":12},"ilvl":65}}}
+{"id":278236,"name":"Robe of Withered Boughs","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":20,"3":17,"4":30,"5":30,"30":100},"ilvl":65}}}
 {"id":278239,"name":"Grips of Fading Life","type":"ItemTypeHands","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":26,"2":-20,"21":21,"30":461},"ilvl":65}}}
 {"id":278240,"name":"Rootbound Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":21,"4":21,"5":21,"20":10,"25":6,"30":415},"ilvl":65}}}
 {"id":278247,"name":"Hood of Twisted Renewal","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":21,"16":21,"21":28,"30":81},"ilvl":65}}}
@@ -605,6 +612,7 @@
 {"id":278257,"name":"Spiritbound Wristguards","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":10,"4":29,"5":10,"16":18,"30":182},"ilvl":65}}}
 {"id":278260,"name":"Wraithfang Knives","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeThrown","weapon_speed":1.8,"scaling_options":{"0":{"weapon_damage_min":53,"weapon_damage_max":100,"stats":{"2":7,"17":10,"18":10,"20":10},"ilvl":65}}}
 {"id":278263,"name":"Spritewing Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":25,"3":14,"4":24,"5":8,"21":14,"30":75},"ilvl":65}}}
+{"id":278264,"name":"Vaelorian's Clutches","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":17,"2":16,"30":123,"36":10},"ilvl":65}}}
 {"id":278266,"name":"Legionstriders","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":24,"3":10,"17":32,"18":32,"30":286},"ilvl":65}}}
 {"id":278267,"name":"Legguards of the Last Stand","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":31,"3":21,"4":14,"5":14,"25":10,"26":5,"30":646},"ilvl":65}}}
 {"id":278268,"name":"Girdle of Living Granite","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"3":15,"4":37,"5":12,"30":415},"ilvl":65,"area_stats":[{"area_type":"AreaTypeMountainous","stats":{"4":18,"5":6}}]}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
@@ -706,6 +714,7 @@
 {"id":278498,"name":"Astraea's Promise","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":10,"4":40,"5":13,"16":19},"ilvl":75}},"unique":true}
 {"id":278499,"name":"Kindred Bands","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":19,"2":12,"3":16,"30":208},"ilvl":75}}}
 {"id":278500,"name":"Convergence Plate","type":"ItemTypeChest","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":26,"1":12,"2":23,"3":16,"9":24,"30":846},"ilvl":75}}}
+{"id":278503,"name":"Boots of Hidden Tracks","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":20,"2":26,"30":153},"ilvl":75}}}
 {"id":278505,"name":"Shackles of Lost Sisters","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"4":42,"5":14,"16":13,"30":50},"ilvl":75}}}
 {"id":278507,"name":"Dream Prison Shackles","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":17,"4":20,"5":20,"20":9,"25":5,"30":370},"ilvl":75}}}
 {"id":278508,"name":"Last Seer's Handwraps","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":21,"4":33,"5":11,"16":10,"30":63},"ilvl":65}}}
@@ -731,6 +740,7 @@
 {"id":278548,"name":"Sash of the Broodmother","type":"ItemTypeWaist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":16,"4":42,"5":14,"16":15,"30":56,"36":10},"ilvl":65}}}
 {"id":278549,"name":"Bracers of Royal Authority","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":22,"2":10,"16":5,"30":323},"ilvl":65}}}
 {"id":278550,"name":"Regent's Veil","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"0":7,"2":20,"25":4,"30":50},"ilvl":65}}}
+{"id":278551,"name":"Matron's Call","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeMainHand","weapon_speed":2.3,"scaling_options":{"0":{"weapon_damage_min":50,"weapon_damage_max":94,"stats":{"2":11,"4":176,"5":58,"16":10},"ilvl":65}}}
 {"id":278552,"name":"Grips of Influence","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":17,"3":14,"15":8,"30":123,"39":5},"ilvl":65}}}
 {"id":278553,"name":"Prestor's Stride","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":25,"2":20,"3":15,"30":364,"36":15},"ilvl":65}}}
 {"id":278555,"name":"Deepscar Knucklebreaker","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeOneHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":89,"weapon_damage_max":166,"stats":{"2":13,"17":18,"18":18,"21":7},"ilvl":65}},"unique":true}
@@ -746,6 +756,7 @@
 {"id":278658,"name":"Crystalline Rampart","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":14,"3":11,"4":18,"5":18,"20":5,"27":44,"30":2468},"ilvl":65}}}
 {"id":278659,"name":"Webwoven Sash","type":"ItemTypeWaist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":16,"4":13,"5":13,"16":24,"20":10,"30":56},"ilvl":65}}}
 {"id":278660,"name":"Twin Fang Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":16,"1":14,"2":18,"3":11,"20":5,"30":148},"ilvl":65}}}
+{"id":278661,"name":"Hexcalibur","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeTwoHand","weapon_speed":3.2,"scaling_options":{"0":{"weapon_damage_min":157,"weapon_damage_max":236,"stats":{"0":27,"2":19,"3":19},"ilvl":65}}}
 {"id":278662,"name":"Garb of Endless Gleam","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":26,"4":29,"5":10,"16":18,"21":14,"30":100,"35":12},"ilvl":65}}}
 {"id":278663,"name":"Cabochon-Stitched Leggings","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":23,"3":24,"4":15,"5":15,"21":14,"30":173,"35":10},"ilvl":65}}}
 {"id":278664,"name":"Gallowsbough","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.3,"scaling_options":{"0":{"weapon_damage_min":120,"weapon_damage_max":181,"stats":{"2":22,"3":31,"4":176,"5":58,"16":21},"ilvl":65}}}
@@ -760,11 +771,13 @@
 {"id":278927,"name":"Purified Loop","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":13,"3":8,"9":21,"25":6},"ilvl":65}},"unique":true}
 {"id":278928,"name":"Manaflow Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"3":9,"8":17,"30":44,"34":5},"ilvl":65}}}
 {"id":278929,"name":"Moonmist Mask","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":14,"3":19,"4":29,"5":10,"16":27,"30":160},"ilvl":65}}}
+{"id":278930,"name":"Stillwater Striders","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":24,"2":16,"21":14,"30":136},"ilvl":65}}}
 {"id":278931,"name":"Breastplate of the Drowned Moon","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":23,"3":23,"4":27,"5":27,"21":7,"30":416},"ilvl":65}}}
 {"id":278932,"name":"Undertow Legplates","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":27,"3":12,"9":26,"21":21,"30":646},"ilvl":65}}}
 {"id":278933,"name":"Riptide Pendant","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"0":13,"2":10,"21":14,"37":10},"ilvl":65}}}
 {"id":278934,"name":"Dreadspun Legwraps","type":"ItemTypeLegs","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":20,"4":21,"5":21,"16":20,"21":14,"30":88,"39":12},"ilvl":65}}}
 {"id":278935,"name":"Scarletfang Vest","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":33,"15":6,"20":20,"30":197},"ilvl":65}}}
+{"id":278939,"name":"The Hanging Thread","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"17":30,"18":30,"39":20},"ilvl":65}},"unique":true}
 {"id":278942,"name":"Gravesilk Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":20,"3":15,"4":33,"5":11,"30":312,"34":4},"ilvl":65}}}
 {"id":278947,"name":"Hands of the Ancestors","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":16,"4":53,"5":18,"16":16,"30":123},"ilvl":65}}}
 {"id":278958,"name":"Greatbear Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":19,"1":14,"2":27,"24":10,"25":10,"30":173},"ilvl":65}}}
@@ -895,6 +908,7 @@
 {"id":280084,"name":"Furbolg Rib Protector","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":20,"2":15,"20":15,"30":338},"ilvl":57}}}
 {"id":280085,"name":"Tunnelweb Pincer","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeOneHand","weapon_speed":1.6,"scaling_options":{"0":{"weapon_damage_min":42,"weapon_damage_max":78,"stats":{"1":7,"2":8,"21":5.6},"ilvl":57}}}
 {"id":280086,"name":"Octofinger Gauntlets","type":"ItemTypeHands","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":16,"20":8,"28":12,"30":373},"ilvl":57}}}
+{"id":280206,"name":"Abysswalker Greathammer","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.6,"scaling_options":{"0":{"weapon_damage_min":177,"weapon_damage_max":266,"stats":{"0":26,"2":24},"ilvl":65}}}
 {"id":280210,"name":"Ritualforged Breastplate","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":20,"1":19,"2":20,"4":22,"5":22,"30":416},"ilvl":65}}}
 {"id":280450,"name":"Manaflare Robes","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","set_name":"Manaflare Regalia","set_id":2098,"scaling_options":{"0":{"stats":{"2":21,"3":15,"4":20,"5":20,"20":11,"21":14,"30":100,"38":10},"ilvl":65}},"class_allowlist":["ClassMage"]}
 {"id":280451,"name":"Manaflare Gloves","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","set_name":"Manaflare Regalia","set_id":2098,"scaling_options":{"0":{"stats":{"2":13,"3":16,"4":14,"5":14,"16":11,"20":10,"30":63,"38":7},"ilvl":65}},"class_allowlist":["ClassMage"]}
