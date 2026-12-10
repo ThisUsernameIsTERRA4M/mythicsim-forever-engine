@@ -105,6 +105,10 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         if super::forever_mana_procs::apply_item(env, item) {
             return Ok(true);
         }
+        if is_raid_equip_effect(item) {
+            apply_raid_equip_effect(env, item);
+            return Ok(true);
+        }
         if let Some(amount) = super::forever_effect_items::feral_combat_skill(item) {
             let unit = env.player;
             env.sim.add_feral_combat_skill(unit, amount);
@@ -171,6 +175,43 @@ fn chance_on_hit_defense(env: &mut Environment, cfg: &SpellDataProc) {
             aura,
             Stat::DefenseRating,
             defense * DEFENSE_RATING_PER_DEFENSE_LEVEL,
+        );
+    }
+}
+
+/// The permanent movement and threat effects on two December 10 Hyjal Summit drops.
+pub(crate) fn is_raid_equip_effect(item: i32) -> bool {
+    matches!(item, 278211 | 278299)
+}
+
+fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
+    let (name, spell) = match item {
+        278211 => {
+            use super::spelldata::area::AreaType;
+            if !super::shared_auras::in_area(env, AreaType::ForestGrassland) {
+                return;
+            }
+            ("Grovewalker", 1306076)
+        }
+        278299 => ("Robe of Veiled Stars", 1298505),
+        _ => return,
+    };
+    let aura = env.sim.register_aura(
+        env.player,
+        AuraConfig {
+            label: name.to_string(),
+            action_id: Some(ActionId::spell(spell)),
+            ..AuraConfig::default()
+        },
+    );
+    let aura = env.sim.make_permanent(aura);
+    if item == 278211 {
+        env.sim.new_passive_movement_speed_effect(aura, 0.05);
+    } else {
+        env.sim.attach_multiplicative_pseudo_stat_buff(
+            aura,
+            super::aura_helpers::PseudoStatField::ThreatMultiplier,
+            0.96,
         );
     }
 }

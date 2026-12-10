@@ -532,6 +532,18 @@ TARNISHED_NECKLACE = {"name": "Tarnished Silver Necklace", "quality": 0, "toolti
 
 
 class ParseTests(unittest.TestCase):
+    def test_hyjal_equip_stats_apply_only_in_their_named_area(self):
+        for line, area, stats in [
+            ("Restores 10 Mana per 5 sec in Wasteland areas.", "AreaTypeWasteland", {"34": 10}),
+            ("Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Haunted areas.", "AreaTypeHaunted", {"4": 18, "5": 6}),
+        ]:
+            with self.subTest(area=area):
+                tooltip = {"name": "Fixture", "tooltip": f"Fixture<br>Item Level 65<br>Feet<br>Equip: {line}"}
+                row = tool.row_for(1, None, {**item(4, 4), "InventoryType": "8"}, tooltip)
+                option = row["scaling_options"]["0"]
+                self.assertEqual(option["area_stats"], [{"area_type": area, "stats": stats}])
+                self.assertNotIn("stats", option)
+
     def test_cloak_has_cloth_armor_in_the_back_slot(self):
         row = tool.row_for(1733, {**sparse(16, 15), "Display_lang": "Worn Cloak"}, item(4, 1), WORN_CLOAK)
         self.assertEqual(

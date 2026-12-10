@@ -5,6 +5,7 @@
 {"id":276403,"name":"Scarlet Bonebreaker","melee_attack_power_versus":{"MobTypeUndead":21}}
 {"id":276738,"name":"Katerina's Shanker","melee_attack_power_versus":{"MobTypeHumanoid":21}}
 {"id":278222,"name":"Beastbreaker","melee_attack_power_versus":{"MobTypeBeast":15}}
+{"id":278251,"name":"Blightbark Hauberk","spell_damage_versus":{"MobTypeElemental":16}}
 {"id":279833,"name":"Courier's Clasp","spell_damage_versus":{"MobTypeHumanoid":10}}
 {"id":279880,"name":"Ancient Voodoo Pouch","spell_damage_versus":{"MobTypeUndead":12}}
 {"id":279885,"name":"Ceremonial Mallet","melee_attack_power_versus":{"MobTypeUndead":33}}

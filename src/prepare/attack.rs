@@ -68,7 +68,12 @@ impl Weapon {
             attack_power_per_dps: DEFAULT_ATTACK_POWER_PER_DPS,
             min_range,
             max_range,
-            spell_school: school::NONE,
+            // The base damage of Wand of Pale Light, a Forever client item, is Holy.
+            spell_school: if item.id == 278305 {
+                school::HOLY
+            } else {
+                school::NONE
+            },
         }
     }
 
@@ -341,4 +346,27 @@ pub(crate) fn new_attack_table(
         table.base_crush_chance = unit_level_f64(level, 0.0, 0.0, 0.0, 0.0, 0.15);
     }
     table
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wand_of_pale_light_deals_holy_damage() {
+        let wand = Item {
+            id: 278305,
+            ranged_weapon_type: "RangedWeaponTypeWand".into(),
+            weapon_damage_min: 91.0,
+            weapon_damage_max: 170.0,
+            swing_speed: 1.7,
+            ..Item::default()
+        };
+        let weapon = Weapon::from_item(&wand, 0.0);
+        assert_eq!(weapon.school(), school::HOLY);
+        assert_eq!(
+            (weapon.base_damage_min, weapon.base_damage_max),
+            (91.0, 170.0)
+        );
+    }
 }
