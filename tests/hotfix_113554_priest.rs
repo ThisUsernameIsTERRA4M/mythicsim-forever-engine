@@ -38,12 +38,12 @@ fn rank(heals: &[Value], spell_id: i64) -> Option<&Value> {
 }
 
 #[test]
-fn holy_binding_puts_half_of_each_flash_heal_on_the_priest() {
+fn holy_binding_replaces_the_old_binding_heal_ranks() {
     let forever = heals(Rules::Forever);
     for id in FLASH_HEAL {
         let heal = rank(&forever, id).unwrap_or_else(|| panic!("Flash Heal {id}"));
-        assert_eq!(heal["targets"], 2, "{id}");
-        assert_eq!(heal["jump_multiplier"], 0.5, "{id}");
+        assert_eq!(heal["targets"], 1, "{id}");
+        assert_eq!(heal["jump_multiplier"], 1.0, "{id}");
     }
     for id in BINDING_HEAL {
         assert!(rank(&forever, id).is_none(), "Binding Heal {id}");
@@ -70,8 +70,29 @@ fn the_healer_priest_sims_with_holy_binding() {
     let prepared = prepare(&request(), "rust").unwrap();
     check_prepared(&prepared).unwrap();
     let result = simulate_prepared(&prepared).unwrap().result;
-    let hps = result["raidMetrics"]["parties"][0]["players"][0]["hps"]["avg"]
-        .as_f64()
+    let actions = result["raidMetrics"]["parties"][0]["players"][0]["actions"]
+        .as_array()
         .unwrap();
-    assert!(hps > 0.0, "{hps}");
+    let totals = |ids: &[i64], field: &str| -> f64 {
+        actions
+            .iter()
+            .filter(|action| {
+                action["id"]["spellId"]
+                    .as_i64()
+                    .is_some_and(|id| ids.contains(&id))
+            })
+            .flat_map(|a| a["targets"].as_array().unwrap())
+            .map(|t| t[field].as_f64().unwrap_or_default())
+            .sum()
+    };
+    let echo = [1328570];
+    let gross = |ids: &[i64]| totals(ids, "healing") + totals(ids, "overhealing");
+    assert!(totals(&FLASH_HEAL, "crits") > 0.0);
+    assert_eq!(totals(&echo, "crits"), 0.0);
+    assert_eq!(
+        totals(&echo, "hits"),
+        totals(&FLASH_HEAL, "hits") + totals(&FLASH_HEAL, "crits")
+    );
+    assert!((gross(&echo) - 0.5 * gross(&FLASH_HEAL)).abs() < 1e-6);
+    assert!(totals(&echo, "overhealing") > totals(&echo, "healing"));
 }

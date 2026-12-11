@@ -1597,6 +1597,14 @@ pub(crate) enum Action {
         dot: Option<DotId>,
     },
     DotTick(DotId),
+    /// A previous application ticking on another recipient after the healer changed targets.
+    OtherHealTick {
+        spell: SpellId,
+        snapshot: f64,
+        healing: healing::Healing,
+        players: u32,
+        can_crit: bool,
+    },
     /// Go `WaitTravelTime` around a loop of `DealDamage`: the results of one cast that reached
     /// several targets, by their place in `Fight::travel_batches`, dealt in order on arrival.
     TravelBatch(usize),
@@ -6514,6 +6522,17 @@ impl<A: Agent> Fight<A> {
                 }
             }
             Action::DotTick(dot) => self.periodic_tick(dot, handle),
+            Action::OtherHealTick {
+                spell,
+                snapshot,
+                healing,
+                players,
+                can_crit,
+            } => {
+                for _ in 0..players {
+                    self.deal_heal_tick(spell, snapshot, healing, can_crit);
+                }
+            }
             Action::TravelBatch(batch) => {
                 let results = std::mem::take(&mut self.travel_batches[batch]);
                 if let Some(&(spell, _)) = results.first() {

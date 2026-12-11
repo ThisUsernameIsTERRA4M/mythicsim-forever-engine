@@ -36,7 +36,7 @@ use super::Priest;
 const LESSER_HEAL: &[i32] = &[2050, 2052, 2053];
 const HEAL: &[i32] = &[2054, 2055, 6063, 6064];
 const GREATER_HEAL: &[i32] = &[2060, 10963, 10964, 10965, 25314];
-const FLASH_HEAL: &[i32] = &[2061, 9472, 9473, 9474, 10915, 10916, 10917];
+use super::super::FLASH_HEAL;
 const RENEW: &[i32] = &[
     139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315,
 ];
@@ -44,8 +44,6 @@ const PRAYER_OF_HEALING: &[i32] = &[596, 996, 10960, 10961, 25316];
 const POWER_WORD_SHIELD: &[i32] = &[17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901];
 /// Binding Heal, a Forever talent: Flash Heal's numbers on the target and the priest.
 const BINDING_HEAL: &[i32] = &[401937, 1240770, 1240771, 1240772, 1240773, 1240774];
-/// Holy Binding (1328569, push 113554): the priest's heal is 50% of the Flash Heal.
-const HOLY_BINDING_SHARE: f64 = 0.5;
 /// Prayer of Mending, a Forever talent: the heal is the cast row's dummy effect, and the buff's
 /// five charges each heal a player.
 const PRAYER_OF_MENDING: &[i32] = &[401859, 1240826, 1240827];
@@ -138,22 +136,24 @@ impl Priest {
         each(sim, LESSER_HEAL, HealShape::SINGLE, false, aegis);
         each(sim, HEAL, HealShape::SINGLE, false, aegis);
         each(sim, GREATER_HEAL, HealShape::SINGLE, false, aegis);
-        // Push 113554 under Forever's rules replaces the Binding Heal talent with Holy Binding
-        // (1328569) in the same field: each Flash Heal on another player heals the priest for
-        // 50% as much (1328570), outside Shadowform, which a healer never takes. The healer's
-        // Flash Heal lands on a player who needs it, so the priest's half is a second jump at
-        // half the heal. Binding Heal's ranks leave the tree.
-        let holy_binding = sim.rules == Rules::Forever && self.talents.bool("binding_heal");
-        let flash_heal = if holy_binding {
-            HealShape {
-                targets: 2,
-                jump_multiplier: HOLY_BINDING_SHARE,
-                smart: None,
-            }
-        } else {
-            HealShape::SINGLE
-        };
-        each(sim, FLASH_HEAL, flash_heal, false, aegis);
+        if sim.rules == Rules::Forever && self.talents.bool("binding_heal") {
+            sim.register_spell(
+                unit,
+                SpellConfig {
+                    action_id: ActionId::spell(super::super::HOLY_BINDING_HEAL),
+                    spell_school: crate::prepare::spell::school::HOLY,
+                    proc_mask: ProcMask::SPELL_HEALING,
+                    flags: SpellFlag::PASSIVE_SPELL
+                        | SpellFlag::HELPFUL
+                        | SpellFlag::PROC
+                        | SpellFlag::NO_ON_CAST_COMPLETE,
+                    damage_multiplier: 1.0,
+                    threat_multiplier: 1.0,
+                    ..SpellConfig::default()
+                },
+            );
+        }
+        each(sim, FLASH_HEAL, HealShape::SINGLE, false, aegis);
         each(sim, RENEW, HealShape::SINGLE, false, None);
         each(
             sim,

@@ -2,53 +2,53 @@
   "actions": {
     "{\"spellId\":1238215}": {
       "casts": 1800.0,
-      "crit_ticks": 11524.0,
+      "crit_ticks": 11463.0,
       "crits": 0.0,
-      "healing": 7474267.260579264,
+      "healing": 7470951.98249766,
       "hits": 0.0,
-      "overhealing": 2435925.3416207535,
+      "overhealing": 2434844.8651523637,
       "shielding": 0.0,
-      "ticks": 51476.0
+      "ticks": 51537.0
     },
-    "{\"spellId\":1328621}": {
+    "{\"spellId\":1328622}": {
       "casts": 0.0,
       "crit_ticks": 0.0,
-      "crits": 0.0,
-      "healing": 278564.22359999956,
-      "hits": 962.0,
-      "overhealing": 15807.776399999997,
+      "crits": 152.0,
+      "healing": 300571.37639999995,
+      "hits": 810.0,
+      "overhealing": 17056.623599999995,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":18562}": {
-      "casts": 2929.0,
+      "casts": 2937.0,
       "crit_ticks": 0.0,
-      "crits": 495.0,
-      "healing": 5949949.340725921,
-      "hits": 2434.0,
-      "overhealing": 96747.14375164104,
+      "crits": 497.0,
+      "healing": 5966807.374431739,
+      "hits": 2440.0,
+      "overhealing": 97021.25812084136,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":6778}": {
-      "casts": 3110.0,
+      "casts": 3125.0,
       "crit_ticks": 0.0,
-      "crits": 518.0,
-      "healing": 3722332.099741448,
-      "hits": 2592.0,
-      "overhealing": 213311.90506025226,
+      "crits": 496.0,
+      "healing": 3725673.5436223345,
+      "hits": 2629.0,
+      "overhealing": 213503.3897910027,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":9841}": {
-      "casts": 3774.0,
-      "crit_ticks": 1821.0,
+      "casts": 3765.0,
+      "crit_ticks": 1876.0,
       "crits": 0.0,
-      "healing": 3063287.467260072,
+      "healing": 3069940.83214361,
       "hits": 0.0,
-      "overhealing": 661527.0600503285,
+      "overhealing": 662963.8762022203,
       "shielding": 0.0,
-      "ticks": 9009.0
+      "ticks": 8952.0
     },
     "{\"spellId\":9858}": {
       "casts": 300.0,
@@ -71,6 +71,6 @@
       "ticks": 0.0
     }
   },
-  "hps": 447.2444992474258,
-  "seconds_oom": 110.21223775379659
+  "hps": 448.0448005444019,
+  "seconds_oom": 110.13519053090324
 }

@@ -1046,7 +1046,13 @@ the Go goldens and exporter uses. The departures:
   Light's Vigil, now friendly only, refuses a rotation that reaches it, since its party
   heal is not modelled yet; Shieldsworn's spell block, Stoicism and Turn Evil change nothing
   the sim models. Holy Binding (1328569) takes Binding Heal's field: a healer Priest's Flash Heal
-  heals the priest for half as much, as a second jump, and Binding Heal's ranks leave the tree.
+  heals the priest for half its gross amount under spell 1328570. The copy inherits the amount
+  of a critical Flash Heal, counts as a hit, and has its own overhealing. Binding Heal's ranks leave the tree.
+  [Flash Heal and Holy Binding events](https://forever.warcraftlogs.com/reports/D3RZKywtWmH4dL29?fight=27&type=healing&source=22&view=events).
+  The self-heal's default overhealing share uses 142,084 overhealing and 19,721 effective
+  healing pooled from the [Onyxia](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing),
+  [Chillhowl](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing)
+  and [Bandalar](https://forever.warcraftlogs.com/reports/cBjFZaygxPNL7dV1?fight=6&type=healing) kills.
   Shadow Word: Death's backlash (10% to 30% of maximum health) is self damage the sim does not
   deal.
 - Oath of Light (1328548) and Bloom (1328621), the two healer talents of hotfix pushes 113554 and
@@ -1062,12 +1068,14 @@ the Go goldens and exporter uses. The departures:
   keep Boundless Light's crit, which the aura takes off the tank's. A rotation casts it on the
   player (`castFriendlySpell` before the pull, `castSpell` in the list) and again before it ends.
   Bloom heals the target of a Rejuvenation or Regrowth that ends by its duration for 100% of the
-  druid's Spirit. The client rows are two dummy effects (100 and 50) and no heal spell, so the
-  coefficient, crit and modifiers are not stated: the heal is the Spirit exactly, no healing
-  power, no multipliers, no crit, with the overhealing share of a heal at once, and shows as its
-  own action (1328621). A heal over time cast again while it runs keeps ticking on its first
-  player, so that cast blooms as the new one goes up; one Swiftmend consumes, or the fight cuts
-  short, blooms nothing. The dispel case (50% of Spirit) never happens in the sim.
+  druid's Spirit. The triggered heal is spell 1328622. In these two Forever reports a normal
+  Bloom of 487 or 498 corresponds to a critical heal of 730 or 747. The simulator rolls the
+  healing crit at expiration and applies its direct-heal overhealing estimate. When a new
+  cast goes to another recipient, the original keeps its own tick and expiration times.
+  Swiftmend can consume the current HoT. Only ticks and expirations reached before the
+  fight ends contribute. The sim does not model dispels or individual raid assignments.
+  [Onyxia healing events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&source=33&view=events),
+  [Chillhowl healing events](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing&source=2&view=events).
 - Party damage for heals that follow it, an assumption until the logs hold them: Forever's level
   30 beta logs have no Prayer of Mending or Chain Heal yet. A healer's party of five takes hits
   at random, the tank about once a second and each of the other four about once every five
