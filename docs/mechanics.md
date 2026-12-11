@@ -1292,6 +1292,10 @@ the Go goldens and exporter uses. The departures:
   has 224 of 356 gaps under 10 seconds, so Frost Oil keeps none. The Go reference has no
   Shadow Oil and ignores the id, so both rule sets register it, as with the ammo above
   (`src/prepare/proc_oil.rs`, `tests/classes/proc_oil.rs`).
+- [Minor Mana Oil](https://www.wowhead.com/forever/spell=25118/minor-mana-oil)
+  applies weapon enchant 2624. The [Forever item](https://foreverdb.net/item/20745-minor-mana-oil)
+  requires level 20 and grants 10 healing power and 5 mana per five seconds. Use spell 25118
+  and item 20745 identify the oil in a request, including on a swapped main-hand weapon.
 - Wizard Oil and Lesser Mana Oil, from the client 1.60.1.71139 data. Wizard Oil (item 20750, use
   spell 25121) puts enchantment 2627 on the weapon, whose spell 25111 raises damage done (aura 13)
   and healing done (aura 135) by 24 each, schools 126; the reference adds the 24 spell damage alone.
