@@ -193,6 +193,34 @@ fn a_restoration_druid_is_prepared_with_its_heals() {
         .expect("the heals are exported");
     // Every rank of Healing Touch, Rejuvenation, Regrowth and Tranquility.
     assert_eq!(heals["heals"].as_array().unwrap().len(), 11 + 11 + 9 + 4);
+    // Onyxia logs contain spells across the floor, slope and full-power ranks.
+    for (id, periodic_coefficient, direct_coefficient, share) in [
+        (774, 0.2, 0.0, 0.1),       // Rejuvenation, learned at level 4
+        (2090, 0.2, 0.0, 0.1),      // level 22
+        (3627, 0.2, 0.0, 0.55),     // level 34
+        (8910, 0.2, 0.0, 0.85),     // level 40
+        (9839, 0.2, 0.0, 1.0),      // level 46
+        (8941, 0.071, 0.286, 0.65), // Regrowth, learned at level 36
+        (9750, 0.071, 0.286, 0.95), // level 42
+        (9858, 0.071, 0.286, 1.0),  // level 60
+    ] {
+        let spell = prepared["player"]["spells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|spell| spell["action_id"]["spell_id"] == id)
+            .unwrap();
+        let actual = spell["dot"]["bonus_coefficient"].as_f64().unwrap();
+        assert!(
+            (actual - periodic_coefficient * share).abs() < 1e-7,
+            "{id}: {actual}"
+        );
+        let direct = spell["bonus_coefficient"].as_f64().unwrap();
+        assert!(
+            (direct - direct_coefficient * share).abs() < 1e-7,
+            "{id}: {direct}"
+        );
+    }
 }
 
 /// A bear tanking the target is prepared with the target's swing at it; the fixture harness

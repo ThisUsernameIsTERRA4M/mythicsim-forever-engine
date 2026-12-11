@@ -246,6 +246,13 @@ the Go goldens and exporter uses. The departures:
   137; Hunter 30 reads 37, Paladin 38 reads 47), where the reference gives Hunters, Paladins,
   Druids and Warlocks 7.5 and a tenth at any Spirit (93, 82, 102 and 122 for the four above).
   Pets keep the reference's rule (`tests/forever_rules_20261205_spirit_regen.rs`).
+- Rejuvenation ticks and both parts of Regrowth use the full healing power coefficient
+  through 17 levels above the learned rank. Each additional level removes 5% of the
+  original coefficient, down to 10%. Base healing still comes from the spell row.
+  At level 60 one Druid's rank 1 and rank 10 Rejuvenation ticked for 27 and 387 on the
+  same recipient. Another's rank 4 Regrowth ticked for 61 against 202 from rank 9.
+  Normal ticks include effective healing and overhealing. [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=151&view=events)
+  and [Regrowth events](https://forever.warcraftlogs.com/reports/xgdmnz7X2JLvhB1r?fight=16&type=healing&source=46&view=events).
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal
