@@ -1922,8 +1922,23 @@ the Go goldens and exporter uses. The departures:
   - "Touch of the Grave now does 4% of the Undead's maximum health as damage (was 5%) and now heals
     for 25% more": the drain (1260198) is a Health Leech of 4 with a 1.25 multiplier in the push.
   - Healthstones' 25% more healing goes with the Healthstone work of engine PR #437 (Major
-    Healthstone, 1800). The food and drink, Lesser Arcanum of Constitution and the absorb items
-    heal or shield the player only, which no damage sim reads.
+    Healthstone, 1800). The food and drink and the absorb items heal or shield the player only,
+    which no damage sim reads.
+  - "Lesser Arcanum of Constitution Health increased by 50%. Tooltip will be updated at a later
+    date." (Items and Spells). SpellItemEnchantment 1503 grants 150 Health (was 100) under
+    Forever's rules (`forever_enchant_hotfixes` in `prepare::items`,
+    `tests/forever_enchant_hotfixes_20261209.rs`). The client row still reads "HP +100" (spell
+    15388's SpellEffect 691953, aura 34, base points 100 at build 1.60.1.71346, wago.tools product
+    wowf), so the change is the server's and the post is the source. Health reaches a damage sim
+    through Touch of the Grave, 4% of the Undead's maximum health.
+- Blizzard's WoW Forever hotfixes of 9 December 2026 (`tests/forever_enchant_hotfixes_20261209.rs`,
+  Forever preparation only, the reference keeps its own):
+  - "Enchant Bracer - Lesser Deflection and Enchant Necklace - Deflection now grant their stated +5
+    Defense (was incorrectly +2)." (Professions, Enchanting). Both are SpellItemEnchantment 925
+    (client row "Defense +5", effect type 3, arg spell 13930), which grants 5 Defense (was 2)
+    (`forever_enchant_hotfixes` in `prepare::items`). Spell 13930's SpellEffect 691136 (aura 30
+    on skill 95, Defense) still has base points 2 at build 1.60.1.71346, so the change is the
+    server's and the post is the source.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell
