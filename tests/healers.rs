@@ -21,6 +21,9 @@
 #[path = "support/live_items.rs"]
 mod live_items;
 
+#[path = "classes/druid/restoration/wild_growth.rs"]
+mod wild_growth;
+
 use forever_engine::{check_prepared, prepare, prepare_json_with, simulate_prepared, Rules};
 use serde_json::{json, Map, Value};
 use std::{fs, path::Path};
@@ -198,7 +201,7 @@ fn restoration_druid_heals_as_its_rows_state() {
         "restoration-druid",
         &result,
         &[
-            // Wild Growth rank 3 (1238215): 97 + 0.066 x 335 = 119.11 a tick (0.066 since hotfix
+            // Wild Growth rank 3 (1238215), middle tick: 97 + 0.066 x 335 = 119.11 (0.066 since hotfix
             // push 113718, tests/hotfix_113718.rs), then 1.10 x 1.10 (Gift of Nature, and Genesis
             // 5/5 at 2% a rank, whose first effect names Wild Growth), on each of five players,
             // 144.123, of which a group heal's 24.58% is overhealing.
@@ -214,6 +217,7 @@ fn restoration_druid_heals_as_its_rows_state() {
             "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1903.6",
         ],
     );
+    wild_growth::check_first_two_casts(&result);
     golden("restoration-druid", &result);
 }
 

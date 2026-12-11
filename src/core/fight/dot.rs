@@ -43,6 +43,8 @@ pub(crate) struct Dot {
     pub(crate) tick_base: Option<f64>,
     pub(crate) tick_can_crit: bool,
     pub(crate) snapshot_base: f64,
+    /// A declining heal snapshots its per-tick loss with its caster modifiers.
+    pub(crate) snapshot_heal_tick_drop: f64,
     pub(crate) snapshot_spell_power: f64,
     pub(crate) reads_spell_power: bool,
     /// Go `attackPowerShare`: the share of the caster's attack power the snapshot holds, which
@@ -89,6 +91,7 @@ impl Dot {
             tick_base: None,
             tick_can_crit: false,
             snapshot_base: 0.0,
+            snapshot_heal_tick_drop: 0.0,
             snapshot_spell_power: 0.0,
             reads_spell_power: false,
             attack_power_share: 0.0,
@@ -104,6 +107,12 @@ impl Dot {
     /// ticks the mod had taken off.
     pub(crate) fn tick_count(&self) -> i32 {
         self.ticks_done
+    }
+
+    /// The heal on a one-based tick, centered on the snapshotted average.
+    pub(crate) fn heal_at_tick(&self, number: i32) -> f64 {
+        let center = (f64::from(self.base_tick_count) + 1.0) / 2.0;
+        self.snapshot_base + (center - f64::from(number)) * self.snapshot_heal_tick_drop
     }
 
     /// Go `Dot.HastedTickCount`: the base duration over the snapshotted tick period.

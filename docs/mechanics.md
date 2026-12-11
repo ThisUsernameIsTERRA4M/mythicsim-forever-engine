@@ -592,6 +592,12 @@ the Go goldens and exporter uses. The departures:
   rows): Wild Growth's periodic heal takes 0.066 of spell power a tick at every rank (was 0.033,
   `WILD_GROWTH_TICK_COEFFICIENTS_113718`). The push is in the client's hotfix file, not in any patch
   note; the rows read from that file at push 114015 carry it.
+- Rank 3 Wild Growth (1238215) heals more on its first ticks. Across three further raid
+  reports the noncritical ticks fell by about 16.7 healing per second with Gift of Nature
+  and Genesis. The sim estimates the drop as one seventh of the unmodified base tick of 97,
+  then applies the caster modifiers. Tick four gets the client amount and the healing power
+  contribution is constant across the seven ticks. This estimate applies to rank 3.
+  See `tests/classes/druid/restoration/wild_growth.rs`.
 - The Paladin hotfixes of 11 November 2026 (`tests/hotfix_20261111.rs`):
   - "Judgement changed to now be considered a Ranged Attack. This means it no longer counts as a
     Melee attack for the purposes of item and effect procs and uses the Paladin's Ranged Hit
