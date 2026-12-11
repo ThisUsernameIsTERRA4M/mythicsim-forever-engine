@@ -309,6 +309,14 @@ the Go goldens and exporter uses. The departures:
   six. Their individual overhealing ranged from 32% to 85%.
   [Druid with 32% overhealing](https://forever.warcraftlogs.com/reports/M1wWfhmNdbqVA8jp?fight=1&type=healing&source=14&ability=774&view=events)
   and [Druid with 85% overhealing](https://forever.warcraftlogs.com/reports/H6KYW3bMqNCkBanF?fight=2&type=healing&source=17&ability=774&view=events).
+- Onyxia uses the same Rejuvenation fraction for rank 8 and the same Regrowth
+  fraction for rank 7. Across 19 additional kills, five Druids regularly used
+  rank 8 and eight used rank 7. Given their logged gross healing, mean absolute
+  error fell from 56.57 to 12.04 HPS for rank 8 and from 36.59 to 12.29 HPS for
+  rank 7. The Regrowth change improved six of eight cases. Two Druids landed
+  over 70% of their gross healing with it.
+  [Rank 8 Rejuvenation](https://forever.warcraftlogs.com/reports/DKtmBdFCxgzf6HqW?fight=6&type=healing&source=15&ability=9839&view=events)
+  and [rank 7 Regrowth](https://forever.warcraftlogs.com/reports/Ng2X4vT9MFrPALk7?fight=4&type=healing&source=34&ability=9856&view=events).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks
