@@ -193,6 +193,24 @@ impl From<&ActionId> for ActionIdReport {
     }
 }
 
+/// Noncritical periodic heals before overhealing, across targets or iterations.
+#[derive(Clone, Copy, Debug, Default, Serialize)]
+pub(crate) struct HealingTickTotals {
+    count: u64,
+    total: f64,
+}
+
+impl HealingTickTotals {
+    pub(crate) fn record(&mut self, gross: f64) {
+        self.count += 1;
+        self.total += gross;
+    }
+
+    fn is_empty(&self) -> bool {
+        self.count == 0
+    }
+}
+
 /// Go `TargetedActionMetrics`, accumulated over every iteration.
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -263,6 +281,8 @@ pub(crate) struct ActionReport {
     pub(crate) crit_healing: f64,
     #[serde(skip_serializing_if = "is_zero_f")]
     pub(crate) overhealing: f64,
+    #[serde(skip_serializing_if = "HealingTickTotals::is_empty")]
+    pub(crate) noncrit_healing_ticks: HealingTickTotals,
     #[serde(skip_serializing_if = "is_zero_f")]
     pub(crate) shielding: f64,
     #[serde(skip_serializing_if = "is_zero_f")]
@@ -656,6 +676,8 @@ impl<A: Agent> Fight<A> {
             totals.healing += metrics.total_healing;
             totals.crit_healing += metrics.total_crit_healing;
             totals.overhealing += metrics.total_overhealing;
+            totals.noncrit_healing_ticks.count += metrics.noncrit_healing_ticks.count;
+            totals.noncrit_healing_ticks.total += metrics.noncrit_healing_ticks.total;
             totals.shielding += metrics.total_shielding;
             if !passive {
                 totals.cast_time += metrics.total_cast_time;

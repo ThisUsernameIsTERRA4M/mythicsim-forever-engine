@@ -803,6 +803,7 @@ pub(crate) struct SpellMetrics {
     pub(crate) total_crit_healing: f64,
     /// The heals' overhealing share (see [`Spell::overheal`]), which healing leaves out.
     pub(crate) total_overhealing: f64,
+    pub(crate) noncrit_healing_ticks: metrics::HealingTickTotals,
     /// Go `TotalShielding`: the absorb shields the spell put on the unit.
     pub(crate) total_shielding: f64,
     /// The spread of each kind of landed damage event (patch 92).

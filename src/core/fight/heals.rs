@@ -572,7 +572,8 @@ impl<A: Agent> Fight<A> {
             amount *= self.heal_crit_multiplier(spell);
         }
         let target = Side::Player.index();
-        let (amount, overhealing) = self.landed_healing(spell, target, amount.max(0.0));
+        let gross = amount.max(0.0);
+        let (amount, overhealing) = self.landed_healing(spell, target, gross);
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -588,6 +589,7 @@ impl<A: Agent> Fight<A> {
             metrics.total_crit_healing += amount;
         } else {
             metrics.ticks += 1;
+            metrics.noncrit_healing_ticks.record(gross);
         }
         metrics.total_healing += amount;
         metrics.total_threat += threat;
