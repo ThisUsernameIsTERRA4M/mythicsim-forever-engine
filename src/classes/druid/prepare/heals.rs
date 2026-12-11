@@ -150,6 +150,13 @@ impl Druid {
                 ));
             }
         }
+        // Rank 3 falls by about one seventh of its base tick per second in Forever logs.
+        // The healing power bonus stays on every tick. Lower ranks have no measured slope.
+        if sim.rules == Rules::Forever {
+            if let Some(rank) = ranks.iter_mut().find(|rank| rank.row.id == 1238215) {
+                rank.tick_base_drop = rank.tick.map(|base| base / 7.0);
+            }
+        }
         self.heals = ranks;
     }
 

@@ -1636,6 +1636,9 @@ pub struct HealSpell {
     /// A heal over time's client amount per tick at the caster level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tick: Option<f64>,
+    /// Base healing lost from one tick to the next, centered on the client amount.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tick_base_drop: Option<f64>,
     /// Forever's rule: each tick of the heal over time rolls the healing crit, as its row
     /// states Periodic Can Crit. False is the Go reference, whose heal ticks never crit.
     #[serde(default, skip_serializing_if = "is_false")]

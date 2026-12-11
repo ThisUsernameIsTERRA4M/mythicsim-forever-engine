@@ -39,6 +39,7 @@ pub(crate) struct BoundHeal {
     targets: u32,
     jump_multiplier: f64,
     tick: Option<f64>,
+    tick_base_drop: Option<f64>,
     tick_can_crit: bool,
     pub(crate) dot: Option<DotId>,
     absorb: Option<f64>,
@@ -99,6 +100,15 @@ impl HealBook {
                 if heal.tick.is_some() && dot.is_none() {
                     return Err(format!("heal over time {} has no dot", heal.spell_id));
                 }
+                if let Some(drop) = heal.tick_base_drop {
+                    let valid = heal.tick.zip(dot).is_some_and(|(base, dot)| {
+                        let count = fight.dots[dot].base_tick_count;
+                        count > 1 && drop >= 0.0 && f64::from(count - 1) * drop <= 2.0 * base
+                    });
+                    if !valid {
+                        return Err(format!("invalid tick base drop for heal {}", heal.spell_id));
+                    }
+                }
                 if heal.targets == 0 {
                     return Err(format!("heal {} lands on no player", heal.spell_id));
                 }
@@ -126,6 +136,7 @@ impl HealBook {
                     targets: heal.targets,
                     jump_multiplier: heal.jump_multiplier,
                     tick: heal.tick,
+                    tick_base_drop: heal.tick_base_drop,
                     tick_can_crit: heal.tick_can_crit,
                     dot: heal.tick.and(dot),
                     absorb: heal.absorb,
@@ -307,16 +318,27 @@ impl HealBook {
             // the one running keeps healing its own: its ticks left are counted now.
             if fight.aura(fight.dots[dot].aura).active {
                 let left = fight.dots[dot].remaining_ticks.max(0);
-                let snapshot = fight.dots[dot].snapshot_base;
-                for _ in 0..left {
+                let done = fight.dots[dot].tick_count();
+                for offset in 1..=left {
+                    let snapshot = fight.dots[dot].heal_at_tick(done + offset);
                     for _ in 0..self.tick_players(dot) {
                         fight.deal_heal_tick(heal.spell, snapshot, healing, heal.tick_can_crit);
                     }
                 }
             }
-            let snapshot = self.snapshot_tick(fight, heal.spell, dot, tick, healing) * scale;
+            let coefficient = fight.dots[dot].bonus_coefficient;
+            let base = if coefficient > 0.0 {
+                coefficient.mul_add(healing.healing_power, tick)
+            } else {
+                tick
+            };
+            let snapshot = self.scale_tick(fight, heal.spell, dot, base, healing) * scale;
+            let drop = heal.tick_base_drop.map_or(0.0, |step| {
+                self.scale_tick(fight, heal.spell, dot, step, healing) * scale
+            });
             fight.apply_dot(dot);
             fight.dots[dot].snapshot_base = snapshot;
+            fight.dots[dot].snapshot_heal_tick_drop = drop;
         }
     }
 
@@ -392,24 +414,18 @@ impl HealBook {
         }
     }
 
-    /// Go `Dot.SnapshotHeal`: the tick plus its coefficient on healing power, times the
-    /// caster's healing and periodic healing multipliers and the dot's own periodic multiplier.
+    /// Snapshot the caster and periodic multipliers for a heal amount or its per-tick drop.
     /// A talent's periodic modifier (`SPELLMOD_DOT`) lands on the dot; the spell's own
     /// multipliers, which take the direct modifiers, stay with the direct heal, as the client
     /// keeps the two apart.
-    fn snapshot_tick<A: Agent>(
+    fn scale_tick<A: Agent>(
         &self,
         fight: &Fight<A>,
         spell: SpellId,
         dot: DotId,
-        tick: f64,
+        base: f64,
         healing: Healing,
     ) -> f64 {
-        let coefficient = fight.dots[dot].bonus_coefficient;
-        let mut base = tick;
-        if coefficient > 0.0 {
-            base = coefficient.mul_add(healing.healing_power, base);
-        }
         let caster = if fight.spells[spell].flags.ignore_attacker_modifiers {
             1.0
         } else {
@@ -459,7 +475,7 @@ impl HealBook {
         let spell = fight.dots[dot].spell;
         let caster = fight.spells[spell].caster;
         let healing = self.healing(fight, caster);
-        let snapshot = fight.dots[dot].snapshot_base;
+        let snapshot = fight.dots[dot].heal_at_tick(fight.dots[dot].tick_count());
         let can_crit = self.tick_can_crit(dot);
         let channel = self
             .heals
