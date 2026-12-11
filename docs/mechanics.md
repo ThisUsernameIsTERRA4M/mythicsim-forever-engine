@@ -1082,12 +1082,22 @@ the Go goldens and exporter uses. The departures:
   fight ends contribute. The sim does not model dispels or individual raid assignments.
   [Onyxia healing events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&source=33&view=events),
   [Chillhowl healing events](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing&source=2&view=events).
-- Party damage for heals that follow it, an assumption until the logs hold them: Forever's level
-  30 beta logs have no Prayer of Mending or Chain Heal yet. A healer's party of five takes hits
-  at random, the tank about once a second and each of the other four about once every five
-  seconds. Prayer of Mending goes on the tank and heals only when the player holding it is hit,
-  then moves to another member with 30 seconds again (its buff row, 401877), so a cast recast
-  every ten seconds heals about three of its five charges. Chain Heal lands on the tank and jumps
+- Level 60 rank 3 Prayer of Mending on Onyxia can trigger when its holder takes damage or
+  receives a direct heal. Across seven public kills, 1,046 of 1,358 observed triggers on
+  rostered players followed a direct heal within 100 ms with no damage in that interval.
+  Multiple heals often arrived close together and were followed by long gaps. The sim samples
+  the time from a randomly chosen instant to the next qualifying event on the holder. At each
+  second up to the buff's 30-second duration it uses the median probability across raids,
+  weighting players of the same role equally within each raid. A wait beyond the last bin
+  expires the buff. The cast still starts on the tank and jumps within the modeled party.
+  [Rank 3 client tooltip](https://www.wowhead.com/forever/spell=1240827/prayer-of-mending),
+  [training kill healing](https://forever.warcraftlogs.com/reports/79KnVcdWJhAzrbfR?fight=2&type=healing&view=events),
+  [same kill damage](https://forever.warcraftlogs.com/reports/79KnVcdWJhAzrbfR?fight=2&type=damage-taken&view=events).
+- The generic healer party has five members. Damage arrives randomly, about once a second
+  on the tank and once every five seconds on the other four. Outside the measured rank and
+  encounter, Prayer of Mending uses these hits for its triggers and moves to another player
+  with a fresh 30 seconds after each heal. At a ten-second recast interval about three of five
+  charges heal. Chain Heal lands on the tank and jumps
   only to members hit in the last four seconds, 2.72 players a cast on average. Holy Priest
   healing falls about 13%, Restoration Shaman's about 0.5%. Recalibrate the rates once the logs
   reach these heals. The reference heals every charge and jump at once. The prepared `heals`

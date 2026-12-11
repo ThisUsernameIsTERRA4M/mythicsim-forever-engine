@@ -24,6 +24,9 @@ mod live_items;
 #[path = "classes/druid/restoration/wild_growth.rs"]
 mod wild_growth;
 
+#[path = "classes/priest/holy/onyxia_mending.rs"]
+mod onyxia_mending;
+
 use forever_engine::{check_prepared, prepare, prepare_json_with, simulate_prepared, Rules};
 use serde_json::{json, Map, Value};
 use std::{fs, path::Path};
