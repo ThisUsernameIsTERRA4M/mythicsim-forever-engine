@@ -115,6 +115,44 @@ fn sum(result: &Value, key: &str) -> f64 {
         .sum()
 }
 
+#[test]
+fn riptide_reports_noncritical_ticks_before_overhealing() {
+    let mut fight = prepared(&riptide_request(), Rules::Forever);
+    fight["sim"]["iterations"] = json!(1);
+    fight["sim"]["debug_first_iteration"] = json!(true);
+    let result = simulate(&fight);
+    let log = result["logs"].as_str().unwrap();
+    let ticks: Vec<f64> = log
+        .lines()
+        .filter_map(|line| {
+            let (_, tick) = line.split_once("{SpellID: 1239243} tick Hit for ")?;
+            let (landed, rest) = tick.split_once(" healing, ").unwrap();
+            let (over, _) = rest.split_once(" overhealing").unwrap();
+            Some(landed.parse::<f64>().unwrap() + over.parse::<f64>().unwrap())
+        })
+        .collect();
+    assert!(!ticks.is_empty());
+    assert!(log.contains("{SpellID: 1239243} tick Crit for"));
+    let action = result["raidMetrics"]["parties"][0]["players"][0]["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["id"]["spellId"] == RIPTIDE)
+        .unwrap();
+    let sample = action["targets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find_map(|t| t.get("noncritHealingTicks"))
+        .unwrap();
+    assert_eq!(sample["count"].as_u64().unwrap(), ticks.len() as u64);
+    // Each logged heal and its overhealing are rounded to three decimal places.
+    assert!(
+        (sample["total"].as_f64().unwrap() - ticks.iter().sum::<f64>()).abs()
+            <= 0.001 * ticks.len() as f64
+    );
+}
+
 /// Riptide costs what the live store states on 5 November (150, 180 and 230 mana, each about the
 /// notes' 40% less than 245, 300 and 385), waits 12 sec (was 6) and has
 /// no initial heal: its heal row carries only the heal over time (89, 115 and 161 every 3 sec,

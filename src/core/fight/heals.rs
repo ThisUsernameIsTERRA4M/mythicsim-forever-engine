@@ -604,6 +604,7 @@ impl<A: Agent> Fight<A> {
             metrics.total_crit_healing += amount;
         } else {
             metrics.ticks += 1;
+            metrics.noncrit_healing_ticks.record(gross);
         }
         metrics.total_healing += amount;
         metrics.total_threat += threat;
