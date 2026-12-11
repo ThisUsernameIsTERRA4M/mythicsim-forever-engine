@@ -486,6 +486,22 @@ pub(crate) fn feral_combat_skill(item: i32) -> Option<f64> {
         .map(|(_, amount)| *amount)
 }
 
+/// Equip lines that raise the off hand's chance to hit, in percent. Vaelorian's Clutches (278264):
+/// "Improves your chance to hit with Off Hand attacks by 2.0%." is its equip spell Increased Off
+/// Hand Hit 02 (1306681), a hit chance aura (54) of 2 on the wearer (SpellEffect 1334173, client
+/// 1.60.1.71346). It is a hit bonus on the off hand's attacks, white and special, as Dual Wield
+/// Specialization's and Furious Precision's are, held by the item's permanent aura.
+pub(crate) const OFF_HAND_HIT_ITEMS: [(i32, &str, f64); 1] =
+    [(278264, "Vaelorian's Clutches", 2.0)];
+
+/// The item's name and its off hand hit percent, if it is one of these.
+pub(crate) fn off_hand_hit(item: i32) -> Option<(&'static str, f64)> {
+    OFF_HAND_HIT_ITEMS
+        .iter()
+        .find(|(id, _, _)| *id == item)
+        .map(|(_, name, percent)| (*name, *percent))
+}
+
 /// The equip damage procs, as `forever_items_generated::ITEMS` lists the reference's (Fiery Plate
 /// Gauntlets, Coldflame Saber): the equip aura's row is the trigger and the row it casts the
 /// damage.

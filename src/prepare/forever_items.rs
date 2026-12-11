@@ -109,8 +109,17 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             apply_raid_equip_effect(env, item);
             return Ok(true);
         }
+        let off_hand_hit = super::forever_effect_items::off_hand_hit(item);
         if let Some(bonus) = item_bonuses(item) {
-            register_item_bonus_aura(env, item, &bonus);
+            let aura = register_item_bonus_aura(env, item, &bonus.name);
+            if let Some((_, percent)) = off_hand_hit {
+                attach_off_hand_hit(env, aura, percent);
+            }
+            return Ok(true);
+        }
+        if let Some((name, percent)) = off_hand_hit {
+            let aura = register_item_bonus_aura(env, item, name);
+            attach_off_hand_hit(env, aura, percent);
             return Ok(true);
         }
         if item == THRASH_BLADE {
@@ -276,13 +285,14 @@ pub(crate) fn item_bonuses(item: i32) -> Option<ItemBonuses> {
     })
 }
 
-/// Register one permanent, swappable aura for this item's exported equip bonuses.
-fn register_item_bonus_aura(env: &mut Environment, item: i32, bonus: &ItemBonuses) {
+/// Register one permanent, swappable aura for this item's exported equip bonuses, labelled with
+/// the item's name, and answer it.
+fn register_item_bonus_aura(env: &mut Environment, item: i32, name: &str) -> AuraId {
     let unit = env.player;
     let aura = env.sim.register_aura(
         unit,
         AuraConfig {
-            label: bonus.name.clone(),
+            label: name.to_string(),
             action_id: Some(ActionId::item(item)),
             ..AuraConfig::default()
         },
@@ -293,6 +303,23 @@ fn register_item_bonus_aura(env: &mut Environment, item: i32, bonus: &ItemBonuse
     env.sim
         .apply_on_expire(aura, Rc::new(|_: &mut super::sim::Sim, _| {}));
     env.sim.register_item_proc(unit, item, aura);
+    aura
+}
+
+/// An equip line's off hand hit (`forever_effect_items::OFF_HAND_HIT_ITEMS`): a hit bonus on the
+/// off hand's white and special attacks while the item's aura is up, in the shape of Dual Wield
+/// Specialization's.
+fn attach_off_hand_hit(env: &mut Environment, aura: AuraId, percent: f64) {
+    use super::spell_mod::{SpellModConfig, SpellModType};
+    env.sim.attach_spell_mod(
+        aura,
+        SpellModConfig {
+            proc_mask: ProcMask::MELEE_OH,
+            kind: SpellModType::BonusHitPercent,
+            float_value: percent,
+            ..SpellModConfig::default()
+        },
+    );
 }
 
 /// Whether Forever's rules register a chance on hit for an item the reference has no effect for.

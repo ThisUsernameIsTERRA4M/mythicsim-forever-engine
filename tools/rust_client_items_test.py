@@ -1005,6 +1005,26 @@ class ParseTests(unittest.TestCase):
         )
         self.assertEqual(parsed["stats"], {0: 7, 4: 11, 5: 4})
 
+    def test_a_line_doubled_in_water_or_at_night_reads_as_its_base_amount(self):
+        for line, stats in [
+            (
+                "Equip: Improves your chance to get a critical strike by 1.0%. This effect is "
+                "doubled while in or on Water.",
+                {0: 7, 21: 14},
+            ),
+            (
+                "Equip: Increases healing done by up to 22 and damage done by up to 7 for all "
+                "magical spells and effects. This effect is doubled at Night.",
+                {0: 7, 4: 22, 5: 7},
+            ),
+        ]:
+            with self.subTest(line=line):
+                parsed = tool.parse_tooltip(
+                    with_effects(SHACKLES, f'<span class="q2">{line}</span><!--itemEffects:1-->')
+                )
+                self.assertEqual(parsed["stats"], stats)
+                self.assertNotIn("area_stats", parsed)
+
     def test_expertise_and_weapon_damage_read_as_the_reference_rows_hold_them(self):
         # Servomechanic Sledgehammer (1.0%: 10), Dwarven Tree Chopper (0.6%: 6), Might of
         # Cenarius (+4 Weapon Damage: 4 PhysicalDamage).
@@ -1147,6 +1167,12 @@ class CommittedFileTests(unittest.TestCase):
         self.assertIn(276744, ids)
         # The two stat use trinkets and the second Feral Combat item of 14 November 2026.
         self.assertLessEqual({280060, 280071, 286616}, ids)
+        # The raid drops players wore into refused sims on 10 December 2026.
+        self.assertLessEqual(
+            {228162, 228166, 278202, 278203, 278217, 278219, 278236, 278264, 278503, 278551,
+             278661, 278930, 278939, 280206},
+            ids,
+        )  # fmt: skip
 
     def test_the_worn_quest_item_is_committed(self):
         with open(tool.OUT) as rows:
