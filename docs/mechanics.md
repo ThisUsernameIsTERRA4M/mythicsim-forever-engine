@@ -1001,8 +1001,9 @@ the Go goldens and exporter uses. The departures:
   heals (Classic regenerates no health in combat; only the Troll's Regeneration keeps a tenth of
   it). A tick the health left cannot survive ends the channel before it is dealt, as a player
   stops channelling rather than die, and Hellfire is not cast again while the bar holds a tick or
-  less. Life Tap's cost is left to the raid's healing, as every sim assumed when Life Tap spent
-  past zero: it is booked in the damage taken metrics and leaves the bar where it was. The
+  less. A solo levelling Warlock pays Life Tap's cost from its own health and skips the cast if
+  it would use its last health. At level 60 the raid's healing covers the cost, which is booked
+  in the damage taken metrics and leaves the bar where it was. The
   reference burns and taps past zero (Go, community #735), so a back to back Hellfire rotation
   channelled for whole fights at 0 health (a player's five target Demonology sim, 30 November
   2026: about 208 self damage a second against about 4,900 health).

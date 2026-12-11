@@ -309,11 +309,14 @@ impl WarlockAgent {
                     .map(|(_, _, kind)| *kind)
             },
         )?;
-        // Forever's `hellfire_health_floor`: a Hellfire the health left cannot survive a tick of
-        // is not cast, so the cast asks the class condition (`extra_cast_condition`).
+        // Hellfire must survive its next tick. A solo levelling Warlock also pays for Life Tap.
         if fight.hellfire_health_floor {
+            let solo = life_tap::is_levelling(&fight);
             for state in fight.spells.iter_mut() {
-                if matches!(state.behavior, SpellBehavior::Class(WarlockSpell::Hellfire)) {
+                if matches!(state.behavior, SpellBehavior::Class(WarlockSpell::Hellfire))
+                    || (solo
+                        && matches!(state.behavior, SpellBehavior::Class(WarlockSpell::LifeTap)))
+                {
                     state.has_extra_cast_condition = true;
                 }
             }
@@ -1036,6 +1039,10 @@ impl Agent for WarlockAgent {
                 .can_cast(fight),
             // Forever: a Hellfire the Warlock's health cannot survive a tick of is not cast.
             WarlockSpell::Hellfire if fight.hellfire_health_floor => hellfire::survives_tick(fight),
+            WarlockSpell::LifeTap => {
+                let tap = fight.agent.life_tap.expect("Life Tap is bound");
+                fight.player.health > tap.health_cost(fight)
+            }
             _ => true,
         }
     }

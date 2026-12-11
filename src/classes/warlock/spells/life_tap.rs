@@ -58,10 +58,14 @@ pub(crate) fn bind<A: Agent>(
 }
 
 impl LifeTap {
+    pub(crate) fn health_cost<A: Agent>(&self, fight: &Fight<A>) -> f64 {
+        (self.base_amount + fight.player_spirit(self.spirit)) * self.mana_multiplier
+    }
+
     pub(crate) fn apply<A: Agent>(&self, fight: &mut Fight<A>) {
-        let health = (self.base_amount + fight.player_spirit(self.spirit)) * self.mana_multiplier;
+        let health = self.health_cost(fight);
         let mana = health * (1.0 + self.mana_bonus);
-        if fight.hellfire_health_floor {
+        if fight.hellfire_health_floor && !is_levelling(fight) {
             fight.book_covered_health(health);
         } else {
             fight.remove_health(health);
@@ -71,4 +75,9 @@ impl LifeTap {
             fight.add_mana(mana * share, metrics);
         }
     }
+}
+
+/// MythicSim runs characters below the level cap solo.
+pub(crate) fn is_levelling<A: Agent>(fight: &Fight<A>) -> bool {
+    fight.config.player_level < crate::prepare::levels::MAX_LEVEL
 }
