@@ -302,6 +302,13 @@ the Go goldens and exporter uses. The departures:
   casting pace are separate inputs.
   [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=160&ability=8910&view=events),
   [Regrowth events](https://forever.warcraftlogs.com/reports/X2Kn91QPJdcvmhfg?fight=6&type=healing&source=67&ability=9750&view=events).
+- Rank 1 Rejuvenation also uses 61% overhealing on Onyxia. Among 47 Druids on 20
+  additional kills, six cast the rank at least five times. They healed 8 to 23
+  distinct non-tanks and 0 to 3 tanks each with this rank. Given each Druid's
+  logged gross healing, mean absolute error fell from 3.26 to 0.89 HPS across the
+  six. Their individual overhealing ranged from 32% to 85%.
+  [Druid with 32% overhealing](https://forever.warcraftlogs.com/reports/M1wWfhmNdbqVA8jp?fight=1&type=healing&source=14&ability=774&view=events)
+  and [Druid with 85% overhealing](https://forever.warcraftlogs.com/reports/H6KYW3bMqNCkBanF?fight=2&type=healing&source=17&ability=774&view=events).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks

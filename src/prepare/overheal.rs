@@ -185,7 +185,7 @@ pub(crate) fn export(
         };
         // Full-kill medians across Onyxia raids, restricted to the observed ranks.
         let encounter_share: Option<f64> = match (boss, id) {
-            (10184, 8910 | 9841) => Some(0.61),
+            (10184, 774 | 8910 | 9841) => Some(0.61),
             (10184, 9750 | 9858) => Some(0.52),
             (10184, 18562) => Some(0.16),
             (10184, 1_328_622) => Some(0.80),
@@ -195,7 +195,7 @@ pub(crate) fn export(
         let fraction = encounter_share
             .map(|overheal| match demand {
                 // Lower-rank validation measured whole-fight shares across mixed rosters.
-                Some(scale) if !matches!(id, 8910 | 9750) => {
+                Some(scale) if !matches!(id, 774 | 8910 | 9750) => {
                     (1.0 - (1.0 - overheal) * scale).clamp(0.0, 1.0)
                 }
                 _ => overheal,
