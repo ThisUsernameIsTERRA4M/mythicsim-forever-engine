@@ -40,7 +40,9 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
 ///
 /// `ConsumesSpec.juju_flurry` uses Juju Flurry (item 12450) on cooldown
 /// (`src/prepare/juju_flurry.rs`).
-const FOREVER_FIELDS: [ForeverField; 8] = [
+///
+/// The two Onyxia encounter counts describe the raid that shares incoming damage.
+const FOREVER_FIELDS: [ForeverField; 10] = [
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -96,6 +98,20 @@ const FOREVER_FIELDS: [ForeverField; 8] = [
         "jujuFlurry",
         1007,
         FieldKind::Bool,
+    ),
+    ForeverField::scalar(
+        "proto.Encounter",
+        "onyxia_raid_size",
+        "onyxiaRaidSize",
+        1008,
+        FieldKind::Int32,
+    ),
+    ForeverField::scalar(
+        "proto.Encounter",
+        "onyxia_healers",
+        "onyxiaHealers",
+        1009,
+        FieldKind::Int32,
     ),
 ];
 

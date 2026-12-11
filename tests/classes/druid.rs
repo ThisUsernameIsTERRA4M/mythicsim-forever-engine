@@ -55,6 +55,55 @@ fn parse(value: Value) -> PreparedV2 {
     serde_json::from_value(value).unwrap()
 }
 
+#[test]
+fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/restoration-druid.request.json"
+    ))
+    .unwrap();
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    for (size, healers, load) in [
+        (39, 10, 3.9),
+        (35, 8, 35.0 / 8.0),
+        (40, 1, 39.0 / 7.0),
+        (5, 5, 3.9),
+    ] {
+        request["encounter"]["onyxiaRaidSize"] = json!(size);
+        request["encounter"]["onyxiaHealers"] = json!(healers);
+        let prepared =
+            forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").unwrap();
+        check_prepared(&prepared).unwrap();
+        for (id, expected) in [
+            (9841, 1.0 - 0.39 * load / (37.0 / 7.0)),
+            (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
+            (9840, 0.1776),
+        ] {
+            let row = prepared
+                .player
+                .overheal
+                .iter()
+                .find(|r| r.spell_id == id)
+                .unwrap();
+            assert!(
+                (row.fraction - expected).abs() < 1e-12,
+                "raid {size}/{healers}, spell {id}"
+            );
+        }
+    }
+    for (boss, size, healers) in [
+        (10184, 40, 0),
+        (10184, 0, 8),
+        (10184, 7, 8),
+        (10184, 41, 8),
+        (213336, 40, 8),
+    ] {
+        request["encounter"]["targets"][0]["id"] = json!(boss);
+        request["encounter"]["onyxiaRaidSize"] = json!(size);
+        request["encounter"]["onyxiaHealers"] = json!(healers);
+        assert!(forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").is_err());
+    }
+}
+
 fn reasons(value: Value) -> Vec<String> {
     match check_prepared(&parse(value)) {
         Err(PreparedError::Unsupported(reasons)) => reasons,

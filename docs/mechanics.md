@@ -281,6 +281,17 @@ the Go goldens and exporter uses. The departures:
   the amount cast and each player's assignment introduces additional error.
   [Calibration events](https://forever.warcraftlogs.com/reports/DgM16WnKVZxmXpRL?fight=7&type=healing&source=77&view=events),
   [held-out events](https://forever.warcraftlogs.com/reports/4mrbak1XtRCTK89G?fight=6&type=healing&source=12&view=events).
+- For a level 60 Restoration Druid on Onyxia, the optional encounter inputs
+  `onyxiaRaidSize` and `onyxiaHealers` count all players and healers, including the Druid.
+  On the five ranks above, multiply the effective share by members per healer divided by
+  37/7, the median across six calibration raids. Bound members per healer to the observed
+  range of 39/10 to 39/7. The ordinary encounter fractions apply when both inputs are absent.
+  Eight other Druids on four new kills had a mean absolute prediction error of 49.7 HPS
+  with the roster, versus 82.4 HPS using the same builds and rotation without it. Seven
+  Druids improved. One healer in a nine-healer raid produced 405 HPS against a forecast
+  of 306 HPS. These inputs describe raid demand and leave individual assignments uncertain.
+  [Nine-healer raid](https://forever.warcraftlogs.com/reports/RpcV4wnPFvLC716B?fight=1&type=summary),
+  [seven-healer raid](https://forever.warcraftlogs.com/reports/8BNfFJbtz4C6wpPv?fight=5&type=summary).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks
