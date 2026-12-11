@@ -1292,6 +1292,11 @@ the Go goldens and exporter uses. The departures:
   has 224 of 356 gaps under 10 seconds, so Frost Oil keeps none. The Go reference has no
   Shadow Oil and ignores the id, so both rule sets register it, as with the ammo above
   (`src/prepare/proc_oil.rs`, `tests/classes/proc_oil.rs`).
+- [Lesser Wizard Oil](https://www.wowhead.com/forever/spell=25119/lesser-wizard-oil)
+  applies [weapon enchant 2626](https://zephras.com/forever/enUS/enchantment/2626/).
+  In Forever it grants 16 spell damage and 16 healing power while the weapon is equipped.
+  Both [the crafted oil](https://zephras.com/forever/enUS/item/20746/) and
+  [item 287979](https://zephras.com/forever/enUS/item/287979/) apply this enchant.
 - Wizard Oil and Lesser Mana Oil, from the client 1.60.1.71139 data. Wizard Oil (item 20750, use
   spell 25121) puts enchantment 2627 on the weapon, whose spell 25111 raises damage done (aura 13)
   and healing done (aura 135) by 24 each, schools 126; the reference adds the 24 spell damage alone.
