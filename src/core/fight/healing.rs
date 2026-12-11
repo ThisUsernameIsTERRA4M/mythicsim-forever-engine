@@ -46,10 +46,12 @@ impl<A: Agent> Fight<A> {
             bonus_healing_taken,
             1.0,
         )
+        .0
     }
 
     /// [`Self::calc_and_deal_healing`] with the heal, healing power share included, scaled
-    /// by `scale`: a chain heal's later jumps. A scale of one changes nothing.
+    /// by `scale`: a chain heal's later jumps. Also returns the amount before overhealing
+    /// for talents that copy a heal, including when the original landed for zero.
     pub(crate) fn calc_and_deal_healing_scaled(
         &mut self,
         spell: SpellId,
@@ -58,7 +60,7 @@ impl<A: Agent> Fight<A> {
         healing: Healing,
         bonus_healing_taken: f64,
         scale: f64,
-    ) -> SpellResult {
+    ) -> (SpellResult, f64) {
         self.calc_and_deal_healing_with(
             spell,
             target,
@@ -83,7 +85,7 @@ impl<A: Agent> Fight<A> {
         bonus_healing_taken: f64,
         scale: f64,
         caster_multiplier: Option<f64>,
-    ) -> SpellResult {
+    ) -> (SpellResult, f64) {
         let state = &self.spells[spell];
         let caster = state.caster;
         let healing_power = self.unit(caster).powers.healing_power + bonus_healing_taken;
@@ -135,7 +137,8 @@ impl<A: Agent> Fight<A> {
             );
             self.unit_log(caster, &line);
         }
-        let (amount, overhealing) = self.landed_healing(spell, index, amount);
+        let gross = amount;
+        let (amount, overhealing) = self.landed_healing(spell, index, gross);
         let mut result = SpellResult {
             armor_multiplier: 0.0,
             target,
@@ -180,7 +183,7 @@ impl<A: Agent> Fight<A> {
             self.unit_log(caster, &line);
         }
         self.on_heal_dealt(spell, &result);
-        result
+        (result, gross)
     }
 
     /// Go `CalcAndDealHealing` on the player with `OutcomeHealingCrit`: the spell's coefficient

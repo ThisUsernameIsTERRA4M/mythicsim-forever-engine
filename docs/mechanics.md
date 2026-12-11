@@ -1007,8 +1007,9 @@ the Go goldens and exporter uses. The departures:
   heals (Classic regenerates no health in combat; only the Troll's Regeneration keeps a tenth of
   it). A tick the health left cannot survive ends the channel before it is dealt, as a player
   stops channelling rather than die, and Hellfire is not cast again while the bar holds a tick or
-  less. Life Tap's cost is left to the raid's healing, as every sim assumed when Life Tap spent
-  past zero: it is booked in the damage taken metrics and leaves the bar where it was. The
+  less. A solo levelling Warlock pays Life Tap's cost from its own health and skips the cast if
+  it would use its last health. At level 60 the raid's healing covers the cost, which is booked
+  in the damage taken metrics and leaves the bar where it was. The
   reference burns and taps past zero (Go, community #735), so a back to back Hellfire rotation
   channelled for whole fights at 0 health (a player's five target Demonology sim, 30 November
   2026: about 208 self damage a second against about 4,900 health).
@@ -1051,7 +1052,13 @@ the Go goldens and exporter uses. The departures:
   Light's Vigil, now friendly only, refuses a rotation that reaches it, since its party
   heal is not modelled yet; Shieldsworn's spell block, Stoicism and Turn Evil change nothing
   the sim models. Holy Binding (1328569) takes Binding Heal's field: a healer Priest's Flash Heal
-  heals the priest for half as much, as a second jump, and Binding Heal's ranks leave the tree.
+  heals the priest for half its gross amount under spell 1328570. The copy inherits the amount
+  of a critical Flash Heal, counts as a hit, and has its own overhealing. Binding Heal's ranks leave the tree.
+  [Flash Heal and Holy Binding events](https://forever.warcraftlogs.com/reports/D3RZKywtWmH4dL29?fight=27&type=healing&source=22&view=events).
+  The self-heal's default overhealing share uses 142,084 overhealing and 19,721 effective
+  healing pooled from the [Onyxia](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing),
+  [Chillhowl](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing)
+  and [Bandalar](https://forever.warcraftlogs.com/reports/cBjFZaygxPNL7dV1?fight=6&type=healing) kills.
   Shadow Word: Death's backlash (10% to 30% of maximum health) is self damage the sim does not
   deal.
 - Oath of Light (1328548) and Bloom (1328621), the two healer talents of hotfix pushes 113554 and
@@ -1067,12 +1074,14 @@ the Go goldens and exporter uses. The departures:
   keep Boundless Light's crit, which the aura takes off the tank's. A rotation casts it on the
   player (`castFriendlySpell` before the pull, `castSpell` in the list) and again before it ends.
   Bloom heals the target of a Rejuvenation or Regrowth that ends by its duration for 100% of the
-  druid's Spirit. The client rows are two dummy effects (100 and 50) and no heal spell, so the
-  coefficient, crit and modifiers are not stated: the heal is the Spirit exactly, no healing
-  power, no multipliers, no crit, with the overhealing share of a heal at once, and shows as its
-  own action (1328621). A heal over time cast again while it runs keeps ticking on its first
-  player, so that cast blooms as the new one goes up; one Swiftmend consumes, or the fight cuts
-  short, blooms nothing. The dispel case (50% of Spirit) never happens in the sim.
+  druid's Spirit. The triggered heal is spell 1328622. In these two Forever reports a normal
+  Bloom of 487 or 498 corresponds to a critical heal of 730 or 747. The simulator rolls the
+  healing crit at expiration and applies its direct-heal overhealing estimate. When a new
+  cast goes to another recipient, the original keeps its own tick and expiration times.
+  Swiftmend can consume the current HoT. Only ticks and expirations reached before the
+  fight ends contribute. The sim does not model dispels or individual raid assignments.
+  [Onyxia healing events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&source=33&view=events),
+  [Chillhowl healing events](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing&source=2&view=events).
 - Party damage for heals that follow it, an assumption until the logs hold them: Forever's level
   30 beta logs have no Prayer of Mending or Chain Heal yet. A healer's party of five takes hits
   at random, the tank about once a second and each of the other four about once every five
@@ -1928,8 +1937,23 @@ the Go goldens and exporter uses. The departures:
   - "Touch of the Grave now does 4% of the Undead's maximum health as damage (was 5%) and now heals
     for 25% more": the drain (1260198) is a Health Leech of 4 with a 1.25 multiplier in the push.
   - Healthstones' 25% more healing goes with the Healthstone work of engine PR #437 (Major
-    Healthstone, 1800). The food and drink, Lesser Arcanum of Constitution and the absorb items
-    heal or shield the player only, which no damage sim reads.
+    Healthstone, 1800). The food and drink and the absorb items heal or shield the player only,
+    which no damage sim reads.
+  - "Lesser Arcanum of Constitution Health increased by 50%. Tooltip will be updated at a later
+    date." (Items and Spells). SpellItemEnchantment 1503 grants 150 Health (was 100) under
+    Forever's rules (`forever_enchant_hotfixes` in `prepare::items`,
+    `tests/forever_enchant_hotfixes_20261209.rs`). The client row still reads "HP +100" (spell
+    15388's SpellEffect 691953, aura 34, base points 100 at build 1.60.1.71346, wago.tools product
+    wowf), so the change is the server's and the post is the source. Health reaches a damage sim
+    through Touch of the Grave, 4% of the Undead's maximum health.
+- Blizzard's WoW Forever hotfixes of 9 December 2026 (`tests/forever_enchant_hotfixes_20261209.rs`,
+  Forever preparation only, the reference keeps its own):
+  - "Enchant Bracer - Lesser Deflection and Enchant Necklace - Deflection now grant their stated +5
+    Defense (was incorrectly +2)." (Professions, Enchanting). Both are SpellItemEnchantment 925
+    (client row "Defense +5", effect type 3, arg spell 13930), which grants 5 Defense (was 2)
+    (`forever_enchant_hotfixes` in `prepare::items`). Spell 13930's SpellEffect 691136 (aura 30
+    on skill 95, Defense) still has base points 2 at build 1.60.1.71346, so the change is the
+    server's and the post is the source.
 - Heroic Strike, Cleave and Slam add whole numbers of flat threat, from Forever combat logs on
   client 1.60.1.70862 (8 November 2026). Heroic Strike ranks 1 to 4 add 17, 28, 40 and 60 (Rank
   4 measured at 60.08 over 104 clean readings, Rank 3 at 39.99) and ranks 5 and up 2.5 a spell

@@ -1,6 +1,6 @@
 //! MythicSim's healer sims, which Rust runs alone (no Go counterpart): a healer casts every heal
-//! on a player who needs it, and each heal counts in full, so its healing per second is what it
-//! can put out with its mana. A class binds the [`Effect::Heals`](crate::contracts::prepared_v2::Effect::Heals) its preparation exports and
+//! on a player and counts the healing that lands after overhealing. A class binds the
+//! [`Effect::Heals`](crate::contracts::prepared_v2::Effect::Heals) its preparation exports and
 //! hands each cast and tick here.
 //!
 //! A direct heal rolls the client row and adds the spell's coefficient on healing power, then
@@ -10,8 +10,8 @@
 //! snapshots its tick and the caster's multipliers when it goes up, as Go `Dot.SnapshotHeal`
 //! does. Under Forever's rules each tick rolls the healing crit where the row states Periodic
 //! Can Crit (docs/mechanics.md); the Go reference's ticks never crit. Cast again while
-//! it runs, it goes on another player: the
-//! one running is not cut short, and its ticks left are counted when the new one goes up. A shield counts its absorb, with its coefficient and the
+//! it runs, it goes on another player and the first application keeps its original tick times
+//! and snapshot. A shield counts its absorb, with its coefficient and the
 //! caster's multipliers, as shielding when it goes up; nothing in the fight hits the shield.
 //!
 //! Under Forever's rules two heals follow the party's damage ([`PartyDamage`]): each member is
@@ -206,7 +206,7 @@ impl HealBook {
 
     /// [`Self::cast`] with every part of the heal scaled, for a class bonus on one cast.
     pub(crate) fn cast_scaled<A: Agent>(&self, fight: &mut Fight<A>, rank: usize, scale: f64) {
-        self.cast_with_crit(fight, rank, scale, 0.0);
+        self.cast_with_crit(fight, rank, scale, 0.0, None);
     }
 
     /// [`Self::cast_scaled`] with `first_crit` more crit chance, as a fraction, on the heal that
@@ -217,6 +217,7 @@ impl HealBook {
         rank: usize,
         scale: f64,
         first_crit: f64,
+        echo: Option<(SpellId, f64)>,
     ) {
         let heal = &self.heals[rank];
         let caster = fight.spells[heal.spell].caster;
@@ -265,7 +266,7 @@ impl HealBook {
                 } else {
                     first_bonus
                 };
-                let result = fight.calc_and_deal_healing_scaled(
+                let (result, gross) = fight.calc_and_deal_healing_scaled(
                     heal.spell,
                     Side::Player,
                     base,
@@ -279,7 +280,10 @@ impl HealBook {
                     fight.deal_shield(heal.spell, absorb);
                 }
                 if result.outcome == OUTCOME_CRIT {
-                    Self::shield_crit(fight, heal, result.damage, false);
+                    Self::shield_crit(fight, heal, gross, false);
+                }
+                if let Some((spell, fraction)) = echo {
+                    fight.deal_fixed_heal(spell, gross * fraction, false);
                 }
                 share *= heal.jump_multiplier;
             }
@@ -294,35 +298,52 @@ impl HealBook {
         }
     }
 
-    /// A crit of `heal` that healed `landed` puts its absorb on the player, when the heal has
+    /// A crit of `heal` with gross amount `gross` puts its absorb on the player, when the heal has
     /// one (`tick` for the tick of a channel). The share is taken from the heal the spell
     /// computed, before the share real healers overheal comes off, and the absorb is full: it
     /// is shielding, which has no overhealing.
-    fn shield_crit<A: Agent>(fight: &mut Fight<A>, heal: &BoundHeal, landed: f64, tick: bool) {
+    fn shield_crit<A: Agent>(fight: &mut Fight<A>, heal: &BoundHeal, gross: f64, tick: bool) {
         let Some((share, shield, ticks)) = heal.crit_absorb else {
             return;
         };
         if tick && !ticks {
             return;
         }
-        let amount = share * fight.heal_before_overheal(heal.spell, landed);
-        fight.deal_shield(shield, amount);
+        fight.deal_shield(shield, share * gross);
     }
 
     /// A rank's heal over time going up, `scale` on its tick: one running already goes on another
-    /// player who needs it, its ticks left counted now.
+    /// player who needs it, with the old application still ticking on its own clock.
     fn apply_hot<A: Agent>(&self, fight: &mut Fight<A>, rank: usize, scale: f64, healing: Healing) {
         let heal = &self.heals[rank];
         if let (Some(tick), Some(dot)) = (heal.tick, heal.dot) {
-            // A heal over time cast again while it runs goes on another player who needs it, so
-            // the one running keeps healing its own: its ticks left are counted now.
-            if fight.aura(fight.dots[dot].aura).active {
-                let left = fight.dots[dot].remaining_ticks.max(0);
-                let done = fight.dots[dot].tick_count();
-                for offset in 1..=left {
-                    let snapshot = fight.dots[dot].heal_at_tick(done + offset);
-                    for _ in 0..self.tick_players(dot) {
-                        fight.deal_heal_tick(heal.spell, snapshot, healing, heal.tick_can_crit);
+            let state = &fight.dots[dot];
+            if fight.aura(state.aura).active && !state.channeled {
+                // A heal over time cast again while it runs goes on another player who needs it,
+                // so the one running keeps ticking on its own clock, each tick at its own size.
+                let players = self.tick_players(dot);
+                let done = state.tick_count();
+                let first = state.tick_next_at;
+                let period = state.tick_period;
+                let end = fight.aura(state.aura).expires.min(fight.duration);
+                let sizes: Vec<f64> = (0..state.remaining_ticks)
+                    .map(|index| state.heal_at_tick(done + index + 1))
+                    .collect();
+                for (index, size) in (0_i32..).zip(sizes) {
+                    let at = first + i64::from(index) * period;
+                    if at > end {
+                        break;
+                    }
+                    // Deactivating the old aura below already deals its tick if due now.
+                    if at > fight.now {
+                        let tick = super::Action::OtherHealTick {
+                            spell: heal.spell,
+                            snapshot: size,
+                            healing,
+                            players,
+                            can_crit: heal.tick_can_crit,
+                        };
+                        fight.schedule(at, super::PRIORITY_GCD, tick);
                     }
                 }
             }
@@ -401,7 +422,7 @@ impl HealBook {
         let caster = fight.spells[heal.spell].caster;
         let healing = self.healing(fight, caster);
         let base = fight.effect_roll(average, variance);
-        let result = fight.calc_and_deal_healing_scaled(
+        let (result, gross) = fight.calc_and_deal_healing_scaled(
             heal.spell,
             Side::Player,
             base,
@@ -410,7 +431,7 @@ impl HealBook {
             1.0,
         );
         if result.outcome == OUTCOME_CRIT {
-            Self::shield_crit(fight, heal, result.damage, false);
+            Self::shield_crit(fight, heal, gross, false);
         }
     }
 
@@ -485,10 +506,10 @@ impl HealBook {
         let on_tank = self.tick_players(dot) == 1;
         for _ in 0..self.tick_players(dot) {
             fight.heal_on_tank(on_tank);
-            let (crit, landed) = fight.deal_heal_tick(spell, snapshot, healing, can_crit);
+            let (crit, gross) = fight.deal_heal_tick(spell, snapshot, healing, can_crit);
             fight.heal_on_tank(false);
             if let (true, Some(heal)) = (crit, channel) {
-                Self::shield_crit(fight, heal, landed, true);
+                Self::shield_crit(fight, heal, gross, true);
             }
         }
     }
@@ -588,7 +609,8 @@ impl<A: Agent> Fight<A> {
             amount *= self.heal_crit_multiplier(spell);
         }
         let target = Side::Player.index();
-        let (amount, overhealing) = self.landed_healing(spell, target, amount.max(0.0));
+        let gross = amount.max(0.0);
+        let (amount, overhealing) = self.landed_healing(spell, target, gross);
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -604,6 +626,7 @@ impl<A: Agent> Fight<A> {
             metrics.total_crit_healing += amount;
         } else {
             metrics.ticks += 1;
+            metrics.noncrit_healing_ticks.record(gross);
         }
         metrics.total_healing += amount;
         metrics.total_threat += threat;
@@ -620,45 +643,50 @@ impl<A: Agent> Fight<A> {
             );
             self.player_log(&line);
         }
-        (crit, amount)
+        (crit, gross)
     }
 
-    /// What a heal of `spell` that landed `landed` healing was before the share real healers
-    /// overheal was taken off: the heal the spell computed.
-    pub(crate) fn heal_before_overheal(&self, spell: SpellId, landed: f64) -> f64 {
-        // A heal on an assigned tank was capped by its missing health, not by the overheal share.
-        if let Some(gross) = self.tank_heal_gross() {
-            return gross;
-        }
-        landed / (1.0 - self.spells[spell].overheal)
-    }
-
-    /// A heal of exactly `amount` on the player that nothing modifies: no spell power, no healing
-    /// multiplier of the caster or the player, no crit roll and no threat. It still goes through
-    /// the spell's overhealing share, the burst window, the health gained, the log and the
-    /// caster's heal listeners, and counts as a hit of the spell (Bloom).
+    /// A Spirit-based heal (Bloom). Its critical roll precedes overhealing, with no spell
+    /// power coefficient or threat.
     pub(crate) fn deal_flat_heal(&mut self, spell: SpellId, amount: f64) {
+        let crit = self.random("Healing Crit Roll") < self.heal_crit_chance(spell);
+        let amount = if crit {
+            amount * self.heal_crit_multiplier(spell)
+        } else {
+            amount
+        };
+        self.deal_fixed_heal(spell, amount, crit);
+    }
+
+    /// Count an already resolved heal with the recipient's own overhealing and metrics.
+    fn deal_fixed_heal(&mut self, spell: SpellId, amount: f64, crit: bool) {
         let target = Side::Player.index();
         let (amount, overhealing) = self.landed_healing(spell, target, amount.max(0.0));
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
             attacker: self.spells[spell].caster,
-            outcome: OUTCOME_HIT,
+            outcome: if crit { OUTCOME_CRIT } else { OUTCOME_HIT },
             damage: amount,
             threat: 0.0,
         };
         let metrics = &mut self.spells[spell].metrics[target];
-        metrics.hits += 1;
+        if crit {
+            metrics.crits += 1;
+            metrics.total_crit_healing += amount;
+        } else {
+            metrics.hits += 1;
+        }
         metrics.total_healing += amount;
         self.note_burst(amount);
         let health = self.self_health_metrics_of(spell);
         self.gain_health(amount, health);
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
             let line = format!(
-                "[{}] {} Hit for {amount:.3} healing{}. (Threat: 0.000)",
+                "[{}] {} {} for {amount:.3} healing{}. (Threat: 0.000)",
                 self.config.player_label,
                 action_string(&self.spells[spell].id),
+                if crit { "Crit" } else { "Hit" },
                 super::healing::overhealing_note(overhealing),
             );
             self.player_log(&line);

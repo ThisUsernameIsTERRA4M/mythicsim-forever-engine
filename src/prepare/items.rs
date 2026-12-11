@@ -273,9 +273,46 @@ pub(crate) fn new_item(spec: &Message, rules: Rules) -> Result<Item, Refusal> {
         // Go silently ignores an enchant it does not know.
         if let Some(found) = enchant(enchant_id) {
             item.enchant = found;
+            if rules == Rules::Forever {
+                forever_enchant_hotfixes(&mut item.enchant);
+            }
         }
     }
     Ok(item)
+}
+
+/// Enchant Bracer - Lesser Deflection and Enchant Necklace - Deflection: SpellItemEnchantment
+/// 925 ("Defense +5", effect type 3, arg spell 13930).
+const DEFLECTION: i32 = 925;
+
+/// The Defense Deflection grants since Blizzard's WoW Forever hotfixes of 9 December 2026
+/// (Professions, Enchanting): "Enchant Bracer - Lesser Deflection and Enchant Necklace -
+/// Deflection now grant their stated +5 Defense (was incorrectly +2)." The client still carries
+/// the old value (spell 13930's SpellEffect, aura 30 on skill 95 Defense, base points 2 at build
+/// 1.60.1.71346), so the fix is the server's and the post is the source.
+const DEFLECTION_DEFENSE_20261209: f64 = 5.0;
+
+/// Lesser Arcanum of Constitution: SpellItemEnchantment 1503 ("HP +100", effect type 3, arg
+/// spell 15388).
+const LESSER_ARCANUM_OF_CONSTITUTION: i32 = 1503;
+
+/// The Health Lesser Arcanum of Constitution grants since Blizzard's WoW Forever hotfixes of 8
+/// December 2026 (Items and Spells): "Lesser Arcanum of Constitution Health increased by 50%.
+/// Tooltip will be updated at a later date." 100 to 150. The client still carries 100 (spell
+/// 15388's SpellEffect, aura 34 mod increase health, base points 100 at build 1.60.1.71346), so
+/// the fix is the server's and the post is the source.
+const LESSER_ARCANUM_OF_CONSTITUTION_HEALTH_20261208: f64 = 150.0;
+
+/// Forever's rules: enchants whose live value differs from the reference row. The reference
+/// keeps its own.
+fn forever_enchant_hotfixes(enchant: &mut Enchant) {
+    match enchant.effect_id {
+        DEFLECTION => enchant.stats[Stat::DefenseRating] = DEFLECTION_DEFENSE_20261209,
+        LESSER_ARCANUM_OF_CONSTITUTION => {
+            enchant.stats[Stat::Health] = LESSER_ARCANUM_OF_CONSTITUTION_HEALTH_20261208;
+        }
+        _ => {}
+    }
 }
 
 /// Forever's rules: attack power on an item raises ranged attack power by as much. The equip

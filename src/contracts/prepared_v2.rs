@@ -1087,9 +1087,9 @@ pub struct Player {
     pub multidot_keeps_other_bane: bool,
     /// Forever's rule: Hellfire burns the Warlock's own health bar and never kills: a tick that
     /// would take the last of it ends the channel first, and Hellfire is not cast while the
-    /// health left would not survive a tick. Life Tap's cost is the raid healers' to cover, as
-    /// every sim already assumes, so it is booked without lowering the bar. False is the Go
-    /// reference, which burns and taps past zero.
+    /// health left would not survive a tick. A levelling Warlock also needs enough health to
+    /// survive Life Tap. At level 60 raid healers cover the tap. False is the Go reference,
+    /// which burns and taps past zero.
     #[serde(default, skip_serializing_if = "is_false")]
     pub hellfire_health_floor: bool,
     /// MythicSim's healer sims under Forever's rules: each heal's share that real healers

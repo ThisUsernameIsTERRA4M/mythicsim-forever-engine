@@ -3,17 +3,10 @@
 //! healed for an amount equal to 100% of your Spirit. If either spell expires due to being
 //! dispelled, the target is healed for 50% of your Spirit instead."
 //!
-//! The client rows (the push's, from upstream wowsims/forever's regenerated store) are two dummy
-//! effects of 100 and 50 and no triggered heal spell, so the heal is a server side script and the
-//! data states no coefficient, no crit and no modifiers. It is modelled as the text says and
-//! nothing more: a flat heal of the druid's current Spirit, which nothing modifies and nothing
-//! crits. The sim has no dispels, so the 50% case never happens.
-//!
-//! A heal over time that ends by its duration blooms once. The sim keeps a Rejuvenation or
-//! Regrowth cast again while it runs ticking on its first player (`core::fight::heals`), so a
-//! recast blooms the one it leaves, counted when the new one goes up like its ticks left, and
-//! the new one blooms when it ends. One cut short blooms nothing: Swiftmend's consume, or the
-//! fight ending.
+//! Forever raid events record the heal as 1328622 and show critical heals for 150% of the
+//! normal amount. Read Spirit at expiration, including for the previous recipient when the
+//! healer casts on another. Swiftmend consumes the active heal without triggering Bloom.
+//! The sim has no dispels.
 
 use crate::core::fight::{heals::HealBook, DotId, Fight, SpellId};
 
@@ -30,6 +23,8 @@ pub(crate) struct Bloom {
 }
 
 impl Bloom {
+    pub(crate) const EXPIRY_TAG: u32 = 2;
+
     pub(crate) fn bind(
         fight: &Fight<DruidAgent>,
         spell_id: i32,
@@ -55,7 +50,7 @@ impl Bloom {
     }
 
     /// The heal: 100% of the druid's Spirit now.
-    fn bloom(&self, fight: &mut Fight<DruidAgent>) {
+    pub(crate) fn bloom(&self, fight: &mut Fight<DruidAgent>) {
         let spirit = fight.player_spirit(self.spirit);
         fight.deal_flat_heal(self.spell, spirit);
     }
@@ -63,7 +58,7 @@ impl Bloom {
     /// A heal over time expiring: it blooms when its duration ran out.
     pub(crate) fn on_dot_expire(&self, fight: &mut Fight<DruidAgent>, dot: DotId) {
         if self.follows(fight, dot) && fight.fading_by_duration(fight.dots[dot].aura) {
-            self.bloom(fight);
+            self.schedule_at(fight, fight.now);
         }
     }
 
@@ -74,7 +69,13 @@ impl Bloom {
             return;
         };
         if self.follows(fight, dot) && fight.aura(fight.dots[dot].aura).active {
-            self.bloom(fight);
+            let expires = fight.aura(fight.dots[dot].aura).expires;
+            self.schedule_at(fight, expires);
         }
+    }
+
+    /// At a shared timestamp, the final periodic tick lands before the triggered heal.
+    fn schedule_at(&self, fight: &mut Fight<DruidAgent>, at: i64) {
+        fight.schedule_class_action(at, crate::core::fight::PRIORITY_LOW, Self::EXPIRY_TAG);
     }
 }

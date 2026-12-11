@@ -639,8 +639,6 @@ pub(crate) struct TankRole {
     pub(crate) healing: Option<(SharedLedger, usize)>,
     /// Whether the heal being dealt lands on the assigned tank (`Fight::heal_on_tank`).
     on_tank: bool,
-    /// What the last heal on the tank computed, before the tank's missing health capped it.
-    gross: Option<f64>,
     /// The health metrics of the healing other members landed on this member.
     received: Option<usize>,
 }
@@ -706,19 +704,12 @@ impl<A: Agent> Fight<A> {
     #[inline]
     pub(crate) fn tank_heal(&mut self, amount: f64) -> Option<(f64, f64)> {
         let role = self.tank_role.as_deref_mut()?;
-        role.gross = None;
         if !role.on_tank {
             return None;
         }
         let (ledger, slot) = role.healing.as_ref()?;
         let landed = ledger.borrow_mut().heal(*slot, self.now, amount);
-        role.gross = Some(amount);
         Some(landed)
-    }
-
-    /// What a heal on the tank computed, before its overhealing came off.
-    pub(crate) fn tank_heal_gross(&self) -> Option<f64> {
-        self.tank_role.as_deref().and_then(|role| role.gross)
     }
 
     /// Healing other members landed on this member's player at `time`, which no event of this

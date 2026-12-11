@@ -86,6 +86,7 @@ pub(crate) struct PriestAgent {
     holy_nova: Option<Rc<HolyNova>>,
     /// The healer's heals.
     heals: Option<Rc<HealBook>>,
+    holy_binding: Option<SpellId>,
     /// Prayer of Mending on the party, under Forever's rules.
     pub(crate) mending: Option<prayer_of_mending::MendingRun>,
     /// Renewed Hope, and who on the party has Weakened Soul.
@@ -557,6 +558,10 @@ impl PriestAgent {
                 _ => {}
             }
         }
+        fight.agent.holy_binding = fight
+            .spells
+            .iter()
+            .position(|s| s.id.spell_id == super::HOLY_BINDING_HEAL);
         Ok(fight)
     }
 
@@ -672,7 +677,16 @@ impl Agent for PriestAgent {
                     Some((charges, duration)) => {
                         prayer_of_mending::cast(fight, &book, rank, charges, duration);
                     }
-                    None => book.cast_with_crit(fight, rank, 1.0, crit),
+                    None => {
+                        let echo = fight
+                            .agent
+                            .holy_binding
+                            .filter(|_| {
+                                super::FLASH_HEAL.contains(&fight.spells[spell].id.spell_id)
+                            })
+                            .map(|spell| (spell, 0.5));
+                        book.cast_with_crit(fight, rank, 1.0, crit, echo);
+                    }
                 }
             }
             // chastise.go: `CalcAndDealDamage` of the row's roll on `OutcomeMagicHitAndCrit`,
