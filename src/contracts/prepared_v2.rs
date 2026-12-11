@@ -2777,6 +2777,9 @@ pub enum Effect {
         heals: Vec<HealSpell>,
         player: HealModifiers,
         bonus_healing_taken: f64,
+        /// Forever Swiftmend reads the active periodic heal and leaves its timer running.
+        #[serde(default, skip_serializing_if = "is_false")]
+        swiftmend_preserves_hot: bool,
         /// Forever's rules: the party's damage, when a heal follows it ([`SmartHeal`]).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         party: Option<PartyDamage>,

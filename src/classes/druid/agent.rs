@@ -81,7 +81,7 @@ pub(crate) enum DruidSpell {
     Survival,
     /// A heal of MythicSim's healer sims (`core::fight::heals`).
     Heal,
-    /// Swiftmend, which consumes a Rejuvenation or Regrowth on the player.
+    /// Swiftmend, based on an active Rejuvenation or Regrowth on the player.
     Swiftmend,
 }
 
@@ -144,9 +144,10 @@ impl FormWeapons {
 
 /// Druid state that Go keeps in the `Druid` struct and its closures.
 pub(crate) struct DruidAgent {
-    /// The Restoration druid's heals, and the ranks Swiftmend consumes, Rejuvenation first.
+    /// The Restoration druid's heals and the ranks Swiftmend checks, Rejuvenation first.
     heals: Option<Rc<HealBook>>,
     swiftmend_hots: Vec<usize>,
+    pub(super) swiftmend_preserves_hot: bool,
     /// Bloom (hotfix push 113531, Forever's rules): the heal a heal over time's end makes.
     bloom: Option<Rc<Bloom>>,
     /// With an item swap, each set's weapon in caster form and paw, Main then Swap1.
@@ -209,6 +210,7 @@ impl Default for DruidAgent {
         DruidAgent {
             heals: None,
             swiftmend_hots: Vec::new(),
+            swiftmend_preserves_hot: false,
             bloom: None,
             moonkin_form: None,
             moonfire_dot: None,
@@ -480,6 +482,7 @@ impl DruidAgent {
                     player,
                     bonus_healing_taken,
                     party,
+                    swiftmend_preserves_hot,
                 } => {
                     let book = HealBook::bind(
                         &fight,
@@ -489,7 +492,8 @@ impl DruidAgent {
                         party.as_ref(),
                     )?;
                     let rank_of = |id: &i32| heals.iter().position(|heal| heal.spell_id == *id);
-                    fight.agent.swiftmend_hots = swiftmend::CONSUMES
+                    fight.agent.swiftmend_preserves_hot = *swiftmend_preserves_hot;
+                    fight.agent.swiftmend_hots = swiftmend::PERIODIC_HEALS
                         .iter()
                         .flat_map(|ids| ids.iter().rev().filter_map(rank_of))
                         .collect();

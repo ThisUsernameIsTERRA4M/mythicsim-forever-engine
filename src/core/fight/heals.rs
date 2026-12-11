@@ -550,7 +550,7 @@ impl HealBook {
 
     /// A direct heal of `amount`, which already holds the caster's healing multipliers: the
     /// spell's own multipliers, the player's healing taken and the healing crit roll. Swiftmend
-    /// heals what the heal over time it consumes would have.
+    /// heals for the full duration of the active periodic effect.
     pub(crate) fn heal_for<A: Agent>(&self, fight: &mut Fight<A>, spell: SpellId, amount: f64) {
         let caster = fight.spells[spell].caster;
         let healing = self.healing(fight, caster);
@@ -569,8 +569,7 @@ impl HealBook {
         fight.heal_on_tank(false);
     }
 
-    /// The first heal over time up on the player among `ranks`, with what the rest of its ticks
-    /// would heal, for a spell that consumes one (Swiftmend).
+    /// The first active heal over time among `ranks` and its full-duration snapshot healing.
     pub(crate) fn hot_up<A: Agent>(
         &self,
         fight: &Fight<A>,

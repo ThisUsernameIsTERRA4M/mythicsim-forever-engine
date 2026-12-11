@@ -1078,8 +1078,15 @@ the Go goldens and exporter uses. The departures:
   Bloom of 487 or 498 corresponds to a critical heal of 730 or 747. The simulator rolls the
   healing crit at expiration and applies its direct-heal overhealing estimate. When a new
   cast goes to another recipient, the original keeps its own tick and expiration times.
-  Swiftmend can consume the current HoT. Only ticks and expirations reached before the
-  fight ends contribute. The sim does not model dispels or individual raid assignments.
+  Forever Swiftmend heals for the full duration of the Druid's own active Rejuvenation
+  or Regrowth. Its original tick clock and natural Bloom continue. Blizzard corrected
+  the tooltip in November. Across seven Onyxia kills, individual cast and healing events
+  showed the next Rejuvenation tick on schedule in 55 of 55 eligible cases and the next
+  Regrowth tick in 48 of 48. Both effects were active for some of the 81 distinct casts.
+  [Blizzard's November 2 notes](https://us.forums.blizzard.com/en/wow/t/2360696/1),
+  [Rejuvenation and Regrowth on Onyxia](https://forever.warcraftlogs.com/reports/DkhmX7WZzGvdTqY3?fight=13&type=healing&source=8&view=events).
+  Only ticks and expirations reached before the fight ends contribute. The sim does
+  not model dispels or individual raid assignments.
   [Onyxia healing events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&source=33&view=events),
   [Chillhowl healing events](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing&source=2&view=events).
 - Party damage for heals that follow it, an assumption until the logs hold them: Forever's level
