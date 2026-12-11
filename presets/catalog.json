@@ -2,7 +2,7 @@
   "source": {
     "repository": "sage3648/mythicsim",
     "path": "api/data/forever_rotations.json",
-    "commit": "e5ce275fdb2dd82ec5218f6b3e1e6b614ecba507"
+    "commit": "3be3734d38dcc7e4f7830ea0bda21b92fd3c6766"
   },
   "referencePin": "a667dce8492bd9fb94269a9f864289cb74006775",
   "specs": {
@@ -416,7 +416,8 @@
           "StatSpellDamage",
           "StatNatureDamage",
           "StatSpellHitRating",
-          "StatSpellCritRating"
+          "StatSpellCritRating",
+          "StatSpellPiercing"
         ],
         "reference": "StatAttackPower"
       }
