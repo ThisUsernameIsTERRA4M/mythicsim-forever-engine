@@ -230,7 +230,9 @@ How it runs:
 3. **Which heals.** The ones the healer model puts on one player: single-target direct heals,
    the first player of a Chain Heal (the party model puts it on the tank), Swiftmend's heal, a
    paladin's Holy Light, Flash of Light and Holy Shock on its own player, and the ticks of a
-   heal over time on one player. These keep the solo model: Prayer of Healing and other party
+   heal over time on one player. Recasting the same rank on the assigned tank replaces its
+   remaining ticks. When Rejuvenation or Regrowth expires naturally, the Druid talent Bloom
+   also heals the assigned tank. These keep the solo model: Prayer of Healing and other party
    heals and their ticks, Wild Growth, the later jumps of Chain Heal, Prayer of Mending, a
    Lifebloom bloom, shields and Lay on Hands. A Divine Aegis shield takes its share of the heal
    as the spell computed it, before the missing health cut it.

@@ -52,7 +52,9 @@ impl Bloom {
     /// The heal: 100% of the druid's Spirit now.
     pub(crate) fn bloom(&self, fight: &mut Fight<DruidAgent>) {
         let spirit = fight.player_spirit(self.spirit);
+        fight.heal_on_tank(true);
         fight.deal_flat_heal(self.spell, spirit);
+        fight.heal_on_tank(false);
     }
 
     /// A heal over time expiring: it blooms when its duration ran out.
@@ -62,13 +64,16 @@ impl Bloom {
         }
     }
 
-    /// A cast of heal rank `rank` over its own heal over time still running: the one running
-    /// goes on healing its player to its end, where it blooms.
+    /// A spread cast leaves a Bloom on the previous recipient's expiration clock.
+    /// Refreshing the assigned tank's heal replaces that clock.
     pub(crate) fn on_recast(&self, fight: &mut Fight<DruidAgent>, book: &HealBook, rank: usize) {
         let Some(dot) = book.heals[rank].dot else {
             return;
         };
-        if self.follows(fight, dot) && fight.aura(fight.dots[dot].aura).active {
+        if !fight.has_assigned_tank()
+            && self.follows(fight, dot)
+            && fight.aura(fight.dots[dot].aura).active
+        {
             let expires = fight.aura(fight.dots[dot].aura).expires;
             self.schedule_at(fight, expires);
         }

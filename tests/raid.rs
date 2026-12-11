@@ -1205,6 +1205,83 @@ fn effective(report: &Value, from: u64) -> f64 {
         .unwrap()
 }
 
+/// Two casts at zero and four seconds, with at least one tick before the refresh.
+#[test]
+fn refreshing_a_druids_periodic_heal_on_the_assigned_tank_replaces_it() {
+    for (spell, ticks_per_cast) in [(9841, 5), (9858, 9)] {
+        for assigned in [false, true] {
+            let mut input = healed_tank(&["restoration-druid"], &[assigned], 1);
+            let request = &mut input["request"];
+            request["encounter"]["duration"] = json!(37);
+            request["encounter"]["durationVariation"] = json!(0);
+            let clock = |op: &str, at: &str| {
+                json!({"cmp":{
+                "lhs":{"currentTime":{}},"op":op,"rhs":{"const":{"val":at}}}})
+            };
+            let cast = |condition: Value| {
+                json!({"action":{
+                "castSpell":{"spellId":{"spellId":spell},"target":{"type":"Self"}},"condition":condition}})
+            };
+            request["raid"]["parties"][0]["players"][1]["rotation"] = json!({
+                "type":"TypeAPL","priorityList":[
+                    cast(clock("OpLt","1s")),
+                    cast(json!({"and":{"vals":[clock("OpGe","4s"),clock("OpLt","5s")]}})),
+                    {"action":{"wait":{"duration":{"const":{"val":"250ms"}}}}}
+                ]
+            });
+            let report = run(&input);
+            let player = member(&report, "restoration-druid");
+            let targets = |id: i64| -> &Value {
+                let action = player["actions"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|a| a["id"]["spellId"] == id)
+                    .expect("healing action");
+                action["targets"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|target| {
+                        target.get("healing").is_some() || target.get("overhealing").is_some()
+                    })
+                    .expect("heal target")
+            };
+            let total = |a: &Value, key: &str| a[key].as_f64().unwrap_or(0.0);
+            assert_eq!(casts(player, spell), 2.0);
+            let hot = targets(spell);
+            let bloom = targets(1328622);
+            let expected_ticks = if assigned {
+                ticks_per_cast + 1
+            } else {
+                2 * ticks_per_cast
+            };
+            assert_eq!(
+                total(hot, "ticks") + total(hot, "critTicks"),
+                f64::from(expected_ticks),
+                "spell {spell}, assigned {assigned}"
+            );
+            assert_eq!(
+                total(bloom, "hits") + total(bloom, "crits"),
+                if assigned { 1.0 } else { 2.0 }
+            );
+            if assigned {
+                // Every tick, direct Regrowth and natural Bloom belongs to the one tank.
+                let gross = [hot, bloom]
+                    .iter()
+                    .map(|action| total(action, "healing") + total(action, "overhealing"))
+                    .sum::<f64>();
+                let entry = &tank_healing(&report)[0];
+                let landed = (total(entry, "effective") + total(entry, "overheal")) * 37.0;
+                assert!(
+                    (landed - gross).abs() < 1e-6,
+                    "tank received {landed} of {gross}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn an_assigned_healer_heals_what_the_tank_takes_and_no_more() {
     for name in [

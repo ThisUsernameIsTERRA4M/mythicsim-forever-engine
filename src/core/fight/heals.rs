@@ -312,16 +312,17 @@ impl HealBook {
         fight.deal_shield(shield, share * gross);
     }
 
-    /// A rank's heal over time going up, `scale` on its tick: one running already goes on another
-    /// player who needs it, with the old application still ticking on its own clock.
+    /// Refresh an assigned tank's periodic heal in place. On a spread cast, the previous
+    /// recipient keeps their original ticks.
     fn apply_hot<A: Agent>(&self, fight: &mut Fight<A>, rank: usize, scale: f64, healing: Healing) {
         let heal = &self.heals[rank];
         if let (Some(tick), Some(dot)) = (heal.tick, heal.dot) {
             let state = &fight.dots[dot];
-            if fight.aura(state.aura).active && !state.channeled {
+            let players = self.tick_players(dot);
+            let same_tank = players == 1 && fight.has_assigned_tank();
+            if fight.aura(state.aura).active && !state.channeled && !same_tank {
                 // A heal over time cast again while it runs goes on another player who needs it,
                 // so the one running keeps ticking on its own clock, each tick at its own size.
-                let players = self.tick_players(dot);
                 let done = state.tick_count();
                 let first = state.tick_next_at;
                 let period = state.tick_period;
