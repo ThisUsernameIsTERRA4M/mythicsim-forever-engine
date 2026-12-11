@@ -148,6 +148,9 @@ pub(crate) fn export(player: &Message, spells: &Value, boss: i32) -> Vec<Value> 
         // Full-kill medians across Onyxia raids, restricted to the observed ranks.
         let fraction = match (boss, id) {
             (10184, 9841) => Some(0.61),
+            (10184, 9858) => Some(0.52),
+            (10184, 18562) => Some(0.16),
+            (10184, 1_328_622) => Some(0.80),
             (10184, 1_238_215) => Some(0.63),
             _ => share(name),
         };

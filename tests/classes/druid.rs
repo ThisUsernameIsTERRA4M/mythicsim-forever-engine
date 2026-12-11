@@ -32,6 +32,10 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
             (9841, rejuvenation),
             (9840, 0.1776),
             (25299, 0.1776),
+            (9858, if boss == 10184 { 0.52 } else { 0.1115 }),
+            (9857, 0.1115),
+            (18562, if boss == 10184 { 0.16 } else { 0.016 }),
+            (1328622, if boss == 10184 { 0.80 } else { 0.0537 }),
             (1238215, growth),
             (1238214, 0.2458),
         ] {

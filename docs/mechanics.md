@@ -273,6 +273,14 @@ the Go goldens and exporter uses. The departures:
   Growth, at 54.65% to 60.50%. These are full-fight estimates across mixed healing assignments.
   [Calibration kill](https://forever.warcraftlogs.com/reports/nH9MgKB7brYk4yLp?fight=1&type=healing&ability=9841&by=target),
   [validation kill](https://forever.warcraftlogs.com/reports/Jgqm63kHGTD7nQjt?fight=2&type=healing&ability=1238215&by=target).
+- Six Restoration Druids on six Onyxia kills recorded median overhealing of 52.29% for rank 9
+  Regrowth (9858), 15.61% for Swiftmend (18562) and 79.86% for Bloom (1328622). The encounter
+  uses the nearest whole percent for each. With gross healing held at its logged value on four
+  other kills, mean absolute error per Druid fell from 95.6 to 17.5 HPS for Regrowth, from 8.4
+  to 4.1 for Swiftmend (nine users), and from 98.0 to 7.4 for Bloom (ten users). Predicting
+  the amount cast and each player's assignment introduces additional error.
+  [Calibration events](https://forever.warcraftlogs.com/reports/DgM16WnKVZxmXpRL?fight=7&type=healing&source=77&view=events),
+  [held-out events](https://forever.warcraftlogs.com/reports/4mrbak1XtRCTK89G?fight=6&type=healing&source=12&view=events).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks
