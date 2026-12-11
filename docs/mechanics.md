@@ -256,6 +256,23 @@ the Go goldens and exporter uses. The departures:
   will move with level 60 raids. The reference, like Go, counts every heal in full. The prepared
   player carries `overheal`, and each heal's overhealing is reported beside its healing
   (`src/prepare/overheal.rs`, `validation/2026-10-24-healer-overheal.json`).
+- For a level 60 healer fighting Onyxia (10184), rank 3 Prayer of Mending (cast 1240827,
+  logged heal 1313381) uses the time each charge lands. During the first 120 seconds of a
+  calibration kill, 80 charges healed 35,267 and overhealed 42,476. After that, 320 charges
+  healed 205,954 and overhealed 111,107. Six separate kills provided 280 opening charges.
+  Mean absolute error in the share that healed fell from 19.72 to 8.30 percentage points
+  against the single fraction from the same calibration kill. Across the entire fight the
+  error was 5.85 versus 5.64 points, weighted by measured gross healing within each raid.
+  [Calibration events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&ability=1313381&view=events),
+  [validation example](https://forever.warcraftlogs.com/reports/bm97gKG2WkrLPYNZ?fight=3&type=healing&ability=1313381&view=events),
+  [confirmation example](https://forever.warcraftlogs.com/reports/ZR6JfP7VnLcvkXYy?fight=11&type=healing&ability=1313381&view=events).
+- Level 60 Restoration Druid on Onyxia uses 61% overhealing for rank 10 Rejuvenation (9841)
+  and 63% for rank 3 Wild Growth (1238215). Each estimate is the whole-percent median of the
+  raid-wide overhealing shares in three calibration kills, omitting a kill with no Wild Growth.
+  Six further kills recorded 51.65% to 67.92% for Rejuvenation. Four of the six recorded Wild
+  Growth, at 54.65% to 60.50%. These are full-fight estimates across mixed healing assignments.
+  [Calibration kill](https://forever.warcraftlogs.com/reports/nH9MgKB7brYk4yLp?fight=1&type=healing&ability=9841&by=target),
+  [validation kill](https://forever.warcraftlogs.com/reports/Jgqm63kHGTD7nQjt?fight=2&type=healing&ability=1238215&by=target).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks

@@ -1303,7 +1303,20 @@ pub(crate) fn export_state(
         prepared["player"]["hellfire_health_floor"] = json!(true);
         // A healer sim counts only the share of each heal real healers do not overheal
         // (docs/mechanics.md); the reference counts every heal in full.
-        let overheal = super::overheal::export(&player_message, &prepared["player"]["spells"]);
+        let boss = request
+            .message("encounter")
+            .and_then(|encounter| {
+                encounter
+                    .messages("targets")
+                    .first()
+                    .map(|target| target.i32("id"))
+            })
+            .unwrap_or_default();
+        let overheal = super::overheal::export(
+            &player_message,
+            &prepared["player"]["spells"],
+            if unit.level == 60 { boss } else { 0 },
+        );
         if !overheal.is_empty() {
             prepared["player"]["overheal"] = Value::Array(overheal);
         }

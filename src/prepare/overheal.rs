@@ -99,7 +99,7 @@ pub(crate) fn share(name: &str) -> Option<f64> {
 
 /// The player's `overheal` entries: one for each heal of a healer sim's spellbook whose client
 /// name, or class spell, the table holds, none for any other spec.
-pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
+pub(crate) fn export(player: &Message, spells: &Value, boss: i32) -> Vec<Value> {
     if !is_healer(player) {
         return Vec::new();
     }
@@ -119,6 +119,20 @@ pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
             continue;
         }
         seen.push(id);
+        // Rank 3 Prayer of Mending on Onyxia. The first 120 seconds and the
+        // rest of the calibration kill have distinct overhealing shares.
+        // The event totals and independent comparisons are in docs/mechanics.md.
+        if (boss, id) == (10184, 1_240_827) {
+            entries.push(json!({
+                "spell_id": id,
+                "fraction": 111_107.0 / (205_954.0 + 111_107.0),
+                "opening": {
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 42_476.0 / (35_267.0 + 42_476.0)
+                }
+            }));
+            continue;
+        }
         let class_spell = spell["class_spell"].as_str().and_then(|class_spell| {
             CLASS_SPELLS
                 .iter()
@@ -131,7 +145,13 @@ pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
         } else {
             class_spell.unwrap_or(&row.name)
         };
-        if let Some(share) = share(name) {
+        // Full-kill medians across Onyxia raids, restricted to the observed ranks.
+        let fraction = match (boss, id) {
+            (10184, 9841) => Some(0.61),
+            (10184, 1_238_215) => Some(0.63),
+            _ => share(name),
+        };
+        if let Some(share) = fraction {
             entries.push(json!({"spell_id": id, "fraction": share}));
         }
     }

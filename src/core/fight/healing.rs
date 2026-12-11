@@ -443,6 +443,12 @@ impl<A: Agent> Fight<A> {
         )
     }
 
+    pub(crate) fn overheal_fraction(&self, spell: SpellId) -> f64 {
+        self.spells[spell]
+            .overheal
+            .map_or(0.0, |profile| profile.fraction_at(self.now))
+    }
+
     /// A heal of `amount` on `target` split into what counts as healing and what counts as
     /// overhealing: all of it heals, unless the spell carries an overhealing share (MythicSim's
     /// healer sims under Forever's rules), which goes to the spell's overhealing instead.
@@ -460,7 +466,7 @@ impl<A: Agent> Fight<A> {
                 return (landed, overhealing);
             }
         }
-        let fraction = self.spells[spell].overheal;
+        let fraction = self.overheal_fraction(spell);
         if fraction == 0.0 {
             return (amount, 0.0);
         }

@@ -11,6 +11,63 @@ use forever_engine::{
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
+#[test]
+fn onyxia_mending_changes_at_the_time_each_charge_heals() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/holy-priest.request.json"
+    ))
+    .unwrap();
+    request["encounter"]["duration"] = json!(150);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    request["simOptions"] = json!({"iterations": 8, "randomSeed": "42", "debug": true});
+    request["raid"]["parties"][0]["players"][0]["rotation"] = json!({
+        "type": "TypeAPL", "priorityList": [
+            {"action":{"schedule":{"schedule":"5s,118s,132s","innerAction":{
+                "castSpell":{"spellId":{"spellId":1240827},"target":{"type":"Self"}}}}}},
+            {"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}
+        ]
+    });
+    let prepare = |request: &Value| {
+        forever_engine::prepare(&serde_json::to_vec(request).unwrap(), "onyxia").unwrap()
+    };
+    let prepared = prepare(&request);
+    check_prepared(&prepared).unwrap();
+    let rank = |p: &PreparedV2, id| {
+        p.player
+            .overheal
+            .iter()
+            .find(|s| s.spell_id == id)
+            .unwrap()
+            .opening
+    };
+    assert!(rank(&prepared, 1240826).is_none());
+    assert_eq!(rank(&prepared, 1240827).unwrap().until, 120_000_000_000);
+    let result = simulate_prepared(&prepared).unwrap().result;
+    let mut observed = [0, 0];
+    for line in result["logs"].as_str().unwrap().lines() {
+        if !line.contains("{SpellID: 1240827}") || !line.contains(" healing, ") {
+            continue;
+        }
+        let (time, rest) = line.strip_prefix('[').unwrap().split_once(']').unwrap();
+        let (effective, rest) = rest
+            .split_once(" for ")
+            .unwrap()
+            .1
+            .split_once(" healing, ")
+            .unwrap();
+        let excess: f64 = rest.split_whitespace().next().unwrap().parse().unwrap();
+        let total = effective.parse::<f64>().unwrap() + excess;
+        let later = usize::from(time.parse::<f64>().unwrap() >= 120.0);
+        let expected = [42_476.0 / 77_743.0, 111_107.0 / 317_061.0][later];
+        assert!((excess / total - expected).abs() < 0.00001, "{line}");
+        observed[later] += 1;
+    }
+    assert!(observed.into_iter().all(|n| n > 0));
+    request["encounter"]["targets"][0]["id"] = json!(213336);
+    assert!(rank(&prepare(&request), 1240827).is_none());
+}
+
 fn production() -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("fixtures/mage/prepared-v2/production-shadow-priest.prepared.json");
