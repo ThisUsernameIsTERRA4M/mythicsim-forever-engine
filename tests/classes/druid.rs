@@ -30,9 +30,11 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
         check_prepared(&prepared).unwrap();
         for (id, expected) in [
             (9841, rejuvenation),
+            (8910, rejuvenation),
             (9840, 0.1776),
             (25299, 0.1776),
             (9858, if boss == 10184 { 0.52 } else { 0.1115 }),
+            (9750, if boss == 10184 { 0.52 } else { 0.1115 }),
             (9857, 0.1115),
             (18562, if boss == 10184 { 0.16 } else { 0.016 }),
             (1328622, if boss == 10184 { 0.80 } else { 0.0537 }),
@@ -76,6 +78,8 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
         for (id, expected) in [
             (9841, 1.0 - 0.39 * load / (37.0 / 7.0)),
             (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
+            (8910, 0.61),
+            (9750, 0.52),
             (9840, 0.1776),
         ] {
             let row = prepared

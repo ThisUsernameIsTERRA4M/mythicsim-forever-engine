@@ -292,6 +292,16 @@ the Go goldens and exporter uses. The departures:
   of 306 HPS. These inputs describe raid demand and leave individual assignments uncertain.
   [Nine-healer raid](https://forever.warcraftlogs.com/reports/RpcV4wnPFvLC716B?fight=1&type=summary),
   [seven-healer raid](https://forever.warcraftlogs.com/reports/8BNfFJbtz4C6wpPv?fight=5&type=summary).
+- Rank 7 Rejuvenation (8910) and rank 6 Regrowth (9750) use the same Onyxia overhealing
+  estimates as their higher ranks, 61% and 52%. We checked 41 Druids in 19 additional kills.
+  Four Druids cast rank 7 at least five times. Given their logged gross healing, the mean
+  absolute error in that spell's effective HPS fell from 61.17 to 10.21. Five Druids used
+  rank 6 Regrowth at least five times and its error fell from 45.03 to 5.88 HPS. These
+  two fractions apply across rosters. The validation used whole-fight event totals and
+  measures the healing credited to a known amount cast. The player's choice of ranks and
+  casting pace are separate inputs.
+  [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=160&ability=8910&view=events),
+  [Regrowth events](https://forever.warcraftlogs.com/reports/X2Kn91QPJdcvmhfg?fight=6&type=healing&source=67&ability=9750&view=events).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks
