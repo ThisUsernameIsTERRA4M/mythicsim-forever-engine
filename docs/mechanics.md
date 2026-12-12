@@ -1454,6 +1454,11 @@ the Go goldens and exporter uses. The departures:
   applies weapon enchant 2624. The [Forever item](https://foreverdb.net/item/20745-minor-mana-oil)
   requires level 20 and grants 10 healing power and 5 mana per five seconds. Use spell 25118
   and item 20745 identify the oil in a request, including on a swapped main-hand weapon.
+- [Lesser Wizard Oil](https://www.wowhead.com/forever/spell=25119/lesser-wizard-oil)
+  applies [weapon enchant 2626](https://zephras.com/forever/enUS/enchantment/2626/).
+  In Forever it grants 16 spell damage and 16 healing power while the weapon is equipped.
+  Both [the crafted oil](https://zephras.com/forever/enUS/item/20746/) and
+  [item 287979](https://zephras.com/forever/enUS/item/287979/) apply this enchant.
 - Wizard Oil and Lesser Mana Oil, from the client 1.60.1.71139 data. Wizard Oil (item 20750, use
   spell 25121) puts enchantment 2627 on the weapon, whose spell 25111 raises damage done (aura 13)
   and healing done (aura 135) by 24 each, schools 126; the reference adds the 24 spell damage alone.

@@ -44,6 +44,17 @@ fn assert_gain(imbue: i32, rules: Rules, name: &str, want: f64) {
 }
 
 #[test]
+fn lesser_wizard_oil_gives_16_spell_damage_and_healing_in_forever() {
+    for id in [25119, 20746, 287979] {
+        assert_gain(id, Rules::Forever, "SpellDamage", 16.0);
+        assert_gain(id, Rules::Forever, "HealingPower", 16.0);
+        assert_gain(id, Rules::Forever, "MP5", 0.0);
+        assert_gain(id, Rules::GoReference, "SpellDamage", 0.0);
+        assert_gain(id, Rules::GoReference, "HealingPower", 0.0);
+    }
+}
+
+#[test]
 fn wizard_oil_raises_spell_damage_and_healing_by_24() {
     assert_gain(25121, Rules::Forever, "SpellDamage", 24.0);
     assert_gain(25121, Rules::Forever, "HealingPower", 24.0);
