@@ -324,7 +324,9 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
 
     // MythicSim's healer sims (Rust only): the healer's heals.
     if priest.healer {
-        effects.push(crate::prepare::heals::heals_effect(env, &priest.heals));
+        let mut heals = crate::prepare::heals::heals_effect(env, &priest.heals);
+        apply_onyxia_mending(env, &mut heals);
+        effects.push(heals);
         effects.extend(priest.heal_talents(&env.sim));
     }
 
@@ -585,4 +587,25 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
         }));
     }
     effects
+}
+
+/// The observed Onyxia wait times apply to the level 60 Prayer of Mending rank.
+fn apply_onyxia_mending(env: &Environment, heals: &mut Value) {
+    if env.rules != Rules::Forever || env.sim.unit(env.player).level != 60 {
+        return;
+    }
+    let boss = env.request.message("encounter").and_then(|encounter| {
+        encounter
+            .messages("targets")
+            .first()
+            .map(|target| target.i32("id"))
+    });
+    if boss == Some(10184) {
+        if let Some(rank) = heals["heals"]
+            .as_array_mut()
+            .and_then(|ranks| ranks.iter_mut().find(|rank| rank["spell_id"] == 1_240_827))
+        {
+            rank["smart"]["mending"]["onyxia_triggers"] = json!(true);
+        }
+    }
 }

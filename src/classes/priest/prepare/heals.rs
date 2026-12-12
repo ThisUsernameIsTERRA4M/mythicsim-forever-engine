@@ -212,6 +212,7 @@ impl Priest {
                 let shape = HealShape::party(PRAYER_OF_MENDING_CHARGES).smart(SmartHeal::Mending {
                     charges: PRAYER_OF_MENDING_CHARGES,
                     duration: mending_duration(row),
+                    onyxia_triggers: false,
                 });
                 let mut rank = register_heal_from(
                     sim,

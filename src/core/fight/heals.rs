@@ -397,9 +397,16 @@ impl HealBook {
 
     /// A rank that waits on the party's damage (Prayer of Mending) under Forever's rules: its
     /// charges and how long it waits on each member.
-    pub(crate) fn mending(&self, rank: usize) -> Option<(u32, i64)> {
+    pub(crate) fn mending(&self, rank: usize) -> Option<(u32, i64, bool)> {
         match (self.heals[rank].smart, &self.party) {
-            (Some(SmartHeal::Mending { charges, duration }), Some(_)) => Some((charges, duration)),
+            (
+                Some(SmartHeal::Mending {
+                    charges,
+                    duration,
+                    onyxia_triggers,
+                }),
+                Some(_),
+            ) => Some((charges, duration, onyxia_triggers)),
             _ => None,
         }
     }

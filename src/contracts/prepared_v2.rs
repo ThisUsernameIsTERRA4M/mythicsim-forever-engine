@@ -1771,6 +1771,9 @@ pub enum SmartHeal {
         charges: u32,
         /// How long the buff waits on each player, in nanoseconds.
         duration: i64,
+        /// Use the observed waits for damage or a direct heal on Onyxia.
+        #[serde(default, skip_serializing_if = "is_false")]
+        onyxia_triggers: bool,
     },
     /// Chain Heal: the first player, then a jump to each other member hit lately, up to
     /// `targets` players.
