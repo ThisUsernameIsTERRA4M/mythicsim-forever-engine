@@ -6,7 +6,7 @@ spec, and the other playstyles Advanced settings offers. Each file is the
 (`type`, `prepullActions`, `priorityList`).
 
 These files are a generated mirror of the presets in the MythicSim
-application (`api/data/forever_rotations.json` at commit `3be3734d38`), refreshed
+application (`api/data/forever_rotations.json` at commit `b3146cdb38`), refreshed
 whenever a preset changes. [`catalog.json`](catalog.json) lists each
 spec's choices, its default and the stats its stat weights run weighs.
 
@@ -91,7 +91,9 @@ that are not part of your change.
 | Frost Mage | Frostfire hybrid (experimental) |  | [`mage/dps/frostfire.apl.json`](mage/dps/frostfire.apl.json) |
 | Holy Paladin | Flash of Light | default | [`paladin/holy/flash_of_light.apl.json`](paladin/holy/flash_of_light.apl.json) |
 | Holy Paladin | Holy Light |  | [`paladin/holy/holy_light.apl.json`](paladin/holy/holy_light.apl.json) |
+| Holy Paladin | Onyxia raid healing |  | [`paladin/holy/onyxia.apl.json`](paladin/holy/onyxia.apl.json) |
 | Holy Priest | Penance, Binding Heal and Renew | default | [`priest/healer/default.apl.json`](priest/healer/default.apl.json) |
+| Holy Priest | Onyxia raid healing |  | [`priest/holy/onyxia.apl.json`](priest/holy/onyxia.apl.json) |
 | Hunter | Beast Mastery | default | [`hunter/dps/bm.apl.json`](hunter/dps/bm.apl.json) |
 | Hunter | Marksmanship |  | [`hunter/dps/mm.apl.json`](hunter/dps/mm.apl.json) |
 | Hunter | Survival |  | [`hunter/dps/sv.apl.json`](hunter/dps/sv.apl.json) |
@@ -116,7 +118,9 @@ that are not part of your change.
 | Protection Warrior | Protection damage (Recklessness) |  | [`warrior/protection/damage.apl.json`](warrior/protection/damage.apl.json) |
 | Protection Warrior | Fury-prot shield (Experimental) |  | [`warrior/protection/fury_prot.apl.json`](warrior/protection/fury_prot.apl.json) |
 | Restoration Druid | Rejuvenation and Healing Touch | default | [`druid/restoration/default.apl.json`](druid/restoration/default.apl.json) |
+| Restoration Druid | Onyxia raid healing |  | [`druid/restoration/onyxia.apl.json`](druid/restoration/onyxia.apl.json) |
 | Restoration Shaman | Chain Heal and Riptide | default | [`shaman/restoration/default.apl.json`](shaman/restoration/default.apl.json) |
+| Restoration Shaman | Onyxia raid healing |  | [`shaman/restoration/onyxia.apl.json`](shaman/restoration/onyxia.apl.json) |
 | Retribution Paladin | Basic Ret | default | [`paladin/retribution/default.apl.json`](paladin/retribution/default.apl.json) |
 | Retribution Paladin | Shockadin hybrid (Experimental) |  | [`paladin/retribution/shockadin.apl.json`](paladin/retribution/shockadin.apl.json) |
 | Shadow Priest | Shadow | default | [`priest/dps/shadow.apl.json`](priest/dps/shadow.apl.json) |

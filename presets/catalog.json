@@ -2,7 +2,7 @@
   "source": {
     "repository": "sage3648/mythicsim",
     "path": "api/data/forever_rotations.json",
-    "commit": "3be3734d38dcc7e4f7830ea0bda21b92fd3c6766"
+    "commit": "b3146cdb38f4fb5e20fde67da52d7cc73c0bcff8"
   },
   "referencePin": "a667dce8492bd9fb94269a9f864289cb74006775",
   "specs": {
@@ -588,6 +588,11 @@
           "id": "paladin/holy/holy_light",
           "label": "Holy Light",
           "file": "paladin/holy/holy_light.apl.json"
+        },
+        {
+          "id": "paladin/holy/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "paladin/holy/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -609,6 +614,11 @@
           "id": "priest/healer/default",
           "label": "Penance, Binding Heal and Renew",
           "file": "priest/healer/default.apl.json"
+        },
+        {
+          "id": "priest/holy/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "priest/holy/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -846,6 +856,11 @@
           "id": "druid/restoration/default",
           "label": "Rejuvenation and Healing Touch",
           "file": "druid/restoration/default.apl.json"
+        },
+        {
+          "id": "druid/restoration/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "druid/restoration/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -867,6 +882,11 @@
           "id": "shaman/restoration/default",
           "label": "Chain Heal and Riptide",
           "file": "shaman/restoration/default.apl.json"
+        },
+        {
+          "id": "shaman/restoration/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "shaman/restoration/onyxia.apl.json"
         }
       ],
       "statWeights": {
