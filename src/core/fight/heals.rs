@@ -636,7 +636,7 @@ impl<A: Agent> Fight<A> {
         }
         let target = Side::Player.index();
         let gross = amount.max(0.0);
-        let (amount, overhealing) = self.landed_healing(spell, target, gross);
+        let (amount, overhealing) = self.landed_healing(spell, gross);
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -646,17 +646,15 @@ impl<A: Agent> Fight<A> {
             threat: 0.0,
         };
         let threat = self.threat_of(spell, &result);
-        let metrics = &mut self.spells[spell].metrics[target];
-        if crit {
-            metrics.crit_ticks += 1;
-            metrics.total_crit_healing += amount;
-        } else {
-            metrics.ticks += 1;
-            metrics.noncrit_healing_ticks.record(gross);
-        }
-        metrics.total_healing += amount;
-        metrics.total_threat += threat;
-        self.note_burst(amount);
+        self.record_healing(spell, target, amount, overhealing, threat, |metrics| {
+            if crit {
+                metrics.crit_ticks += 1;
+                metrics.total_crit_healing += amount;
+            } else {
+                metrics.ticks += 1;
+                metrics.noncrit_healing_ticks.record(gross);
+            }
+        });
         let health = self.self_health_metrics_of(spell);
         self.gain_health(amount, health);
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
@@ -687,7 +685,7 @@ impl<A: Agent> Fight<A> {
     /// Count an already resolved heal with the recipient's own overhealing and metrics.
     fn deal_fixed_heal(&mut self, spell: SpellId, amount: f64, crit: bool) {
         let target = Side::Player.index();
-        let (amount, overhealing) = self.landed_healing(spell, target, amount.max(0.0));
+        let (amount, overhealing) = self.landed_healing(spell, amount.max(0.0));
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -696,15 +694,9 @@ impl<A: Agent> Fight<A> {
             damage: amount,
             threat: 0.0,
         };
-        let metrics = &mut self.spells[spell].metrics[target];
-        if crit {
-            metrics.crits += 1;
-            metrics.total_crit_healing += amount;
-        } else {
-            metrics.hits += 1;
-        }
-        metrics.total_healing += amount;
-        self.note_burst(amount);
+        self.record_healing(spell, target, amount, overhealing, 0.0, |metrics| {
+            metrics.direct_heal(amount, crit);
+        });
         let health = self.self_health_metrics_of(spell);
         self.gain_health(amount, health);
         if self.log.is_some() && !self.spells[spell].flags.no_logs {

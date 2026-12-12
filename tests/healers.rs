@@ -649,6 +649,95 @@ fn forever_heal_ticks_crit_as_their_rows_state() {
     );
 }
 
+/// Regrowth can finish before the pull and leave its first tick due at exactly zero. Rejuvenation
+/// follows on schedule. With no combat casts, only the two in-combat ticks count toward HPS.
+#[test]
+fn prepull_heals_keep_their_timing_and_only_combat_ticks_count() {
+    let mut request = request_value("restoration-druid");
+    request["encounter"]["duration"] = json!(1.1);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"]["iterations"] = json!(1);
+    let rotation = rotation_of(&mut request);
+    let precast = |id: i32, at: &str| {
+        json!({
+            "action": {"castSpell": {"spellId": {"spellId": id}, "target": {"type": "Self"}}},
+            "doAtValue": {"const": {"val": at}}
+        })
+    };
+    rotation["prepullActions"] = json!([precast(9858, "-5s"), precast(9841, "-2s")]);
+    rotation["priorityList"] =
+        json!([{"action": {"wait": {"duration": {"const": {"val": "250ms"}}}}}]);
+    let result = run_value(&request);
+    let log = result["logs"].as_str().unwrap();
+    let mut logged = 0.0;
+    let mut excess = 0.0;
+    for (spell, completed, tick) in [(9858, "[-3.00]", "[0.00]"), (9841, "[-2.00]", "[1.00]")] {
+        let id = format!("{{SpellID: {spell}}}");
+        assert!(log
+            .lines()
+            .any(|line| line.starts_with(completed)
+                && line.contains(&format!("Completed cast {id}"))));
+        let line = log
+            .lines()
+            .find(|line| line.starts_with(tick) && line.contains(&format!("{id} tick ")))
+            .unwrap();
+        let amount = line
+            .split_once(" for ")
+            .unwrap()
+            .1
+            .split_once(" healing")
+            .unwrap()
+            .0
+            .parse::<f64>()
+            .unwrap();
+        logged += amount;
+        // The log rounds each amount to three decimal places.
+        assert!((action_total(&result, spell, "healing") - amount).abs() < 0.001);
+        let overheal = line
+            .split_once("healing, ")
+            .unwrap()
+            .1
+            .split_once(" overhealing")
+            .unwrap()
+            .0
+            .parse::<f64>()
+            .unwrap();
+        excess += overheal;
+        assert_eq!(
+            action_total(&result, spell, "hits") + action_total(&result, spell, "crits"),
+            0.0
+        );
+        assert_eq!(
+            action_total(&result, spell, "ticks") + action_total(&result, spell, "critTicks"),
+            1.0
+        );
+    }
+    assert!(
+        (action_total(&result, 9858, "overhealing") + action_total(&result, 9841, "overhealing")
+            - excess)
+            .abs()
+            < 0.002
+    );
+    assert!((player(&result)["hps"]["avg"].as_f64().unwrap() * 1.1 - logged).abs() < 0.002);
+    assert!((player(&result)["burstHps"]["avg"].as_f64().unwrap() * 10.0 - logged).abs() < 0.002);
+
+    // A Healing Touch that finishes well before the pull still casts and heals in the log.
+    // With no periodic component, it contributes zero healing to either combat rate.
+    rotation_of(&mut request)["prepullActions"] = json!([precast(9889, "-8s")]);
+    request["simOptions"]["saveAllValues"] = json!(true);
+    let result = run_value(&request);
+    assert!(result["logs"]
+        .as_str()
+        .unwrap()
+        .lines()
+        .any(|line| line.starts_with("[-")
+            && line.contains("{SpellID: 9889}")
+            && line.contains(" healing")));
+    for metric in ["hps", "burstHps"] {
+        assert_eq!(player(&result)[metric]["allValues"], json!([0.0]));
+    }
+}
+
 /// A healer sim under Forever's rules reports its burst healing beside its healing per second:
 /// the most it healed in any ten seconds of each fight, over ten seconds (`prepare::burst_hps`).
 /// It is at least the fight's whole healing per second, and at most all of a fight's healing in

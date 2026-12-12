@@ -2178,7 +2178,7 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) melee_keeps_auto_shot_timer: bool,
     /// Forever's rule that a move whose end time has come reads as arrived.
     pub(crate) move_arrives_at_destination: bool,
-    /// Forever's rule that a cast begun before the pull finishes on the pull at the earliest.
+    /// Forever's pull timing for harmful precasts and its combat boundary for healing metrics.
     pub(crate) prepull_casts_finish_on_pull: bool,
     /// Forever's rule that a prepull item swap puts its weapon in the hand and stays on into the
     /// fight.

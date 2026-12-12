@@ -1053,10 +1053,9 @@ pub struct Player {
     /// the Go reference, which rolls the same span without rounding.
     #[serde(default, skip_serializing_if = "is_false")]
     pub physical_rolls_are_whole: bool,
-    /// Forever's rule: a cast begun before the pull that would finish before it finishes on the
-    /// pull, as a player times a precast to land as the fight starts. False is the Go reference,
-    /// under which a hasted precast finishes early and its damage, landing before 0:00, is not
-    /// counted.
+    /// Forever times a harmful precast to land on the pull. Helpful spells finish on their own
+    /// timeline, and their healing enters combat metrics from 0:00. False uses Go's reference
+    /// timing and accounting.
     #[serde(default, skip_serializing_if = "is_false")]
     pub prepull_casts_finish_on_pull: bool,
     /// Forever's rule: an item swap in the prepull puts its weapon in the hand, and the set stays

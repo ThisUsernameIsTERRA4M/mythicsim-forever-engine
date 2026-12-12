@@ -142,11 +142,10 @@ impl<A: Agent> Fight<A> {
     /// or crit, less the spell's overhealing share.
     pub(crate) fn deal_flat_healing(&mut self, spell: SpellId, amount: f64) {
         let index = super::Side::Player.index();
-        let (amount, _) = self.landed_healing(spell, index, amount);
-        let metrics = &mut self.spells[spell].metrics[index];
-        metrics.hits += 1;
-        metrics.total_healing += amount;
-        self.note_burst(amount);
+        let (amount, overhealing) = self.landed_healing(spell, amount);
+        self.record_healing(spell, index, amount, overhealing, 0.0, |metrics| {
+            metrics.hits += 1;
+        });
         if self.log.is_some() {
             let line = format!(
                 "[{}] {} Hit for {amount:.3} healing.",
