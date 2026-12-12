@@ -1375,13 +1375,17 @@ the Go goldens and exporter uses. The departures:
   no cost on a 10 minute cooldown that a rotation casts when it names it. The prepared effect is
   `priest_heal_talents`, and a heal's `crit_absorb` (`tests/healer_spells.rs`).
 - Healer talents past the heals, from the client rows and Forever's tooltips: Riptide's third
-  effect makes a Chain Heal cast directly on its target heal 25% more. The sim has no
-  per-player auras (a heal lands on a player who needs it), so a Chain Heal's first player is
-  read as the Riptide holder while a Riptide of the shaman's is up, a healer swinging Chain Heal
-  at the player it Riptided and the party model's Chain Heal starting on the tank; the jumps
-  keep their falloff of the unboosted heal, and Riptide is not spent (its row states no
-  consumption). The prepared effect is the heal's `hot_bonus` with `first_target_only`
-  (`tests/healer_talents.rs`). Genesis (1223081) gives 2% a rank to the periodic healing
+  effect makes a Chain Heal cast directly on its target heal 25% more. Both jumps fall off
+  from that boosted amount. In one [Onyxia cast sequence](https://forever.warcraftlogs.com/reports/QbfpWYMJrR69Ny7P?fight=2&type=casts&source=34&view=events),
+  the shaman cast rank 3 on the same player at 172.458 and 176.821 seconds, applying
+  Riptide at 172.829. The [gross heals](https://forever.warcraftlogs.com/reports/QbfpWYMJrR69Ny7P?fight=2&type=healing&source=34&view=events)
+  were 1015, 506, 244 before and 1251, 621, 321 after, including 641 overhealing on
+  the boosted first player. Across 339 three-player noncritical casts in 66 Onyxia reports
+  with the shaman's recent Riptide on the first player alone, median jump amounts were
+  49.9% and 24.9% of the first heal. See `tests/healers.rs` and `tests/healer_talents.rs`.
+  The sim still assumes Chain Heal starts on the holder while the shaman's Riptide is up.
+  This can overstate healing when switching targets. Casting Chain Heal leaves Riptide active.
+  The prepared effect is the heal's `hot_bonus`. Genesis (1223081) gives 2% a rank to the periodic healing
   of Rejuvenation, Regrowth and Wild Growth. Swiftmend inherits Genesis through its
   copied periodic snapshot.
 - Mana Tide Totem and Light's Vigil, the last two healer talents, from the client rows.

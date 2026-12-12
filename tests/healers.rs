@@ -442,9 +442,8 @@ fn restoration_shaman_heals_as_its_rows_state() {
     // Chain Heal rank 3 (10623) lands on up to three players, each with its own roll of 473 to
     // 539 plus 0.714 of healing power, the second at half and the third at a quarter. The heals
     // of one cast land on one timestamp.
-    // The first player heals 25% more with a Riptide up (the Riptide holder, see
-    // `Shaman::riptide_chain_heal_bonus`): the fixture's Riptide is up for nearly every cast, and
-    // the casts it is not up for read the roll without it.
+    // Riptide boosts all three rolls on the same cast. Infer the multiplier from the
+    // first player alone so a missing or double bonus on a jump fails the range check.
     let field = |line: &str, name: &str| -> f64 {
         let at = line.find(name).unwrap() + name.len();
         line[at..].split(',').next().unwrap().parse().unwrap()
@@ -465,20 +464,24 @@ fn restoration_shaman_heals_as_its_rows_state() {
         last_at = at;
     }
     assert!(!casts.is_empty());
+    let mut boosted_triples = 0;
     for cast in &casts {
         assert!(cast.len() <= 3, "{} Chain Heal jumps", cast.len());
+        let (power, first) = cast[0];
+        let multiplier = if (472.5..=539.5).contains(&(first - 0.714 * power)) {
+            1.0
+        } else {
+            if cast.len() == 3 {
+                boosted_triples += 1;
+            }
+            1.25
+        };
         for (jump, &(healing_power, base)) in cast.iter().enumerate() {
-            let roll = base / 0.5f64.powi(jump as i32) - 0.714 * healing_power;
-            let boosted = jump == 0 && !(472.5..=539.5).contains(&roll);
-            let roll = if boosted {
-                // The first player's whole heal, roll and healing power, is 25% larger.
-                base / 1.25 - 0.714 * healing_power
-            } else {
-                roll
-            };
+            let roll = base / multiplier / 0.5f64.powi(jump as i32) - 0.714 * healing_power;
             assert!((472.5..=539.5).contains(&roll), "jump {jump}: roll {roll}");
         }
     }
+    assert!(boosted_triples > 0);
     // Under Forever's rules it jumps only to players hit in the last four seconds
     // (`prepare::party_damage`): each of the other four with 1 - e^(-0.2 x 4) = 55%, so a cast
     // reaches 2.72 players on average. The Go reference's rules reach all three.

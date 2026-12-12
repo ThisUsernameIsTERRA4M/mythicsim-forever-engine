@@ -125,14 +125,9 @@ impl Shaman {
         self.heals = ranks;
     }
 
-    /// Riptide's bonus to Chain Heal, under Forever's rules: a Chain Heal's first player heals
-    /// 25% more while a Riptide of the shaman's is up.
-    ///
-    /// The row says "directly on that target", and the sim has no per-player auras (a heal
-    /// lands on a player who needs it), so the first Chain Heal player is read as the Riptide
-    /// holder: a healer swings Chain Heal at the player it Riptided, and the party model's
-    /// Chain Heal starts on the tank, where Riptide goes. The jumps keep their falloff of the
-    /// unboosted heal. Riptide does not spend: the row states no consumption.
+    /// "Directly on that target" determines whether Riptide boosts the cast. Onyxia logs
+    /// show jumps at half and a quarter of the boosted amount. Without per-player auras
+    /// we assume Chain Heal starts on the holder while the shaman's Riptide is active.
     pub(super) fn riptide_chain_heal_bonus(&self, env: &Environment, heals: &mut Value) {
         if env.rules != Rules::Forever || !self.has_talent("riptide") {
             return;
@@ -147,7 +142,6 @@ impl Shaman {
                 heal["hot_bonus"] = json!({
                     "spell_ids": RIPTIDE,
                     "multiplier": multiplier,
-                    "first_target_only": true,
                 });
             }
         }

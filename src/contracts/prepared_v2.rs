@@ -1719,8 +1719,7 @@ pub struct HotBonus {
     /// The heal over time ranks, by client spell ID.
     pub spell_ids: Vec<i32>,
     pub multiplier: f64,
-    /// Whether the bonus is the first player's alone, as Riptide's is on Chain Heal ("directly
-    /// on that target"), where the others jump on at their falloff of the unboosted heal.
+    /// Restrict the bonus to the first player. Older prepared Chain Heals set this flag.
     #[serde(default, skip_serializing_if = "is_false")]
     pub first_target_only: bool,
 }

@@ -97,11 +97,9 @@ fn healing_a_cast(prepared: &Value, spell: i64) -> f64 {
     sum(&result, spell, "healing") / sum(&result, spell, "casts")
 }
 
-/// Riptide (1239243): a Chain Heal cast directly on its target heals 25% more (the talent's
-/// tooltip, the Riptide rows' third effect). The first player of a Chain Heal is read as the
-/// Riptide holder while one is up; its jumps keep their falloff of the unboosted heal.
+/// Riptide's third effect boosts the entire Chain Heal cast on its holder.
 #[test]
-fn riptide_raises_the_first_chain_heal_player() {
+fn riptide_raises_chain_heal_including_both_jumps() {
     let with_riptide = prepared(
         &request(
             "restoration-shaman",
@@ -120,7 +118,6 @@ fn riptide_raises_the_first_chain_heal_player() {
         .find(|heal| heal["spell_id"] == CHAIN_HEAL)
         .unwrap();
     assert_eq!(chain["hot_bonus"]["multiplier"], 1.25);
-    assert_eq!(chain["hot_bonus"]["first_target_only"], true);
     assert!(chain["hot_bonus"]["spell_ids"]
         .as_array()
         .unwrap()
@@ -130,6 +127,10 @@ fn riptide_raises_the_first_chain_heal_player() {
     for heal in heals {
         let chain_rank = [1064, 10622, CHAIN_HEAL].contains(&heal["spell_id"].as_i64().unwrap());
         assert_eq!(heal.get("hot_bonus").is_some(), chain_rank, "{heal}");
+        if chain_rank {
+            assert_eq!(heal["hot_bonus"]["multiplier"], 1.25);
+            assert_ne!(heal["hot_bonus"]["first_target_only"], true);
+        }
     }
     let no_talent = prepared(
         &request("restoration-shaman", "-055-5531500015513150", &[CHAIN_HEAL]),
@@ -155,10 +156,9 @@ fn riptide_raises_the_first_chain_heal_player() {
         .iter()
         .all(|heal| heal.get("hot_bonus").is_none()));
 
-    // The first player is a share of a cast's players (1, then half and a quarter of it when
-    // the party's damage reaches them): 25% on it is about 15% on the cast.
+    // With Riptide maintained, the total per cast also increases by about a quarter.
     let ratio = healing_a_cast(&with_riptide, CHAIN_HEAL) / healing_a_cast(&without, CHAIN_HEAL);
-    assert!((1.10..1.20).contains(&ratio), "Chain Heal ratio {ratio}");
+    assert!((1.21..1.29).contains(&ratio), "Chain Heal ratio {ratio}");
 }
 
 /// Genesis (1223081): 2% a rank since push 113531, on the periodic healing of Rejuvenation,

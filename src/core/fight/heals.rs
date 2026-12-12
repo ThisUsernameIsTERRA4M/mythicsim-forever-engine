@@ -237,7 +237,7 @@ impl HealBook {
         let healing = self.healing(fight, caster);
         if let Some((average, variance)) = heal.direct {
             let mut share = scale;
-            // The first player's alone (Riptide on Chain Heal), else every player's.
+            // A first-target bonus leaves the share passed to later jumps unchanged.
             let mut first_bonus = 1.0;
             if let Some((hots, multiplier, first_only)) = &heal.hot_bonus {
                 if hots.iter().any(|&hot| {
