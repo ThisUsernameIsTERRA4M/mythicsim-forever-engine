@@ -148,6 +148,23 @@ fn onyxia_shaman_healing(id: i32) -> Option<(f64, f64)> {
     })
 }
 
+// Both healing Priest specializations use healer_priest. Only Holy builds with
+// more points in Holy than either other tree were in the Flash Heal sample.
+fn holy_priest(player: &Message) -> bool {
+    if !player.has("healer_priest") {
+        return false;
+    }
+    let mut trees = player.str("talents_string").split('-').map(|tree| {
+        tree.chars()
+            .filter_map(|digit| digit.to_digit(10))
+            .sum::<u32>()
+    });
+    let discipline = trees.next().unwrap_or_default();
+    let holy = trees.next().unwrap_or_default();
+    let shadow = trees.next().unwrap_or_default();
+    holy > discipline && holy > shadow
+}
+
 /// The player's `overheal` entries: one for each heal of a healer sim's spellbook whose client
 /// name, or class spell, the table holds, none for any other spec.
 pub(crate) fn export(
@@ -187,6 +204,18 @@ pub(crate) fn export(
                 }));
                 continue;
             }
+        }
+        // Rank 7 Flash Heal on Onyxia. The share changes when the heal lands.
+        if (boss, id) == (10184, 10917) && holy_priest(player) {
+            entries.push(json!({
+                "spell_id": id,
+                "fraction": 0.16,
+                "opening": {
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 0.49
+                }
+            }));
+            continue;
         }
         // Rank 3 Prayer of Mending on Onyxia. The first 120 seconds and the
         // rest of the calibration kill have distinct overhealing shares.
