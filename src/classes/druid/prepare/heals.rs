@@ -170,10 +170,13 @@ impl Druid {
                 ));
             }
         }
-        // Rank 3 falls by about one seventh of its base tick per second in Forever logs.
-        // The healing power bonus stays on every tick. Lower ranks have no measured slope.
+        // Each Wild Growth rank loses one seventh of its base tick each second in Forever
+        // logs. The healing power bonus stays on every tick.
         if sim.rules == Rules::Forever {
-            if let Some(rank) = ranks.iter_mut().find(|rank| rank.row.id == 1238215) {
+            for rank in ranks
+                .iter_mut()
+                .filter(|rank| WILD_GROWTH.contains(&rank.row.id))
+            {
                 rank.tick_base_drop = rank.tick.map(|base| base / 7.0);
             }
         }
