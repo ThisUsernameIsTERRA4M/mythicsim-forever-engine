@@ -217,7 +217,7 @@ fn restoration_druid_heals_as_its_rows_state() {
             "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1903.6",
         ],
     );
-    wild_growth::check_first_two_casts(&result);
+    wild_growth::check_casts(&result, 1238215, 97.0, 2);
     golden("restoration-druid", &result);
 }
 

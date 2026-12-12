@@ -596,7 +596,12 @@ the Go goldens and exporter uses. The departures:
   reports the noncritical ticks fell by about 16.7 healing per second with Gift of Nature
   and Genesis. The sim estimates the drop as one seventh of the unmodified base tick of 97,
   then applies the caster modifiers. Tick four gets the client amount and the healing power
-  contribution is constant across the seven ticks. This estimate applies to rank 3.
+  contribution is constant across the seven ticks. The two lower ranks follow the same
+  pattern. At level 60 their middle base ticks are 48 and 70. Across ten further Onyxia
+  kills, complete noncritical tick pairs on the same recipient declined by about 8.25
+  and 12.15 healing per second with the measured builds. Both tooltips describe stronger
+  early ticks. [Rank 1](https://www.wowhead.com/forever/spell=408120/wild-growth),
+  [rank 2](https://www.wowhead.com/forever/spell=1238214/wild-growth).
   See `tests/classes/druid/restoration/wild_growth.rs`.
 - The Paladin hotfixes of 11 November 2026 (`tests/hotfix_20261111.rs`):
   - "Judgement changed to now be considered a Ranged Attack. This means it no longer counts as a
