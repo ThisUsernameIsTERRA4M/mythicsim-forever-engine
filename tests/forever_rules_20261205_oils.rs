@@ -59,6 +59,17 @@ fn lesser_mana_oil_gives_10_mana_every_5_seconds_and_20_healing() {
 }
 
 #[test]
+fn minor_mana_oil_adds_its_healing_and_mp5_in_forever() {
+    for id in [25118, 20745] {
+        assert_gain(id, Rules::Forever, "HealingPower", 10.0);
+        assert_gain(id, Rules::Forever, "MP5", 5.0);
+        assert_gain(id, Rules::Forever, "SpellDamage", 0.0);
+        assert_gain(id, Rules::GoReference, "HealingPower", 0.0);
+        assert_gain(id, Rules::GoReference, "MP5", 0.0);
+    }
+}
+
+#[test]
 fn the_go_reference_keeps_its_own_oils() {
     assert_gain(25121, Rules::GoReference, "SpellDamage", 24.0);
     assert_gain(25121, Rules::GoReference, "HealingPower", 0.0);
