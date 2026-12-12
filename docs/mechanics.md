@@ -256,6 +256,86 @@ the Go goldens and exporter uses. The departures:
   will move with level 60 raids. The reference, like Go, counts every heal in full. The prepared
   player carries `overheal`, and each heal's overhealing is reported beside its healing
   (`src/prepare/overheal.rs`, `validation/2026-10-24-healer-overheal.json`).
+- For a level 60 healer fighting Onyxia (10184), rank 3 Prayer of Mending (cast 1240827,
+  logged heal 1313381) uses the time each charge lands. During the first 120 seconds of a
+  calibration kill, 80 charges healed 35,267 and overhealed 42,476. After that, 320 charges
+  healed 205,954 and overhealed 111,107. Six separate kills provided 280 opening charges.
+  Mean absolute error in the share that healed fell from 19.72 to 8.30 percentage points
+  against the single fraction from the same calibration kill. Across the entire fight the
+  error was 5.85 versus 5.64 points, weighted by measured gross healing within each raid.
+  [Calibration events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&ability=1313381&view=events),
+  [validation example](https://forever.warcraftlogs.com/reports/bm97gKG2WkrLPYNZ?fight=3&type=healing&ability=1313381&view=events),
+  [confirmation example](https://forever.warcraftlogs.com/reports/ZR6JfP7VnLcvkXYy?fight=11&type=healing&ability=1313381&view=events).
+- Onyxia uses 39.74% overhealing for level 60 Flash of Light (19940 through 19943), 32.92%
+  for Holy Light (10328 and 10329), and 13.13% for the Holy Shock heal (25903). Each estimate is
+  the median across 14 raid reports of total overhealing divided by gross healing for that spell
+  family, pooling the Holy Paladins within each raid. These fractions describe a raid assignment.
+  With the observed spell cadence and Holy Power's corrected critical bonus, mean absolute error
+  was 46 HPS on 15 more Holy Paladins across ten new kills. A constant prediction using the
+  training raids' median missed by 51 HPS. See the [training raid](https://forever.warcraftlogs.com/reports/HDfbwnRtTBkXWjF4?fight=5&type=healing)
+  and [held-out raid](https://forever.warcraftlogs.com/reports/k6RByYAgPxtp7fNQ?fight=27&type=healing).
+- Level 60 Restoration Druid on Onyxia uses 61% overhealing for rank 10 Rejuvenation (9841)
+  and 63% for rank 3 Wild Growth (1238215). Each estimate is the whole-percent median of the
+  raid-wide overhealing shares in three calibration kills, omitting a kill with no Wild Growth.
+  Six further kills recorded 51.65% to 67.92% for Rejuvenation. Four of the six recorded Wild
+  Growth, at 54.65% to 60.50%. These are full-fight estimates across mixed healing assignments.
+  [Calibration kill](https://forever.warcraftlogs.com/reports/nH9MgKB7brYk4yLp?fight=1&type=healing&ability=9841&by=target),
+  [validation kill](https://forever.warcraftlogs.com/reports/Jgqm63kHGTD7nQjt?fight=2&type=healing&ability=1238215&by=target).
+- Six Restoration Druids on six Onyxia kills recorded median overhealing of 52.29% for rank 9
+  Regrowth (9858), 15.61% for Swiftmend (18562) and 79.86% for Bloom (1328622). The encounter
+  uses the nearest whole percent for each. With gross healing held at its logged value on four
+  other kills, mean absolute error per Druid fell from 95.6 to 17.5 HPS for Regrowth, from 8.4
+  to 4.1 for Swiftmend (nine users), and from 98.0 to 7.4 for Bloom (ten users). Predicting
+  the amount cast and each player's assignment introduces additional error.
+  [Calibration events](https://forever.warcraftlogs.com/reports/DgM16WnKVZxmXpRL?fight=7&type=healing&source=77&view=events),
+  [held-out events](https://forever.warcraftlogs.com/reports/4mrbak1XtRCTK89G?fight=6&type=healing&source=12&view=events).
+- Rank 3 Wild Growth uses 13% effective healing in the first 120 seconds on Onyxia,
+  before the roster adjustment below. After 120 seconds it uses the existing 37%.
+  The opening estimate is the median roster-normalized effective share from 16 raids
+  with 1,461 logged ticks. On 12 independently selected guild progression kills,
+  31 Restoration Druids took part in 11 kills and eight raids recorded opening ticks.
+  Across those eight raids (818 ticks), predicting effective healing from each Druid's
+  logged gross Wild Growth reduced equal-raid mean absolute error from 12.22 to
+  5.41 HPS. Tank healing ranged from 8% to 72% of each Druid's effective healing
+  across the 31 Druids. Individual forecasts still depend on actual casting.
+  [Opening Wild Growth events](https://forever.warcraftlogs.com/reports/kjfXTB3zQcmVdvra?fight=1&type=healing&source=15&ability=1238215&view=events),
+  [independent kill](https://forever.warcraftlogs.com/reports/vWAbaQJgZjMH13wY?fight=5&type=healing&source=39&ability=1238215&view=events).
+- For a level 60 Restoration Druid on Onyxia, the optional encounter inputs
+  `onyxiaRaidSize` and `onyxiaHealers` count all players and healers, including the Druid.
+  On the five ranks above, multiply the effective share by members per healer divided by
+  37/7, the median across six calibration raids. Bound members per healer to the observed
+  range of 39/10 to 39/7. The ordinary encounter fractions apply when both inputs are absent.
+  Eight other Druids on four new kills had a mean absolute prediction error of 49.7 HPS
+  with the roster, versus 82.4 HPS using the same builds and rotation without it. Seven
+  Druids improved. One healer in a nine-healer raid produced 405 HPS against a forecast
+  of 306 HPS. These inputs describe raid demand and leave individual assignments uncertain.
+  [Nine-healer raid](https://forever.warcraftlogs.com/reports/RpcV4wnPFvLC716B?fight=1&type=summary),
+  [seven-healer raid](https://forever.warcraftlogs.com/reports/8BNfFJbtz4C6wpPv?fight=5&type=summary).
+- Rank 7 Rejuvenation (8910) and rank 6 Regrowth (9750) use the same Onyxia overhealing
+  estimates as their higher ranks, 61% and 52%. We checked 41 Druids in 19 additional kills.
+  Four Druids cast rank 7 at least five times. Given their logged gross healing, the mean
+  absolute error in that spell's effective HPS fell from 61.17 to 10.21. Five Druids used
+  rank 6 Regrowth at least five times and its error fell from 45.03 to 5.88 HPS. These
+  two fractions apply across rosters. The validation used whole-fight event totals and
+  measures the healing credited to a known amount cast. The player's choice of ranks and
+  casting pace are separate inputs.
+  [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=160&ability=8910&view=events),
+  [Regrowth events](https://forever.warcraftlogs.com/reports/X2Kn91QPJdcvmhfg?fight=6&type=healing&source=67&ability=9750&view=events).
+- Rank 1 Rejuvenation also uses 61% overhealing on Onyxia. Among 47 Druids on 20
+  additional kills, six cast the rank at least five times. They healed 8 to 23
+  distinct non-tanks and 0 to 3 tanks each with this rank. Given each Druid's
+  logged gross healing, mean absolute error fell from 3.26 to 0.89 HPS across the
+  six. Their individual overhealing ranged from 32% to 85%.
+  [Druid with 32% overhealing](https://forever.warcraftlogs.com/reports/M1wWfhmNdbqVA8jp?fight=1&type=healing&source=14&ability=774&view=events)
+  and [Druid with 85% overhealing](https://forever.warcraftlogs.com/reports/H6KYW3bMqNCkBanF?fight=2&type=healing&source=17&ability=774&view=events).
+- Onyxia uses the same Rejuvenation fraction for rank 8 and the same Regrowth
+  fraction for rank 7. Across 19 additional kills, five Druids regularly used
+  rank 8 and eight used rank 7. Given their logged gross healing, mean absolute
+  error fell from 56.57 to 12.04 HPS for rank 8 and from 36.59 to 12.29 HPS for
+  rank 7. The Regrowth change improved six of eight cases. Two Druids landed
+  over 70% of their gross healing with it.
+  [Rank 8 Rejuvenation](https://forever.warcraftlogs.com/reports/DKtmBdFCxgzf6HqW?fight=6&type=healing&source=15&ability=9839&view=events)
+  and [rank 7 Regrowth](https://forever.warcraftlogs.com/reports/Ng2X4vT9MFrPALk7?fight=4&type=healing&source=34&ability=9856&view=events).
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks

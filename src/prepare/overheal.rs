@@ -15,6 +15,7 @@
 use serde_json::{json, Value};
 
 use super::spelldata::store::find;
+use super::Refusal;
 use crate::contracts::request::Message;
 
 /// The player specs whose sims are MythicSim's healer sims.
@@ -97,9 +98,46 @@ pub(crate) fn share(name: &str) -> Option<f64> {
         .map(|&(_, share)| share)
 }
 
+/// Relative number of raid members per healer. Bound the estimate to the observed Onyxia
+/// range (39 players with ten or seven healers). Six calibration kills had a median of 37/7.
+pub(crate) fn onyxia_druid_demand(
+    encounter: Option<&Message>,
+    player: &Message,
+    boss: i32,
+) -> Result<Option<f64>, Refusal> {
+    let Some(encounter) = encounter else {
+        return Ok(None);
+    };
+    let size = encounter.i32("onyxia_raid_size");
+    let healers = encounter.i32("onyxia_healers");
+    if size == 0 && healers == 0 {
+        return Ok(None);
+    }
+    if boss != 10184 || !player.has("restoration_druid") {
+        return Err(Refusal::new(
+            "onyxia_roster",
+            "the Onyxia healing roster needs a level 60 Restoration Druid on Onyxia".into(),
+        ));
+    }
+    if !(1..=40).contains(&size) || !(1..=size).contains(&healers) {
+        return Err(Refusal::new(
+            "onyxia_roster",
+            "the raid needs 1 to 40 players and at least one healer, included in the raid size"
+                .into(),
+        ));
+    }
+    let members_per_healer = (f64::from(size) / f64::from(healers)).clamp(39.0 / 10.0, 39.0 / 7.0);
+    Ok(Some(members_per_healer / (37.0 / 7.0)))
+}
+
 /// The player's `overheal` entries: one for each heal of a healer sim's spellbook whose client
 /// name, or class spell, the table holds, none for any other spec.
-pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
+pub(crate) fn export(
+    player: &Message,
+    spells: &Value,
+    boss: i32,
+    demand: Option<f64>,
+) -> Vec<Value> {
     if !is_healer(player) {
         return Vec::new();
     }
@@ -119,6 +157,20 @@ pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
             continue;
         }
         seen.push(id);
+        // Rank 3 Prayer of Mending on Onyxia. The first 120 seconds and the
+        // rest of the calibration kill have distinct overhealing shares.
+        // The event totals and independent comparisons are in docs/mechanics.md.
+        if (boss, id) == (10184, 1_240_827) {
+            entries.push(json!({
+                "spell_id": id,
+                "fraction": 111_107.0 / (205_954.0 + 111_107.0),
+                "opening": {
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 42_476.0 / (35_267.0 + 42_476.0)
+                }
+            }));
+            continue;
+        }
         let class_spell = spell["class_spell"].as_str().and_then(|class_spell| {
             CLASS_SPELLS
                 .iter()
@@ -131,8 +183,36 @@ pub(crate) fn export(player: &Message, spells: &Value) -> Vec<Value> {
         } else {
             class_spell.unwrap_or(&row.name)
         };
-        if let Some(share) = share(name) {
-            entries.push(json!({"spell_id": id, "fraction": share}));
+        // Full-kill medians across Onyxia raids, restricted to the observed ranks.
+        let encounter_share: Option<f64> = match (boss, id) {
+            (10184, 774 | 8910 | 9839 | 9841) => Some(0.61),
+            (10184, 9750 | 9856 | 9858) => Some(0.52),
+            (10184, 18562) => Some(0.16),
+            (10184, 1_328_622) => Some(0.80),
+            (10184, 1_238_215) => Some(0.63),
+            (10184, 19940..=19943) => Some(0.3974),
+            (10184, 10328 | 10329) => Some(0.3292),
+            (10184, 25903) => Some(0.1313),
+            _ => None,
+        };
+        let fraction = encounter_share
+            .map(|overheal| match demand {
+                // Lower-rank validation measured whole-fight shares across mixed rosters.
+                Some(scale) if !matches!(id, 774 | 8910 | 9839 | 9750 | 9856) => {
+                    (1.0 - (1.0 - overheal) * scale).clamp(0.0, 1.0)
+                }
+                _ => overheal,
+            })
+            .or_else(|| share(name));
+        if let Some(share) = fraction {
+            let mut entry = json!({"spell_id": id, "fraction": share});
+            if (boss, id) == (10184, 1_238_215) {
+                entry["opening"] = json!({
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 1.0 - 0.13 * demand.unwrap_or(1.0),
+                });
+            }
+            entries.push(entry);
         }
     }
     entries

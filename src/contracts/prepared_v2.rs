@@ -1600,6 +1600,25 @@ pub struct Overheal {
     pub spell_id: i32,
     /// The share of each heal that is overhealing, from zero to below one.
     pub fraction: f64,
+    /// A measured opening interval. The regular fraction applies from its end.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opening: Option<OpeningOverheal>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OpeningOverheal {
+    /// Exclusive end in nanoseconds from the pull.
+    pub until: i64,
+    pub fraction: f64,
+}
+
+impl Overheal {
+    pub(crate) fn fraction_at(&self, now: i64) -> f64 {
+        self.opening
+            .filter(|opening| (0..opening.until).contains(&now))
+            .map_or(self.fraction, |opening| opening.fraction)
+    }
 }
 
 /// A buff whose MP5 the player's mana ticks carry, reported in resource metrics of its own.
