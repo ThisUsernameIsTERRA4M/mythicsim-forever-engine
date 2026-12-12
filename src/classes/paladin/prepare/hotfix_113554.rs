@@ -283,14 +283,13 @@ pub(crate) const HOLY_SHIELD_DAMAGE_114696: [(i32, f64); 4] = [
 pub(crate) const HOLY_SHIELD_COEFFICIENT_114696: f32 = 0.065;
 
 /// Holy Shock's heal by rank since live hotfix push 114623 (5 December 2026, "Holy Shock base
-/// healing value before modifiers increased by 20%"), as (heal spell id, average): 137, 187, 276
-/// and 384 (SpellEffect 1342007, 703629, 703628 and 703683; were 114, 156, 230 and 320).
-/// Wowhead's Forever tooltips read 180 to 194, 266 to 286 and 369 to 399 for ranks 2 to 4.
-pub(crate) const HOLY_SHOCK_HEALS_114623: [(i32, f64); 4] = [
-    (1_311_605, 137.0),
-    (25914, 187.0),
-    (25913, 276.0),
-    (25903, 384.0),
+/// healing value before modifiers increased by 20%"). Base points and client float variances of
+/// SpellEffect 1342007, 703629, 703628 and 703683, in rank order.
+pub(crate) const HOLY_SHOCK_HEALS_114623: [(i32, f64, f32); 4] = [
+    (1_311_605, 137.0, 0.0754717),
+    (25914, 187.0, 0.0754717),
+    (25913, 276.0, 0.07586207),
+    (25903, 384.0, 0.078947365),
 ];
 
 /// Holy Shield rank 4, which build 70755 (live in every region since 3 November 2026) completes

@@ -150,20 +150,26 @@ fn protection_paladin_rows() {
 #[test]
 fn holy_paladin_rows() {
     let live = prepare("holy-paladin", Rules::Forever);
-    let heals: Vec<(i64, f64)> = effect(&live, "paladin_heals")["ranks"]
+    let heals: Vec<_> = effect(&live, "paladin_heals")["ranks"]
         .as_array()
         .unwrap()
         .iter()
         .filter(|rank| rank["heal"] == "holy_shock_heal")
-        .map(|rank| (rank["spell_id"].as_i64().unwrap(), number(rank, "min")))
+        .map(|rank| {
+            (
+                rank["spell_id"].as_i64().unwrap(),
+                number(rank, "min").round(),
+                number(rank, "max").round(),
+            )
+        })
         .collect();
     assert_eq!(
         heals,
         [
-            (1_311_605, 137.0),
-            (25914, 187.0),
-            (25913, 276.0),
-            (25903, 384.0)
+            (1_311_605, 132.0, 142.0),
+            (25914, 180.0, 194.0),
+            (25913, 266.0, 286.0),
+            (25903, 369.0, 399.0)
         ]
     );
     let oath = effect(&live, "oath_of_light");

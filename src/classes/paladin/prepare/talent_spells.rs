@@ -37,16 +37,19 @@ pub(super) struct HolyShockRank {
 
 /// A Holy Shock rank's heal: push 114623's under Forever's rules
 /// ([`hotfix::HOLY_SHOCK_HEALS_114623`]), the table's in the reference.
-pub(super) fn holy_shock_heal(rules: crate::prepare::sim::Rules, rank: &HolyShockRank) -> f64 {
+pub(super) fn holy_shock_heal(
+    rules: crate::prepare::sim::Rules,
+    rank: &HolyShockRank,
+) -> (f64, f64) {
     if rules == crate::prepare::sim::Rules::Forever {
-        if let Some(&(_, heal)) = hotfix::HOLY_SHOCK_HEALS_114623
+        if let Some(&(_, average, variance)) = hotfix::HOLY_SHOCK_HEALS_114623
             .iter()
-            .find(|(id, _)| *id == rank.heal_id)
+            .find(|(id, _, _)| *id == rank.heal_id)
         {
-            return heal;
+            return (average, f64::from(variance));
         }
     }
-    rank.heal
+    (rank.heal, 0.0)
 }
 
 /// Go `HolyShockRanks`.

@@ -1886,8 +1886,13 @@ the Go goldens and exporter uses. The departures:
     0.10), Judgement of Fury (rank 7 125 and 3.03 a level, were 153 and 3.69; coefficient 0.352,
     was 0.429) and Holy Shield (62, 90, 125 and 181, were 75, 110, 153 and 221; coefficient 0.065,
     was 0.08) on every rank. Seal of Fury's shield absorbs 100% of the Holy damage (was 50%).
-  - Holy Paladin: Holy Shock heals 137, 187, 276 and 384 by rank (were 114, 156, 230 and 320) and
-    Oath of Light's three bonuses are half as much again (600, 175 and 345 at level 60).
+  - Holy Paladin: Holy Shock's base heal rolls 132 to 142, 180 to 194, 266 to 286 and 369 to 399
+    by rank. Oath of Light's three bonuses are half as much again (600, 175 and 345 at level 60).
+    [Client roll data](https://github.com/wowsims/gamedata/blob/752387f7d61f5b97f2f747273add63f929da13fa/spells/paladin/holy.txt#L1182),
+    [rank 1](https://www.wowhead.com/forever/spell=1311605),
+    [rank 2](https://www.wowhead.com/forever/spell=25914),
+    [rank 3](https://www.wowhead.com/forever/spell=25913),
+    [rank 4](https://www.wowhead.com/forever/spell=25903).
   - Shadow Priest: Shadow Weaving 3% a stack (was 2%). Improved Mind Flay 18/35% a tick (was
     10/20%): the post says 18/25%, the live curve's second point is 35, which the engine follows.
   - Shaman: Call of Thunder also takes 50% off Lightning Bolt's and Chain Lightning's mana cost,

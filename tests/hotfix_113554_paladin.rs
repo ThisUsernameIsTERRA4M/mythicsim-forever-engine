@@ -363,7 +363,7 @@ fn holy_power_is_crit_healing_and_boundless_light_holy_shock_crit() {
     assert_eq!(spell(&reference, HOLY_LIGHT)["bonus_crit_percent"], 5.0);
 }
 
-/// Holy Shock has a fixed healing roll. On the same ally its critical bonus grows with Holy Power.
+/// Hold Holy Shock's base heal fixed to isolate Holy Power's critical bonus on the same ally.
 #[test]
 fn holy_power_scales_the_critical_portion_of_an_actual_heal() {
     for points in 0..=5 {
@@ -381,6 +381,20 @@ fn holy_power_scales_the_critical_portion_of_an_actual_heal() {
             prepare_json_with(&serde_json::to_vec(&input).unwrap(), "rust", Rules::Forever)
                 .unwrap();
         prepared["player"]["overheal"] = json!([]);
+        let rank = prepared["effects"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|effect| effect["kind"] == "paladin_heals")
+            .unwrap()["ranks"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|rank| rank["spell_id"] == HOLY_SHOCK_HEAL)
+            .unwrap();
+        rank["min"] = rank["average"].clone();
+        rank["max"] = rank["average"].clone();
+        rank["variance"] = json!(0.0);
         let prepared = serde_json::from_value(prepared).unwrap();
         check_prepared(&prepared).unwrap();
         let result = simulate_prepared(&prepared).unwrap().result;
