@@ -313,8 +313,7 @@ impl Paladin {
         self.consecrated_ground_auras = Some(auras);
     }
 
-    /// Holy Power: increases the critical strike chance of your Holy Shock and Holy Strike
-    /// abilities, and of your other Holy damage and healing spells.
+    /// Holy Power increases the critical healing bonus in Forever and crit chance in the reference.
     fn apply_holy_power(&mut self, sim: &mut Sim, unit: UnitId) {
         let points = self.talents.i32("holy_power");
         if points == 0 {
@@ -322,8 +321,7 @@ impl Paladin {
         }
         if sim.rules == Rules::Forever {
             // Push 113554 turns it into A_MOD_CRITICAL_HEALING_AMOUNT on the Holy school: the
-            // heal crit's bonus grows by 10% a rank, so 5/5 makes a 150% heal crit 225%. Every
-            // paladin heal is Holy. Upstream #772 puts it on the heals as a crit multiplier.
+            // bonus half of a normal heal grows by 10% per rank. At 5/5 the heal crits for 175%.
             //
             // The client row keeps Holy Power's class mask (wowf SpellEffect 683158, 6 November
             // 2026): family 10, word 0 = 33612840. It names Holy Light, Flash of Light, Light's
@@ -338,7 +336,7 @@ impl Paladin {
                     class_mask: masks::HEALING_SPELLS
                         | masks::LIGHTS_VIGIL_HEAL
                         | masks::LAY_ON_HANDS,
-                    kind: SpellModType::CritMultiplierPct,
+                    kind: SpellModType::CritMultiplierFlat,
                     float_value: hotfix::at(&hotfix::HOLY_POWER, points) / 100.0,
                     ..SpellModConfig::default()
                 },

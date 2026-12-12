@@ -222,25 +222,33 @@ impl Paladin {
         let sim = &env.sim;
         let data = spell_data();
         let mut ranks: Vec<Value> = Vec::new();
-        let mut roll = |name: &str, rank: &Row| {
-            let heal = rank.heal_effect();
-            let average = heal.average(character_level());
-            ranks.push(json!({
-                "spell_id": rank.id, "heal": name,
-                "min": average * (1.0 - heal.variance / 2.0),
-                "max": average * (1.0 + heal.variance / 2.0),
-                "average": average, "variance": heal.variance,
-            }));
+        let roll = |id: i32, name: &str, average: f64, variance: f64| {
+            json!({
+                "spell_id": id, "heal": name,
+                "min": average * (1.0 - variance / 2.0),
+                "max": average * (1.0 + variance / 2.0),
+                "average": average, "variance": variance,
+            })
         };
-        data.holy_light.each(|_, rank| roll("holy_light", rank));
+        let mut add_rank = |name: &str, rank: &Row| {
+            let heal = rank.heal_effect();
+            ranks.push(roll(
+                rank.id,
+                name,
+                heal.average(character_level()),
+                heal.variance,
+            ));
+        };
+        data.holy_light.each(|_, rank| add_rank("holy_light", rank));
         data.flash_of_light
-            .each(|_, rank| roll("flash_of_light", rank));
+            .each(|_, rank| add_rank("flash_of_light", rank));
         for rank in &HOLY_SHOCK_RANKS {
-            let heal = holy_shock_heal(sim.rules, rank);
-            ranks.push(json!({
-                "spell_id": rank.heal_id, "heal": "holy_shock_heal",
-                "min": heal, "max": heal,
-            }));
+            let (average, variance) = holy_shock_heal(sim.rules, rank);
+            ranks.push(if variance == 0.0 {
+                json!({"spell_id": rank.heal_id, "heal": "holy_shock_heal", "min": average, "max": average})
+            } else {
+                roll(rank.heal_id, "holy_shock_heal", average, variance)
+            });
         }
         let blessing = data.greater_blessing_of_light.highest();
         let mut unit = |u: UnitId| {

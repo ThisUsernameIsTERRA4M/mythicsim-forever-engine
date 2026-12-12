@@ -544,7 +544,7 @@ fn forever_healer_sims_count_healing_less_overhealing() {
                 .iter()
                 .find(|live| live["spell_id"] == rank["spell_id"])
                 .unwrap();
-            for key in ["min", "max"] {
+            for key in ["min", "max", "average", "variance"] {
                 rank[key] = same[key].clone();
             }
         }
@@ -849,27 +849,16 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
             // Sworn three seconds before the pull for 8% of the paladin's base mana, 120.
             "Casting {SpellID: 1328548} (Cost = 120.000, Cast Time = 0s, GCD = 1.5s",
             "Aura gained: {SpellID: 1328548}",
-            // Holy Shock rank 4 (25903) heals 384 since push 114623 (320 before) and has no roll:
-            // 384 + 345 + 0.429 x 284, then Healing Light's 12%.
-            "{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:850.8, AfterCasterMods:952.9",
         ],
     );
-    // Without the Oath's cast the same heal is 384 + 0.429 x 284.
     let mut bare = request_value("holy-paladin");
     let rotation = rotation_of(&mut bare);
     rotation["prepullActions"] = json!([]);
     rotation["priorityList"].as_array_mut().unwrap().remove(1);
     let bare = run_value(&bare);
-    logs(
-        "holy-paladin (no Oath)",
-        &bare,
-        &["{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:505.8, AfterCasterMods:566.5"],
-    );
     assert!(!bare["logs"].as_str().unwrap().contains("1328548"));
 
-    // Every roll of Holy Light rank 8 (rank 9 is an Ahn'Qiraj 20 book rank) and Flash of Light
-    // rank 6 lands in its row's range plus
-    // the Oath's bonus and the coefficient on healing power.
+    // Check each heal's roll, including the coefficient on healing power and the holder's bonus.
     let prepared = prepare(&forever_request("holy-paladin"), "rust").unwrap();
     let prepared = serde_json::to_value(&prepared).unwrap();
     let heals = prepared["effects"]
@@ -879,7 +868,11 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         .find(|effect| effect["kind"] == "paladin_heals")
         .unwrap();
     // The Oath's bonuses since hotfix push 114623 (400 and 115 before).
-    for (spell, coefficient, bonus) in [(10329, 0.714, 600.0), (19943, 0.429, 175.0)] {
+    for (spell, coefficient, bonus) in [
+        (10329, 0.714, 600.0),
+        (19943, 0.429, 175.0),
+        (25903, 0.429, 345.0),
+    ] {
         let rank = heals["ranks"]
             .as_array()
             .unwrap()
@@ -890,6 +883,10 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         let swore = base_healing(&result, spell);
         let bare = base_healing(&bare, spell);
         assert!(!swore.is_empty() && !bare.is_empty(), "{spell}");
+        assert!(
+            bare.iter().any(|&base| base != bare[0]),
+            "{spell}: identical base heals"
+        );
         let in_range = |base: f64, plus: f64| {
             (min - 0.1..=max + 0.1).contains(&(base - coefficient * 284.0 - plus))
         };
@@ -913,10 +910,13 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
             "{spell}: {tank} tank heals, {others} others"
         );
         let share = f64::from(tank) / f64::from(tank + others);
-        assert!(
-            (0.3..=0.8).contains(&share),
-            "{spell}: the tank's share {share}"
-        );
+        // The two spammable heals supply enough casts in this one fight to check the share.
+        if spell != 25903 {
+            assert!(
+                (0.3..=0.8).contains(&share),
+                "{spell}: the tank's share {share}"
+            );
+        }
     }
 }
 
@@ -975,6 +975,12 @@ fn an_oath_sworn_on_another_unit_bonuses_nothing() {
         .as_str()
         .unwrap()
         .contains("Aura gained: {SpellID: 1328548}"));
-    // 505.8 since push 114623's Holy Shock rank 4 heal of 384 (320 before, 441.8).
-    assert_eq!(base_healing(&elsewhere, 25903)[0], 505.8);
+    // Rank 4 rolls 369 to 399, with 0.429 times the paladin's 284 healing power.
+    let shocks = base_healing(&elsewhere, 25903);
+    assert!(!shocks.is_empty());
+    let power = 0.429 * 284.0;
+    let radius = 384.0 * f64::from(0.078947365_f32) / 2.0;
+    assert!(shocks
+        .iter()
+        .all(|heal| (heal - power - 384.0).abs() <= radius + 0.05));
 }
