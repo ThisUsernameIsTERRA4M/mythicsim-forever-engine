@@ -238,3 +238,56 @@ fn a_tanking_bear_is_prepared_with_the_target_swing() {
         .expect("a tanking bear is prepared");
     assert!(prepared["enemy"].is_object());
 }
+
+#[test]
+fn healing_touch_scales_only_the_power_bonus_on_older_ranks() {
+    use forever_engine::{prepare_json_with, Rules};
+
+    let request = include_bytes!("../../../fixtures/healers/restoration-druid.request.json");
+    let current = prepare_json_with(request, "rust", Rules::Forever).unwrap();
+    let reference = prepare_json_with(request, "rust", Rules::GoReference).unwrap();
+    let lower = prepare_json_with(
+        include_bytes!("../../../fixtures/levels/restoration-druid-L30.request.json"),
+        "rust",
+        Rules::Forever,
+    )
+    .unwrap();
+    let coefficient = |prepared: &Value, id: i32| {
+        prepared["player"]["spells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|spell| spell["action_id"]["spell_id"] == id)
+            .unwrap()["bonus_coefficient"]
+            .as_f64()
+            .unwrap()
+    };
+    for (id, full, share) in [
+        (5185, 0.429, 0.10),
+        (5186, 0.571, 0.10),
+        (5187, 0.714, 0.10),
+        (5188, 0.857, 0.10),
+        (5189, 1.0, 0.15),
+        (6778, 1.0, 0.45),
+        (8903, 1.0, 0.75),
+        (9758, 1.0, 1.0),
+        (9888, 1.0, 1.0),
+        (9889, 1.0, 1.0),
+    ] {
+        let actual = coefficient(&current, id);
+        assert!((actual - full * share).abs() < 1e-7, "spell {id}: {actual}");
+        assert!((coefficient(&reference, id) - full).abs() < 1e-7);
+    }
+    // At 30 the ranks learned at 8 and 14 are 22 and 16 levels old.
+    assert!((coefficient(&lower, 5186) - 0.571 * 0.75).abs() < 1e-7);
+    assert!((coefficient(&lower, 5187) - 0.714).abs() < 1e-7);
+    let touch = current["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|effect| effect["heals"].as_array())
+        .flatten()
+        .find(|row| row["spell_id"] == 5188)
+        .unwrap();
+    assert_eq!(touch["direct"]["average"], 375.0);
+}
