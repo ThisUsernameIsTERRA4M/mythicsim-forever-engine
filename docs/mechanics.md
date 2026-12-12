@@ -421,6 +421,36 @@ the Go goldens and exporter uses. The departures:
   These are errors for each rank alone, including the initial Regrowth heal
   and its ticks. The sample is small and the usual Onyxia rotation casts
   neither rank.
+- Onyxia uses 51% overhealing for Healing Touch ranks 4, 6, 7 and 8,
+  independent of raid size. The usual Onyxia rotation uses rank 10, which
+  keeps the generic 5.42% estimate.
+
+  We reviewed 1,201 Restoration Druid performances in 526 Warcraft Logs
+  reports. We counted a rank on a kill when the Druid completed at least
+  five casts of that rank and recorded positive gross healing. In the
+  first 472 performances, we pooled Healing Touch ranks 3, 4, 6, 7 and 8
+  within each qualifying report. The median of effective healing divided
+  by gross healing across 30 reports was 48.83%, rounded to 49%. Rank 3
+  retained the generic estimate because the change increased its error
+  in both initial groups. The other lower ranks had too few regular users.
+
+  For each Druid and rank, multiply logged gross healing by the effective
+  fraction, subtract logged effective healing, take the absolute value
+  and divide by fight length in seconds. The table shows the mean error
+  in HPS for that rank alone. Each rank links to an example kill.
+
+  | Healing Touch rank | Druid performances | Casts | Healing events | Generic error | Onyxia error |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | [4](https://forever.warcraftlogs.com/reports/BtrbKXywn3Hxq7z2?fight=8&type=healing&source=85&ability=5188&view=events) | 26 | 491 | 490 | 5.80 | 1.47 |
+  | [6](https://forever.warcraftlogs.com/reports/AkvB17wmJhV9cT8g?fight=3&type=healing&source=15&ability=6778&view=events) | 14 | 181 | 181 | 10.56 | 3.86 |
+  | [7](https://forever.warcraftlogs.com/reports/QbTNzKmqydAh1avD?fight=1&type=healing&source=9&ability=8903&view=events) | 17 | 171 | 170 | 12.10 | 4.28 |
+  | [8](https://forever.warcraftlogs.com/reports/hD2gf7YpZdQbMT9C?fight=1&type=healing&source=25&ability=9758&view=events) | 15 | 181 | 181 | 13.42 | 4.60 |
+
+  Across the remaining 729 performances, 43 Druid and rank combinations
+  qualified in 38 reports. Mean error fell from 10.84 to 3.70 HPS and
+  improved in 34 reports after averaging within each report. This
+  retrospective check isolates overhealing. It cannot predict which
+  ranks a healer will choose or how often they will cast.
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks

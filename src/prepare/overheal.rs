@@ -222,6 +222,8 @@ pub(crate) fn export(
         };
         let onyxia_growth = matches!((boss, id), (10184, 408_120 | 1_238_214 | 1_238_215));
         let encounter_share: Option<f64> = match (boss, id) {
+            // Healing Touch ranks 4, 6, 7 and 8. Other ranks keep the generic estimate.
+            (10184, 5188 | 6778 | 8903 | 9758) => Some(0.51),
             (10184, 774 | 1430 | 2090 | 2091 | 3627 | 8910 | 9839 | 9840 | 9841) => Some(0.61),
             (10184, 8940 | 8941 | 9750 | 9856 | 9857 | 9858) => Some(0.52),
             (10184, 18562) => Some(0.16),

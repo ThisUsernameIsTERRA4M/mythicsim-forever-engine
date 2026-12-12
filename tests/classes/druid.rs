@@ -30,7 +30,19 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
         let prepared =
             forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").unwrap();
         check_prepared(&prepared).unwrap();
+        let touch = if boss == 10184 { 0.51 } else { 0.0542 };
         for (id, expected) in [
+            (5185, 0.0542),
+            (5186, 0.0542),
+            (5187, 0.0542),
+            (5188, touch),
+            (5189, 0.0542),
+            (6778, touch),
+            (8903, touch),
+            (9758, touch),
+            (9888, 0.0542),
+            (9889, 0.0542),
+            (25297, 0.0542),
             (774, rejuvenation),
             (1058, 0.1776),
             (1430, rejuvenation),
@@ -103,6 +115,14 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
             (18562, 1.0 - 0.84 * load / (37.0 / 7.0)),
             (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
             (1_238_215, 1.0 - 0.37 * load / (37.0 / 7.0)),
+            (5187, 0.0542),
+            (5188, 0.51),
+            (5189, 0.0542),
+            (6778, 0.51),
+            (8903, 0.51),
+            (9758, 0.51),
+            (9888, 0.0542),
+            (9889, 0.0542),
             (774, 0.61),
             (1430, 0.61),
             (2090, 0.61),
