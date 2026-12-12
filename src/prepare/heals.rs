@@ -76,6 +76,8 @@ pub(crate) struct HealRank {
     pub tick: Option<f64>,
     /// Loss in base healing between successive ticks, before caster modifiers.
     pub tick_base_drop: Option<f64>,
+    /// Full periodic coefficient for a copied heal when ordinary ticks use a lower rank penalty.
+    pub copied_tick_coefficient: Option<f64>,
     /// The heal's row states Periodic Can Crit, which Forever's rules follow for its ticks.
     pub tick_can_crit: bool,
     /// The shield's absorb, when the rank shields.
@@ -194,6 +196,7 @@ pub(crate) fn register_heal_from(
         direct,
         tick,
         tick_base_drop: None,
+        copied_tick_coefficient: None,
         tick_can_crit: tick.is_some() && row.periodic_can_crit(),
         absorb: shield,
         crit_absorb: None,
@@ -290,6 +293,7 @@ pub(crate) fn register_channel_heal(
             .map(|(average, variance, _)| (average, variance)),
         tick: Some(heal.tick),
         tick_base_drop: None,
+        copied_tick_coefficient: None,
         tick_can_crit: heal.tick_can_crit,
         absorb: None,
         crit_absorb: None,
@@ -367,6 +371,7 @@ pub(crate) fn register_totem_heal(
         direct: None,
         tick: Some(tick),
         tick_base_drop: None,
+        copied_tick_coefficient: None,
         tick_can_crit: heal.periodic_can_crit(),
         absorb: None,
         crit_absorb: None,
@@ -504,6 +509,9 @@ pub(crate) fn heals_effect(env: &Environment, ranks: &[HealRank]) -> Value {
             }
             if let Some(tick) = rank.tick {
                 heal["tick"] = json!(tick);
+                if let Some(coefficient) = rank.copied_tick_coefficient {
+                    heal["copied_tick_coefficient"] = json!(coefficient);
+                }
                 if let Some(step) = rank.tick_base_drop {
                     heal["tick_base_drop"] = json!(step);
                 }

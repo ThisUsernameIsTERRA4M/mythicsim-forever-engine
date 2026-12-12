@@ -1,14 +1,16 @@
-use serde_json::Value;
+use serde_json::{json, Value};
 
-/// Two casts from the Restoration fixture. Every second has five independent crit rolls.
-pub(super) fn check_first_two_casts(result: &Value) {
-    let mut ticks = result["logs"].as_str().unwrap().lines().filter_map(|line| {
-        line.split_once("{SpellID: 1238215} tick ")
-            .map(|(_, hit)| hit)
-    });
-    for _ in 0..2 {
+/// Each of seven ticks has five independent crit rolls. Gear and talents come from the fixture.
+pub(super) fn check_casts(result: &Value, spell: i32, base: f64, casts: u32) {
+    let marker = format!("{{SpellID: {spell}}} tick ");
+    let mut ticks = result["logs"]
+        .as_str()
+        .unwrap()
+        .lines()
+        .filter_map(|line| line.split_once(marker.as_str()).map(|(_, hit)| hit));
+    for _ in 0..casts {
         for position in 0..7 {
-            let tick = (97.0 + f64::from(3 - position) * 97.0 / 7.0 + 0.066 * 335.0) * 1.21;
+            let tick = (base + f64::from(3 - position) * base / 7.0 + 0.066 * 335.0) * 1.21;
             for _ in 0..5 {
                 let hit = ticks.next().expect("seven Wild Growth ticks per player");
                 let (outcome, amounts) = hit.split_once(" for ").unwrap();
@@ -26,6 +28,20 @@ pub(super) fn check_first_two_casts(result: &Value) {
                 );
             }
         }
+    }
+}
+
+#[test]
+fn lower_ranks_frontload_the_base_heal_across_seven_ticks() {
+    for (spell, base) in [(408120, 48.0), (1238214, 70.0)] {
+        let mut request = super::request_value("restoration-druid");
+        request["encounter"]["duration"] = json!(11);
+        request["encounter"]["durationVariation"] = json!(0);
+        request["simOptions"]["iterations"] = json!(1);
+        super::rotation_of(&mut request)["priorityList"] = json!([{"action": {"castSpell": {
+            "spellId": {"spellId": spell}, "target": {"type": "Self"}
+        }}}]);
+        check_casts(&super::run_value(&request), spell, base, 1);
     }
 }
 

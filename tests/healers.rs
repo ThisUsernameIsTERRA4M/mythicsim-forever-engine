@@ -21,8 +21,17 @@
 #[path = "support/live_items.rs"]
 mod live_items;
 
+#[path = "classes/shaman/prepare/healing_ranks.rs"]
+mod shaman_healing_ranks;
+
 #[path = "classes/druid/restoration/wild_growth.rs"]
 mod wild_growth;
+
+#[path = "classes/priest/holy/onyxia_mending.rs"]
+mod onyxia_mending;
+
+#[path = "classes/priest/prepare/healing_ranks.rs"]
+mod healing_ranks;
 
 use forever_engine::{check_prepared, prepare, prepare_json_with, simulate_prepared, Rules};
 use serde_json::{json, Map, Value};
@@ -211,14 +220,75 @@ fn restoration_druid_heals_as_its_rows_state() {
             // (Genesis 5/5 at 2% a rank since hotfix push 113531), 317.262, of which
             // Rejuvenation's 17.76% is overhealing.
             "{SpellID: 9841} tick Hit for 260.916 healing, 56.346 overhealing.",
-            // Swiftmend consumes that Rejuvenation: its five ticks with Nature's Splendor, 1528.3,
-            // then Gift of Nature's 10% and Genesis's 10% (its second effect names Swiftmend) on
-            // Swiftmend's own direct heal.
-            "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1903.6",
+            // Swiftmend uses that Rejuvenation's five ticks with Nature's Splendor, 1586.3,
+            // including Gift of Nature and Genesis in the periodic snapshot.
+            "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1586.3",
         ],
     );
-    wild_growth::check_first_two_casts(&result);
+    wild_growth::check_casts(&result, 1238215, 97.0, 2);
     golden("restoration-druid", &result);
+}
+
+/// Rejuvenation rank 1 ticks at its penalized coefficient; Swiftmend copies the full coefficient.
+#[test]
+fn swiftmend_copies_full_healing_power_from_a_downranked_hot() {
+    let mut request = request_value("restoration-druid");
+    rotation_of(&mut request)["priorityList"] = json!([
+        {"action":{"castSpell":{"spellId":{"spellId":18562}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":774}}}}
+    ]);
+    let mut prepared = prepare_json_with(
+        &serde_json::to_vec(&request).unwrap(),
+        "rust",
+        Rules::Forever,
+    )
+    .unwrap();
+    let run = |value: &Value| {
+        let input = serde_json::from_value(value.clone()).unwrap();
+        check_prepared(&input).unwrap();
+        simulate_prepared(&input).unwrap().result
+    };
+    let measured = run(&prepared);
+    let heals = prepared["effects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|effect| effect["kind"] == "heals")
+        .unwrap()["heals"]
+        .as_array_mut()
+        .unwrap();
+    let low = heals
+        .iter_mut()
+        .find(|heal| heal["spell_id"] == 774)
+        .unwrap();
+    let full = low
+        .as_object_mut()
+        .unwrap()
+        .remove("copied_tick_coefficient")
+        .unwrap();
+    assert!(heals
+        .iter()
+        .find(|heal| heal["spell_id"] == 9841)
+        .unwrap()
+        .get("copied_tick_coefficient")
+        .is_none());
+    let without_copy = run(&prepared);
+    let spell = prepared["player"]["spells"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|spell| spell["action_id"]["spell_id"] == 774)
+        .unwrap();
+    assert!(spell["dot"]["bonus_coefficient"].as_f64().unwrap() < full.as_f64().unwrap());
+    spell["dot"]["bonus_coefficient"] = full;
+    let full_ticks = run(&prepared);
+    let swift = |result: &Value| base_healing(result, 18562);
+    let tick = |result: &Value| action_total(result, 774, "healing");
+    assert!(!swift(&measured).is_empty());
+    assert_eq!(swift(&measured), swift(&full_ticks));
+    assert!(swift(&measured)[0] > swift(&without_copy)[0]);
+    assert_eq!(tick(&measured), tick(&without_copy));
+    assert!(tick(&full_ticks) > tick(&measured) && tick(&measured) > 0.0);
 }
 
 /// Bloom's triggered heal uses Spirit and can critically heal for 150%.
@@ -237,18 +307,84 @@ fn bloom_heals_the_druids_spirit_when_a_heal_over_time_ends() {
     let spirit = 306.0; // The equipped and buffed fixture's Spirit.
     assert!((healing + overhealing - (hits + 1.5 * crits) * spirit).abs() < 1e-6);
     assert!((overhealing / (healing + overhealing) - 0.0537).abs() < 1e-9);
+}
 
-    // Swiftmend consumes active HoTs in this rotation. Only their natural expirations bloom.
-    let log = with["logs"].as_str().unwrap();
-    let at = |time: &str| {
-        log.lines().any(|line| {
-            line.starts_with(time) && line.contains("{SpellID: 1328622}") && line.contains(" for ")
-        })
-    };
-    assert!(at("[36.00]") && at("[36.50]"));
-    assert!(!log
-        .lines()
-        .any(|line| line.starts_with("[15.00]") && line.contains("{SpellID: 1328622}")));
+#[test]
+fn swiftmend_keeps_both_periodic_heals_and_their_natural_bloom() {
+    for (hot, expected_ticks) in [(9841, 5.0), (9858, 9.0)] {
+        let mut request = request_value("restoration-druid");
+        request["simOptions"]["iterations"] = json!(1);
+        request["encounter"]["duration"] = json!(31);
+        request["encounter"]["durationVariation"] = json!(0);
+        rotation_of(&mut request)["priorityList"] = json!([
+            {"action":{"castSpell":{"spellId":{"spellId":hot},"target":{"type":"Self"}},
+                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt","rhs":{"const":{"val":"1s"}}}}}},
+            {"action":{"castSpell":{"spellId":{"spellId":18562},"target":{"type":"Self"}},
+                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt","rhs":{"const":{"val":"10s"}}}}}},
+            {"action":{"wait":{"duration":{"const":{"val":"250ms"}}}}}
+        ]);
+        let result = run_value(&request);
+        assert_eq!(action_total(&result, hot, "casts"), 1.0);
+        assert_eq!(action_total(&result, 18562, "casts"), 1.0);
+        let ticks = action_total(&result, hot, "ticks") + action_total(&result, hot, "critTicks");
+        assert_eq!(ticks, expected_ticks, "periodic heal {hot}");
+        // Swiftmend copies the full periodic heal, including its healing talents once.
+        let gross_tick = player(&result)["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|action| action["id"]["spellId"] == hot)
+            .unwrap()["targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find_map(|target| {
+                let ticks = &target["noncritHealingTicks"];
+                Some(ticks["total"].as_f64()? / ticks["count"].as_f64()?)
+            })
+            .unwrap();
+        let swiftmend =
+            action_total(&result, 18562, "healing") + action_total(&result, 18562, "overhealing");
+        let crit = action_total(&result, 18562, "crits");
+        assert!((swiftmend - gross_tick * expected_ticks * (1.0 + 0.5 * crit)).abs() < 1e-6);
+        let blooms =
+            action_total(&result, 1328622, "hits") + action_total(&result, 1328622, "crits");
+        assert_eq!(blooms, 1.0, "periodic heal {hot}");
+    }
+}
+
+/// Both periodic heals can be active when Swiftmend lands. Either can provide the larger heal.
+#[test]
+fn swiftmend_uses_the_larger_periodic_heal() {
+    fn amount(hots: &[i64]) -> f64 {
+        let mut request = request_value("restoration-druid");
+        request["simOptions"]["iterations"] = json!(1);
+        request["encounter"]["duration"] = json!(14);
+        request["encounter"]["durationVariation"] = json!(0);
+        let mut actions = Vec::new();
+        for id in hots.iter().copied().chain([18562]) {
+            let spell = json!({"spellId": id});
+            actions.push(json!({"action":{
+                "castSpell":{"spellId":spell,"target":{"type":"Self"}},
+                "condition":{"cmp":{"lhs":{"spellCpm":{"spellId":spell}},
+                    "op":"OpLt","rhs":{"const":{"val":"0.01"}}}}
+            }}));
+        }
+        actions.push(json!({"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}));
+        rotation_of(&mut request)["priorityList"] = Value::Array(actions);
+        let result = run_value(&request);
+        for id in hots.iter().copied().chain([18562]) {
+            assert_eq!(action_total(&result, id, "casts"), 1.0);
+        }
+        base_healing(&result, 18562)[0]
+    }
+
+    for (rejuvenation, regrowth, expect_regrowth) in [(774, 9858, true), (9841, 8936, false)] {
+        let rejuv = amount(&[rejuvenation]);
+        let reg = amount(&[regrowth]);
+        assert_eq!(reg > rejuv, expect_regrowth);
+        assert_eq!(amount(&[rejuvenation, regrowth]), rejuv.max(reg));
+    }
 }
 
 /// Each recipient gets five three-second ticks and one Bloom at expiration, up to fight end.
@@ -479,7 +615,7 @@ fn forever_healer_sims_count_healing_less_overhealing() {
                 .iter()
                 .find(|live| live["spell_id"] == rank["spell_id"])
                 .unwrap();
-            for key in ["min", "max"] {
+            for key in ["min", "max", "average", "variance"] {
                 rank[key] = same[key].clone();
             }
         }
@@ -582,6 +718,95 @@ fn forever_heal_ticks_crit_as_their_rows_state() {
         &forever,
         &["{SpellID: 9841} tick Crit for 391.374 healing, 84.519 overhealing."],
     );
+}
+
+/// Regrowth can finish before the pull and leave its first tick due at exactly zero. Rejuvenation
+/// follows on schedule. With no combat casts, only the two in-combat ticks count toward HPS.
+#[test]
+fn prepull_heals_keep_their_timing_and_only_combat_ticks_count() {
+    let mut request = request_value("restoration-druid");
+    request["encounter"]["duration"] = json!(1.1);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"]["iterations"] = json!(1);
+    let rotation = rotation_of(&mut request);
+    let precast = |id: i32, at: &str| {
+        json!({
+            "action": {"castSpell": {"spellId": {"spellId": id}, "target": {"type": "Self"}}},
+            "doAtValue": {"const": {"val": at}}
+        })
+    };
+    rotation["prepullActions"] = json!([precast(9858, "-5s"), precast(9841, "-2s")]);
+    rotation["priorityList"] =
+        json!([{"action": {"wait": {"duration": {"const": {"val": "250ms"}}}}}]);
+    let result = run_value(&request);
+    let log = result["logs"].as_str().unwrap();
+    let mut logged = 0.0;
+    let mut excess = 0.0;
+    for (spell, completed, tick) in [(9858, "[-3.00]", "[0.00]"), (9841, "[-2.00]", "[1.00]")] {
+        let id = format!("{{SpellID: {spell}}}");
+        assert!(log
+            .lines()
+            .any(|line| line.starts_with(completed)
+                && line.contains(&format!("Completed cast {id}"))));
+        let line = log
+            .lines()
+            .find(|line| line.starts_with(tick) && line.contains(&format!("{id} tick ")))
+            .unwrap();
+        let amount = line
+            .split_once(" for ")
+            .unwrap()
+            .1
+            .split_once(" healing")
+            .unwrap()
+            .0
+            .parse::<f64>()
+            .unwrap();
+        logged += amount;
+        // The log rounds each amount to three decimal places.
+        assert!((action_total(&result, spell, "healing") - amount).abs() < 0.001);
+        let overheal = line
+            .split_once("healing, ")
+            .unwrap()
+            .1
+            .split_once(" overhealing")
+            .unwrap()
+            .0
+            .parse::<f64>()
+            .unwrap();
+        excess += overheal;
+        assert_eq!(
+            action_total(&result, spell, "hits") + action_total(&result, spell, "crits"),
+            0.0
+        );
+        assert_eq!(
+            action_total(&result, spell, "ticks") + action_total(&result, spell, "critTicks"),
+            1.0
+        );
+    }
+    assert!(
+        (action_total(&result, 9858, "overhealing") + action_total(&result, 9841, "overhealing")
+            - excess)
+            .abs()
+            < 0.002
+    );
+    assert!((player(&result)["hps"]["avg"].as_f64().unwrap() * 1.1 - logged).abs() < 0.002);
+    assert!((player(&result)["burstHps"]["avg"].as_f64().unwrap() * 10.0 - logged).abs() < 0.002);
+
+    // A Healing Touch that finishes well before the pull still casts and heals in the log.
+    // With no periodic component, it contributes zero healing to either combat rate.
+    rotation_of(&mut request)["prepullActions"] = json!([precast(9889, "-8s")]);
+    request["simOptions"]["saveAllValues"] = json!(true);
+    let result = run_value(&request);
+    assert!(result["logs"]
+        .as_str()
+        .unwrap()
+        .lines()
+        .any(|line| line.starts_with("[-")
+            && line.contains("{SpellID: 9889}")
+            && line.contains(" healing")));
+    for metric in ["hps", "burstHps"] {
+        assert_eq!(player(&result)[metric]["allValues"], json!([0.0]));
+    }
 }
 
 /// A healer sim under Forever's rules reports its burst healing beside its healing per second:
@@ -784,27 +1009,16 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
             // Sworn three seconds before the pull for 8% of the paladin's base mana, 120.
             "Casting {SpellID: 1328548} (Cost = 120.000, Cast Time = 0s, GCD = 1.5s",
             "Aura gained: {SpellID: 1328548}",
-            // Holy Shock rank 4 (25903) heals 384 since push 114623 (320 before) and has no roll:
-            // 384 + 345 + 0.429 x 284, then Healing Light's 12%.
-            "{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:850.8, AfterCasterMods:952.9",
         ],
     );
-    // Without the Oath's cast the same heal is 384 + 0.429 x 284.
     let mut bare = request_value("holy-paladin");
     let rotation = rotation_of(&mut bare);
     rotation["prepullActions"] = json!([]);
     rotation["priorityList"].as_array_mut().unwrap().remove(1);
     let bare = run_value(&bare);
-    logs(
-        "holy-paladin (no Oath)",
-        &bare,
-        &["{SpellID: 25903} [DEBUG] HealingPower: 284.0, BaseHealing:505.8, AfterCasterMods:566.5"],
-    );
     assert!(!bare["logs"].as_str().unwrap().contains("1328548"));
 
-    // Every roll of Holy Light rank 8 (rank 9 is an Ahn'Qiraj 20 book rank) and Flash of Light
-    // rank 6 lands in its row's range plus
-    // the Oath's bonus and the coefficient on healing power.
+    // Check each heal's roll, including the coefficient on healing power and the holder's bonus.
     let prepared = prepare(&forever_request("holy-paladin"), "rust").unwrap();
     let prepared = serde_json::to_value(&prepared).unwrap();
     let heals = prepared["effects"]
@@ -814,7 +1028,11 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         .find(|effect| effect["kind"] == "paladin_heals")
         .unwrap();
     // The Oath's bonuses since hotfix push 114623 (400 and 115 before).
-    for (spell, coefficient, bonus) in [(10329, 0.714, 600.0), (19943, 0.429, 175.0)] {
+    for (spell, coefficient, bonus) in [
+        (10329, 0.714, 600.0),
+        (19943, 0.429, 175.0),
+        (25903, 0.429, 345.0),
+    ] {
         let rank = heals["ranks"]
             .as_array()
             .unwrap()
@@ -825,6 +1043,10 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         let swore = base_healing(&result, spell);
         let bare = base_healing(&bare, spell);
         assert!(!swore.is_empty() && !bare.is_empty(), "{spell}");
+        assert!(
+            bare.iter().any(|&base| base != bare[0]),
+            "{spell}: identical base heals"
+        );
         let in_range = |base: f64, plus: f64| {
             (min - 0.1..=max + 0.1).contains(&(base - coefficient * 284.0 - plus))
         };
@@ -848,10 +1070,13 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
             "{spell}: {tank} tank heals, {others} others"
         );
         let share = f64::from(tank) / f64::from(tank + others);
-        assert!(
-            (0.3..=0.8).contains(&share),
-            "{spell}: the tank's share {share}"
-        );
+        // The two spammable heals supply enough casts in this one fight to check the share.
+        if spell != 25903 {
+            assert!(
+                (0.3..=0.8).contains(&share),
+                "{spell}: the tank's share {share}"
+            );
+        }
     }
 }
 
@@ -910,6 +1135,12 @@ fn an_oath_sworn_on_another_unit_bonuses_nothing() {
         .as_str()
         .unwrap()
         .contains("Aura gained: {SpellID: 1328548}"));
-    // 505.8 since push 114623's Holy Shock rank 4 heal of 384 (320 before, 441.8).
-    assert_eq!(base_healing(&elsewhere, 25903)[0], 505.8);
+    // Rank 4 rolls 369 to 399, with 0.429 times the paladin's 284 healing power.
+    let shocks = base_healing(&elsewhere, 25903);
+    assert!(!shocks.is_empty());
+    let power = 0.429 * 284.0;
+    let radius = 384.0 * f64::from(0.078947365_f32) / 2.0;
+    assert!(shocks
+        .iter()
+        .all(|heal| (heal - power - 384.0).abs() <= radius + 0.05));
 }

@@ -379,6 +379,7 @@ impl PriestAgent {
                     player,
                     bonus_healing_taken,
                     party,
+                    ..
                 } => {
                     let book = HealBook::bind(
                         &fight,
@@ -674,8 +675,15 @@ impl Agent for PriestAgent {
                     None => 0.0,
                 };
                 match book.mending(rank) {
-                    Some((charges, duration)) => {
-                        prayer_of_mending::cast(fight, &book, rank, charges, duration);
+                    Some((charges, duration, onyxia_triggers)) => {
+                        prayer_of_mending::cast(
+                            fight,
+                            &book,
+                            rank,
+                            charges,
+                            duration,
+                            onyxia_triggers,
+                        );
                     }
                     None => {
                         let echo = fight

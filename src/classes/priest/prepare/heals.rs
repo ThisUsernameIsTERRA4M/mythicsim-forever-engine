@@ -128,7 +128,22 @@ impl Priest {
                         aegis: Option<CritAbsorb>| {
             let timer = shared_cd.then(|| sim.new_timer(unit));
             for &id in ids {
-                let mut rank = register_heal(sim, unit, must_find(id), masks::HEAL, shape, timer);
+                let row = must_find(id);
+                let mut rank = register_heal(sim, unit, row, masks::HEAL, shape, timer);
+                if sim.rules == Rules::Forever
+                    && matches!(ids, LESSER_HEAL | HEAL | GREATER_HEAL | FLASH_HEAL | RENEW)
+                {
+                    // Only the healing power term falls off with the age of the rank.
+                    // Renew carries that coefficient on the tick, the others on the cast.
+                    let levels_above = character_level() - i32::from(row.spell_level);
+                    let share = (1.0 - 0.05 * f64::from(levels_above - 17)).clamp(0.1, 1.0);
+                    if ids == RENEW {
+                        let hot = sim.spell(rank.spell).aoe_dot.expect("registered Renew");
+                        sim.dots[hot.0].bonus_coefficient *= share;
+                    } else {
+                        sim.spell_mut(rank.spell).bonus_coefficient *= share;
+                    }
+                }
                 rank.crit_absorb = aegis;
                 ranks.push(rank);
             }
@@ -212,6 +227,7 @@ impl Priest {
                 let shape = HealShape::party(PRAYER_OF_MENDING_CHARGES).smart(SmartHeal::Mending {
                     charges: PRAYER_OF_MENDING_CHARGES,
                     duration: mending_duration(row),
+                    onyxia_triggers: false,
                 });
                 let mut rank = register_heal_from(
                     sim,

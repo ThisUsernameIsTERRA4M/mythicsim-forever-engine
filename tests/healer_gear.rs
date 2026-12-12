@@ -528,30 +528,37 @@ fn healer_on_use_items_heal_restore_mana_or_do_nothing() {
 /// Idol of Synthesis: Swiftmend's cooldown is a second shorter for each heal over time up.
 #[test]
 fn idol_of_synthesis_cuts_swiftmend_per_heal_over_time() {
-    let forever = prepared(
-        &request("restoration-druid", &[(16, 272429)]),
-        Rules::Forever,
-    );
-    assert_eq!(
-        heal(&forever, 18562)["cooldown_per_hot_ns"],
-        1_000_000_000_i64
-    );
-    let plain = heals(&prepared(
-        &request("restoration-druid", &[]),
-        Rules::Forever,
-    ));
-    let idol = heals(&forever);
-    let casts = |result: &Value| -> f64 {
-        result["raidMetrics"]["parties"][0]["players"][0]["actions"]
-            .as_array()
+    // Keep one Regrowth up long enough for two Swiftmends. Their timestamps isolate
+    // the cooldown from mana, other spells' priorities and the end of the fight.
+    for (items, second_cast) in [(&[][..], "[17.00]"), (&[(16, 272429)][..], "[16.00]")] {
+        let mut input = request("restoration-druid", items);
+        input["simOptions"]["iterations"] = json!(1);
+        input["simOptions"]["debugFirstIteration"] = json!(true);
+        input["encounter"]["duration"] = json!(25);
+        input["encounter"]["durationVariation"] = json!(0);
+        input["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"] = json!([
+            {"action":{"castSpell":{"spellId":{"spellId":9858},"target":{"type":"Self"}},
+                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt","rhs":{"const":{"val":"1s"}}}}}},
+            {"action":{"castSpell":{"spellId":{"spellId":18562},"target":{"type":"Self"}}}},
+            {"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}
+        ]);
+        let snapshot = prepared(&input, Rules::Forever);
+        if !items.is_empty() {
+            assert_eq!(
+                heal(&snapshot, 18562)["cooldown_per_hot_ns"],
+                1_000_000_000_i64
+            );
+        }
+        let result = heals(&snapshot);
+        let casts: Vec<_> = result["logs"]
+            .as_str()
             .unwrap()
-            .iter()
-            .filter(|action| action["id"]["spellId"] == 18562)
-            .flat_map(|action| action["targets"].as_array().unwrap().iter())
-            .map(|target| target["casts"].as_f64().unwrap_or(0.0))
-            .sum()
-    };
-    assert!(casts(&idol) > casts(&plain), "Swiftmend no more often");
+            .lines()
+            .filter(|line| line.contains("Completed cast {SpellID: 18562}"))
+            .filter_map(|line| line.split_whitespace().next())
+            .collect();
+        assert_eq!(casts, ["[2.00]", second_cast]);
+    }
 }
 
 /// Garments of the Oracle (3): a heal's 20% chance to heal the healer for 10% of it.

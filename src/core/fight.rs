@@ -73,7 +73,7 @@ pub(crate) use spell_mod::{ModId, ModKind};
 
 use crate::{
     contracts::prepared_v2::{
-        ActionId, Effect, EnergizedPower, ExclusiveMembership, PreparedV2, Schools,
+        ActionId, Effect, EnergizedPower, ExclusiveMembership, Overheal, PreparedV2, Schools,
     },
     core::{
         queue::{Handle, PendingQueue},
@@ -923,7 +923,7 @@ pub(crate) struct Spell<S> {
     pub(crate) self_health_metrics: Option<usize>,
     /// The share of each of the spell's heals that counts as overhealing, under Forever's
     /// rules in MythicSim's healer sims; zero counts every heal in full, as Go does.
-    pub(crate) overheal: f64,
+    pub(crate) overheal: Option<Overheal>,
     /// Go `Spell.ResourceMetrics`: the rage metrics a white hit without a cost registers on
     /// its first landed hit.
     pub(crate) rage_metrics: Option<usize>,
@@ -2178,7 +2178,7 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) melee_keeps_auto_shot_timer: bool,
     /// Forever's rule that a move whose end time has come reads as arrived.
     pub(crate) move_arrives_at_destination: bool,
-    /// Forever's rule that a cast begun before the pull finishes on the pull at the earliest.
+    /// Forever's pull timing for harmful precasts and its combat boundary for healing metrics.
     pub(crate) prepull_casts_finish_on_pull: bool,
     /// Forever's rule that a prepull item swap puts its weapon in the hand and stays on into the
     /// fight.
@@ -3391,8 +3391,8 @@ impl<A: Agent> Fight<A> {
                         .overheal
                         .iter()
                         .find(|overheal| overheal.spell_id == id.spell_id)
-                        .map_or(0.0, |overheal| overheal.fraction),
-                    _ => 0.0,
+                        .copied(),
+                    _ => None,
                 },
                 rage_metrics: None,
                 white_hand: match exported.proc_mask.as_slice() {

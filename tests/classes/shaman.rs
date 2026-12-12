@@ -9,6 +9,58 @@ use std::{fs, path::Path};
 
 mod prepare;
 
+#[test]
+fn onyxia_uses_opening_and_later_overhealing_only_for_measured_shaman_ranks() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/restoration-shaman.request.json"
+    ))
+    .unwrap();
+    for boss in [213336, 10184] {
+        request["encounter"]["targets"][0]["id"] = json!(boss);
+        let prepared =
+            forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "shaman").unwrap();
+        check_prepared(&prepared).unwrap();
+        let rules = &prepared.player.overheal;
+        let rule = |id| rules.iter().find(|row| row.spell_id == id).unwrap();
+        for (id, usual, early, late) in [
+            (1_239_243, 0.1671, 0.62, 0.61),
+            (10623, 0.2458, 0.63, 0.31),
+            (10622, 0.2458, 0.67, 0.42),
+            (1064, 0.2458, 0.53, 0.46),
+            (10468, 0.0608, 0.53, 0.22),
+            (10466, 0.0608, 0.53, 0.20),
+            (10396, 0.0544, 0.43, 0.35),
+            (10395, 0.0544, 0.70, 0.36),
+            (8005, 0.0544, 0.66, 0.45),
+            (959, 0.0544, 0.60, 0.54),
+        ] {
+            let row = rule(id);
+            if boss == 10184 {
+                let opening = row.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert!((opening.fraction - early).abs() < 1e-12, "opening {id}");
+                assert!((row.fraction - late).abs() < 1e-12, "later {id}");
+            } else {
+                assert!(row.opening.is_none());
+                assert_eq!(row.fraction, usual);
+            }
+        }
+        for (id, usual) in [
+            (1_239_242, 0.1671),
+            (10467, 0.0608),
+            (25357, 0.0544),
+            (10463, 0.6346),
+        ] {
+            assert!(rule(id).opening.is_none());
+            assert_eq!(rule(id).fraction, usual);
+        }
+        assert_eq!(
+            rules.iter().filter(|r| r.opening.is_some()).count(),
+            if boss == 10184 { 10 } else { 0 }
+        );
+    }
+}
+
 fn elemental_json() -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("fixtures/mage/prepared-v2/production-elemental-shaman.prepared.json");

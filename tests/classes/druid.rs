@@ -17,8 +17,115 @@ fn feral() -> Value {
     serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
 }
 
+#[test]
+fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/restoration-druid.request.json"
+    ))
+    .unwrap();
+    for (boss, rejuvenation, growth) in [(213336, 0.1776, 0.2458), (10184, 0.61, 0.63)] {
+        request["encounter"]["targets"][0]["id"] = json!(boss);
+        let prepared =
+            forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").unwrap();
+        check_prepared(&prepared).unwrap();
+        for (id, expected) in [
+            (9841, rejuvenation),
+            (8910, rejuvenation),
+            (774, rejuvenation),
+            (9839, rejuvenation),
+            (3627, 0.1776),
+            (9840, 0.1776),
+            (25299, 0.1776),
+            (9858, if boss == 10184 { 0.52 } else { 0.1115 }),
+            (9750, if boss == 10184 { 0.52 } else { 0.1115 }),
+            (9856, if boss == 10184 { 0.52 } else { 0.1115 }),
+            (8941, 0.1115),
+            (9857, 0.1115),
+            (18562, if boss == 10184 { 0.16 } else { 0.016 }),
+            (1328622, if boss == 10184 { 0.80 } else { 0.0537 }),
+            (1238215, growth),
+            (1238214, 0.2458),
+        ] {
+            let row = prepared
+                .player
+                .overheal
+                .iter()
+                .find(|rule| rule.spell_id == id)
+                .unwrap();
+            assert_eq!(row.fraction, expected, "boss {boss}, spell {id}");
+            if (boss, id) == (10184, 1_238_215) {
+                let opening = row.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert!((opening.fraction - 0.87).abs() < 1e-12);
+            } else {
+                assert!(row.opening.is_none());
+            }
+        }
+    }
+}
+
 fn parse(value: Value) -> PreparedV2 {
     serde_json::from_value(value).unwrap()
+}
+
+#[test]
+fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/restoration-druid.request.json"
+    ))
+    .unwrap();
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    for (size, healers, load) in [
+        (39, 10, 3.9),
+        (35, 8, 35.0 / 8.0),
+        (40, 1, 39.0 / 7.0),
+        (5, 5, 3.9),
+    ] {
+        request["encounter"]["onyxiaRaidSize"] = json!(size);
+        request["encounter"]["onyxiaHealers"] = json!(healers);
+        let prepared =
+            forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").unwrap();
+        check_prepared(&prepared).unwrap();
+        for (id, expected) in [
+            (9841, 1.0 - 0.39 * load / (37.0 / 7.0)),
+            (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
+            (1_238_215, 1.0 - 0.37 * load / (37.0 / 7.0)),
+            (8910, 0.61),
+            (774, 0.61),
+            (9839, 0.61),
+            (9750, 0.52),
+            (9856, 0.52),
+            (9840, 0.1776),
+        ] {
+            let row = prepared
+                .player
+                .overheal
+                .iter()
+                .find(|r| r.spell_id == id)
+                .unwrap();
+            if id == 1_238_215 {
+                let opening = row.opening.unwrap();
+                let expected_opening = 1.0 - 0.13 * load / (37.0 / 7.0);
+                assert!((opening.fraction - expected_opening).abs() < 1e-12);
+            }
+            assert!(
+                (row.fraction - expected).abs() < 1e-12,
+                "raid {size}/{healers}, spell {id}"
+            );
+        }
+    }
+    for (boss, size, healers) in [
+        (10184, 40, 0),
+        (10184, 0, 8),
+        (10184, 7, 8),
+        (10184, 41, 8),
+        (213336, 40, 8),
+    ] {
+        request["encounter"]["targets"][0]["id"] = json!(boss);
+        request["encounter"]["onyxiaRaidSize"] = json!(size);
+        request["encounter"]["onyxiaHealers"] = json!(healers);
+        assert!(forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").is_err());
+    }
 }
 
 fn reasons(value: Value) -> Vec<String> {

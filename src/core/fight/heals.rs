@@ -40,6 +40,7 @@ pub(crate) struct BoundHeal {
     jump_multiplier: f64,
     tick: Option<f64>,
     tick_base_drop: Option<f64>,
+    copied_tick_coefficient: Option<f64>,
     tick_can_crit: bool,
     pub(crate) dot: Option<DotId>,
     absorb: Option<f64>,
@@ -100,6 +101,17 @@ impl HealBook {
                 if heal.tick.is_some() && dot.is_none() {
                     return Err(format!("heal over time {} has no dot", heal.spell_id));
                 }
+                if let Some(full) = heal.copied_tick_coefficient {
+                    let valid = heal.tick.zip(dot).is_some_and(|(_, dot)| {
+                        full.is_finite() && full >= fight.dots[dot].bonus_coefficient
+                    });
+                    if !valid {
+                        return Err(format!(
+                            "invalid copied tick coefficient for heal {}",
+                            heal.spell_id
+                        ));
+                    }
+                }
                 if let Some(drop) = heal.tick_base_drop {
                     let valid = heal.tick.zip(dot).is_some_and(|(base, dot)| {
                         let count = fight.dots[dot].base_tick_count;
@@ -137,6 +149,7 @@ impl HealBook {
                     jump_multiplier: heal.jump_multiplier,
                     tick: heal.tick,
                     tick_base_drop: heal.tick_base_drop,
+                    copied_tick_coefficient: heal.copied_tick_coefficient,
                     tick_can_crit: heal.tick_can_crit,
                     dot: heal.tick.and(dot),
                     absorb: heal.absorb,
@@ -312,16 +325,17 @@ impl HealBook {
         fight.deal_shield(shield, share * gross);
     }
 
-    /// A rank's heal over time going up, `scale` on its tick: one running already goes on another
-    /// player who needs it, with the old application still ticking on its own clock.
+    /// Refresh an assigned tank's periodic heal in place. On a spread cast, the previous
+    /// recipient keeps their original ticks.
     fn apply_hot<A: Agent>(&self, fight: &mut Fight<A>, rank: usize, scale: f64, healing: Healing) {
         let heal = &self.heals[rank];
         if let (Some(tick), Some(dot)) = (heal.tick, heal.dot) {
             let state = &fight.dots[dot];
-            if fight.aura(state.aura).active && !state.channeled {
+            let players = self.tick_players(dot);
+            let same_tank = players == 1 && fight.has_assigned_tank();
+            if fight.aura(state.aura).active && !state.channeled && !same_tank {
                 // A heal over time cast again while it runs goes on another player who needs it,
                 // so the one running keeps ticking on its own clock, each tick at its own size.
-                let players = self.tick_players(dot);
                 let done = state.tick_count();
                 let first = state.tick_next_at;
                 let period = state.tick_period;
@@ -354,11 +368,16 @@ impl HealBook {
                 tick
             };
             let snapshot = self.scale_tick(fight, heal.spell, dot, base, healing) * scale;
+            let copied_bonus = heal.copied_tick_coefficient.map_or(0.0, |full| {
+                let extra = (full - coefficient) * healing.healing_power;
+                self.scale_tick(fight, heal.spell, dot, extra, healing) * scale
+            });
             let drop = heal.tick_base_drop.map_or(0.0, |step| {
                 self.scale_tick(fight, heal.spell, dot, step, healing) * scale
             });
             fight.apply_dot(dot);
             fight.dots[dot].snapshot_base = snapshot;
+            fight.dots[dot].snapshot_copied_healing_bonus = copied_bonus;
             fight.dots[dot].snapshot_heal_tick_drop = drop;
         }
     }
@@ -378,9 +397,16 @@ impl HealBook {
 
     /// A rank that waits on the party's damage (Prayer of Mending) under Forever's rules: its
     /// charges and how long it waits on each member.
-    pub(crate) fn mending(&self, rank: usize) -> Option<(u32, i64)> {
+    pub(crate) fn mending(&self, rank: usize) -> Option<(u32, i64, bool)> {
         match (self.heals[rank].smart, &self.party) {
-            (Some(SmartHeal::Mending { charges, duration }), Some(_)) => Some((charges, duration)),
+            (
+                Some(SmartHeal::Mending {
+                    charges,
+                    duration,
+                    onyxia_triggers,
+                }),
+                Some(_),
+            ) => Some((charges, duration, onyxia_triggers)),
             _ => None,
         }
     }
@@ -550,7 +576,7 @@ impl HealBook {
 
     /// A direct heal of `amount`, which already holds the caster's healing multipliers: the
     /// spell's own multipliers, the player's healing taken and the healing crit roll. Swiftmend
-    /// heals what the heal over time it consumes would have.
+    /// heals for the full duration of the active periodic effect.
     pub(crate) fn heal_for<A: Agent>(&self, fight: &mut Fight<A>, spell: SpellId, amount: f64) {
         let caster = fight.spells[spell].caster;
         let healing = self.healing(fight, caster);
@@ -569,20 +595,19 @@ impl HealBook {
         fight.heal_on_tank(false);
     }
 
-    /// The first heal over time up on the player among `ranks`, with what the rest of its ticks
-    /// would heal, for a spell that consumes one (Swiftmend).
-    pub(crate) fn hot_up<A: Agent>(
-        &self,
-        fight: &Fight<A>,
-        ranks: &[usize],
-    ) -> Option<(DotId, f64)> {
-        ranks.iter().find_map(|&rank| {
+    /// Each active periodic heal and the amount its snapshot would heal over its full duration.
+    pub(crate) fn active_hots<'a, A: Agent>(
+        &'a self,
+        fight: &'a Fight<A>,
+        ranks: &'a [usize],
+    ) -> impl Iterator<Item = (DotId, f64)> + 'a {
+        ranks.iter().filter_map(move |&rank| {
             let dot = self.heals[rank].dot?;
             let state = &fight.dots[dot];
             fight
                 .aura(state.aura)
                 .active
-                .then(|| (dot, state.snapshot_base * f64::from(state.base_tick_count)))
+                .then(|| (dot, state.full_duration_healing()))
         })
     }
 }
@@ -610,7 +635,7 @@ impl<A: Agent> Fight<A> {
         }
         let target = Side::Player.index();
         let gross = amount.max(0.0);
-        let (amount, overhealing) = self.landed_healing(spell, target, gross);
+        let (amount, overhealing) = self.landed_healing(spell, gross);
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -620,17 +645,15 @@ impl<A: Agent> Fight<A> {
             threat: 0.0,
         };
         let threat = self.threat_of(spell, &result);
-        let metrics = &mut self.spells[spell].metrics[target];
-        if crit {
-            metrics.crit_ticks += 1;
-            metrics.total_crit_healing += amount;
-        } else {
-            metrics.ticks += 1;
-            metrics.noncrit_healing_ticks.record(gross);
-        }
-        metrics.total_healing += amount;
-        metrics.total_threat += threat;
-        self.note_burst(amount);
+        self.record_healing(spell, target, amount, overhealing, threat, |metrics| {
+            if crit {
+                metrics.crit_ticks += 1;
+                metrics.total_crit_healing += amount;
+            } else {
+                metrics.ticks += 1;
+                metrics.noncrit_healing_ticks.record(gross);
+            }
+        });
         let health = self.self_health_metrics_of(spell);
         self.gain_health(amount, health);
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
@@ -661,7 +684,7 @@ impl<A: Agent> Fight<A> {
     /// Count an already resolved heal with the recipient's own overhealing and metrics.
     fn deal_fixed_heal(&mut self, spell: SpellId, amount: f64, crit: bool) {
         let target = Side::Player.index();
-        let (amount, overhealing) = self.landed_healing(spell, target, amount.max(0.0));
+        let (amount, overhealing) = self.landed_healing(spell, amount.max(0.0));
         let result = super::SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -670,15 +693,9 @@ impl<A: Agent> Fight<A> {
             damage: amount,
             threat: 0.0,
         };
-        let metrics = &mut self.spells[spell].metrics[target];
-        if crit {
-            metrics.crits += 1;
-            metrics.total_crit_healing += amount;
-        } else {
-            metrics.hits += 1;
-        }
-        metrics.total_healing += amount;
-        self.note_burst(amount);
+        self.record_healing(spell, target, amount, overhealing, 0.0, |metrics| {
+            metrics.direct_heal(amount, crit);
+        });
         let health = self.self_health_metrics_of(spell);
         self.gain_health(amount, health);
         if self.log.is_some() && !self.spells[spell].flags.no_logs {

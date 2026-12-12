@@ -688,6 +688,14 @@ impl<A: Agent> Fight<A> {
         ledger.borrow_mut().hit(damage, self.player_max_health());
     }
 
+    /// A raid assignment directs this healer's single-target heals to one tank.
+    #[inline]
+    pub(crate) fn has_assigned_tank(&self) -> bool {
+        self.tank_role
+            .as_deref()
+            .is_some_and(|role| role.healing.is_some())
+    }
+
     /// Mark the heals dealt from here on as landing on the assigned tank, or not. A member that
     /// is not an assigned healer is unaffected.
     #[inline]

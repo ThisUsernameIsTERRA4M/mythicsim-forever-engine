@@ -1053,10 +1053,9 @@ pub struct Player {
     /// the Go reference, which rolls the same span without rounding.
     #[serde(default, skip_serializing_if = "is_false")]
     pub physical_rolls_are_whole: bool,
-    /// Forever's rule: a cast begun before the pull that would finish before it finishes on the
-    /// pull, as a player times a precast to land as the fight starts. False is the Go reference,
-    /// under which a hasted precast finishes early and its damage, landing before 0:00, is not
-    /// counted.
+    /// Forever times a harmful precast to land on the pull. Helpful spells finish on their own
+    /// timeline, and their healing enters combat metrics from 0:00. False uses Go's reference
+    /// timing and accounting.
     #[serde(default, skip_serializing_if = "is_false")]
     pub prepull_casts_finish_on_pull: bool,
     /// Forever's rule: an item swap in the prepull puts its weapon in the hand, and the set stays
@@ -1600,6 +1599,25 @@ pub struct Overheal {
     pub spell_id: i32,
     /// The share of each heal that is overhealing, from zero to below one.
     pub fraction: f64,
+    /// A measured opening interval. The regular fraction applies from its end.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opening: Option<OpeningOverheal>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OpeningOverheal {
+    /// Exclusive end in nanoseconds from the pull.
+    pub until: i64,
+    pub fraction: f64,
+}
+
+impl Overheal {
+    pub(crate) fn fraction_at(&self, now: i64) -> f64 {
+        self.opening
+            .filter(|opening| (0..opening.until).contains(&now))
+            .map_or(self.fraction, |opening| opening.fraction)
+    }
 }
 
 /// A buff whose MP5 the player's mana ticks carry, reported in resource metrics of its own.
@@ -1639,6 +1657,9 @@ pub struct HealSpell {
     /// Base healing lost from one tick to the next, centered on the client amount.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tick_base_drop: Option<f64>,
+    /// Healing power coefficient used by Swiftmend when the active rank's ticks are penalized.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub copied_tick_coefficient: Option<f64>,
     /// Forever's rule: each tick of the heal over time rolls the healing crit, as its row
     /// states Periodic Can Crit. False is the Go reference, whose heal ticks never crit.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1749,6 +1770,9 @@ pub enum SmartHeal {
         charges: u32,
         /// How long the buff waits on each player, in nanoseconds.
         duration: i64,
+        /// Use the observed waits for damage or a direct heal on Onyxia.
+        #[serde(default, skip_serializing_if = "is_false")]
+        onyxia_triggers: bool,
     },
     /// Chain Heal: the first player, then a jump to each other member hit lately, up to
     /// `targets` players.
@@ -2777,6 +2801,9 @@ pub enum Effect {
         heals: Vec<HealSpell>,
         player: HealModifiers,
         bonus_healing_taken: f64,
+        /// Forever Swiftmend reads the active periodic heal and leaves its timer running.
+        #[serde(default, skip_serializing_if = "is_false")]
+        swiftmend_preserves_hot: bool,
         /// Forever's rules: the party's damage, when a heal follows it ([`SmartHeal`]).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         party: Option<PartyDamage>,

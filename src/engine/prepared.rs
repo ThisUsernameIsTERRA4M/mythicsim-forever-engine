@@ -99,6 +99,18 @@ pub fn validate(prepared: &PreparedV2) -> Result<(), String> {
         );
     }
     let player = &prepared.player;
+    for profile in &player.overheal {
+        if !(0.0..1.0).contains(&profile.fraction)
+            || profile.opening.is_some_and(|opening| {
+                opening.until <= 0 || !(0.0..1.0).contains(&opening.fraction)
+            })
+        {
+            return Err(format!(
+                "invalid overheal profile for spell {}",
+                profile.spell_id
+            ));
+        }
+    }
     if !(10_000_000..=SECOND).contains(&player.reaction_ns)
         || !(0..=SECOND).contains(&player.channel_clip_delay_ns)
         || !(0.0..=100.0).contains(&player.distance_yards)

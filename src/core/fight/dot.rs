@@ -43,6 +43,8 @@ pub(crate) struct Dot {
     pub(crate) tick_base: Option<f64>,
     pub(crate) tick_can_crit: bool,
     pub(crate) snapshot_base: f64,
+    /// Healing per tick restored from the rank penalty only when Swiftmend copies this snapshot.
+    pub(crate) snapshot_copied_healing_bonus: f64,
     /// A declining heal snapshots its per-tick loss with its caster modifiers.
     pub(crate) snapshot_heal_tick_drop: f64,
     pub(crate) snapshot_spell_power: f64,
@@ -91,6 +93,7 @@ impl Dot {
             tick_base: None,
             tick_can_crit: false,
             snapshot_base: 0.0,
+            snapshot_copied_healing_bonus: 0.0,
             snapshot_heal_tick_drop: 0.0,
             snapshot_spell_power: 0.0,
             reads_spell_power: false,
@@ -107,6 +110,10 @@ impl Dot {
     /// ticks the mod had taken off.
     pub(crate) fn tick_count(&self) -> i32 {
         self.ticks_done
+    }
+
+    pub(crate) fn full_duration_healing(&self) -> f64 {
+        (self.snapshot_base + self.snapshot_copied_healing_bonus) * f64::from(self.base_tick_count)
     }
 
     /// The heal on a one-based tick, centered on the snapshotted average.
@@ -365,6 +372,7 @@ impl<A: Agent> Fight<A> {
         }
         // Go clears the stored amount once the dot is gone.
         self.dots[dot].snapshot_base = 0.0;
+        self.dots[dot].snapshot_copied_healing_bonus = 0.0;
     }
 
     /// Go `Dot.TickOnce`.

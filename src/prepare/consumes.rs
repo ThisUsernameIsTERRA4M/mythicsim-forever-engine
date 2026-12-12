@@ -579,12 +579,18 @@ fn static_imbue_stats(imbue_id: i32, rules: Rules) -> Stats {
             (Stat::HealingPower, 36.0),
             (Stat::SpellCritPercent, 1.0),
         ]),
-        // Forever rules: Wizard Oil's healing (enchant 2627, spell 25111) and Lesser Mana Oil
-        // (enchant 2625, spell 25115), as in register_static_imbue.
+        // Forever's weapon enchants: Lesser Wizard Oil (2626), Wizard Oil (2627),
+        // Minor Mana Oil (2624) and Lesser Mana Oil (2625).
+        25119 | 20746 | 287979 if forever => {
+            Stats::from_pairs(&[(Stat::SpellDamage, 16.0), (Stat::HealingPower, 16.0)])
+        }
         25121 if forever => {
             Stats::from_pairs(&[(Stat::SpellDamage, 24.0), (Stat::HealingPower, 24.0)])
         }
         25121 => Stats::from_pairs(&[(Stat::SpellDamage, 24.0)]),
+        25118 | 20745 if forever => {
+            Stats::from_pairs(&[(Stat::HealingPower, 10.0), (Stat::MP5, 5.0)])
+        }
         25120 | 20747 if forever => {
             Stats::from_pairs(&[(Stat::HealingPower, 20.0), (Stat::MP5, 10.0)])
         }
@@ -705,6 +711,11 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
             env.sim.add_stat(unit, Stat::HealingPower, 36.0);
             env.sim.add_stat(unit, Stat::SpellCritPercent, 1.0);
         }
+        // Lesser Wizard Oil (enchant 2626) grants the same stats on a fixed or swappable weapon.
+        25119 | 20746 | 287979 if env.sim.rules == Rules::Forever => {
+            env.sim
+                .add_stats(unit, &static_imbue_stats(imbue_id, env.sim.rules));
+        }
         // Wizard Oil: 24 in the client (enchant 2627, spell 25111), reverted 2026-09-24. Forever
         // rules: the enchant's spell raises healing done by 24 as well (aura 135 beside aura 13,
         // client 1.60.1.71139), as Brilliant Wizard Oil's does by 36; the reference adds the
@@ -715,12 +726,10 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
                 env.sim.add_stat(unit, Stat::HealingPower, 24.0);
             }
         }
-        // Forever rules: Lesser Mana Oil (use spell 25120, item 20747), which the reference does
-        // not register: enchant 2625's spell 25115 restores 10 mana every 5 seconds (aura 85) and
-        // raises healing done by 20 (aura 135), client 1.60.1.71139.
-        25120 | 20747 if env.sim.rules == Rules::Forever => {
-            env.sim.add_stat(unit, Stat::HealingPower, 20.0);
-            env.sim.add_stat(unit, Stat::MP5, 10.0);
+        // Minor and Lesser Mana Oil give the same stats here as on a swappable weapon.
+        25118 | 20745 | 25120 | 20747 if env.sim.rules == Rules::Forever => {
+            let stats = static_imbue_stats(imbue_id, env.sim.rules);
+            env.sim.add_stats(unit, &stats);
         }
         // Elemental Sharpening Stone (18262: the item id Forever saved before the merge).
         22756 | 18262 => {

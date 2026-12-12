@@ -2,9 +2,9 @@
 //! every rank of Healing Touch, Rejuvenation and Regrowth, and the talents' Wild Growth and
 //! Swiftmend, from the client rows of build 1.60.1.70425.
 //!
-//! Wild Growth's ticks land on the party of five. Swiftmend consumes a Rejuvenation or Regrowth
-//! up on the player and heals what all of that heal over time's ticks would, as Forever's
-//! Swiftmend does (`classes::druid::spells::swiftmend`). Tranquility heals the party over its
+//! Wild Growth's ticks land on the party of five. Forever Swiftmend heals for the full
+//! duration of the Druid's active Rejuvenation or Regrowth and leaves its ticks running
+//! (`classes::druid::spells::swiftmend`). Tranquility heals the party over its
 //! channel, and Nature's Swiftness makes the next Healing Touch or Regrowth instant (and, under
 //! Forever's rules since the hotfixes of 10 November 2026, Wild Growth).
 
@@ -81,7 +81,28 @@ impl Druid {
                 for &id in ids {
                     // Hotfix push 113531 gives Wild Growth a 3 sec cast under Forever's rules.
                     let row = hotfix_113554::row(sim.rules, id);
-                    ranks.push(register_heal(sim, unit, row, mask, shape, timer));
+                    let mut rank = register_heal(sim, unit, row, mask, shape, timer);
+                    if sim.rules == Rules::Forever
+                        && matches!(
+                            mask,
+                            masks::HEALING_TOUCH | masks::REJUVENATION | masks::REGROWTH
+                        )
+                    {
+                        // In Forever logs, these heals keep full healing power through 17
+                        // levels above the rank, then lose 5% per level down to a 10% floor.
+                        let levels_above = character_level() - i32::from(row.spell_level);
+                        let share = (1.0 - 0.05 * f64::from(levels_above - 17)).clamp(0.1, 1.0);
+                        sim.spell_mut(rank.spell).bonus_coefficient *= share;
+                        if mask != masks::HEALING_TOUCH {
+                            let hot = sim.spell(rank.spell).aoe_dot.expect("registered Druid HoT");
+                            if share < 1.0 && self.talents.bool("swiftmend") {
+                                rank.copied_tick_coefficient =
+                                    Some(sim.dots[hot.0].bonus_coefficient);
+                            }
+                            sim.dots[hot.0].bonus_coefficient *= share;
+                        }
+                    }
+                    ranks.push(rank);
                 }
             };
         each(
@@ -109,13 +130,13 @@ impl Druid {
             );
         }
         if self.talents.bool("swiftmend") {
-            each(
-                sim,
-                &[SWIFTMEND],
-                masks::SWIFTMEND,
-                HealShape::SINGLE,
-                false,
-            );
+            let row = hotfix_113554::row(sim.rules, SWIFTMEND);
+            let rank = register_heal(sim, unit, row, masks::SWIFTMEND, HealShape::SINGLE, None);
+            if sim.rules == Rules::Forever {
+                // The periodic snapshot already includes Gift of Nature, Genesis and caster buffs.
+                sim.spell_mut(rank.spell).flags |= SpellFlag::IGNORE_ATTACKER_MODIFIERS;
+            }
+            ranks.push(rank);
         }
         // Tranquility: a channel healing the party every 2 sec for 10 sec, its ranks sharing a
         // 5 minute cooldown. The row puts the tick on a party aura, which the heal reads.
@@ -149,10 +170,13 @@ impl Druid {
                 ));
             }
         }
-        // Rank 3 falls by about one seventh of its base tick per second in Forever logs.
-        // The healing power bonus stays on every tick. Lower ranks have no measured slope.
+        // Each Wild Growth rank loses one seventh of its base tick each second in Forever
+        // logs. The healing power bonus stays on every tick.
         if sim.rules == Rules::Forever {
-            if let Some(rank) = ranks.iter_mut().find(|rank| rank.row.id == 1238215) {
+            for rank in ranks
+                .iter_mut()
+                .filter(|rank| WILD_GROWTH.contains(&rank.row.id))
+            {
                 rank.tick_base_drop = rank.tick.map(|base| base / 7.0);
             }
         }

@@ -341,7 +341,7 @@ fn protection_reads_the_reworked_talents() {
     );
 }
 
-/// Holy Power 5/5 is A_MOD_CRITICAL_HEALING_AMOUNT: a heal crit's bonus 50% larger, 150% to 225%,
+/// Holy Power 5/5 is A_MOD_CRITICAL_HEALING_AMOUNT: a heal crit's bonus 50% larger, 150% to 175%,
 /// and no crit chance; Boundless Light 2/2 is 30% Holy Shock heal crit on an ally without the
 /// paladin's Oath of Light (`healers.rs` casts the Oath). The reference's Holy Power is crit chance.
 #[test]
@@ -350,15 +350,77 @@ fn holy_power_is_crit_healing_and_boundless_light_holy_shock_crit() {
     let talents = "0502521022102125";
     let forever = prepared(HOLY, talents, Rules::Forever);
     let heal = spell(&forever, HOLY_LIGHT);
-    assert_eq!(heal["crit_multiplier_pct"], 1.5);
+    assert_eq!(heal["crit_multiplier_pct"], 1.0);
+    assert_eq!(heal["crit_multiplier_additive"], 0.5);
     assert_eq!(heal["bonus_crit_percent"], 0.0);
     let shock = spell(&forever, HOLY_SHOCK_HEAL);
-    assert_eq!(shock["crit_multiplier_pct"], 1.5);
+    assert_eq!(shock["crit_multiplier_pct"], 1.0);
+    assert_eq!(shock["crit_multiplier_additive"], 0.5);
     assert_eq!(shock["bonus_crit_percent"], 30.0);
 
     let reference = prepared(HOLY, "25320213225131051-50323", Rules::GoReference);
     assert_eq!(spell(&reference, HOLY_LIGHT)["crit_multiplier_pct"], 1.0);
     assert_eq!(spell(&reference, HOLY_LIGHT)["bonus_crit_percent"], 5.0);
+}
+
+/// Hold Holy Shock's base heal fixed to isolate Holy Power's critical bonus on the same ally.
+#[test]
+fn holy_power_scales_the_critical_portion_of_an_actual_heal() {
+    for points in 0..=5 {
+        let talents = format!("050252102210212{points}");
+        let mut input: Value = serde_json::from_slice(&request(HOLY, &talents)).unwrap();
+        input["raid"]["parties"][0]["players"][0]["rotation"] = json!({
+            "type": "TypeAPL", "priorityList": [{"action": {"castSpell": {
+                "spellId": {"spellId": HOLY_SHOCK_HEAL}, "target": {"type": "Self"}
+            }}}]
+        });
+        input["encounter"]["duration"] = json!(2);
+        input["encounter"]["durationVariation"] = json!(0);
+        input["simOptions"] = json!({"iterations": 120, "randomSeed": "409"});
+        let mut prepared =
+            prepare_json_with(&serde_json::to_vec(&input).unwrap(), "rust", Rules::Forever)
+                .unwrap();
+        prepared["player"]["overheal"] = json!([]);
+        let rank = prepared["effects"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|effect| effect["kind"] == "paladin_heals")
+            .unwrap()["ranks"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|rank| rank["spell_id"] == HOLY_SHOCK_HEAL)
+            .unwrap();
+        rank["min"] = rank["average"].clone();
+        rank["max"] = rank["average"].clone();
+        rank["variance"] = json!(0.0);
+        let prepared = serde_json::from_value(prepared).unwrap();
+        check_prepared(&prepared).unwrap();
+        let result = simulate_prepared(&prepared).unwrap().result;
+        let actions = result["raidMetrics"]["parties"][0]["players"][0]["actions"]
+            .as_array()
+            .unwrap();
+        let shock = actions
+            .iter()
+            .find(|a| a["id"]["spellId"] == HOLY_SHOCK_HEAL)
+            .unwrap();
+        let target = shock["targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["crits"].as_f64().unwrap_or(0.0) > 0.0)
+            .unwrap();
+        let crit = target["critHealing"].as_f64().unwrap();
+        let normal =
+            (target["healing"].as_f64().unwrap() - crit) / target["hits"].as_f64().unwrap();
+        let ratio = crit / target["crits"].as_f64().unwrap() / normal;
+        let expected = 1.5 + f64::from(points) * 0.05;
+        assert!(
+            (ratio - expected).abs() < 1e-9,
+            "Holy Power {points}: {ratio}, expected {expected}"
+        );
+    }
 }
 
 /// The Retribution board's twisting rotation with Unsealed Wrath: Echoes gain stacks and replay
