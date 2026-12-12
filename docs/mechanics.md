@@ -1183,8 +1183,20 @@ the Go goldens and exporter uses. The departures:
   Bloom of 487 or 498 corresponds to a critical heal of 730 or 747. The simulator rolls the
   healing crit at expiration and applies its direct-heal overhealing estimate. When a new
   cast goes to another recipient, the original keeps its own tick and expiration times.
-  Swiftmend can consume the current HoT. Only ticks and expirations reached before the
-  fight ends contribute. The sim does not model dispels or individual raid assignments.
+  Forever Swiftmend heals for the full duration of the Druid's own active Rejuvenation
+  or Regrowth. When both are active, it copies the larger full-duration heal. The
+  snapshot already includes the Druid's healing talents. Swiftmend rolls its own
+  crit and applies the recipient's healing modifiers once. Across 18 Onyxia kills,
+  all 62 matched noncritical casts with both high ranks active were within 2% of the
+  larger total. The original tick clock and natural Bloom continue. Blizzard corrected
+  the tooltip in November. Across seven Onyxia kills, individual cast and healing events
+  showed the next Rejuvenation tick on schedule in 55 of 55 eligible cases and the next
+  Regrowth tick in 48 of 48. Both effects were active for some of the 81 distinct casts.
+  [Restoration Druid spell guide](https://www.wowhead.com/forever/guide/classes/druid/restoration/overview-pve-healer),
+  [Blizzard's November 2 notes](https://us.forums.blizzard.com/en/wow/t/2360696/1),
+  [Rejuvenation and Regrowth on Onyxia](https://forever.warcraftlogs.com/reports/DkhmX7WZzGvdTqY3?fight=13&type=healing&source=8&view=events).
+  Only ticks and expirations reached before the fight ends contribute. The sim does
+  not model dispels or individual raid assignments.
   [Onyxia healing events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&source=33&view=events),
   [Chillhowl healing events](https://forever.warcraftlogs.com/reports/xDzj7yd9c2BNCbFG?fight=7&type=healing&source=2&view=events).
 - Level 60 rank 3 Prayer of Mending on Onyxia can trigger when its holder takes damage or
@@ -1328,10 +1340,10 @@ the Go goldens and exporter uses. The departures:
   read as the Riptide holder while a Riptide of the shaman's is up, a healer swinging Chain Heal
   at the player it Riptided and the party model's Chain Heal starting on the tank; the jumps
   keep their falloff of the unboosted heal, and Riptide is not spent (its row states no
-  consumption). Genesis (1223081) is 2% a rank on the periodic healing of Rejuvenation,
-  Regrowth and Wild Growth, its first effect, and on Swiftmend, its second, which the
-  reference's Genesis (Rejuvenation and Regrowth alone) did not reach. The prepared effect is the
-  heal's `hot_bonus` with `first_target_only` (`tests/healer_talents.rs`).
+  consumption). The prepared effect is the heal's `hot_bonus` with `first_target_only`
+  (`tests/healer_talents.rs`). Genesis (1223081) gives 2% a rank to the periodic healing
+  of Rejuvenation, Regrowth and Wild Growth. Swiftmend inherits Genesis through its
+  copied periodic snapshot.
 - Mana Tide Totem and Light's Vigil, the last two healer talents, from the client rows.
   The Restoration shaman's own Mana Tide Totem (rank 4, 1325256; Forever's rules, the talent
   taken) costs the row's 60 mana, stands 13 seconds on a 5 minute cooldown and gives its Mana

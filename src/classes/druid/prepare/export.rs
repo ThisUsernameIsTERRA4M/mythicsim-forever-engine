@@ -198,7 +198,11 @@ impl Druid {
 
         // MythicSim's healer sims (Rust only): the Restoration druid's heals.
         if !self.heals.is_empty() {
-            effects.push(crate::prepare::heals::heals_effect(env, &self.heals));
+            let mut heals = crate::prepare::heals::heals_effect(env, &self.heals);
+            if sim.rules == crate::prepare::sim::Rules::Forever && self.talents.bool("swiftmend") {
+                heals["swiftmend_preserves_hot"] = json!(true);
+            }
+            effects.push(heals);
             effects.extend(self.bloom_effect());
         }
 

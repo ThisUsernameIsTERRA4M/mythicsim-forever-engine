@@ -2,9 +2,9 @@
 //! every rank of Healing Touch, Rejuvenation and Regrowth, and the talents' Wild Growth and
 //! Swiftmend, from the client rows of build 1.60.1.70425.
 //!
-//! Wild Growth's ticks land on the party of five. Swiftmend consumes a Rejuvenation or Regrowth
-//! up on the player and heals what all of that heal over time's ticks would, as Forever's
-//! Swiftmend does (`classes::druid::spells::swiftmend`). Tranquility heals the party over its
+//! Wild Growth's ticks land on the party of five. Forever Swiftmend heals for the full
+//! duration of the Druid's active Rejuvenation or Regrowth and leaves its ticks running
+//! (`classes::druid::spells::swiftmend`). Tranquility heals the party over its
 //! channel, and Nature's Swiftness makes the next Healing Touch or Regrowth instant (and, under
 //! Forever's rules since the hotfixes of 10 November 2026, Wild Growth).
 
@@ -130,13 +130,13 @@ impl Druid {
             );
         }
         if self.talents.bool("swiftmend") {
-            each(
-                sim,
-                &[SWIFTMEND],
-                masks::SWIFTMEND,
-                HealShape::SINGLE,
-                false,
-            );
+            let row = hotfix_113554::row(sim.rules, SWIFTMEND);
+            let rank = register_heal(sim, unit, row, masks::SWIFTMEND, HealShape::SINGLE, None);
+            if sim.rules == Rules::Forever {
+                // The periodic snapshot already includes Gift of Nature, Genesis and caster buffs.
+                sim.spell_mut(rank.spell).flags |= SpellFlag::IGNORE_ATTACKER_MODIFIERS;
+            }
+            ranks.push(rank);
         }
         // Tranquility: a channel healing the party every 2 sec for 10 sec, its ranks sharing a
         // 5 minute cooldown. The row puts the tick on a party aura, which the heal reads.

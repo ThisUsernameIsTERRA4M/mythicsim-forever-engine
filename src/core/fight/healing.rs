@@ -73,7 +73,7 @@ impl<A: Agent> Fight<A> {
     }
 
     /// [`Self::calc_and_deal_healing_scaled`] with the caster's multiplier given, for a heal
-    /// whose amount already holds the caster's healing multipliers (Swiftmend's consumed heal
+    /// whose amount already holds the caster's healing multipliers (Swiftmend's active heal
     /// over time), which then takes only the spell's own.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn calc_and_deal_healing_with(

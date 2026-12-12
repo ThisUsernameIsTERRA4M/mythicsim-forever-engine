@@ -5,7 +5,7 @@
 //!
 //! Forever raid events record the heal as 1328622 and show critical heals for 150% of the
 //! normal amount. Read Spirit at expiration, including for the previous recipient when the
-//! healer casts on another. Swiftmend consumes the active heal without triggering Bloom.
+//! healer casts on another. A Swiftmend leaves the periodic heal to bloom at expiration.
 //! The sim has no dispels.
 
 use crate::core::fight::{heals::HealBook, DotId, Fight, SpellId};

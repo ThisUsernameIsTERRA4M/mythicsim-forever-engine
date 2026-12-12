@@ -651,6 +651,7 @@ impl ShamanAgent {
                     player,
                     bonus_healing_taken,
                     party,
+                    ..
                 } => {
                     let book = HealBook::bind(
                         &fight,

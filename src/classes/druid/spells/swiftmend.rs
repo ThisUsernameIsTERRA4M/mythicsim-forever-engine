@@ -1,30 +1,39 @@
-//! Swiftmend (18562), a Restoration talent in MythicSim's healer sims (Rust only): it consumes a
-//! Rejuvenation or Regrowth up on the player and heals for what all of that heal over time's
-//! ticks would, as Forever's tooltip states ("the full duration"), with the healing crit roll.
-//! Rejuvenation goes first, then Regrowth, the highest rank of each first.
+//! Swiftmend (18562) heals for the full duration of the Druid's active Rejuvenation or
+//! Regrowth, with the healing crit roll. Under Forever's rules the periodic heal keeps ticking.
+//! Forever uses the larger full-duration heal when both are active.
 
 use crate::core::fight::{heals::HealBook, Fight, SpellId};
 
 use super::super::{agent::DruidAgent, prepare::heals};
 
-/// The heals over time Swiftmend consumes, in the order it looks for them.
-pub(crate) const CONSUMES: [&[i32]; 2] = [heals::REJUVENATION, heals::REGROWTH];
+/// The eligible periodic heals, in the order used by the reference.
+pub(crate) const PERIODIC_HEALS: [&[i32]; 2] = [heals::REJUVENATION, heals::REGROWTH];
 
-/// A cast: the first heal over time up, consumed, then its whole heal.
+/// Copy the full periodic healing snapshotted by the chosen spell.
 pub(crate) fn cast(
     fight: &mut Fight<DruidAgent>,
     book: &HealBook,
     ranks: &[usize],
     spell: SpellId,
 ) {
-    // Idol of Synthesis counts the heals over time up before Swiftmend consumes one.
+    // Idol of Synthesis counts the heals over time up when Swiftmend lands.
     if let Some(rank) = book.rank_of(spell) {
         book.cut_cooldown(fight, rank);
     }
-    let Some((dot, amount)) = book.hot_up(fight, ranks) else {
+    let selected = {
+        let mut active = book.active_hots(fight, ranks);
+        if fight.agent.swiftmend_preserves_hot {
+            active.max_by(|(_, a), (_, b)| a.total_cmp(b))
+        } else {
+            active.next()
+        }
+    };
+    let Some((dot, amount)) = selected else {
         return;
     };
-    let aura = fight.dots[dot].aura;
-    fight.deactivate_aura(aura);
+    if !fight.agent.swiftmend_preserves_hot {
+        let aura = fight.dots[dot].aura;
+        fight.deactivate_aura(aura);
+    }
     book.heal_for(fight, spell, amount);
 }
