@@ -2718,3 +2718,11 @@ the Go goldens and exporter uses. The departures:
       three Frostfire Bolt chances, now gone.
     - Shadow Priest, Raiments of Conviction: Shadow Word: Death's cooldown falls from 18 to 15 sec.
 
+## Fire Power and Shadow Power
+
+A player reported all three elixirs active together in Forever on 12 December 2026.
+The client consumable rows give Greater Arcane Elixir (13454) 35 spell damage,
+Elixir of Fire Power (6373) 10 Fire damage and Elixir of Shadow Power (9264)
+40 Shadow damage. With Shadow Power selected, `firePowerWithShadow` applies
+the Fire Power row once. Greater Arcane remains an independent selection.
+The preparation tests check the three stats and the single-school cases.

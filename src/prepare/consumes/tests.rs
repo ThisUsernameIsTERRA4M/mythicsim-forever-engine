@@ -92,6 +92,38 @@ fn flasks_elixirs_food_and_classic_buffs_add_their_client_stats() {
 }
 
 #[test]
+fn fire_and_shadow_power_stack_with_greater_arcane() {
+    let (with, without) =
+        base(r#"{"spellPowerElixirId":13454,"schoolElixirId":9264,"firePowerWithShadow":true}"#);
+    for (school, points) in [
+        (Stat::SpellDamage, 35.0),
+        (Stat::FireDamage, 10.0),
+        (Stat::ShadowDamage, 40.0),
+    ] {
+        assert_eq!(stat(&with, school) - stat(&without, school), points);
+    }
+}
+
+#[test]
+fn single_school_elixirs_keep_their_original_stats() {
+    for (consumables, fire, shadow) in [
+        (r#"{"schoolElixirId":9264}"#, 0.0, 40.0),
+        (r#"{"schoolElixirId":6373}"#, 10.0, 0.0),
+        (
+            r#"{"schoolElixirId":6373,"firePowerWithShadow":true}"#,
+            10.0,
+            0.0,
+        ),
+        (r#"{"firePowerWithShadow":true}"#, 0.0, 0.0),
+    ] {
+        let (with, without) = base(consumables);
+        let gain = |s| stat(&with, s) - stat(&without, s);
+        assert_eq!(gain(Stat::FireDamage), fire);
+        assert_eq!(gain(Stat::ShadowDamage), shadow);
+    }
+}
+
+#[test]
 fn a_consumable_missing_from_the_database_adds_nothing() {
     let (with, without) = base(r#"{"flaskId":999999999,"foodId":999999998}"#);
     assert_eq!(

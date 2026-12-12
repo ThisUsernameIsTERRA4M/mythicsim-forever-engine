@@ -40,7 +40,10 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
 ///
 /// `ConsumesSpec.juju_flurry` uses Juju Flurry (item 12450) on cooldown
 /// (`src/prepare/juju_flurry.rs`).
-const FOREVER_FIELDS: [ForeverField; 8] = [
+///
+/// `ConsumesSpec.fire_power_with_shadow` adds Elixir of Fire Power (6373) when the
+/// school elixir is Elixir of Shadow Power (9264).
+const FOREVER_FIELDS: [ForeverField; 9] = [
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -95,6 +98,13 @@ const FOREVER_FIELDS: [ForeverField; 8] = [
         "juju_flurry",
         "jujuFlurry",
         1007,
+        FieldKind::Bool,
+    ),
+    ForeverField::scalar(
+        "proto.ConsumesSpec",
+        "fire_power_with_shadow",
+        "firePowerWithShadow",
+        1008,
         FieldKind::Bool,
     ),
 ];

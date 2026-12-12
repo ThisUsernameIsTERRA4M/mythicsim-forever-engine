@@ -403,6 +403,10 @@ pub(crate) fn apply_consume_effects(
             add_consumable_stats(env, id);
         }
     }
+    // Fire Power and Shadow Power can both be active alongside Greater Arcane.
+    if consumables.i32("school_elixir_id") == 9264 && consumables.bool("fire_power_with_shadow") {
+        add_consumable_stats(env, 6373);
+    }
     if consumables.bool("dragonbreath_chili") {
         register_dragonbreath_chili(env);
     }
