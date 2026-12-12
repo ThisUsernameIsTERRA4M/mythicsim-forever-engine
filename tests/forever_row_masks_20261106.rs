@@ -84,10 +84,13 @@ fn malevolence_still_reaches_the_warlocks_shadow_spells() {
 fn holy_power_heal_crit_reaches_lay_on_hands() {
     let forever = prepared(HOLY, HOLY_POWER_BUILD, Rules::Forever);
     let spells = &forever["player"]["spells"];
-    assert_eq!(spell_named(spells, HOLY_LIGHT)["crit_multiplier_pct"], 1.5);
     assert_eq!(
-        spell_named(spells, LAY_ON_HANDS)["crit_multiplier_pct"],
-        1.5
+        spell_named(spells, HOLY_LIGHT)["crit_multiplier_additive"],
+        0.5
+    );
+    assert_eq!(
+        spell_named(spells, LAY_ON_HANDS)["crit_multiplier_additive"],
+        0.5
     );
     assert_eq!(spell_named(spells, LAY_ON_HANDS)["bonus_crit_percent"], 0.0);
 }
