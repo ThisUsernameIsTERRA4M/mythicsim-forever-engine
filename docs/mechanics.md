@@ -266,6 +266,34 @@ the Go goldens and exporter uses. The departures:
   [Calibration events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&ability=1313381&view=events),
   [validation example](https://forever.warcraftlogs.com/reports/bm97gKG2WkrLPYNZ?fight=3&type=healing&ability=1313381&view=events),
   [confirmation example](https://forever.warcraftlogs.com/reports/ZR6JfP7VnLcvkXYy?fight=11&type=healing&ability=1313381&view=events).
+- For 55 Restoration Shamans in 27 level 60 Onyxia kills, the amount of Chain Heal
+  that landed rose sharply after the first two minutes. For spell 10623, the opening
+  healed 73,412 out of 199,988. From 120 seconds to the end of the kill or 600 seconds,
+  whichever came first, it healed 1,456,615 out of 2,124,455. The table gives the
+  effective share of gross healing for each measured rank, pooled over events and
+  rounded to the nearest percent. Each rank had healing in at least five kills in
+  each window. Unlisted ranks and other encounters keep their usual fractions.
+
+  | Heal | Spell ID | Before 120 s | From 120 s |
+  | --- | ---: | ---: | ---: |
+  | Riptide | 1239243 | 38% | 39% |
+  | Chain Heal | 10623 | 37% | 69% |
+  | Chain Heal | 10622 | 33% | 58% |
+  | Chain Heal | 1064 | 47% | 54% |
+  | Lesser Healing Wave | 10468 | 47% | 78% |
+  | Lesser Healing Wave | 10466 | 47% | 80% |
+  | Healing Wave | 10396 | 57% | 65% |
+  | Healing Wave | 10395 | 30% | 64% |
+  | Healing Wave | 8005 | 34% | 55% |
+  | Healing Wave | 959 | 40% | 46% |
+
+  In ten other kills, these ranks covered 96.6% of gross Shaman healing. Applying
+  the fractions to the recorded gross amounts reduced mean absolute error across
+  22 Shamans from 65.60 to 22.49 HPS in the opening and from 52.55 to 15.95 HPS
+  over the measured fight. This checks overhealing alone. A forecast must also
+  predict spell choice, time spent healing and the gross amount of each heal.
+  [Calibration example](https://forever.warcraftlogs.com/reports/tvLAk2q3NQacJCyn?fight=5&type=healing),
+  [validation example](https://forever.warcraftlogs.com/reports/Fn3p728CfvPAtXLb?fight=2&type=healing).
 - Onyxia uses 39.74% overhealing for level 60 Flash of Light (19940 through 19943), 32.92%
   for Holy Light (10328 and 10329), and 13.13% for the Holy Shock heal (25903). Each estimate is
   the median across 14 raid reports of total overhealing divided by gross healing for that spell
