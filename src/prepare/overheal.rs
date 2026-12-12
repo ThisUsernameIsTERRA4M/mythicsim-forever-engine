@@ -149,7 +149,7 @@ fn onyxia_shaman_healing(id: i32) -> Option<(f64, f64)> {
 }
 
 // Both healing Priest specializations use healer_priest. Only Holy builds with
-// more points in Holy than either other tree were in the Flash Heal sample.
+// more points in Holy than either other tree were in the Flash Heal and Renew samples.
 fn holy_priest(player: &Message) -> bool {
     if !player.has("healer_priest") {
         return false;
@@ -266,10 +266,16 @@ pub(crate) fn export(
             .or_else(|| share(name));
         if let Some(share) = fraction {
             let mut entry = json!({"spell_id": id, "fraction": share});
-            if (boss, id) == (10184, 1_238_215) {
+            let opening = match (boss, id) {
+                (10184, 1_238_215) => Some(1.0 - 0.13 * demand.unwrap_or(1.0)),
+                // Rank 9 Renew. Only the opening tick share is calibrated here.
+                (10184, 10929) if holy_priest(player) => Some(0.67),
+                _ => None,
+            };
+            if let Some(fraction) = opening {
                 entry["opening"] = json!({
                     "until": 120 * crate::core::time::NS_PER_SECOND,
-                    "fraction": 1.0 - 0.13 * demand.unwrap_or(1.0),
+                    "fraction": fraction,
                 });
             }
             entries.push(entry);

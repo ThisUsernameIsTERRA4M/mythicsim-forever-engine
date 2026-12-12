@@ -293,6 +293,25 @@ the Go goldens and exporter uses. The departures:
   1.02% overhealing. The estimate uses raid medians. It cannot predict
   which player the Priest will target or that player's missing health.
   [Example from the separate sample](https://forever.warcraftlogs.com/reports/7qmWQPtFvfAkgwdc?fight=3&type=healing&source=6&ability=10917&view=events).
+- For level 60 Holy Priests on Onyxia, rank 9 Renew (10929) uses 67%
+  overhealing on ticks before 120 seconds. A cast that crosses 120 seconds
+  changes share on the first tick at or after the boundary. The same talent
+  rule as Flash Heal applies. Other Renew ranks keep their usual share.
+
+  In 90 kills with 231 Holy Priests, 89 raids had this rank in the opening.
+  The median raid share of overhealing in 9,569 ticks was 67.13%. Pool healing
+  and overhealing within each raid before taking the median.
+  [Example opening](https://forever.warcraftlogs.com/reports/C4BWVXrvJfwNFT2G?fight=3&type=healing&source=35&ability=10929&view=events).
+  In [a separate sample](https://forever.warcraftlogs.com/reports/NKG1C9nLtawXHkzP?fight=5&type=healing&source=32&ability=10929&view=events)
+  of 54 Priests on 20 other kills, 50 landed at least five ticks in the
+  opening. At their logged gross healing, mean absolute error for this rank
+  fell from 89.91 to 14.33 effective HPS.
+
+  The usual 16.06% still applies from 120 seconds on. It understates
+  overhealing. We measured 60.66% on 36,502 later ticks in 89 raids through
+  the kill or 600 seconds. Applying that number as well made longer estimates
+  worse because the preset also misses casts. This correction covers only
+  the opening of longer fights.
 - For a level 60 healer fighting Onyxia (10184), rank 3 Prayer of Mending (cast 1240827,
   logged heal 1313381) uses the time each charge lands. During the first 120 seconds of a
   calibration kill, 80 charges healed 35,267 and overhealed 42,476. After that, 320 charges

@@ -71,6 +71,46 @@ fn onyxia_flash_heal_uses_the_landing_time_including_the_boundary() {
 }
 
 #[test]
+fn onyxia_renew_only_changes_rank_nine_ticks_before_two_minutes_for_holy() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/holy-priest.request.json"
+    ))
+    .unwrap();
+    let prepare = |request: &Value| {
+        forever_engine::prepare(&serde_json::to_vec(request).unwrap(), "renew").unwrap()
+    };
+    let ordinary = |p: &PreparedV2, id| {
+        let share = p.player.overheal.iter().find(|s| s.spell_id == id).unwrap();
+        assert_eq!(share.fraction, 0.1606);
+        assert!(share.opening.is_none());
+    };
+    ordinary(&prepare(&request), 10929);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    request["encounter"]["duration"] = json!(145);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"] = json!({"iterations": 1, "randomSeed": "42", "debug": true});
+    request["raid"]["parties"][0]["players"][0]["rotation"] = json!({
+        "type": "TypeAPL", "priorityList": [
+            {"action":{"schedule":{"schedule":"114s","innerAction":{
+                "castSpell":{"spellId":{"spellId":10929},"target":{"type":"Self"}}}}}},
+            {"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}
+        ]
+    });
+    let holy = prepare(&request);
+    for id in [139, 6074, 6075, 6076, 6077, 6078, 10927, 10928] {
+        ordinary(&holy, id);
+    }
+    // One cast straddles the boundary. The tick at 120 uses the ordinary share.
+    let result = simulate_prepared(&holy).unwrap().result;
+    let times = check_onyxia_overheal(&result, 10929, [0.67, 0.1606]);
+    assert_eq!(times, [117.0, 120.0, 123.0, 126.0, 129.0]);
+    for talents in ["5-1", "1-1", "0-1-1", ""] {
+        request["raid"]["parties"][0]["players"][0]["talentsString"] = json!(talents);
+        ordinary(&prepare(&request), 10929);
+    }
+}
+
+#[test]
 fn onyxia_mending_changes_at_the_time_each_charge_heals() {
     let mut request: Value = serde_json::from_slice(include_bytes!(
         "../../fixtures/healers/holy-priest.request.json"
