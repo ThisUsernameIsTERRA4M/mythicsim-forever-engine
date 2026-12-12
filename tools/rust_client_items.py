@@ -115,7 +115,9 @@ JUNK_NAME = re.compile(
 # Items a player holds whose name reads as development data to JUNK_NAME. Old Leather Jacket
 # 280505 is a drop real characters wear (four refused Best Gear runs on 9 November 2026).
 # Testament of Hope 13315 reads as a test row to `\btest` (five refused sims, 29 November 2026).
-REAL_ITEMS = {280505, 13315}
+# Old Greatsword 1513, a grey two-hand sword, reads as one to `^old` (a refused Retribution Paladin
+# Quick Sim, 5 December 2026).
+REAL_ITEMS = {280505, 13315, 1513}
 
 # Items of the client's quest class (Item.ClassID 12) with an equipment slot that characters wear
 # into a fight. Gahz'ridian Detector 9978 is a head piece with no armor and no stats (two refused

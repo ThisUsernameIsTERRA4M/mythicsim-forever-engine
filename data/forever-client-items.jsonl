@@ -57,6 +57,7 @@
 {"id":1510,"name":"Heavy Hammer","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeMainHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":6,"weapon_damage_max":12,"ilvl":12}}}
 {"id":1511,"name":"Commoner's Sword","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":2.3,"scaling_options":{"0":{"weapon_damage_min":6,"weapon_damage_max":12,"ilvl":13}}}
 {"id":1512,"name":"Crude Battle Axe","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":12,"weapon_damage_max":18,"ilvl":12}}}
+{"id":1513,"name":"Old Greatsword","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeTwoHand","weapon_speed":3.6,"scaling_options":{"0":{"weapon_damage_min":16,"weapon_damage_max":25,"ilvl":14}}}
 {"id":1514,"name":"Rusty Warhammer","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":13,"weapon_damage_max":21,"ilvl":14}}}
 {"id":1515,"name":"Rough Wooden Staff","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.3,"scaling_options":{"0":{"weapon_damage_min":13,"weapon_damage_max":20,"ilvl":12}}}
 {"id":1516,"name":"Worn Hatchet","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeMainHand","weapon_speed":2.1,"scaling_options":{"0":{"weapon_damage_min":6,"weapon_damage_max":12,"ilvl":14}}}
