@@ -21,6 +21,9 @@
 #[path = "support/live_items.rs"]
 mod live_items;
 
+#[path = "classes/shaman/prepare/healing_ranks.rs"]
+mod shaman_healing_ranks;
+
 #[path = "classes/druid/restoration/wild_growth.rs"]
 mod wild_growth;
 

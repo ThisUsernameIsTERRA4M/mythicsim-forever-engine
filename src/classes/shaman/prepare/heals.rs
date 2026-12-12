@@ -18,6 +18,7 @@ use crate::prepare::heals::{
     apply_heal_talent, register_heal, register_totem_heal, talent_rank, HealShape,
 };
 use crate::prepare::hotfix_113554;
+use crate::prepare::levels::character_level;
 use crate::prepare::sim::Rules;
 use crate::prepare::sim::{Sim, UnitId};
 use crate::prepare::spelldata::store::must_find;
@@ -68,15 +69,20 @@ impl Shaman {
     /// Registers every heal rank the shaman knows.
     pub(super) fn register_heals(&mut self, sim: &mut Sim, unit: UnitId) {
         let mut ranks = Vec::new();
+        let mut direct_heal = |id, shape| {
+            let row = must_find(id);
+            let rank = register_heal(sim, unit, row, masks::HEAL, shape, None);
+            if sim.rules == Rules::Forever {
+                // The healing power contribution falls off after 17 levels.
+                // Chain Heal applies its jump multipliers to this reduced amount.
+                let levels_above = character_level() - i32::from(row.spell_level);
+                let share = (1.0 - 0.05 * f64::from(levels_above - 17)).clamp(0.1, 1.0);
+                sim.spell_mut(rank.spell).bonus_coefficient *= share;
+            }
+            ranks.push(rank);
+        };
         for &id in HEALING_WAVE.iter().chain(LESSER_HEALING_WAVE) {
-            ranks.push(register_heal(
-                sim,
-                unit,
-                must_find(id),
-                masks::HEAL,
-                HealShape::SINGLE,
-                None,
-            ));
+            direct_heal(id, HealShape::SINGLE);
         }
         for &id in CHAIN_HEAL {
             let row = must_find(id);
@@ -86,7 +92,7 @@ impl Shaman {
                 jump_multiplier: f64::from(heal.chain_amp),
                 smart: Some(SmartHeal::Chain),
             };
-            ranks.push(register_heal(sim, unit, row, masks::HEAL, shape, None));
+            direct_heal(id, shape);
         }
         if self.has_talent("riptide") {
             let timer = sim.new_timer(unit);
