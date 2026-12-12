@@ -119,6 +119,19 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 /// - Dwarven Hand Cannon (2099), Flaming Cannonball 29639: 8,015 procs in 43,585 landed shots on 55
 ///   hunters in 51 reports, 3.8 (3.73 to 3.88), 18.4% of landed shots; wearers 3.4 to 4.75 (10th
 ///   to 90th percentile). Its client row states no rate.
+///
+/// From the 1,847 newest public Onyxia, Hyjal Summit and Barrow Deeps reports listed on
+/// forever.warcraftlogs.com (zones 3001 to 3006, 13 December 2026, client 1.60.1.71346), every
+/// landed physical hit that is not a periodic tick (white swings, Windfury Weapon and Windfury
+/// Totem attacks, Stormstrike) of the Enhancement Shamans who wore it, in the fights whose
+/// combatant info shows the axe, priced on its 3.4 s speed. Duplicate logs of one raid are
+/// counted once, and a second hit within 50 ms (the nearest ally) is the same proc. Paladins are
+/// left out: which of their Holy strikes and seals roll it cannot be told from the log.
+///
+/// - Wyr'raendor, the Rotcleaver (278217), Rotcleaver 1306622: 1,067 procs in 10,462 landed hits
+///   on 15 shamans in 106 fights of 15 reports, 1.8 (1.70 to 1.90), 10.2% of landed hits;
+///   wearers 1.47 to 2.14 (10th to 90th percentile). 5 of its 1,498 hits missed and 269 crit. Its
+///   client row states no rate.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -131,6 +144,7 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (18324, 1.95),
     (260205, 2.75),
     (2099, 3.8),
+    (278217, 1.8),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured

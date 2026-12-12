@@ -578,6 +578,11 @@ ENGINE_EFFECT = [
         # Lightcrest Hammer 276419.
         "Chance on hit: Smites a target for 105 Holy damage. Deals 2 times as much damage to "
         "Undead.",
+        # Wyr'raendor, the Rotcleaver 278217: Rotcleaver (1306622) at the rate logs measured
+        # (shared_items.rs, MEASURED_CHANCE_ON_HIT_PPM). Its 30 attack power against Elementals is
+        # a creature type bonus and applies.
+        "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals "
+        "3 times as much damage to Plants and Undead.",
         # Fingerbreaker Stamp 276743: Strength while the wearer bleeds, which nothing in a fight
         # here causes, so the item is worn with its other lines (forever_effect_items.rs).
         "Equip: Increases Strength by 38 while affected by a Bleed.",
@@ -652,10 +657,6 @@ UNSTATED_PROC = [
         # The items are worn without the proc. Featherstorm Longbow 278219: Storm Shot (1306765,
         # SpellEffect 1334310: 105 Nature, variance 0.39).
         "Chance on hit: Strike your ranged target with a Storm Shot for 85 to 125 Nature damage.",
-        # Wyr'raendor, the Rotcleaver 278217: Rotcleaver (1306622). Its 30 attack power against
-        # Elementals is a creature type bonus and applies.
-        "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals "
-        "3 times as much damage to Plants and Undead.",
         # Abysswalker Greathammer 280206: Light in the Dark (1307940). Its 33 attack power against
         # Undead applies.
         "Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage "
