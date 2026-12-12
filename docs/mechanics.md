@@ -289,6 +289,17 @@ the Go goldens and exporter uses. The departures:
   the amount cast and each player's assignment introduces additional error.
   [Calibration events](https://forever.warcraftlogs.com/reports/DgM16WnKVZxmXpRL?fight=7&type=healing&source=77&view=events),
   [held-out events](https://forever.warcraftlogs.com/reports/4mrbak1XtRCTK89G?fight=6&type=healing&source=12&view=events).
+- Rank 3 Wild Growth uses 13% effective healing in the first 120 seconds on Onyxia,
+  before the roster adjustment below. After 120 seconds it uses the existing 37%.
+  The opening estimate is the median roster-normalized effective share from 16 raids
+  with 1,461 logged ticks. On 12 independently selected guild progression kills,
+  31 Restoration Druids took part in 11 kills and eight raids recorded opening ticks.
+  Across those eight raids (818 ticks), predicting effective healing from each Druid's
+  logged gross Wild Growth reduced equal-raid mean absolute error from 12.22 to
+  5.41 HPS. Tank healing ranged from 8% to 72% of each Druid's effective healing
+  across the 31 Druids. Individual forecasts still depend on actual casting.
+  [Opening Wild Growth events](https://forever.warcraftlogs.com/reports/kjfXTB3zQcmVdvra?fight=1&type=healing&source=15&ability=1238215&view=events),
+  [independent kill](https://forever.warcraftlogs.com/reports/vWAbaQJgZjMH13wY?fight=5&type=healing&source=39&ability=1238215&view=events).
 - For a level 60 Restoration Druid on Onyxia, the optional encounter inputs
   `onyxiaRaidSize` and `onyxiaHealers` count all players and healers, including the Druid.
   On the five ranks above, multiply the effective share by members per healer divided by

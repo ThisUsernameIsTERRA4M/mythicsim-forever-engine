@@ -205,7 +205,14 @@ pub(crate) fn export(
             })
             .or_else(|| share(name));
         if let Some(share) = fraction {
-            entries.push(json!({"spell_id": id, "fraction": share}));
+            let mut entry = json!({"spell_id": id, "fraction": share});
+            if (boss, id) == (10184, 1_238_215) {
+                entry["opening"] = json!({
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 1.0 - 0.13 * demand.unwrap_or(1.0),
+                });
+            }
+            entries.push(entry);
         }
     }
     entries

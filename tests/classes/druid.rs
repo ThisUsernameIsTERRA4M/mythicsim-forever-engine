@@ -53,7 +53,13 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
                 .find(|rule| rule.spell_id == id)
                 .unwrap();
             assert_eq!(row.fraction, expected, "boss {boss}, spell {id}");
-            assert!(row.opening.is_none());
+            if (boss, id) == (10184, 1_238_215) {
+                let opening = row.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert!((opening.fraction - 0.87).abs() < 1e-12);
+            } else {
+                assert!(row.opening.is_none());
+            }
         }
     }
 }
@@ -83,6 +89,7 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
         for (id, expected) in [
             (9841, 1.0 - 0.39 * load / (37.0 / 7.0)),
             (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
+            (1_238_215, 1.0 - 0.37 * load / (37.0 / 7.0)),
             (8910, 0.61),
             (774, 0.61),
             (9839, 0.61),
@@ -96,6 +103,11 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
                 .iter()
                 .find(|r| r.spell_id == id)
                 .unwrap();
+            if id == 1_238_215 {
+                let opening = row.opening.unwrap();
+                let expected_opening = 1.0 - 0.13 * load / (37.0 / 7.0);
+                assert!((opening.fraction - expected_opening).abs() < 1e-12);
+            }
             assert!(
                 (row.fraction - expected).abs() < 1e-12,
                 "raid {size}/{healers}, spell {id}"
