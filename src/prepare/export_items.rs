@@ -3115,7 +3115,8 @@ pub(crate) fn gear_proc_effects(env: &Environment, unrepresented: &mut Vec<Strin
         }
     }
     // A Tier 1 set bonus's attack power or spell damage against a creature type
-    // (`client_set_effects`), described as an item's is: when every target is of the type, and
+    // (`client_set_effects`), or Spirit of Eskhandar's attack power against Humanoids
+    // (`forever_item_sets::set_humanoid_attack_power`), described as an item's is: when every target is of the type, and
     // inert against any other. The reference's rules have no such bonus in the attack tables'
     // export, so there the bonus is unrepresented, as it always was.
     for bonus in &env.sim.versus_bonuses {
@@ -3134,8 +3135,8 @@ pub(crate) fn gear_proc_effects(env: &Environment, unrepresented: &mut Vec<Strin
             .all(|&target| env.sim.unit(target).mob_type == bonus.mob_type);
         if of_type {
             effects.push(json!({
-                "kind": "mob_type_bonus", "aura": label, "attack_power": 0.0,
-                "ranged_attack_power": 0.0, "spell_damage": bonus.spell_damage,
+                "kind": "mob_type_bonus", "aura": label, "attack_power": bonus.attack_power,
+                "ranged_attack_power": bonus.attack_power, "spell_damage": bonus.spell_damage,
                 "melee_attack_power": bonus.melee_attack_power,
             }));
         }

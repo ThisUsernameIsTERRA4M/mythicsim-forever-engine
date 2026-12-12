@@ -2627,6 +2627,28 @@ the Go goldens and exporter uses. The departures:
     (1306676; four hits in three schools, 1306675 and 1306677 to 1306679, no row states the live
     season). The items are worn without them. Lines that change nothing in a fight are left out
     as well: a shorter Disease on the wearer, a charm resistance and a longer melee reach.
+- Gear refused on 11 and 12 December 2026 after those (`tests/forever_refusals_20261213.rs`): six
+  rows written the same way, checked against the Item rows of client 1.60.1.71346 (Seed of
+  Eternity 278208, Yjn'raathma, Sword of the Still Wind 278224, Leggings of Borrowed Flesh 278436,
+  Totem of The Undergrove 278440, Secare'alas, Edge of Shattering Skies 278461, Venomclasp
+  Gauntlets 278938).
+  - Yjn'raathma and Secare'alas are chance on hit weapons with no stated rate (ItemEffect trigger
+    type 2, no SpellAuraOptions row), registered at the assumed rate as Lightcrest Hammer is
+    (`CHANCE_ON_HIT_ITEMS`): a Frost hit of 84 (1306933, missile speed 30) and Skyshatter
+    (1307696), a Nature hit of 61 with variance 0.33, both on the magic table with no
+    coefficient, both rows restated from the client. Skyshatter's dummy of 3 triples it when every
+    target is Dragonkin; "Winged" is no creature type. Yjn'raathma's "In Snowy areas" Fire has no
+    effect in its row, and no fight here is in a snowy area.
+  - Not modelled: Totem of The Undergrove's Stormstrike cooldown on Shocks against Undead
+    (1307208, a dummy aura of -500 with no spell class mask, in the shape of Totem of Elders'),
+    Seed of Eternity's use (1308118, healing received, which changes no damage, threat or mana)
+    and Venomclasp Gauntlets' poison removal on a heal (1308911). The items are worn without them.
+- Spirit of Eskhandar's two-piece, Humanoid Slaying 30 (1298478, ItemSetSpell 8147: auras 102 and
+  131 of 30 on creature type mask 64), is 30 attack power, melee and ranged, when every target is
+  a Humanoid, described as a Tier 1 set bonus against a type is (`client_set_effects::VersusBonus`)
+  and inert against any other type. The reference's attack table bonus was listed as unrepresented,
+  so a request with a Humanoid target and two pieces was refused (two Best Gear runs, 12 December
+  2026). The reference's rules keep the attack table bonus.
 - Classic stats the live rows kept where the Wowhead Forever tooltip no longer states them
   (`tests/forever_live_items_20261115.rs`, 15 November 2026). `tools/rust_live_items.py` dropped
   a stat the tooltip does not state only for primary stats, resistances, spell penetration, mana
