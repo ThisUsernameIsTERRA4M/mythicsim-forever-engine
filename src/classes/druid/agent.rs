@@ -1289,11 +1289,11 @@ impl Agent for DruidAgent {
 
     fn extra_cast_condition(fight: &Fight<Self>, _spell: SpellId, behavior: DruidSpell) -> bool {
         match behavior {
-            DruidSpell::Swiftmend => fight
-                .agent
-                .heals
-                .as_ref()
-                .is_some_and(|book| book.hot_up(fight, &fight.agent.swiftmend_hots).is_some()),
+            DruidSpell::Swiftmend => fight.agent.heals.as_ref().is_some_and(|book| {
+                book.active_hots(fight, &fight.agent.swiftmend_hots)
+                    .next()
+                    .is_some()
+            }),
             DruidSpell::Innervate => Self::innervate(fight).can_cast(fight),
             DruidSpell::Prowl => Self::prowl(fight).can_cast(fight),
             DruidSpell::Builder(builder) => Self::builders(fight).can_cast(fight, builder),

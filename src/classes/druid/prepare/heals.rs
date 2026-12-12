@@ -109,13 +109,13 @@ impl Druid {
             );
         }
         if self.talents.bool("swiftmend") {
-            each(
-                sim,
-                &[SWIFTMEND],
-                masks::SWIFTMEND,
-                HealShape::SINGLE,
-                false,
-            );
+            let row = hotfix_113554::row(sim.rules, SWIFTMEND);
+            let rank = register_heal(sim, unit, row, masks::SWIFTMEND, HealShape::SINGLE, None);
+            if sim.rules == Rules::Forever {
+                // The periodic snapshot already includes Gift of Nature, Genesis and caster buffs.
+                sim.spell_mut(rank.spell).flags |= SpellFlag::IGNORE_ATTACKER_MODIFIERS;
+            }
+            ranks.push(rank);
         }
         // Tranquility: a channel healing the party every 2 sec for 10 sec, its ranks sharing a
         // 5 minute cooldown. The row puts the tick on a party aura, which the heal reads.

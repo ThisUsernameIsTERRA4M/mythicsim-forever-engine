@@ -212,9 +212,8 @@ fn restoration_druid_heals_as_its_rows_state() {
             // Rejuvenation's 17.76% is overhealing.
             "{SpellID: 9841} tick Hit for 260.916 healing, 56.346 overhealing.",
             // Swiftmend uses that Rejuvenation's five ticks with Nature's Splendor, 1586.3,
-            // then Gift of Nature's 10% and Genesis's 10% (its second effect names Swiftmend) on
-            // Swiftmend's own direct heal.
-            "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1903.6",
+            // including Gift of Nature and Genesis in the periodic snapshot.
+            "{SpellID: 18562} [DEBUG] HealingPower: 335.0, BaseHealing:1586.3, AfterCasterMods:1586.3",
         ],
     );
     wild_growth::check_first_two_casts(&result);
@@ -258,9 +257,62 @@ fn swiftmend_keeps_both_periodic_heals_and_their_natural_bloom() {
         assert_eq!(action_total(&result, 18562, "casts"), 1.0);
         let ticks = action_total(&result, hot, "ticks") + action_total(&result, hot, "critTicks");
         assert_eq!(ticks, expected_ticks, "periodic heal {hot}");
+        // Swiftmend copies the full periodic heal, including its healing talents once.
+        let gross_tick = player(&result)["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|action| action["id"]["spellId"] == hot)
+            .unwrap()["targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find_map(|target| {
+                let ticks = &target["noncritHealingTicks"];
+                Some(ticks["total"].as_f64()? / ticks["count"].as_f64()?)
+            })
+            .unwrap();
+        let swiftmend =
+            action_total(&result, 18562, "healing") + action_total(&result, 18562, "overhealing");
+        let crit = action_total(&result, 18562, "crits");
+        assert!((swiftmend - gross_tick * expected_ticks * (1.0 + 0.5 * crit)).abs() < 1e-6);
         let blooms =
             action_total(&result, 1328622, "hits") + action_total(&result, 1328622, "crits");
         assert_eq!(blooms, 1.0, "periodic heal {hot}");
+    }
+}
+
+/// Both periodic heals can be active when Swiftmend lands. Either can provide the larger heal.
+#[test]
+fn swiftmend_uses_the_larger_periodic_heal() {
+    fn amount(hots: &[i64]) -> f64 {
+        let mut request = request_value("restoration-druid");
+        request["simOptions"]["iterations"] = json!(1);
+        request["encounter"]["duration"] = json!(14);
+        request["encounter"]["durationVariation"] = json!(0);
+        let mut actions = Vec::new();
+        for id in hots.iter().copied().chain([18562]) {
+            let spell = json!({"spellId": id});
+            actions.push(json!({"action":{
+                "castSpell":{"spellId":spell,"target":{"type":"Self"}},
+                "condition":{"cmp":{"lhs":{"spellCpm":{"spellId":spell}},
+                    "op":"OpLt","rhs":{"const":{"val":"0.01"}}}}
+            }}));
+        }
+        actions.push(json!({"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}));
+        rotation_of(&mut request)["priorityList"] = Value::Array(actions);
+        let result = run_value(&request);
+        for id in hots.iter().copied().chain([18562]) {
+            assert_eq!(action_total(&result, id, "casts"), 1.0);
+        }
+        base_healing(&result, 18562)[0]
+    }
+
+    for (rejuvenation, regrowth, expect_regrowth) in [(774, 9858, true), (9841, 8936, false)] {
+        let rejuv = amount(&[rejuvenation]);
+        let reg = amount(&[regrowth]);
+        assert_eq!(reg > rejuv, expect_regrowth);
+        assert_eq!(amount(&[rejuvenation, regrowth]), rejuv.max(reg));
     }
 }
 

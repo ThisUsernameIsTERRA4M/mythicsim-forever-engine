@@ -569,13 +569,13 @@ impl HealBook {
         fight.heal_on_tank(false);
     }
 
-    /// The first active heal over time among `ranks` and its full-duration snapshot healing.
-    pub(crate) fn hot_up<A: Agent>(
-        &self,
-        fight: &Fight<A>,
-        ranks: &[usize],
-    ) -> Option<(DotId, f64)> {
-        ranks.iter().find_map(|&rank| {
+    /// Each active periodic heal and the amount its snapshot would heal over its full duration.
+    pub(crate) fn active_hots<'a, A: Agent>(
+        &'a self,
+        fight: &'a Fight<A>,
+        ranks: &'a [usize],
+    ) -> impl Iterator<Item = (DotId, f64)> + 'a {
+        ranks.iter().filter_map(move |&rank| {
             let dot = self.heals[rank].dot?;
             let state = &fight.dots[dot];
             fight
