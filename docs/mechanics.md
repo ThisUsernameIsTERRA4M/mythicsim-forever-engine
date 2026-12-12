@@ -1148,6 +1148,18 @@ the Go goldens and exporter uses. The departures:
   of the Swarmguard, is worn without effect. The prepared effects are `mana_on_cast`,
   `spell_mod_aura_on_use`, `stacking_cd_on_use`, `shield_on_heal` and the heals' shapes; a sim
   that is not a healer's keeps the reference's gear (`tests/healer_gear.rs`).
+- Lesser Heal, Heal, Greater Heal, Flash Heal and Renew keep their full healing power
+  coefficient through 17 levels above the rank's spell level. Each further level takes off
+  5% of the original coefficient, down to 10%. The base roll or tick stays the same.
+  This rule fits level 60 Forever logs. Its use below 60 is an extrapolation.
+  In 16 additional Onyxia kills, 31 Holy Priests used lower ranks. Across 51 Priest and
+  rank pairs (869 normal hits or ticks in the first 600 seconds), mean absolute error in
+  the average amount including overhealing fell from 282 to 11.4. For example,
+  [Lesser Heal 1](https://forever.warcraftlogs.com/reports/NYJ3FZhRfPvbWq6T?fight=10&type=healing&source=34&ability=2050&view=events)
+  averaged 92.4 against 91.3 expected, and
+  [Renew 6](https://forever.warcraftlogs.com/reports/QX6LThJFNAGkapDx?fight=15&type=healing&source=63&ability=6078&view=events)
+  ticked for 216.0 against 213.8 expected. The comparison uses the gear worn at the kill
+  with assumed buffs. Party heals, shields and Prayer of Mending keep their own rules.
 - A healer's spells past its heals, from the client rows (1.60.1.70425): the reference has no
   heal for them. A Discipline priest's Penance heals at once and once a second for two more,
   each the bolt row's heal, and deals no damage. A Restoration druid channels Tranquility, its
