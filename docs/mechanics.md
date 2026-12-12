@@ -266,6 +266,14 @@ the Go goldens and exporter uses. The departures:
   [Calibration events](https://forever.warcraftlogs.com/reports/pRMmZV3fN6F9GngH?fight=4&type=healing&ability=1313381&view=events),
   [validation example](https://forever.warcraftlogs.com/reports/bm97gKG2WkrLPYNZ?fight=3&type=healing&ability=1313381&view=events),
   [confirmation example](https://forever.warcraftlogs.com/reports/ZR6JfP7VnLcvkXYy?fight=11&type=healing&ability=1313381&view=events).
+- Onyxia uses 39.74% overhealing for level 60 Flash of Light (19940 through 19943), 32.92%
+  for Holy Light (10328 and 10329), and 13.13% for the Holy Shock heal (25903). Each estimate is
+  the median across 14 raid reports of total overhealing divided by gross healing for that spell
+  family, pooling the Holy Paladins within each raid. These fractions describe a raid assignment.
+  With the observed spell cadence and Holy Power's corrected critical bonus, mean absolute error
+  was 46 HPS on 15 more Holy Paladins across ten new kills. A constant prediction using the
+  training raids' median missed by 51 HPS. See the [training raid](https://forever.warcraftlogs.com/reports/HDfbwnRtTBkXWjF4?fight=5&type=healing)
+  and [held-out raid](https://forever.warcraftlogs.com/reports/k6RByYAgPxtp7fNQ?fight=27&type=healing).
 - Level 60 Restoration Druid on Onyxia uses 61% overhealing for rank 10 Rejuvenation (9841)
   and 63% for rank 3 Wild Growth (1238215). Each estimate is the whole-percent median of the
   raid-wide overhealing shares in three calibration kills, omitting a kill with no Wild Growth.

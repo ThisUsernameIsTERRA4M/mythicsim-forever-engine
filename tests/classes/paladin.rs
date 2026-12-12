@@ -9,6 +9,44 @@ use std::{fs, path::Path};
 
 mod prepare;
 
+#[test]
+fn onyxia_uses_raid_overhealing_for_the_measured_paladin_ranks() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/holy-paladin.request.json"
+    ))
+    .unwrap();
+    for (boss, flash, light, shock) in [
+        (213336, 0.0699, 0.1024, 0.0658),
+        (10184, 0.3974, 0.3292, 0.1313),
+    ] {
+        request["encounter"]["targets"][0]["id"] = json!(boss);
+        let prepared =
+            forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "paladin").unwrap();
+        check_prepared(&prepared).unwrap();
+        for (id, expected) in [
+            (19940, flash),
+            (19941, flash),
+            (19942, flash),
+            (19943, flash),
+            (10328, light),
+            (10329, light),
+            (25903, shock),
+            (19939, 0.0699),
+            (3472, 0.1024),
+            (10310, 0.1459),
+        ] {
+            let rule = prepared
+                .player
+                .overheal
+                .iter()
+                .find(|r| r.spell_id == id)
+                .unwrap();
+            assert_eq!(rule.fraction, expected, "boss {boss}, spell {id}");
+            assert!(rule.opening.is_none());
+        }
+    }
+}
+
 fn retribution_json() -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("fixtures/mage/prepared-v2/production-retribution-paladin.prepared.json");
