@@ -667,11 +667,11 @@ impl<A: Agent> Fight<A> {
                 self.log_casting(spell);
             }
             let mut expires = self.now + cur.cast_time;
-            // Forever's rule: a precast that haste or an early press would finish too soon lands
+            // Forever's rule: a harmful precast that haste or an early press would finish too soon lands
             // on the pull, as a player times it in game: it finishes on 0:00, or a missile its
             // travel time before so that it arrives on 0:00. Damage before 0:00 is never counted
             // (docs/prepull-damage.md).
-            if self.prepull_casts_finish_on_pull {
+            if self.prepull_casts_finish_on_pull && !self.spells[spell].flags.helpful {
                 let leaves = -self.travel_time(spell);
                 if expires < leaves {
                     expires = leaves;

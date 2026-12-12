@@ -8,7 +8,7 @@ use crate::mechanics::damage::crit_damage_multiplier;
 use super::{
     damage::{OUTCOME_CRIT, OUTCOME_HIT, OUTCOME_LANDED},
     log::action_string,
-    Agent, DotId, Fight, Side, SpellId, SpellResult,
+    Agent, DotId, Fight, Side, SpellId, SpellMetrics, SpellResult,
 };
 
 /// The healing modifiers Go reads off the units for a heal on the player.
@@ -115,10 +115,8 @@ impl<A: Agent> Fight<A> {
         let index = target.index();
         let outcome = if self.random("Healing Crit Roll") < self.heal_crit_chance(spell) {
             amount *= self.heal_crit_multiplier(spell);
-            self.spells[spell].metrics[index].crits += 1;
             OUTCOME_CRIT
         } else {
-            self.spells[spell].metrics[index].hits += 1;
             OUTCOME_HIT
         };
         let after_outcome = amount;
@@ -138,7 +136,7 @@ impl<A: Agent> Fight<A> {
             self.unit_log(caster, &line);
         }
         let gross = amount;
-        let (amount, overhealing) = self.landed_healing(spell, index, gross);
+        let (amount, overhealing) = self.landed_healing(spell, gross);
         let mut result = SpellResult {
             armor_multiplier: 0.0,
             target,
@@ -149,14 +147,17 @@ impl<A: Agent> Fight<A> {
         };
         result.threat = self.threat_of(spell, &result);
         // Go dealHealingInternal.
-        let metrics = &mut self.spells[spell].metrics[index];
-        if outcome == OUTCOME_CRIT {
-            metrics.total_crit_healing += amount;
-        }
-        metrics.total_healing += amount;
-        metrics.total_threat += result.threat;
+        self.record_healing(
+            spell,
+            index,
+            amount,
+            overhealing,
+            result.threat,
+            |metrics| {
+                metrics.direct_heal(amount, outcome == OUTCOME_CRIT);
+            },
+        );
         if target == Side::Player {
-            self.note_burst(amount);
             let health = match self.spells[spell].self_health_metrics {
                 Some(index) => index,
                 None => {
@@ -227,10 +228,8 @@ impl<A: Agent> Fight<A> {
             amount *= (base_multiplier * state.crit_multiplier_pct * unit - 1.0)
                 * (state.crit_multiplier_additive + 1.0)
                 + 1.0;
-            self.spells[spell].metrics[target].crits += 1;
             OUTCOME_CRIT
         } else {
-            self.spells[spell].metrics[target].hits += 1;
             OUTCOME_HIT
         };
         let after_outcome = amount;
@@ -249,7 +248,7 @@ impl<A: Agent> Fight<A> {
             );
             self.player_log(&line);
         }
-        let (amount, overhealing) = self.landed_healing(spell, target, amount);
+        let (amount, overhealing) = self.landed_healing(spell, amount);
         let result = SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -260,13 +259,9 @@ impl<A: Agent> Fight<A> {
         };
         let threat = self.threat_of(spell, &result);
         // Go dealHealingInternal.
-        let metrics = &mut self.spells[spell].metrics[target];
-        if crit {
-            metrics.total_crit_healing += amount;
-        }
-        metrics.total_healing += amount;
-        metrics.total_threat += threat;
-        self.note_burst(amount);
+        self.record_healing(spell, target, amount, overhealing, threat, |metrics| {
+            metrics.direct_heal(amount, crit);
+        });
         let health = match self.spells[spell].self_health_metrics {
             Some(index) => index,
             None => {
@@ -349,11 +344,6 @@ impl<A: Agent> Fight<A> {
         let after_target = amount;
         // Go OutcomeHealing, or Dot.OutcomeTick for a hot.
         let target = Side::Player.index();
-        if periodic.is_some() {
-            self.spells[spell].metrics[target].ticks += 1;
-        } else {
-            self.spells[spell].metrics[target].hits += 1;
-        }
         let after_outcome = amount;
         let amount = amount.max(0.0);
         if self.log.is_some() {
@@ -370,7 +360,7 @@ impl<A: Agent> Fight<A> {
             );
             self.player_log(&line);
         }
-        let (amount, overhealing) = self.landed_healing(spell, target, amount);
+        let (amount, overhealing) = self.landed_healing(spell, amount);
         let mut result = SpellResult {
             armor_multiplier: 0.0,
             target: Side::Player,
@@ -383,10 +373,13 @@ impl<A: Agent> Fight<A> {
         result.threat = threat;
         debug_assert!(result.outcome & OUTCOME_LANDED != 0);
         // Go dealHealingInternal.
-        let metrics = &mut self.spells[spell].metrics[target];
-        metrics.total_healing += amount;
-        metrics.total_threat += threat;
-        self.note_burst(amount);
+        self.record_healing(spell, target, amount, overhealing, threat, |metrics| {
+            if periodic.is_some() {
+                metrics.ticks += 1;
+            } else {
+                metrics.hits += 1;
+            }
+        });
         let health = match self.spells[spell].self_health_metrics {
             Some(index) => index,
             None => {
@@ -447,16 +440,10 @@ impl<A: Agent> Fight<A> {
     /// overhealing: all of it heals, unless the spell carries an overhealing share (MythicSim's
     /// healer sims under Forever's rules), which goes to the spell's overhealing instead.
     /// Healing, threat, the health gained and the log line then read what heals.
-    pub(crate) fn landed_healing(
-        &mut self,
-        spell: SpellId,
-        target: usize,
-        amount: f64,
-    ) -> (f64, f64) {
+    pub(crate) fn landed_healing(&mut self, spell: SpellId, amount: f64) -> (f64, f64) {
         // An assigned healer's heal on its tank heals the tank's missing health and no more.
         if self.tank_role.is_some() {
             if let Some((landed, overhealing)) = self.tank_heal(amount) {
-                self.spells[spell].metrics[target].total_overhealing += overhealing;
                 return (landed, overhealing);
             }
         }
@@ -465,8 +452,42 @@ impl<A: Agent> Fight<A> {
             return (amount, 0.0);
         }
         let overhealing = amount * fraction;
-        self.spells[spell].metrics[target].total_overhealing += overhealing;
         (amount - overhealing, overhealing)
+    }
+
+    /// Keep precombat healing and its procs on the timeline. Under Forever's rules, only heals
+    /// landing at or after the pull contribute to the report and the burst window.
+    pub(super) fn record_healing(
+        &mut self,
+        spell: SpellId,
+        target: usize,
+        amount: f64,
+        overhealing: f64,
+        threat: f64,
+        outcome: impl FnOnce(&mut SpellMetrics),
+    ) {
+        if self.now < 0 && self.prepull_casts_finish_on_pull {
+            return;
+        }
+        let metrics = &mut self.spells[spell].metrics[target];
+        outcome(metrics);
+        metrics.total_healing += amount;
+        metrics.total_overhealing += overhealing;
+        metrics.total_threat += threat;
+        if target == Side::Player.index() {
+            self.note_burst(amount);
+        }
+    }
+}
+
+impl SpellMetrics {
+    pub(super) fn direct_heal(&mut self, amount: f64, crit: bool) {
+        if crit {
+            self.crits += 1;
+            self.total_crit_healing += amount;
+        } else {
+            self.hits += 1;
+        }
     }
 }
 

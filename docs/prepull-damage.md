@@ -74,13 +74,18 @@ pull.
 
 Forever follows how its game plays, not SimulationCraft's convention: a caster times a precast so
 its damage lands as the fight starts, and a Warlock sends the Imp in so its first Firebolt does
-too. Under Forever's rules (`prepull_casts_finish_on_pull`) a precast that haste or an early press
+too. Under Forever's rules (`prepull_casts_finish_on_pull`) a harmful precast that haste or an early press
 would finish too soon finishes its travel time before the pull, so a missile arrives on 0:00; a
 spell without travel finishes on 0:00 as before. A pet's first cast with a cast time begun on the
 pull is its precast: it lands on 0:00 with its cast and GCD behind it (the Imp's Firebolt; every
 other pet ability is instant). Damage before 0:00 still never counts, the clock still starts at
 0:00, and `Rules::GoReference` keeps the Go engine's timing. The paragraphs below describe the
 rule as it stood from 4 to 25 November.
+
+Friendly spells complete at their scheduled time. For example, Regrowth started at −5 s with a
+two-second cast heals at −3 s. Its first periodic tick lands at 0:00. The direct heal spends mana
+and can trigger effects before the pull. Only the tick and subsequent combat healing contribute
+to the reported healing and ten-second burst.
 
 ## The rule until 25 November 2026
 
