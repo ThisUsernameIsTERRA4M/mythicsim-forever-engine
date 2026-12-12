@@ -253,6 +253,11 @@ the Go goldens and exporter uses. The departures:
   same recipient. Another's rank 4 Regrowth ticked for 61 against 202 from rank 9.
   Normal ticks include effective healing and overhealing. [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=151&view=events)
   and [Regrowth events](https://forever.warcraftlogs.com/reports/xgdmnz7X2JLvhB1r?fight=16&type=healing&source=46&view=events).
+  When Swiftmend copies one of these ranks, the copy uses the rank's full periodic
+  healing power coefficient, snapshotted when the Druid applies the original heal.
+  This accounts for the larger Swiftmend to tick ratios on low-rank Rejuvenation.
+  [Rank 1 on Onyxia](https://forever.warcraftlogs.com/reports/NjBWafhZvCXQtbpD?fight=5&type=healing&source=5&view=events),
+  [another Onyxia kill](https://forever.warcraftlogs.com/reports/ZqKWwpFN1RnVJ3LP?fight=2&type=healing&source=1&view=events).
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal

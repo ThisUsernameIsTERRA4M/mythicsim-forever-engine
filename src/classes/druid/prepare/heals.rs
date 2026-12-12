@@ -81,7 +81,7 @@ impl Druid {
                 for &id in ids {
                     // Hotfix push 113531 gives Wild Growth a 3 sec cast under Forever's rules.
                     let row = hotfix_113554::row(sim.rules, id);
-                    let rank = register_heal(sim, unit, row, mask, shape, timer);
+                    let mut rank = register_heal(sim, unit, row, mask, shape, timer);
                     if sim.rules == Rules::Forever
                         && matches!(mask, masks::REJUVENATION | masks::REGROWTH)
                     {
@@ -91,6 +91,9 @@ impl Druid {
                         let share = (1.0 - 0.05 * f64::from(levels_above - 17)).clamp(0.1, 1.0);
                         sim.spell_mut(rank.spell).bonus_coefficient *= share;
                         let hot = sim.spell(rank.spell).aoe_dot.expect("registered Druid HoT");
+                        if share < 1.0 && self.talents.bool("swiftmend") {
+                            rank.copied_tick_coefficient = Some(sim.dots[hot.0].bonus_coefficient);
+                        }
                         sim.dots[hot.0].bonus_coefficient *= share;
                     }
                     ranks.push(rank);
