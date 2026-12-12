@@ -19,9 +19,11 @@ use crate::prepare::heals::{
 };
 use crate::prepare::hotfix_113554;
 use crate::prepare::levels::character_level;
-use crate::prepare::sim::Rules;
-use crate::prepare::sim::{Sim, UnitId};
+use crate::prepare::sim::{Rules, Sim, UnitId};
+use crate::prepare::spell::SpellFlag;
+use crate::prepare::spell_mod::{SpellModConfig, SpellModType};
 use crate::prepare::spelldata::store::must_find;
+use crate::prepare::spelldata::Ladder;
 
 use super::masks;
 use super::Shaman;
@@ -51,6 +53,7 @@ pub(super) fn healing_stream_totems() -> Vec<i32> {
 /// gains (the talent's tooltip, "increases the effectiveness of your Chain Heal casts directly
 /// on that target by $s3%"). All three ranks state 25.
 const RIPTIDE_CHAIN_HEAL_EFFECT: i32 = 3;
+const HEALING_WAY: i32 = 29206;
 
 /// The heal talents, as (talent, client row, ranks): Improved Healing Wave's cast time, Tidal
 /// Focus's cost, Tidal Mastery's crit, Healing Way, Purification's direct and Riptide periodic
@@ -59,7 +62,7 @@ const HEAL_TALENTS: &[(&str, i32, i32)] = &[
     ("improved_healing_wave", 16182, 5),
     ("tidal_focus", 16179, 5),
     ("tidal_mastery", 16194, 5),
-    ("healing_way", 29206, 3),
+    ("healing_way", HEALING_WAY, 3),
     ("purification", 16178, 5),
     ("restorative_totems", 16187, 5),
     ("totemic_focus", 16173, 5),
@@ -153,13 +156,28 @@ impl Shaman {
     /// Applies the heal talents the shaman took.
     pub(super) fn apply_heal_talents(&self, sim: &mut Sim, unit: UnitId) {
         for &(name, spell_id, max_ranks) in HEAL_TALENTS {
-            apply_heal_talent(
-                sim,
-                unit,
-                spell_id,
-                max_ranks,
-                talent_rank(&self.talents, name),
-            );
+            let rank = talent_rank(&self.talents, name);
+            if rank <= 0 {
+                continue;
+            }
+            if sim.rules == Rules::Forever && spell_id == HEALING_WAY {
+                // Healing Way scales Healing Wave after Purification. At full ranks
+                // this gives 1.25 * 1.10, as seen on normal hits (docs/mechanics.md).
+                let row = Ladder::talent(spell_id, max_ranks).rank(rank);
+                let effect = row.effect_n(1);
+                sim.add_static_mod(
+                    unit,
+                    SpellModConfig {
+                        class_flags: effect.class_flags,
+                        spell_flag: SpellFlag::HELPFUL,
+                        kind: SpellModType::DamageDonePct,
+                        float_value: effect.percent(),
+                        ..SpellModConfig::default()
+                    },
+                );
+            } else {
+                apply_heal_talent(sim, unit, spell_id, max_ranks, rank);
+            }
         }
     }
 }

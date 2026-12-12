@@ -1,15 +1,17 @@
 use forever_engine::{prepare_json_with, Rules};
 use serde_json::Value;
 
-fn coefficient(prepared: &Value, id: i32) -> f64 {
+fn spell(prepared: &Value, id: i32) -> &Value {
     prepared["player"]["spells"]
         .as_array()
         .unwrap()
         .iter()
         .find(|spell| spell["action_id"]["spell_id"] == id)
-        .unwrap()["bonus_coefficient"]
-        .as_f64()
         .unwrap()
+}
+
+fn coefficient(prepared: &Value, id: i32) -> f64 {
+    spell(prepared, id)["bonus_coefficient"].as_f64().unwrap()
 }
 
 #[test]
@@ -62,4 +64,37 @@ fn shaman_uses_the_casters_level_for_lower_ranks() {
     // The rank learned at 24 is now just 18 levels old. Chain Heal 1 is new.
     assert!((coefficient(&prepared, 939) - 0.857 * 0.95).abs() < 1e-7);
     assert!((coefficient(&prepared, 1064) - 0.714).abs() < 1e-7);
+}
+
+#[test]
+fn healing_way_multiplies_purification_only_on_healing_wave() {
+    let mut request: Value =
+        serde_json::from_slice(&super::forever_request("restoration-shaman")).unwrap();
+    for (rank, bonus) in [(0, 0.0), (1, 0.08), (2, 0.17), (3, 0.25)] {
+        request["raid"]["parties"][0]["players"][0]["talentsString"] =
+            format!("-055-553050001551{rank}151").into();
+        let bytes = serde_json::to_vec(&request).unwrap();
+        for rules in [Rules::Forever, Rules::GoReference] {
+            let prepared = prepare_json_with(&bytes, "rust", rules).unwrap();
+            let multiplier = |id: i32| {
+                let spell = spell(&prepared, id);
+                spell["damage_multiplier"].as_f64().unwrap()
+                    * spell["damage_multiplier_additive"].as_f64().unwrap()
+            };
+            let expected = if rules == Rules::Forever {
+                1.10 * (1.0 + bonus)
+            } else {
+                1.10 + bonus
+            };
+            for id in [331, 959, 8005, 10396] {
+                assert!(
+                    (multiplier(id) - expected).abs() < 1e-9,
+                    "rank {rank}, spell {id}"
+                );
+            }
+            for id in [8004, 10468, 1064, 10623] {
+                assert!((multiplier(id) - 1.10).abs() < 1e-9);
+            }
+        }
+    }
 }
