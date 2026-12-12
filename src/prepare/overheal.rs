@@ -130,6 +130,24 @@ pub(crate) fn onyxia_druid_demand(
     Ok(Some(members_per_healer / (37.0 / 7.0)))
 }
 
+/// Effective fractions before 120 seconds and for the rest of the Onyxia fight.
+/// Keep unmeasured Shaman ranks on the usual per-spell estimates.
+fn onyxia_shaman_healing(id: i32) -> Option<(f64, f64)> {
+    Some(match id {
+        1_239_243 => (0.38, 0.39), // Riptide
+        10623 => (0.37, 0.69),     // Chain Heal
+        10622 => (0.33, 0.58),
+        1064 => (0.47, 0.54),
+        10468 => (0.47, 0.78), // Lesser Healing Wave
+        10466 => (0.47, 0.80),
+        10396 => (0.57, 0.65), // Healing Wave
+        10395 => (0.30, 0.64),
+        8005 => (0.34, 0.55),
+        959 => (0.40, 0.46),
+        _ => return None,
+    })
+}
+
 /// The player's `overheal` entries: one for each heal of a healer sim's spellbook whose client
 /// name, or class spell, the table holds, none for any other spec.
 pub(crate) fn export(
@@ -157,6 +175,19 @@ pub(crate) fn export(
             continue;
         }
         seen.push(id);
+        if boss == 10184 && player.has("restoration_shaman") {
+            if let Some((early, late)) = onyxia_shaman_healing(id) {
+                entries.push(json!({
+                    "spell_id": id,
+                    "fraction": 1.0 - late,
+                    "opening": {
+                        "until": 120 * crate::core::time::NS_PER_SECOND,
+                        "fraction": 1.0 - early
+                    }
+                }));
+                continue;
+            }
+        }
         // Rank 3 Prayer of Mending on Onyxia. The first 120 seconds and the
         // rest of the calibration kill have distinct overhealing shares.
         // The event totals and independent comparisons are in docs/mechanics.md.
