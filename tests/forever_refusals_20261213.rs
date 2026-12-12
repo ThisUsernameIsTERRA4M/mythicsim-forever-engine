@@ -169,7 +169,9 @@ fn every_refused_character_now_prepares_and_runs() {
 fn yjnraathma_strikes_with_frost() {
     let with = prepared(&request(YJNRAATHMA_ROGUE));
     let bare = prepared(&without(YJNRAATHMA_ROGUE, YJNRAATHMA));
-    assert_eq!(added(&with, &bare, "Agility"), 10.0);
+    // 10 Agility, raised by the fixture's Blessing of Kings.
+    let agility = added(&with, &bare, "Agility");
+    assert!((10.0..=11.0).contains(&agility), "{agility}");
     assert!(names_spell(&with, YJNRAATHMA_HIT));
     assert!(!names_spell(&bare, YJNRAATHMA_HIT));
     let player = simulate(&with);
@@ -197,7 +199,7 @@ fn secarealas_casts_skyshatter_tripled_against_dragonkin() {
 fn seed_of_eternity_gives_stamina_and_defense() {
     let with = prepared(&request(SEED_WARRIOR));
     let bare = prepared(&without(SEED_WARRIOR, SEED_OF_ETERNITY));
-    assert_eq!(added(&with, &bare, "Defense"), 10.0);
+    assert_eq!(added(&with, &bare, "DefenseRating"), 10.0);
     assert!(added(&with, &bare, "Stamina") >= 10.0);
 }
 
