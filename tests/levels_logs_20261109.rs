@@ -134,21 +134,25 @@ fn low_rank_direct_spells_match_the_logs() {
 }
 
 /// Dot ticks have no roll and no level scaling, so a tick reads the coefficient directly: the
-/// logged median tick is the engine's to the whole point.
+/// logged median tick is the engine's to the whole point. The logs predate Blizzard's hotfixes of
+/// 11 December 2026 (live hotfix push 114997), which raised Drain Life rank 1's tick 20% (10 to
+/// 12): the engine reads the push's row, and the comparison with the logs keeps the row of their
+/// time.
 #[test]
 fn low_rank_dot_ticks_match_the_logs() {
-    // fixture, spell, row tick, row coefficient, measured median non-crit tick
+    // fixture, spell, row tick, the row tick of the logs' time, row coefficient, measured median
+    // non-crit tick
     let cases = [
         // Corruption rank 2, 177 ticks: 13 + 0.2 x 30.
-        ("affliction-warlock-L16", 6222, 13.0, 0.2, 19.0),
+        ("affliction-warlock-L16", 6222, 13.0, 13.0, 0.2, 19.0),
         // Drain Life rank 1, 32 ticks: 10 + 0.1 x 30.
-        ("affliction-warlock-L16", 689, 10.0, 0.1, 13.0),
+        ("affliction-warlock-L16", 689, 12.0, 10.0, 0.1, 13.0),
         // Immolate rank 2's tick, 71 ticks: 6 + 0.13 x 30.
-        ("affliction-warlock-L16", 707, 6.0, 0.13, 10.0),
+        ("affliction-warlock-L16", 707, 6.0, 6.0, 0.13, 10.0),
         // Shadow Word: Pain rank 3, 110 ticks: 18 + 0.2 x 35.
-        ("shadow-priest-L22", 970, 18.0, 0.2, 25.0),
+        ("shadow-priest-L22", 970, 18.0, 18.0, 0.2, 25.0),
     ];
-    for (name, spell_id, row_tick, row_coefficient, measured) in cases {
+    for (name, spell_id, row_tick, logged_row_tick, row_coefficient, measured) in cases {
         let prepared = prepared(name);
         let (base, coefficient, tick) = spell_tick(&prepared, spell_id);
         assert_eq!(base, row_tick, "{name} {spell_id}: tick");
@@ -156,6 +160,7 @@ fn low_rank_dot_ticks_match_the_logs() {
             (coefficient - row_coefficient).abs() < 1e-6,
             "{name} {spell_id}: coefficient {coefficient}"
         );
+        let tick = tick - (row_tick - logged_row_tick);
         assert!(
             (tick - measured).abs() <= 0.5,
             "{name} {spell_id}: engine {tick:.2} against the logged {measured}"
