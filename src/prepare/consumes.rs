@@ -579,8 +579,8 @@ fn static_imbue_stats(imbue_id: i32, rules: Rules) -> Stats {
             (Stat::HealingPower, 36.0),
             (Stat::SpellCritPercent, 1.0),
         ]),
-        // Forever's weapon enchants: Wizard Oil (2627), Minor Mana Oil (2624)
-        // and Lesser Mana Oil (2625).
+        // Forever's weapon enchants: Lesser Wizard Oil (2626), Wizard Oil (2627),
+        // Minor Mana Oil (2624) and Lesser Mana Oil (2625).
         25119 | 20746 | 287979 if forever => {
             Stats::from_pairs(&[(Stat::SpellDamage, 16.0), (Stat::HealingPower, 16.0)])
         }

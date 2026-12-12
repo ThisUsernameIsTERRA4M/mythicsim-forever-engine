@@ -30,6 +30,9 @@ mod wild_growth;
 #[path = "classes/priest/holy/onyxia_mending.rs"]
 mod onyxia_mending;
 
+#[path = "classes/priest/prepare/healing_ranks.rs"]
+mod healing_ranks;
+
 use forever_engine::{check_prepared, prepare, prepare_json_with, simulate_prepared, Rules};
 use serde_json::{json, Map, Value};
 use std::{fs, path::Path};
