@@ -1278,6 +1278,37 @@ the Go goldens and exporter uses. The departures:
   lasts until spent (DurationIndex 21, one charge), so under Forever's rules the aura stays up
   for an Elemental or Enhancement Shaman too; before, the gate refused such a rotation
   (`tests/forever_rules_20261117.rs`).
+- Healing Wave, Lesser Healing Wave and Chain Heal use the full healing power coefficient
+  through 17 levels above the rank's spell level. Each further level takes off 5% of the
+  original coefficient, down to 10%. The base roll, Chain Heal's jump multipliers and
+  Riptide's first target bonus stay the same. The evidence is from level 60. Lower
+  character levels use the same rule by extrapolation.
+  In 33 additional Onyxia kills, 37 of 67 Restoration Shamans used affected ranks in
+  the first 600 seconds or through the kill. Compare each Shaman's mean normal amount
+  per rank including overhealing with the gear at the kill and assumed buffs. Across
+  58 comparisons (1,090 events), the rank change alone cut mean absolute error from
+  192.8 to 28.5. The gain varied by rank. Nine of the 19 comparisons on Healing
+  Wave 7 were worse.
+  [Healing Wave 6](https://forever.warcraftlogs.com/reports/RZyKXMprBzwDxPFV?fight=8&type=healing&source=19&ability=959&view=events)
+  averaged 917.8 against 892.1 expected and
+  [Lesser Healing Wave 2](https://forever.warcraftlogs.com/reports/gPbafHnckJrNZFhD?fight=9&type=healing&source=7&ability=8008&view=events)
+  averaged 317.7 against 323.6 expected. For
+  [Chain Heal 1](https://forever.warcraftlogs.com/reports/gPbafHnckJrNZFhD?fight=9&type=healing&source=7&ability=1064&view=events),
+  count only the cast target within 100 ms, after the first 20 seconds and without a
+  Riptide cast by the same Shaman on that player in the previous 20 seconds.
+- Healing Way (29206) multiplies the Healing Wave amount including Purification
+  (16178). At full ranks the multiplier is 1.25 times 1.10. The client gives the
+  individual bonuses. The stacking rule is inferred from normal hits at full
+  ranks and applied to the smaller bonuses at lower talent ranks too.
+  On 16 further Onyxia kills, 37 Shamans had both talents at full rank. Keeping
+  the rank change above, compare mean Healing Wave amounts including overhealing
+  for each Shaman and spell rank with at least five normal hits. Mean absolute
+  error fell from 43.0 to 21.4 across 20 comparisons (382 hits, 13 kills).
+  [Healing Wave 7](https://forever.warcraftlogs.com/reports/Rv7MrhFVgcPNf4p2?fight=5&type=healing&source=25&ability=8005&view=events)
+  averaged 1707.0 against 1669.1 expected and
+  [Healing Wave 9](https://forever.warcraftlogs.com/reports/d7rg3jz2QybY9X6J?fight=1&type=healing&source=8&ability=10396&view=events)
+  averaged 2640.6 against 2607.7 expected. Assumed buffs and variation in the
+  base roll limit the comparison. Overall effective HPS error barely changed.
 - A healer Priest's talents that read a heal's target or its history, from the client rows and
   tooltips: Divine Aegis (431622) turns each crit of a direct heal, Penance's bolts and Prayer of
   Mending's charges into an absorb of 5%, 10% or 15% of the heal, counted as the absorb aura's
