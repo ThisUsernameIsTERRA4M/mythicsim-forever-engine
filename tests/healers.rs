@@ -221,6 +221,68 @@ fn restoration_druid_heals_as_its_rows_state() {
     golden("restoration-druid", &result);
 }
 
+/// Rejuvenation rank 1 ticks at its penalized coefficient; Swiftmend copies the full coefficient.
+#[test]
+fn swiftmend_copies_full_healing_power_from_a_downranked_hot() {
+    let mut request = request_value("restoration-druid");
+    rotation_of(&mut request)["priorityList"] = json!([
+        {"action":{"castSpell":{"spellId":{"spellId":18562}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":774}}}}
+    ]);
+    let mut prepared = prepare_json_with(
+        &serde_json::to_vec(&request).unwrap(),
+        "rust",
+        Rules::Forever,
+    )
+    .unwrap();
+    let run = |value: &Value| {
+        let input = serde_json::from_value(value.clone()).unwrap();
+        check_prepared(&input).unwrap();
+        simulate_prepared(&input).unwrap().result
+    };
+    let measured = run(&prepared);
+    let heals = prepared["effects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|effect| effect["kind"] == "heals")
+        .unwrap()["heals"]
+        .as_array_mut()
+        .unwrap();
+    let low = heals
+        .iter_mut()
+        .find(|heal| heal["spell_id"] == 774)
+        .unwrap();
+    let full = low
+        .as_object_mut()
+        .unwrap()
+        .remove("copied_tick_coefficient")
+        .unwrap();
+    assert!(heals
+        .iter()
+        .find(|heal| heal["spell_id"] == 9841)
+        .unwrap()
+        .get("copied_tick_coefficient")
+        .is_none());
+    let without_copy = run(&prepared);
+    let spell = prepared["player"]["spells"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|spell| spell["action_id"]["spell_id"] == 774)
+        .unwrap();
+    assert!(spell["dot"]["bonus_coefficient"].as_f64().unwrap() < full.as_f64().unwrap());
+    spell["dot"]["bonus_coefficient"] = full;
+    let full_ticks = run(&prepared);
+    let swift = |result: &Value| base_healing(result, 18562);
+    let tick = |result: &Value| action_total(result, 774, "healing");
+    assert!(!swift(&measured).is_empty());
+    assert_eq!(swift(&measured), swift(&full_ticks));
+    assert!(swift(&measured)[0] > swift(&without_copy)[0]);
+    assert_eq!(tick(&measured), tick(&without_copy));
+    assert!(tick(&full_ticks) > tick(&measured) && tick(&measured) > 0.0);
+}
+
 /// Bloom's triggered heal uses Spirit and can critically heal for 150%.
 #[test]
 fn bloom_heals_the_druids_spirit_when_a_heal_over_time_ends() {

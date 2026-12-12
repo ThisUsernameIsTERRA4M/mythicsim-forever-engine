@@ -246,6 +246,24 @@ the Go goldens and exporter uses. The departures:
   137; Hunter 30 reads 37, Paladin 38 reads 47), where the reference gives Hunters, Paladins,
   Druids and Warlocks 7.5 and a tenth at any Spirit (93, 82, 102 and 122 for the four above).
   Pets keep the reference's rule (`tests/forever_rules_20261205_spirit_regen.rs`).
+- Healing Touch, Rejuvenation ticks and both parts of Regrowth use the full healing power coefficient
+  through 17 levels above the learned rank. Each additional level removes 5% of the
+  original coefficient, down to 10%. Base healing still comes from the spell row.
+  At level 60, rank 3 Healing Touch (learned at 14) gets 10% of its coefficient
+  and rank 6 (learned at 32) gets 45%. With logged gear and reference buffs,
+  [34 ordinary rank 3 hits](https://forever.warcraftlogs.com/reports/jfL79H3xCycGqJpW?fight=4&type=healing&source=2&ability=5187&view=events)
+  averaged 280.50 including overhealing, against 281.74 predicted. Another Druid's
+  [seven rank 6 hits](https://forever.warcraftlogs.com/reports/zjW6rKMLXhvkfRm3?fight=1&type=healing&source=9&ability=6778&view=events)
+  averaged 1130.14 against 1121.45. Those means include the random base roll.
+  At level 60 one Druid's rank 1 and rank 10 Rejuvenation ticked for 27 and 387 on the
+  same recipient. Another's rank 4 Regrowth ticked for 61 against 202 from rank 9.
+  Normal ticks include effective healing and overhealing. [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=151&view=events)
+  and [Regrowth events](https://forever.warcraftlogs.com/reports/xgdmnz7X2JLvhB1r?fight=16&type=healing&source=46&view=events).
+  When Swiftmend copies one of these ranks, the copy uses the rank's full periodic
+  healing power coefficient, snapshotted when the Druid applies the original heal.
+  This accounts for the larger Swiftmend to tick ratios on low-rank Rejuvenation.
+  [Rank 1 on Onyxia](https://forever.warcraftlogs.com/reports/NjBWafhZvCXQtbpD?fight=5&type=healing&source=5&view=events),
+  [another Onyxia kill](https://forever.warcraftlogs.com/reports/ZqKWwpFN1RnVJ3LP?fight=2&type=healing&source=1&view=events).
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal

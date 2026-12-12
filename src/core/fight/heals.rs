@@ -40,6 +40,7 @@ pub(crate) struct BoundHeal {
     jump_multiplier: f64,
     tick: Option<f64>,
     tick_base_drop: Option<f64>,
+    copied_tick_coefficient: Option<f64>,
     tick_can_crit: bool,
     pub(crate) dot: Option<DotId>,
     absorb: Option<f64>,
@@ -100,6 +101,17 @@ impl HealBook {
                 if heal.tick.is_some() && dot.is_none() {
                     return Err(format!("heal over time {} has no dot", heal.spell_id));
                 }
+                if let Some(full) = heal.copied_tick_coefficient {
+                    let valid = heal.tick.zip(dot).is_some_and(|(_, dot)| {
+                        full.is_finite() && full >= fight.dots[dot].bonus_coefficient
+                    });
+                    if !valid {
+                        return Err(format!(
+                            "invalid copied tick coefficient for heal {}",
+                            heal.spell_id
+                        ));
+                    }
+                }
                 if let Some(drop) = heal.tick_base_drop {
                     let valid = heal.tick.zip(dot).is_some_and(|(base, dot)| {
                         let count = fight.dots[dot].base_tick_count;
@@ -137,6 +149,7 @@ impl HealBook {
                     jump_multiplier: heal.jump_multiplier,
                     tick: heal.tick,
                     tick_base_drop: heal.tick_base_drop,
+                    copied_tick_coefficient: heal.copied_tick_coefficient,
                     tick_can_crit: heal.tick_can_crit,
                     dot: heal.tick.and(dot),
                     absorb: heal.absorb,
@@ -354,11 +367,16 @@ impl HealBook {
                 tick
             };
             let snapshot = self.scale_tick(fight, heal.spell, dot, base, healing) * scale;
+            let copied_bonus = heal.copied_tick_coefficient.map_or(0.0, |full| {
+                let extra = (full - coefficient) * healing.healing_power;
+                self.scale_tick(fight, heal.spell, dot, extra, healing) * scale
+            });
             let drop = heal.tick_base_drop.map_or(0.0, |step| {
                 self.scale_tick(fight, heal.spell, dot, step, healing) * scale
             });
             fight.apply_dot(dot);
             fight.dots[dot].snapshot_base = snapshot;
+            fight.dots[dot].snapshot_copied_healing_bonus = copied_bonus;
             fight.dots[dot].snapshot_heal_tick_drop = drop;
         }
     }
@@ -582,7 +600,7 @@ impl HealBook {
             fight
                 .aura(state.aura)
                 .active
-                .then(|| (dot, state.snapshot_base * f64::from(state.base_tick_count)))
+                .then(|| (dot, state.full_duration_healing()))
         })
     }
 }
