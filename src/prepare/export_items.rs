@@ -24,6 +24,7 @@ use super::resolve_proc::{item_proc_chance, proc_trigger};
 use super::shared_auras::in_area;
 use super::sim::{AuraId, SpellId, UnitId, SECOND};
 use super::spell::{school, DefenseType, ProcMask, SpellFlag};
+use super::spelldata::area::AreaType;
 use super::spelldata::{effect::AURA_ON_ENEMY, effect::AURA_ON_PET, find, must_find};
 use super::stats::{Stat, Stats};
 
@@ -1071,11 +1072,9 @@ fn lion_horn_proc(env: &Environment, trigger: AuraId) -> Option<Value> {
     } else {
         proc.f64("proc_chance")
     };
-    // Forever's rules: the row's chance (20847, SpellAuraOptions 132262, ProcChance 10) is the
-    // chance in Strongholds and Cities. The live tooltip reads "When struck in combat has a 5%
-    // chance of increasing all party member's armor by 725 for 30 sec. This chance is doubled in
-    // Strongholds and Cities.", and no fight here is in one.
-    if env.sim.rules == super::sim::Rules::Forever {
+    // Spell 20847 stores the doubled rate. The Forever tooltip gives 5% outside
+    // Strongholds and Cities, including fights with no area selected.
+    if env.sim.rules == super::sim::Rules::Forever && !in_area(env, AreaType::StrongholdsCities) {
         chance /= 2.0;
     }
     let bonus = effect_stats(&entry);
