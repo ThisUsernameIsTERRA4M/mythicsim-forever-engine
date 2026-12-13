@@ -540,18 +540,28 @@ impl HealBook {
         }
     }
 
-    /// A rank cast with a cooldown cut per heal over time (Idol of Synthesis on Swiftmend):
-    /// its cooldown less the cut for each of the healer's heals over time up now.
-    pub(crate) fn cut_cooldown<A: Agent>(&self, fight: &mut Fight<A>, rank: usize) {
+    /// Count each periodic spell once on the recipient. A spread rotation can keep
+    /// different ranks active on different players at the same time.
+    pub(crate) fn cut_cooldown<A: Agent>(
+        &self,
+        fight: &mut Fight<A>,
+        rank: usize,
+        families: &[&[i32]],
+    ) {
         let heal = &self.heals[rank];
         let Some(per_hot) = heal.cooldown_per_hot else {
             return;
         };
-        let up = self
-            .heals
+        let up = families
             .iter()
-            .filter_map(|other| other.dot)
-            .filter(|&dot| fight.aura(fight.dots[dot].aura).active)
+            .filter(|ids| {
+                self.heals.iter().any(|other| {
+                    other
+                        .dot
+                        .is_some_and(|dot| fight.aura(fight.dots[dot].aura).active)
+                        && ids.contains(&fight.spells[other.spell].id.spell_id)
+                })
+            })
             .count() as i64;
         if let (Some((timer, _)), true) = (fight.spells[heal.spell].cd, up > 0) {
             let ready = fight.timers[timer];

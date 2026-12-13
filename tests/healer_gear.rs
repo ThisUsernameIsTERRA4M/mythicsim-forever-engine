@@ -525,23 +525,50 @@ fn healer_on_use_items_heal_restore_mana_or_do_nothing() {
     ));
 }
 
-/// Idol of Synthesis: Swiftmend's cooldown is a second shorter for each heal over time up.
+/// Idol of Synthesis counts each active heal over time once on the Swiftmend recipient.
+/// Two different ranks can keep ticking on different players in a spread rotation.
 #[test]
 fn idol_of_synthesis_cuts_swiftmend_per_heal_over_time() {
-    // Keep one Regrowth up long enough for two Swiftmends. Their timestamps isolate
-    // the cooldown from mana, other spells' priorities and the end of the fight.
-    for (items, second_cast) in [(&[][..], "[17.00]"), (&[(16, 272429)][..], "[16.00]")] {
+    let idol = &[(16, 272429)][..];
+    let regrowth = &[(9858, 1)][..];
+    let spread = &[(9858, 1), (9857, 3), (9841, 5), (9839, 6), (1238215, 8)][..];
+    for (items, setup, expected) in [
+        (&[][..], regrowth, ["[2.00]", "[17.00]"]),
+        (idol, regrowth, ["[2.00]", "[16.00]"]),
+        (idol, &[(9858, 1), (9857, 3)], ["[4.00]", "[18.00]"]),
+        (idol, &[(9858, 1), (9841, 3)], ["[3.50]", "[16.50]"]),
+        (
+            idol,
+            &[(9858, 1), (9841, 3), (9839, 5)],
+            ["[5.00]", "[18.00]"],
+        ),
+        (
+            idol,
+            &[(9858, 1), (9841, 3), (1238215, 5)],
+            ["[6.00]", "[18.00]"],
+        ),
+        (idol, spread, ["[9.50]", "[21.50]"]),
+        (&[][..], spread, ["[9.50]", "[24.50]"]),
+    ] {
         let mut input = request("restoration-druid", items);
         input["simOptions"]["iterations"] = json!(1);
         input["simOptions"]["debugFirstIteration"] = json!(true);
         input["encounter"]["duration"] = json!(25);
         input["encounter"]["durationVariation"] = json!(0);
-        input["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"] = json!([
-            {"action":{"castSpell":{"spellId":{"spellId":9858},"target":{"type":"Self"}},
-                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt","rhs":{"const":{"val":"1s"}}}}}},
-            {"action":{"castSpell":{"spellId":{"spellId":18562},"target":{"type":"Self"}}}},
-            {"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}
-        ]);
+        // Cast the setup spells once, then press Swiftmend as soon as it is ready.
+        let mut actions = Vec::new();
+        for &(spell, until) in setup {
+            actions.push(json!({"action":{
+                "castSpell":{"spellId":{"spellId":spell},"target":{"type":"Self"}},
+                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt",
+                    "rhs":{"const":{"val":format!("{until}s")}}}}
+            }}));
+        }
+        actions.push(
+            json!({"action":{"castSpell":{"spellId":{"spellId":18562},"target":{"type":"Self"}}}}),
+        );
+        actions.push(json!({"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}));
+        input["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"] = json!(actions);
         let snapshot = prepared(&input, Rules::Forever);
         if !items.is_empty() {
             assert_eq!(
@@ -557,7 +584,7 @@ fn idol_of_synthesis_cuts_swiftmend_per_heal_over_time() {
             .filter(|line| line.contains("Completed cast {SpellID: 18562}"))
             .filter_map(|line| line.split_whitespace().next())
             .collect();
-        assert_eq!(casts, ["[2.00]", second_cast]);
+        assert_eq!(casts, expected, "{setup:?}");
     }
 }
 

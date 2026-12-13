@@ -16,9 +16,13 @@ pub(crate) fn cast(
     ranks: &[usize],
     spell: SpellId,
 ) {
-    // Idol of Synthesis counts the heals over time up when Swiftmend lands.
+    // Wild Growth counts for Idol of Synthesis but cannot supply the copied heal.
     if let Some(rank) = book.rank_of(spell) {
-        book.cut_cooldown(fight, rank);
+        book.cut_cooldown(
+            fight,
+            rank,
+            &[heals::REJUVENATION, heals::REGROWTH, heals::WILD_GROWTH],
+        );
     }
     let selected = {
         let mut active = book.active_hots(fight, ranks);
