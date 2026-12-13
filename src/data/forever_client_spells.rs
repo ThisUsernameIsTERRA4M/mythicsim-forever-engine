@@ -49,6 +49,10 @@
 //! Electroshock it casts (1315996): every field of theirs is the client's, read from wago.tools
 //! `product=wowf` with `build=1.60.1.70938` on 16 November 2026.
 //!
+//! Nor are Soulrip Staff's equip spell (1307315) and the Soulrip it casts (1307288): every field
+//! of theirs is the client's, read from wago.tools `product=wowf` with `build=1.60.1.71346` on 12
+//! December 2026.
+//!
 //! A field the client hides and no tooltip states is left at zero: no range check, no missile
 //! travel, no spell power or attack power share. The one exception is `PERIODIC_CAN_CRIT`, which
 //! every Forever-added physical and Fire periodic damage row in the pinned store carries (19 of
@@ -142,6 +146,8 @@ pub(crate) fn rows() -> Vec<Spell> {
         zealot_plate_trigger(),
         zealot_plate_energize(),
         shield_spike(),
+        soulrip_trigger(),
+        soulrip(),
     ]
 }
 
@@ -946,6 +952,121 @@ fn shield_spike() -> Spell {
             target: [1, 0],
             ..Effect::default()
         }],
+        ..Spell::default()
+    }
+}
+
+/// Soulrip Staff's equip spell (ItemEffect 236138, trigger type 1, on equip): "Chance on harmful
+/// spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as
+/// much damage to Undead. (1s cooldown)". An aura on the wearer that casts Soulrip on the target
+/// of a harmful spell the wearer casts, as Farraki Kris's Blood Sacrifice does.
+fn soulrip_trigger() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 854001: Attributes_0 448 (a passive aura) and Attributes_15 8192.
+    attr[0] = 448;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_307_315,
+        name: "Soulrip".to_string(),
+        // SpellMisc 854001: SchoolMask 1, the aura's own. The damage is the other row's.
+        school: 1,
+        attr,
+        // SpellAuraOptions 247143: ProcChance 100, ProcCategoryRecovery 1000 (the tooltip's 1s
+        // cooldown) and ProcTypeMask 65536, harmful spells dealt. The tooltip's "Chance" is read
+        // as the row states it, as Farraki Kris's is: the aura fires on every harmful spell its
+        // recovery allows (`proc_chance_source::ALWAYS`; docs/mechanics.md).
+        proc_chance: 100,
+        proc_chance_source: 2,
+        proc_flags: [65_536, 0],
+        icd_ms: 1000,
+        // SpellEffect 1335244: Apply Aura (6) of Proc Trigger Spell (42) on the caster, base
+        // points 0, triggering 1307288.
+        ref_ids: vec![1_307_288],
+        effects: vec![Effect {
+            id: 1_335_244,
+            spell_id: 1_307_315,
+            index: 0,
+            effect_type: 6,
+            aura: 42,
+            pvp_mult: 1.0,
+            trigger_id: 1_307_288,
+            chain_amp: 1.0,
+            target: [1, 0],
+            ..Effect::default()
+        }],
+        ..Spell::default()
+    }
+}
+
+/// The spell Soulrip Staff's aura casts: a Shadow hit of 98, variance 0.33 (the tooltip's 82 to
+/// 114), on the magic table, tripled against Undead, and a drain of 98 mana from the target.
+fn soulrip() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 853976: Attributes_0 262144, Attributes_2 4096 and Attributes_15 8192.
+    attr[0] = 262_144;
+    attr[2] = 4096;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_307_288,
+        name: "Soulrip".to_string(),
+        // SpellMisc 853976: SchoolMask 32, Shadow.
+        school: 32,
+        // SpellMisc 853976: Speed 35, the missile's travel speed.
+        speed: 35.0,
+        attr,
+        // SpellLevels 153061: SpellLevel 60.
+        spell_level: 60,
+        // SpellMisc 853976: RangeIndex 6, SpellRange's 100 yards.
+        max_range: 100.0,
+        // SpellCategories 186865: magic.
+        defense_type: 1,
+        effects: vec![
+            // SpellEffect 1335208: School Damage (2) of 98 to the target (6), variance 0.33, with
+            // no spell power or attack power coefficient.
+            Effect {
+                id: 1_335_208,
+                spell_id: 1_307_288,
+                index: 0,
+                effect_type: 2,
+                base_points: 98.0,
+                spell_level: 60,
+                variance: 0.33,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1335209: a Dummy (3) with base points 3 on the target (6): the "3 times
+            // as much damage" to Undead, which the server applies and preparation restates
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`).
+            Effect {
+                id: 1_335_209,
+                spell_id: 1_307_288,
+                index: 1,
+                effect_type: 3,
+                base_points: 3.0,
+                spell_level: 60,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1335237: Power Drain (8) of 98 mana (misc 0) from the target (6),
+            // EffectAmplitude 1. A target here has no mana bar, so it drains nothing.
+            Effect {
+                id: 1_335_237,
+                spell_id: 1_307_288,
+                index: 2,
+                effect_type: 8,
+                base_points: 98.0,
+                spell_level: 60,
+                pvp_mult: 1.0,
+                amplitude: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+        ],
         ..Spell::default()
     }
 }

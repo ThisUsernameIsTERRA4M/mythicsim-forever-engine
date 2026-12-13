@@ -25,6 +25,7 @@
 {"id":278454,"name":"Astralthorn Dagger","spell_damage_versus":{"MobTypeElemental":14}}
 {"id":278473,"name":"Sky-Shorn Bracers","melee_attack_power_versus":{"MobTypeDragonkin":15}}
 {"id":278478,"name":"Temerabor, Greatsword of Reckoning","melee_attack_power_versus":{"MobTypeHumanoid":27}}
+{"id":278504,"name":"Gharalis' Nightmare","melee_attack_power_versus":{"MobTypeUndead":42},"spell_damage_versus":{"MobTypeUndead":23}}
 {"id":278511,"name":"Kaldorei Resistance Leggings","melee_attack_power_versus":{"MobTypeDemon":30}}
 {"id":278524,"name":"Moon Guard Warhelm","melee_attack_power_versus":{"MobTypeDemon":21}}
 {"id":278537,"name":"Great-Horn Gauntlets","melee_attack_power_versus":{"MobTypeBeast":21}}

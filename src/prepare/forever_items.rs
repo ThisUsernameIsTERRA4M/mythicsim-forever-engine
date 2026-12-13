@@ -97,6 +97,8 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         }
         if let Some(cfg) = super::forever_effect_items::equip_damage_proc(item) {
             shared_items::apply(env, ProcKind::Damage, &cfg);
+            // An equip proc whose hit deals more to some creature types (Soulrip Staff).
+            super::forever_effect_items::apply_creature_type_damage(env, item);
             return Ok(true);
         }
         if super::forever_tank_procs::apply_item(env, item) {

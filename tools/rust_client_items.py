@@ -531,6 +531,15 @@ NO_FIGHT_EFFECT = [
         r"Use: Negates the next Knockback effect taken within \d+ sec, but prevents jumping while "
         r"active\. \(3 Min Cooldown\)",
         r"Chance on hit: Dispels a magic effect on the current foe\.",
+        # Items players wore into refused sims on 11 and 12 December 2026. Mask of Festering
+        # Madness 278237: a shorter Disease on the wearer (Reduce Dispel Type Duration - Disease
+        # 15, 1306607: aura 245 of -15 on dispel type 3), and no target here casts a disease.
+        # Gharalis' Nightmare 278504: a charm resistance (Resist Charm 10, 1300925: aura 117),
+        # which no target here casts. Greathelm of the Colossus 278258: a longer melee reach
+        # (1306686 and 1306687), and a fight here sets no distance a yard changes.
+        r"Equip: Reduces the duration of all Disease effects applied to you by \d+%\.",
+        r"Equip: Reduces the hit chance of Charm effects against you by \d+%\.",
+        r"Equip: Increases melee attack range by \d+ yds\.",
     ]
 ]
 # Use, chance on hit and equip lines the engine models by hand
@@ -596,6 +605,9 @@ ENGINE_EFFECT = [
         "target. Deals 3 times as much damage to Dinosaurs. (Proc chance: 15%, 3s cooldown)",
         # Vaelorian's Clutches 278264: off hand hit (OFF_HAND_HIT_ITEMS).
         "Equip: Improves your chance to hit with Off Hand attacks by 2.0%.",
+        # Soulrip Staff 278229: Soulrip (EQUIP_DAMAGE_PROC_ITEMS), read as Farraki Kris's is.
+        "Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and "
+        "drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)",
     ]
 ]
 # Uses the engine never presses, by the exact line of the item it names: the item is taken with
@@ -668,6 +680,32 @@ UNSTATED_PROC = [
         # states what the whelpling deals.
         "Equip: Healing spells have a chance to call forth an Onyxia Whelpling to protect you in "
         "battle for 15 sec. (45s cooldown)",
+        # Raid drops players wore into refused sims on 11 and 12 December 2026. Each equip spell
+        # is a dummy aura (4) the server acts on, as Claymore of Two Moons' is: no row links it to
+        # what it does, so the item is worn without it.
+        # Rumination 278218: its aura (1306682, SpellAuraOptions 247078: ProcChance 50, 6 sec
+        # recovery, ProcTypeMask 20, melee swings and specials) names no spell and no miss. The
+        # client has two weapon strikes of the name (1306683 and 1306684, Weapon Damage of 0),
+        # and no row says which hand strikes, whether a special strikes again as itself or as a
+        # swing, or that a miss is what wakes it.
+        "Equip: Misses with Rumination have a 50% chance to strike again. (Proc chance: 50%, 6s "
+        "cooldown)",
+        # Prism of Duality 278304: its aura (1308128, ProcChance 100 on harmful spells, 100 ms
+        # recovery) names no spell. The client has a Nature hit and an Arcane hit of the name
+        # (1308131 and 1308132, 154 with variance 0.4), and no row states which one a cast deals.
+        "Equip: Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 "
+        "times as much damage to Elves. (100ms cooldown)",
+        # Totem of Elders 278963: its aura (1308939, ProcChance 100 on harmful spells) holds 1000
+        # and 2000 ms, and no row states how a Flame Shock extended by part of a tick period
+        # ticks. The engine has no damage over time a hit lengthens.
+        "Equip: Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec. "
+        "Against Beasts, this duration is extended by an additional 2 sec.",
+        # Bulwark of Lost Seasons 278216: its aura (1306676, ProcChance 100 on melee and ranged
+        # hits taken) names no spell. The client has four hits of the name in three schools
+        # (1306675 Fire, 1306677 Nature, 1306678 and 1306679 Shadow, each 57 with variances from 0
+        # to 1.95), and no row states which season is which or which one is live.
+        "Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the "
+        "Season.",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row

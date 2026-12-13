@@ -1173,6 +1173,11 @@ class CommittedFileTests(unittest.TestCase):
              278661, 278930, 278939, 280206},
             ids,
         )  # fmt: skip
+        # The raid drops players wore into refused sims on 11 and 12 December 2026.
+        self.assertLessEqual(
+            {278216, 278218, 278226, 278229, 278237, 278258, 278304, 278504, 278667, 278963},
+            ids,
+        )
 
     def test_the_worn_quest_item_is_committed(self):
         with open(tool.OUT) as rows:

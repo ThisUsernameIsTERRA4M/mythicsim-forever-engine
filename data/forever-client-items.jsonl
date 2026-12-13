@@ -590,15 +590,20 @@
 {"id":278213,"name":"Stormroot Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":10,"4":21,"5":21,"16":10,"30":182,"38":7},"ilvl":65}}}
 {"id":278214,"name":"Rootbreaker Boots","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":18,"1":13,"2":14,"30":507,"38":11},"ilvl":65}}}
 {"id":278215,"name":"Drape of the Black Thorn","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":18,"17":14,"18":14,"21":14,"30":50},"ilvl":65}}}
+{"id":278216,"name":"Bulwark of Lost Seasons","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"25":12,"27":44,"30":2468},"ilvl":65}}}
 {"id":278217,"name":"Wyr'raendor, the Rotcleaver","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":167,"weapon_damage_max":251,"stats":{"0":27,"2":23},"ilvl":65}}}
+{"id":278218,"name":"Rumination","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":82,"weapon_damage_max":154,"stats":{"17":20,"18":20},"ilvl":65}}}
 {"id":278219,"name":"Featherstorm Longbow","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeBow","weapon_speed":2.9,"scaling_options":{"0":{"weapon_damage_min":74,"weapon_damage_max":139,"ilvl":65}}}
 {"id":278220,"name":"Stormwraith's Talon","type":"ItemTypeWeapon","weapon_type":"WeaponTypeFist","hand_type":"HandTypeOneHand","weapon_speed":2.1,"scaling_options":{"0":{"weapon_damage_min":69,"weapon_damage_max":129,"stats":{"1":6,"2":15,"21":7},"ilvl":65}}}
 {"id":278221,"name":"Eventide Blade","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":2.2,"scaling_options":{"0":{"weapon_damage_min":48,"weapon_damage_max":90,"stats":{"2":10,"4":94,"5":94,"21":14},"ilvl":65}}}
 {"id":278222,"name":"Beastbreaker","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeOneHand","weapon_speed":1.9,"scaling_options":{"0":{"weapon_damage_min":62,"weapon_damage_max":117,"stats":{"2":7,"17":18,"18":18},"ilvl":65}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278223,"name":"Fang of the Forlorn","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeMainHand","weapon_speed":1.7,"scaling_options":{"0":{"weapon_damage_min":37,"weapon_damage_max":70,"stats":{"2":13,"4":176,"5":58,"16":12},"ilvl":65,"area_stats":[{"area_type":"AreaTypeSnowy","stats":{"4":18,"5":6}}]}}}
+{"id":278226,"name":"Wand of Forgotten Wails","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeWand","weapon_speed":2,"scaling_options":{"0":{"weapon_damage_min":107,"weapon_damage_max":199,"stats":{"2":5,"3":7,"4":13,"5":13},"ilvl":65}}}
 {"id":278227,"name":"Dreadmire Hatchet","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeOneHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":89,"weapon_damage_max":166,"stats":{"0":11,"2":13},"ilvl":65}}}
 {"id":278228,"name":"Halberd of Regret","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":118,"weapon_damage_max":177,"stats":{"0":16,"1":10,"2":30,"25":10,"39":12},"ilvl":65}}}
+{"id":278229,"name":"Soulrip Staff","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.1,"scaling_options":{"0":{"weapon_damage_min":113,"weapon_damage_max":170,"stats":{"2":21,"3":15,"4":94,"5":94,"16":31},"ilvl":65}}}
 {"id":278236,"name":"Robe of Withered Boughs","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":20,"3":17,"4":30,"5":30,"30":100},"ilvl":65}}}
+{"id":278237,"name":"Mask of Festering Madness","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":27,"2":22,"20":12,"30":160,"39":5},"ilvl":65}}}
 {"id":278239,"name":"Grips of Fading Life","type":"ItemTypeHands","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":26,"2":-20,"21":21,"30":461},"ilvl":65}}}
 {"id":278240,"name":"Rootbound Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":21,"4":21,"5":21,"20":10,"25":6,"30":415},"ilvl":65}}}
 {"id":278247,"name":"Hood of Twisted Renewal","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":21,"16":21,"21":28,"30":81},"ilvl":65}}}
@@ -610,6 +615,7 @@
 {"id":278255,"name":"Echoesworn Brigandine","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":26,"3":20,"4":37,"5":12,"16":18,"30":197},"ilvl":65}}}
 {"id":278256,"name":"Belt of Endless Marches","type":"ItemTypeWaist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":26,"2":15,"3":8,"16":8,"30":234},"ilvl":65}}}
 {"id":278257,"name":"Spiritbound Wristguards","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":10,"4":29,"5":10,"16":18,"30":182},"ilvl":65}}}
+{"id":278258,"name":"Greathelm of the Colossus","type":"ItemTypeHead","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":32,"20":10,"30":599,"31":230},"ilvl":65}}}
 {"id":278260,"name":"Wraithfang Knives","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeThrown","weapon_speed":1.8,"scaling_options":{"0":{"weapon_damage_min":53,"weapon_damage_max":100,"stats":{"2":7,"17":10,"18":10,"20":10},"ilvl":65}}}
 {"id":278263,"name":"Spritewing Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":25,"3":14,"4":24,"5":8,"21":14,"30":75},"ilvl":65}}}
 {"id":278264,"name":"Vaelorian's Clutches","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":17,"2":16,"30":123,"36":10},"ilvl":65}}}
@@ -634,6 +640,7 @@
 {"id":278301,"name":"Phasewalkers","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":17,"4":28,"5":28,"15":5,"30":286},"ilvl":65}}}
 {"id":278302,"name":"Crown of the Crescent Hunt","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":32,"2":20,"3":14,"16":13,"30":338},"ilvl":65}}}
 {"id":278303,"name":"Shattering Star Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":16,"2":24,"20":5,"21":14,"30":415},"ilvl":65}}}
+{"id":278304,"name":"Prism of Duality","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"20":12},"ilvl":65}},"unique":true}
 {"id":278305,"name":"Wand of Pale Light","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeWand","weapon_speed":1.7,"scaling_options":{"0":{"weapon_damage_min":91,"weapon_damage_max":170,"stats":{"2":10,"4":22,"5":7},"ilvl":65}}}
 {"id":278306,"name":"Moonstep Slippers","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":24,"4":31,"5":10,"30":69,"34":7},"ilvl":65}}}
 {"id":278307,"name":"Starshaper Vestments","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":21,"3":31,"4":18,"5":18,"21":14,"30":197},"ilvl":65}}}
@@ -723,6 +730,7 @@
 {"id":278500,"name":"Convergence Plate","type":"ItemTypeChest","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":26,"1":12,"2":23,"3":16,"9":24,"30":846},"ilvl":75}}}
 {"id":278502,"name":"Stillwind's Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":13,"2":14,"20":10,"30":97},"ilvl":75}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278503,"name":"Boots of Hidden Tracks","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":20,"2":26,"30":153},"ilvl":75}}}
+{"id":278504,"name":"Gharalis' Nightmare","type":"ItemTypeNeck","scaling_options":{"0":{"ilvl":75}}}
 {"id":278505,"name":"Shackles of Lost Sisters","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"4":42,"5":14,"16":13,"30":50},"ilvl":75}}}
 {"id":278507,"name":"Dream Prison Shackles","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":17,"4":20,"5":20,"20":9,"25":5,"30":370},"ilvl":75}}}
 {"id":278508,"name":"Last Seer's Handwraps","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":21,"4":33,"5":11,"16":10,"30":63},"ilvl":65}}}
@@ -769,6 +777,7 @@
 {"id":278663,"name":"Cabochon-Stitched Leggings","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":23,"3":24,"4":15,"5":15,"21":14,"30":173,"35":10},"ilvl":65}}}
 {"id":278664,"name":"Gallowsbough","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.3,"scaling_options":{"0":{"weapon_damage_min":120,"weapon_damage_max":181,"stats":{"2":22,"3":31,"4":176,"5":58,"16":21},"ilvl":65}}}
 {"id":278666,"name":"Crystalstring Hornbow","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeBow","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":69,"weapon_damage_max":130,"stats":{"2":6,"17":14,"18":14,"20":10},"ilvl":65}}}
+{"id":278667,"name":"Sorrow's Reflection","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeWand","weapon_speed":1.8,"scaling_options":{"0":{"weapon_damage_min":96,"weapon_damage_max":180,"stats":{"2":4,"4":22,"5":7,"21":7},"ilvl":65}}}
 {"id":278668,"name":"The Tangleclaw","type":"ItemTypeWeapon","weapon_type":"WeaponTypeFist","hand_type":"HandTypeMainHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":53,"weapon_damage_max":98,"stats":{"2":10,"3":8,"4":94,"5":94,"15":3},"ilvl":65}}}
 {"id":278669,"name":"Blackmaw Chopper","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeTwoHand","weapon_speed":3.2,"scaling_options":{"0":{"weapon_damage_min":157,"weapon_damage_max":236,"stats":{"1":31,"2":22,"3":14,"20":14},"ilvl":65}}}
 {"id":278914,"name":"Crystalheart Skullcap","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":24,"4":55,"5":18,"16":23,"30":338},"ilvl":65}}}
@@ -793,6 +802,7 @@
 {"id":278960,"name":"Crown of the Blackmaw","type":"ItemTypeHead","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":21,"2":23,"21":14,"29":15,"30":599},"ilvl":65}}}
 {"id":278961,"name":"Earthshaker Sabatons","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":18,"2":19,"24":10,"30":507,"36":8,"38":9},"ilvl":65}}}
 {"id":278962,"name":"Omenfur Pelt","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"1":18,"2":16,"20":5,"30":50},"ilvl":65}}}
+{"id":278963,"name":"Totem of Elders","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeTotem","scaling_options":{"0":{"ilvl":65}}}
 {"id":278991,"name":"Ancient Verdict","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":159,"weapon_damage_max":239,"stats":{"0":20,"2":30,"25":7,"38":15},"ilvl":62}}}
 {"id":278992,"name":"Barrow Bastion","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":15,"25":6,"27":44,"28":12,"30":2468,"38":10},"ilvl":65}}}
 {"id":279047,"name":"Black Court Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":10,"7":33,"20":10,"30":50},"ilvl":75}}}
