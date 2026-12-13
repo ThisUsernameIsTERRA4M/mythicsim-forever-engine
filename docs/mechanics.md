@@ -274,6 +274,44 @@ the Go goldens and exporter uses. The departures:
   will move with level 60 raids. The reference, like Go, counts every heal in full. The prepared
   player carries `overheal`, and each heal's overhealing is reported beside its healing
   (`src/prepare/overheal.rs`, `validation/2026-10-24-healer-overheal.json`).
+- For level 60 Holy Priests on Onyxia (10184), rank 7 Flash Heal (10917) uses 49%
+  overhealing before 120 seconds and 16% from 120 seconds. Use the time the heal
+  lands. Holy must have more points than either other tree. Other ranks, other
+  bosses and Discipline builds keep the usual Flash Heal share.
+
+  Across 126 Holy Priests in 49 kills, pool the rank's healing and overhealing
+  within each raid, separately for each window. Stop at the kill or 600 seconds.
+  The opening had 218 heals in 39 raids and a median raid overhealing share of
+  48.96%. After the opening, 1,800 heals in 46 raids gave 15.84%. A raid with no
+  healing from this rank in a window contributes no share for that window.
+  [Opening events](https://forever.warcraftlogs.com/reports/2H4yzpdaZbmAYhMq?fight=4&type=healing&source=17&ability=10917&view=events)
+  and [later events](https://forever.warcraftlogs.com/reports/mna3QBrTvJ9j4D6x?fight=2&type=healing&source=11&ability=10917&view=events).
+
+  On 22 other kills, 27 of 53 Priests landed this rank at least five times in
+  the first 300 seconds. Holding their logged gross healing fixed, mean absolute
+  error in effective HPS for this rank fell from 16.15 to 4.94 versus the usual
+  1.02% overhealing. The estimate uses raid medians. It cannot predict
+  which player the Priest will target or that player's missing health.
+  [Example from the separate sample](https://forever.warcraftlogs.com/reports/7qmWQPtFvfAkgwdc?fight=3&type=healing&source=6&ability=10917&view=events).
+- For level 60 Holy Priests on Onyxia, rank 9 Renew (10929) uses 67%
+  overhealing on ticks before 120 seconds. A cast that crosses 120 seconds
+  changes share on the first tick at or after the boundary. The same talent
+  rule as Flash Heal applies. Other Renew ranks keep their usual share.
+
+  In 90 kills with 231 Holy Priests, 89 raids had this rank in the opening.
+  The median raid share of overhealing in 9,569 ticks was 67.13%. Pool healing
+  and overhealing within each raid before taking the median.
+  [Example opening](https://forever.warcraftlogs.com/reports/C4BWVXrvJfwNFT2G?fight=3&type=healing&source=35&ability=10929&view=events).
+  In [a separate sample](https://forever.warcraftlogs.com/reports/NKG1C9nLtawXHkzP?fight=5&type=healing&source=32&ability=10929&view=events)
+  of 54 Priests on 20 other kills, 50 landed at least five ticks in the
+  opening. At their logged gross healing, mean absolute error for this rank
+  fell from 89.91 to 14.33 effective HPS.
+
+  The usual 16.06% still applies from 120 seconds on. It understates
+  overhealing. We measured 60.66% on 36,502 later ticks in 89 raids through
+  the kill or 600 seconds. Applying that number as well made longer estimates
+  worse because the preset also misses casts. This correction covers only
+  the opening of longer fights.
 - For a level 60 healer fighting Onyxia (10184), rank 3 Prayer of Mending (cast 1240827,
   logged heal 1313381) uses the time each charge lands. During the first 120 seconds of a
   calibration kill, 80 charges healed 35,267 and overhealed 42,476. After that, 320 charges
