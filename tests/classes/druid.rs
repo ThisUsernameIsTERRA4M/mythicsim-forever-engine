@@ -57,6 +57,10 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
                 let opening = row.opening.unwrap();
                 assert_eq!(opening.until, 120_000_000_000);
                 assert!((opening.fraction - 0.87).abs() < 1e-12);
+            } else if boss == 10184 && matches!(id, 774 | 8910 | 9839) {
+                let opening = row.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert_eq!(opening.fraction, 0.76);
             } else {
                 assert!(row.opening.is_none());
             }
@@ -103,7 +107,9 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
                 .iter()
                 .find(|r| r.spell_id == id)
                 .unwrap();
-            if id == 1_238_215 {
+            if matches!(id, 774 | 8910 | 9839) {
+                assert_eq!(row.opening.unwrap().fraction, 0.76);
+            } else if id == 1_238_215 {
                 let opening = row.opening.unwrap();
                 let expected_opening = 1.0 - 0.13 * load / (37.0 / 7.0);
                 assert!((opening.fraction - expected_opening).abs() < 1e-12);
@@ -132,6 +138,47 @@ fn reasons(value: Value) -> Vec<String> {
     match check_prepared(&parse(value)) {
         Err(PreparedError::Unsupported(reasons)) => reasons,
         other => panic!("expected unsupported, got {other:?}"),
+    }
+}
+
+#[test]
+fn onyxia_rejuvenation_uses_the_time_of_each_tick() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/restoration-druid.request.json"
+    ))
+    .unwrap();
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    request["encounter"]["duration"] = json!(124);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"]["iterations"] = json!(1);
+    // A single rank 7 cast at 114s ticks on both sides of the opening boundary.
+    let before = |time: &str| {
+        json!({"cmp": {
+            "lhs": {"currentTime": {}}, "op": "OpLt", "rhs": {"const": {"val": time}}
+        }})
+    };
+    request["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"] = json!([
+        {"action": {"condition": before("114s"), "wait": {"duration": {"const": {"val": "114s"}}}}},
+        {"action": {"condition": before("115s"), "castSpell": {
+            "spellId": {"spellId": 8910}, "target": {"type": "Self"}
+        }}},
+        {"action": {"wait": {"duration": {"const": {"val": "20s"}}}}}
+    ]);
+    let prepared =
+        forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").unwrap();
+    let report = simulate_prepared(&prepared).unwrap();
+    let log = report.result["logs"].as_str().unwrap();
+    for (time, share) in [("[117.00]", 0.24), ("[120.00]", 0.39), ("[123.00]", 0.39)] {
+        let tick = log
+            .lines()
+            .find(|line| line.starts_with(time) && line.contains("{SpellID: 8910} tick "))
+            .expect("Rejuvenation tick");
+        let (_, amounts) = tick.split_once(" for ").unwrap();
+        let (net, rest) = amounts.split_once(" healing, ").unwrap();
+        let (over, _) = rest.split_once(" overhealing.").unwrap();
+        let net = net.parse::<f64>().unwrap();
+        let gross = net + over.parse::<f64>().unwrap();
+        assert!((net - gross * share).abs() < 0.001, "{tick}");
     }
 }
 

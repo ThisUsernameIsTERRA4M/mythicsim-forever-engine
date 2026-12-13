@@ -357,8 +357,27 @@ the Go goldens and exporter uses. The departures:
   of 306 HPS. These inputs describe raid demand and leave individual assignments uncertain.
   [Nine-healer raid](https://forever.warcraftlogs.com/reports/RpcV4wnPFvLC716B?fight=1&type=summary),
   [seven-healer raid](https://forever.warcraftlogs.com/reports/8BNfFJbtz4C6wpPv?fight=5&type=summary).
-- Rank 7 Rejuvenation (8910) and rank 6 Regrowth (9750) use the same Onyxia overhealing
-  estimates as their higher ranks, 61% and 52%. We checked 41 Druids in 19 additional kills.
+- On Onyxia, Rejuvenation ranks 1, 7 and 8 (774, 8910, 9839) use 76% overhealing
+  on ticks from the pull up to but excluding 120 seconds. Ticks at 120 seconds or
+  later use 61%, even on casts made earlier. Both shares pool raid sizes. Rank 10
+  keeps its roster adjustment. The rank order comes from the Druid heal registrations
+  for client 1.60.1.70425. These percentages estimate encounter demand.
+
+  In 272 calibration kills, effective healing divided by gross healing in the
+  opening was about 23%, 24% and 26% respectively. We tested a common 24% on
+  separate Warcraft Logs kills. Of 465 Druids on 201 kills, 145 on 109 kills had
+  positive gross healing from these ranks in the first two minutes. Including fully
+  overhealed ticks and ticks from prepull casts, the observed share was 23.2% over
+  10,224 ticks. For each Druid, apply the old and new shares to logged gross healing
+  and compare the sum for those ranks with their logged effective healing over 120
+  seconds. Mean absolute error fell from 15.60 to 7.94 HPS. It fell on 85 of 109
+  kills when averaging the errors within each kill. This checks credit for known
+  healing amounts. The rotation still has to predict the casts.
+  [Rank 1](https://forever.warcraftlogs.com/reports/97qPJkYxHKjwt8Tv?fight=1&type=healing&source=23&ability=774&view=events),
+  [rank 7](https://forever.warcraftlogs.com/reports/vwypa6hM3KD1JgLY?fight=1&type=healing&source=28&ability=8910&view=events)
+  and [rank 8](https://forever.warcraftlogs.com/reports/97qPJkYxHKjwt8Tv?fight=1&type=healing&source=31&ability=9839&view=events).
+- The original whole-fight estimates for rank 7 Rejuvenation (8910) and rank 6 Regrowth
+  (9750) used 61% and 52% overhealing. We checked 41 Druids in 19 additional kills.
   Four Druids cast rank 7 at least five times. Given their logged gross healing, the mean
   absolute error in that spell's effective HPS fell from 61.17 to 10.21. Five Druids used
   rank 6 Regrowth at least five times and its error fell from 45.03 to 5.88 HPS. These
@@ -367,14 +386,14 @@ the Go goldens and exporter uses. The departures:
   casting pace are separate inputs.
   [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=160&ability=8910&view=events),
   [Regrowth events](https://forever.warcraftlogs.com/reports/X2Kn91QPJdcvmhfg?fight=6&type=healing&source=67&ability=9750&view=events).
-- Rank 1 Rejuvenation also uses 61% overhealing on Onyxia. Among 47 Druids on 20
+- The original rank 1 Rejuvenation estimate used 61% overhealing. Among 47 Druids on 20
   additional kills, six cast the rank at least five times. They healed 8 to 23
   distinct non-tanks and 0 to 3 tanks each with this rank. Given each Druid's
   logged gross healing, mean absolute error fell from 3.26 to 0.89 HPS across the
   six. Their individual overhealing ranged from 32% to 85%.
   [Druid with 32% overhealing](https://forever.warcraftlogs.com/reports/M1wWfhmNdbqVA8jp?fight=1&type=healing&source=14&ability=774&view=events)
   and [Druid with 85% overhealing](https://forever.warcraftlogs.com/reports/H6KYW3bMqNCkBanF?fight=2&type=healing&source=17&ability=774&view=events).
-- Onyxia uses the same Rejuvenation fraction for rank 8 and the same Regrowth
+- The whole-fight check used the same Rejuvenation fraction for rank 8 and the same Regrowth
   fraction for rank 7. Across 19 additional kills, five Druids regularly used
   rank 8 and eight used rank 7. Given their logged gross healing, mean absolute
   error fell from 56.57 to 12.04 HPS for rank 8 and from 36.59 to 12.29 HPS for

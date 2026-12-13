@@ -242,6 +242,13 @@ pub(crate) fn export(
                     "until": 120 * crate::core::time::NS_PER_SECOND,
                     "fraction": 1.0 - 0.13 * demand.unwrap_or(1.0),
                 });
+            } else if matches!((boss, id), (10184, 774 | 8910 | 9839)) {
+                // Rejuvenation ranks 1, 7 and 8 land less healing in the opening.
+                // As for their later ticks, the sample pools all raid sizes.
+                entry["opening"] = json!({
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 0.76,
+                });
             }
             entries.push(entry);
         }
