@@ -41,7 +41,7 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
             (9856, if boss == 10184 { 0.52 } else { 0.1115 }),
             (8941, 0.1115),
             (9857, 0.1115),
-            (18562, if boss == 10184 { 0.16 } else { 0.016 }),
+            (18562, if boss == 10184 { 0.11 } else { 0.016 }),
             (1328622, if boss == 10184 { 0.80 } else { 0.0537 }),
             (1238215, growth),
             (1238214, 0.2458),
@@ -53,7 +53,11 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
                 .find(|rule| rule.spell_id == id)
                 .unwrap();
             assert_eq!(row.fraction, expected, "boss {boss}, spell {id}");
-            if (boss, id) == (10184, 1_238_215) {
+            if (boss, id) == (10184, 18562) {
+                let opening = row.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert_eq!(opening.fraction, 0.19);
+            } else if (boss, id) == (10184, 1_238_215) {
                 let opening = row.opening.unwrap();
                 assert_eq!(opening.until, 120_000_000_000);
                 assert!((opening.fraction - 0.87).abs() < 1e-12);
@@ -92,6 +96,7 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
         check_prepared(&prepared).unwrap();
         for (id, expected) in [
             (9841, 1.0 - 0.39 * load / (37.0 / 7.0)),
+            (18562, 0.11),
             (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
             (1_238_215, 1.0 - 0.37 * load / (37.0 / 7.0)),
             (8910, 0.61),
@@ -113,6 +118,8 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
                 let opening = row.opening.unwrap();
                 let expected_opening = 1.0 - 0.13 * load / (37.0 / 7.0);
                 assert!((opening.fraction - expected_opening).abs() < 1e-12);
+            } else if id == 18562 {
+                assert_eq!(row.opening.unwrap().fraction, 0.19);
             }
             assert!(
                 (row.fraction - expected).abs() < 1e-12,

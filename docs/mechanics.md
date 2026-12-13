@@ -329,12 +329,39 @@ the Go goldens and exporter uses. The departures:
   [validation kill](https://forever.warcraftlogs.com/reports/Jgqm63kHGTD7nQjt?fight=2&type=healing&ability=1238215&by=target).
 - Six Restoration Druids on six Onyxia kills recorded median overhealing of 52.29% for rank 9
   Regrowth (9858), 15.61% for Swiftmend (18562) and 79.86% for Bloom (1328622). The encounter
-  uses the nearest whole percent for each. With gross healing held at its logged value on four
-  other kills, mean absolute error per Druid fell from 95.6 to 17.5 HPS for Regrowth, from 8.4
-  to 4.1 for Swiftmend (nine users), and from 98.0 to 7.4 for Bloom (ten users). Predicting
-  the amount cast and each player's assignment introduces additional error.
+  originally used the nearest whole percent for each. With gross healing held at its
+  logged value on four other kills, mean absolute error per Druid fell from 95.6 to
+  17.5 HPS for Regrowth, from 8.4 to 4.1 for Swiftmend (nine users), and from 98.0
+  to 7.4 for Bloom (ten users). Predicting the amount cast and each player's
+  assignment introduces additional error.
   [Calibration events](https://forever.warcraftlogs.com/reports/DgM16WnKVZxmXpRL?fight=7&type=healing&source=77&view=events),
   [held-out events](https://forever.warcraftlogs.com/reports/4mrbak1XtRCTK89G?fight=6&type=healing&source=12&view=events).
+- Swiftmend (18562) on Onyxia now uses 19% overhealing before 120 seconds and 11%
+  starting at 120 seconds. Use the instant heal's time even if its periodic heal
+  started earlier. Both windows pool rosters. In 616 Restoration Druid builds on
+  272 kills the effective share was 80.9% in the opening, 89.1% from 120 to 300
+  seconds and 88.2% thereafter through 600 seconds. For 65 users on 40-player
+  raids with ten healers the previous roster multiplier predicted 63.6% effective
+  healing across the fight. The logs showed 85.4%.
+  [Ten-healer example](https://forever.warcraftlogs.com/reports/4fBWTxkbagCRZXnP?fight=1&type=healing&source=21&ability=18562&view=events),
+  [second sample](https://forever.warcraftlogs.com/reports/pmzwMyDnKYHx71VZ?fight=5&type=healing&source=106&ability=18562&view=events).
+
+  We recorded predictions before reading healing and casts for 67 and 51 more
+  Druids on 29 and 19 separate kills. Through the kill or 600 seconds, whichever
+  came first, 112 Druids on 47 kills landed 1,260 Swiftmends. With their logged
+  gross healing held fixed, mean absolute Swiftmend error fell from 5.83 to 3.30
+  HPS. It fell in both samples. A fixed 84% effective share across rosters
+  also performed well. The difference between that simpler estimate and the two
+  windows was uncertain. Comparing simulated and logged healing per Swiftmend,
+  the mean absolute error across Druids fell from 305 to 236 health.
+
+  The preset can cast Swiftmend too often. With its predicted cast counts and
+  all 118 builds, five-minute Swiftmend error rose from 17.98 to 20.13 HPS.
+  Total error fell from 57.57 to 56.67 HPS at two minutes, rose from 57.92 to
+  58.92 at five minutes and rose from 57.73 to 58.49 through the capped kill.
+  These runs used the logged gear, talents, weapon oils and rosters, reference
+  buffs, 120 iterations and seed 42. The evidence supports the amount credited
+  to an individual heal. Forecasting a player's total remains uncertain.
 - Rank 3 Wild Growth uses 13% effective healing in the first 120 seconds on Onyxia,
   before the roster adjustment below. After 120 seconds it uses the existing 37%.
   The opening estimate is the median roster-normalized effective share from 16 raids
@@ -348,7 +375,8 @@ the Go goldens and exporter uses. The departures:
   [independent kill](https://forever.warcraftlogs.com/reports/vWAbaQJgZjMH13wY?fight=5&type=healing&source=39&ability=1238215&view=events).
 - For a level 60 Restoration Druid on Onyxia, the optional encounter inputs
   `onyxiaRaidSize` and `onyxiaHealers` count all players and healers, including the Druid.
-  On the five ranks above, multiply the effective share by members per healer divided by
+  For rank 10 Rejuvenation, rank 9 Regrowth, Bloom and rank 3 Wild Growth,
+  multiply the effective share by members per healer divided by
   37/7, the median across six calibration raids. Bound members per healer to the observed
   range of 39/10 to 39/7. The ordinary encounter fractions apply when both inputs are absent.
   Eight other Druids on four new kills had a mean absolute prediction error of 49.7 HPS

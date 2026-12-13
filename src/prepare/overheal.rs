@@ -202,6 +202,19 @@ pub(crate) fn export(
             }));
             continue;
         }
+        // Swiftmend's effective share changed much less across Onyxia rosters
+        // than the raid-wide demand factor predicts. Pool rosters in each window.
+        if (boss, id) == (10184, 18562) {
+            entries.push(json!({
+                "spell_id": id,
+                "fraction": 0.11,
+                "opening": {
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 0.19
+                }
+            }));
+            continue;
+        }
         let class_spell = spell["class_spell"].as_str().and_then(|class_spell| {
             CLASS_SPELLS
                 .iter()
@@ -218,7 +231,6 @@ pub(crate) fn export(
         let encounter_share: Option<f64> = match (boss, id) {
             (10184, 774 | 8910 | 9839 | 9841) => Some(0.61),
             (10184, 9750 | 9856 | 9858) => Some(0.52),
-            (10184, 18562) => Some(0.16),
             (10184, 1_328_622) => Some(0.80),
             (10184, 1_238_215) => Some(0.63),
             (10184, 19940..=19943) => Some(0.3974),
