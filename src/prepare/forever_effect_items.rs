@@ -36,6 +36,12 @@
 //!   (ItemEffect 233726) and is registered beside the blade.
 //!   Weed Whacker (274270), a two-hand axe, carries a Grass Killer row of its own (1293568,
 //!   ItemEffect 233728) of 100 to 152, registered the same way.
+//! - Yjn'raathma, Sword of the Still Wind (278224) and Secare'alas, Edge of Shattering Skies
+//!   (278461) are chance on hit weapons with no stated rate too, registered the same way: a Frost
+//!   hit of 84 (1306933), whose "In Snowy areas" Fire no row carries and no fight here meets, and
+//!   Skyshatter (1307696), a Nature hit of 51 to 71, both on the magic table. Skyshatter is
+//!   tripled when every target is Dragonkin (`CREATURE_TYPE_DAMAGE_ITEMS`); "Winged" is no
+//!   creature type.
 //! - Dreadfrost Saber (274603) is a spell data damage proc (`NewSpellDataDamageProc`), as Fiery
 //!   Plate Gauntlets' "Adds 4 fire damage to your weapon attack" is in the reference: its equip
 //!   aura (1294939) hears the wearer's landed main hand melee hits and casts a Frost hit of 1
@@ -270,6 +276,34 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
             item_name: "Weed Whacker",
         }],
     ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            buff_spell_id: 1306933,
+            is_weapon_proc: true,
+            trigger_spell_id: 1306933,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278224,
+            item_name: "Yjn'raathma, Sword of the Still Wind",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            buff_spell_id: 1307696,
+            is_weapon_proc: true,
+            trigger_spell_id: 1307696,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278461,
+            item_name: "Secare'alas, Edge of Shattering Skies",
+        }],
+    ),
 ];
 
 /// A chance on hit whose damage row triggers a damage over time of its own on the unit it lands
@@ -364,7 +398,7 @@ pub(crate) struct CreatureTypeDamageItem {
 }
 
 /// The chance on hit items that deal more to some creature types.
-pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 5] = [
+pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 6] = [
     CreatureTypeDamageItem {
         // Lightcrest Hammer's Smite (1299631): "Deals 2 times as much damage to Undead." The 2 is
         // the row's second effect (SpellEffect 1323966, a dummy with base points 2), which the
@@ -412,6 +446,16 @@ pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 5] = [
         item_id: 278229,
         spell_id: 1307288,
         creature_types: &["MobTypeUndead"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Secare'alas, Edge of Shattering Skies' Skyshatter (1307696): "Deals 3 times as much
+        // damage to Dragonkin and Winged enemies." The 3 is the row's second effect (SpellEffect
+        // 1335901, a dummy with base points 3, client 1.60.1.71309). "Winged" is no creature type
+        // a request can name, so only Dragonkin is read.
+        item_id: 278461,
+        spell_id: 1307696,
+        creature_types: &["MobTypeDragonkin"],
         multiplier: 3.0,
     },
 ];

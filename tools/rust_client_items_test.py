@@ -1178,6 +1178,8 @@ class CommittedFileTests(unittest.TestCase):
             {278216, 278218, 278226, 278229, 278237, 278258, 278304, 278504, 278667, 278963},
             ids,
         )
+        # The gear players wore into refused sims on 11 and 12 December 2026, after the above.
+        self.assertLessEqual({278208, 278224, 278436, 278440, 278461, 278938}, ids)
 
     def test_the_worn_quest_item_is_committed(self):
         with open(tool.OUT) as rows:

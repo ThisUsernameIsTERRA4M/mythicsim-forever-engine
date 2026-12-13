@@ -540,6 +540,11 @@ NO_FIGHT_EFFECT = [
         r"Equip: Reduces the duration of all Disease effects applied to you by \d+%\.",
         r"Equip: Reduces the hit chance of Charm effects against you by \d+%\.",
         r"Equip: Increases melee attack range by \d+ yds\.",
+        # Venomclasp Gauntlets 278938, worn into a refused sim on 12 December 2026: Venomclasp
+        # Cleansing (1308911, aura 42 triggering 1308910) removes a Poison from the target of a
+        # heal, and no target here poisons anyone.
+        r"Equip: Your healing spells have a \d+% chance to remove 1 Poison effect from the "
+        r"target\. \(Proc chance: \d+%, 100ms cooldown\)",
     ]
 ]
 # Use, chance on hit and equip lines the engine models by hand
@@ -608,6 +613,14 @@ ENGINE_EFFECT = [
         # Soulrip Staff 278229: Soulrip (EQUIP_DAMAGE_PROC_ITEMS), read as Farraki Kris's is.
         "Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and "
         "drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)",
+        # Yjn'raathma, Sword of the Still Wind 278224 and Secare'alas, Edge of Shattering Skies
+        # 278461: chance on hit weapons with no stated rate (CHANCE_ON_HIT_ITEMS), refused on 12
+        # December 2026. The sword's Fire "In Snowy areas" has no client row and no fight here is
+        # in one; of the dagger's "Dragonkin and Winged enemies" only Dragonkin is a creature type.
+        "Chance on hit: Blasts a target for 84 Frost damage. In Snowy areas, also deals an "
+        "additional 1 to 167 Fire damage.",
+        "Chance on hit: Deal 51 to 71 Nature damage to the target. Deals 3 times as much damage "
+        "to Dragonkin and Winged enemies.",
     ]
 ]
 # Uses the engine never presses, by the exact line of the item it names: the item is taken with
@@ -627,6 +640,10 @@ UNPRESSED_USE = [
         # never reaches; it changes no damage, threat or mana. Five healer and Shadow Priest sims
         # were refused for want of the row on 29 November 2026.
         "Use: Restores 554 to 678 health. Can only be used at 15% health. (6 Min Cooldown)",
+        # Seed of Eternity 278208: its use (1308118, aura 115 of 252 on the wearer) raises the
+        # healing the wearer receives, which changes no damage, threat or mana. Two Warriors were
+        # refused for want of the row on 12 December 2026.
+        "Use: Increases healing received by up to 252 for 20 sec. (6 Min Cooldown)",
     ]
 ]
 # Equip procs the engine leaves out, by the exact line of the item it names: the item is taken with
@@ -706,6 +723,11 @@ UNSTATED_PROC = [
         # to 1.95), and no row states which season is which or which one is live.
         "Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the "
         "Season.",
+        # Totem of The Undergrove 278440, refused on 11 and 12 December 2026: its equip spell
+        # (1307208) is a dummy aura (4) of -500 on the wearer with no spell class mask, so no row
+        # names the Shocks that wake it or the Stormstrike it shortens, and it acts on Undead only.
+        "Equip: Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 "
+        "sec.",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row
