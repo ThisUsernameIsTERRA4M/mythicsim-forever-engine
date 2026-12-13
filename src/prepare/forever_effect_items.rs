@@ -1,7 +1,6 @@
-//! Under Forever's rules: effect items of the live client that the reference has no effect for,
-//! whose spell rows the pinned store lacks and `data/forever_client_spells.rs` restates from the
-//! client and the item's tooltip. Each runs through the shared constructor its effect's shape
-//! names, as a reference item of the same shape does:
+//! Item effects specific to Forever. Where the pinned store lacks spell rows,
+//! `data/forever_client_spells.rs` restates them from the client and the item's tooltip.
+//! Each uses the same shared constructor as a reference effect of its shape:
 //!
 //! - Serpentbane Crown (274609) is a damage on-use item (`NewSpellDataDamageOnUse`): its use
 //!   casts Serpentbane's Fire hit and the 10 sec Fire damage over time it carries, on the item's
@@ -46,6 +45,9 @@
 //!   Plate Gauntlets' "Adds 4 fire damage to your weapon attack" is in the reference: its equip
 //!   aura (1294939) hears the wearer's landed main hand melee hits and casts a Frost hit of 1
 //!   (1294940) on the unit hit, every time.
+//! - Skullflame Shield (1168) keeps the reference Drain Life proc. Its second equip aura
+//!   (18816) rolls independently at 2% on hits taken. Its Fire spell (18818) rolls 90 to 140
+//!   damage on each nearby enemy. As for other area hits, the encounter groups the targets.
 //! - Maw of Min'loth (274608) is one too, as Skullflame Shield's Drain Life (18815 casting 18817)
 //!   is in the reference: its equip aura (1295064) hears the melee hits the wearer takes and, 10%
 //!   of the time and at most once in 3 sec, casts a Physical leech of 40 (1295065) on the
@@ -586,6 +588,21 @@ pub(crate) const EQUIP_DAMAGE_PROC_ITEMS: &[Registration] = &[
         &[ItemVariant {
             item_id: 274608,
             item_name: "Maw of Min'loth",
+        }],
+    ),
+    // Skullflame Shield has two independent listeners with the same incoming melee mask.
+    // The generated registration supplies Drain Life. The other equip row casts Flamestrike
+    // on the enemies around the wearer (data/items.jsonl and data/spells.jsonl).
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            trigger_spell_id: 18816,
+            buff_spell_id: 18818,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 1168,
+            item_name: "Skullflame Shield - Flamestrike",
         }],
     ),
     // Bolt's Charged Eyeball's equip aura hears the damage the wearer deals, ticks included, and
