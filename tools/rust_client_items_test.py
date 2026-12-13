@@ -1120,6 +1120,14 @@ class CommittedFileTests(unittest.TestCase):
             rows[280505]["scaling_options"]["0"],
             {"stats": {"0": 15, "1": 2, "2": 2, "30": 109}, "ilvl": 39},
         )
+        self.assertTrue(tool.JUNK_NAME.search("Old Greatsword"))
+        self.assertIn(1513, tool.REAL_ITEMS)
+        self.assertEqual(rows[1513]["name"], "Old Greatsword")
+        self.assertEqual(rows[1513]["weapon_speed"], 3.6)
+        self.assertEqual(
+            rows[1513]["scaling_options"]["0"],
+            {"weapon_damage_min": 16, "weapon_damage_max": 25, "ilvl": 14},
+        )
 
     def test_file_passes_the_offline_audit(self):
         self.assertGreater(tool.check(), 300)
