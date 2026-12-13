@@ -1857,6 +1857,15 @@ the Go goldens and exporter uses. The departures:
   Warlock's four demons now deal 5% more of all their damage and Firebolt and Lash of Pain
   nothing more; a gear guardian such as the Emerald Dragon Whelp gets nothing
   (`tests/orc_command_20261106.rs`). The Hunter's pet keeps its 5%.
+- Command on a Hunter's guardians (12 December 2026, Forever preparation). A Hunter's Command is
+  20576 (SkillLineAbility 59880, class mask 4), whose one effect in client 1.60.1.71346
+  (SpellEffect 697944) adds 5 to all effect points of class set 9 mask_0 0x2000000, which names
+  the tamed pet's Tamed Pet Passive (DND) 8875 alone (aura 79, all schools, base 0). A guardian
+  has no such passive, so an Orc Hunter's Emerald Dragon Whelp (Dragon's Call) no longer takes
+  the 5% the tamed pet takes (`tests/orc_command_guardians_20261212.rs`). Summon Hawk's hawks are
+  the Hunter's own spells, never a pet, and never took it; Gnomish Battle Chicken, the
+  Dragonlings and the Summon Skeleton off hands (Book of the Dead, Ancient Cornerstone Grimoire)
+  summon nothing in a fight here, their uses having no effect prepared.
 - Warrior threat measurements at levels 20 to 24 (in game, 7 November 2026). The rage of an
   avoided hit, Shield Specialization's on a block and Master of Defense's on a dodge or parry,
   makes 5 threat a point in Battle and Defensive Stance alike and Defiance does not scale it, so
