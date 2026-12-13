@@ -310,6 +310,37 @@ fn bloom_heals_the_druids_spirit_when_a_heal_over_time_ends() {
 }
 
 #[test]
+fn onyxia_swiftmend_uses_the_time_of_the_direct_heal() {
+    // Both Rejuvenations start in the opening. The second Swiftmend lands at 120s.
+    for (start, time, share) in [("117s", "[118.50]", 0.81), ("118.5s", "[120.00]", 0.89)] {
+        let mut request = request_value("restoration-druid");
+        request["simOptions"]["iterations"] = json!(1);
+        request["encounter"]["duration"] = json!(121);
+        request["encounter"]["durationVariation"] = json!(0);
+        request["encounter"]["targets"][0]["id"] = json!(10184);
+        request["encounter"]["onyxiaRaidSize"] = json!(39);
+        request["encounter"]["onyxiaHealers"] = json!(10);
+        rotation_of(&mut request)["priorityList"] = json!([
+            {"action":{"wait":{"duration":{"const":{"val":start}}},
+                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt","rhs":{"const":{"val":start}}}}}},
+            {"action":{"castSpell":{"spellId":{"spellId":18562},"target":{"type":"Self"}}}},
+            {"action":{"castSpell":{"spellId":{"spellId":9841},"target":{"type":"Self"}}}}
+        ]);
+        let result = run_value(&request);
+        assert_eq!(action_total(&result, 18562, "casts"), 1.0);
+        let log = result["logs"].as_str().unwrap();
+        assert!(
+            log.lines()
+                .any(|line| line.starts_with(time)
+                    && line.contains("Completed cast {SpellID: 18562}"))
+        );
+        let net = action_total(&result, 18562, "healing");
+        let gross = net + action_total(&result, 18562, "overhealing");
+        assert!(gross > 0.0 && (net / gross - share).abs() < 1e-9);
+    }
+}
+
+#[test]
 fn swiftmend_keeps_both_periodic_heals_and_their_natural_bloom() {
     for (hot, expected_ticks) in [(9841, 5.0), (9858, 9.0)] {
         let mut request = request_value("restoration-druid");
