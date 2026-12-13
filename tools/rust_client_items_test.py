@@ -1120,6 +1120,14 @@ class CommittedFileTests(unittest.TestCase):
             rows[280505]["scaling_options"]["0"],
             {"stats": {"0": 15, "1": 2, "2": 2, "30": 109}, "ilvl": 39},
         )
+        self.assertTrue(tool.JUNK_NAME.search("Old Greatsword"))
+        self.assertIn(1513, tool.REAL_ITEMS)
+        self.assertEqual(rows[1513]["name"], "Old Greatsword")
+        self.assertEqual(rows[1513]["weapon_speed"], 3.6)
+        self.assertEqual(
+            rows[1513]["scaling_options"]["0"],
+            {"weapon_damage_min": 16, "weapon_damage_max": 25, "ilvl": 14},
+        )
 
     def test_file_passes_the_offline_audit(self):
         self.assertGreater(tool.check(), 300)
@@ -1173,6 +1181,13 @@ class CommittedFileTests(unittest.TestCase):
              278661, 278930, 278939, 280206},
             ids,
         )  # fmt: skip
+        # The raid drops players wore into refused sims on 11 and 12 December 2026.
+        self.assertLessEqual(
+            {278216, 278218, 278226, 278229, 278237, 278258, 278304, 278504, 278667, 278963},
+            ids,
+        )
+        # The gear players wore into refused sims on 11 and 12 December 2026, after the above.
+        self.assertLessEqual({278208, 278224, 278436, 278440, 278461, 278938}, ids)
 
     def test_the_worn_quest_item_is_committed(self):
         with open(tool.OUT) as rows:

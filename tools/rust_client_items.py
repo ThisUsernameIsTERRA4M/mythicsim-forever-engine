@@ -115,7 +115,9 @@ JUNK_NAME = re.compile(
 # Items a player holds whose name reads as development data to JUNK_NAME. Old Leather Jacket
 # 280505 is a drop real characters wear (four refused Best Gear runs on 9 November 2026).
 # Testament of Hope 13315 reads as a test row to `\btest` (five refused sims, 29 November 2026).
-REAL_ITEMS = {280505, 13315}
+# Old Greatsword 1513, a grey two-hand sword, reads as one to `^old` (a refused Retribution Paladin
+# Quick Sim, 5 December 2026).
+REAL_ITEMS = {280505, 13315, 1513}
 
 # Items of the client's quest class (Item.ClassID 12) with an equipment slot that characters wear
 # into a fight. Gahz'ridian Detector 9978 is a head piece with no armor and no stats (two refused
@@ -531,6 +533,20 @@ NO_FIGHT_EFFECT = [
         r"Use: Negates the next Knockback effect taken within \d+ sec, but prevents jumping while "
         r"active\. \(3 Min Cooldown\)",
         r"Chance on hit: Dispels a magic effect on the current foe\.",
+        # Items players wore into refused sims on 11 and 12 December 2026. Mask of Festering
+        # Madness 278237: a shorter Disease on the wearer (Reduce Dispel Type Duration - Disease
+        # 15, 1306607: aura 245 of -15 on dispel type 3), and no target here casts a disease.
+        # Gharalis' Nightmare 278504: a charm resistance (Resist Charm 10, 1300925: aura 117),
+        # which no target here casts. Greathelm of the Colossus 278258: a longer melee reach
+        # (1306686 and 1306687), and a fight here sets no distance a yard changes.
+        r"Equip: Reduces the duration of all Disease effects applied to you by \d+%\.",
+        r"Equip: Reduces the hit chance of Charm effects against you by \d+%\.",
+        r"Equip: Increases melee attack range by \d+ yds\.",
+        # Venomclasp Gauntlets 278938, worn into a refused sim on 12 December 2026: Venomclasp
+        # Cleansing (1308911, aura 42 triggering 1308910) removes a Poison from the target of a
+        # heal, and no target here poisons anyone.
+        r"Equip: Your healing spells have a \d+% chance to remove 1 Poison effect from the "
+        r"target\. \(Proc chance: \d+%, 100ms cooldown\)",
     ]
 ]
 # Use, chance on hit and equip lines the engine models by hand
@@ -596,6 +612,17 @@ ENGINE_EFFECT = [
         "target. Deals 3 times as much damage to Dinosaurs. (Proc chance: 15%, 3s cooldown)",
         # Vaelorian's Clutches 278264: off hand hit (OFF_HAND_HIT_ITEMS).
         "Equip: Improves your chance to hit with Off Hand attacks by 2.0%.",
+        # Soulrip Staff 278229: Soulrip (EQUIP_DAMAGE_PROC_ITEMS), read as Farraki Kris's is.
+        "Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and "
+        "drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)",
+        # Yjn'raathma, Sword of the Still Wind 278224 and Secare'alas, Edge of Shattering Skies
+        # 278461: chance on hit weapons with no stated rate (CHANCE_ON_HIT_ITEMS), refused on 12
+        # December 2026. The sword's Fire "In Snowy areas" has no client row and no fight here is
+        # in one; of the dagger's "Dragonkin and Winged enemies" only Dragonkin is a creature type.
+        "Chance on hit: Blasts a target for 84 Frost damage. In Snowy areas, also deals an "
+        "additional 1 to 167 Fire damage.",
+        "Chance on hit: Deal 51 to 71 Nature damage to the target. Deals 3 times as much damage "
+        "to Dragonkin and Winged enemies.",
     ]
 ]
 # Uses the engine never presses, by the exact line of the item it names: the item is taken with
@@ -615,6 +642,10 @@ UNPRESSED_USE = [
         # never reaches; it changes no damage, threat or mana. Five healer and Shadow Priest sims
         # were refused for want of the row on 29 November 2026.
         "Use: Restores 554 to 678 health. Can only be used at 15% health. (6 Min Cooldown)",
+        # Seed of Eternity 278208: its use (1308118, aura 115 of 252 on the wearer) raises the
+        # healing the wearer receives, which changes no damage, threat or mana. Two Warriors were
+        # refused for want of the row on 12 December 2026.
+        "Use: Increases healing received by up to 252 for 20 sec. (6 Min Cooldown)",
     ]
 ]
 # Equip procs the engine leaves out, by the exact line of the item it names: the item is taken with
@@ -668,6 +699,37 @@ UNSTATED_PROC = [
         # states what the whelpling deals.
         "Equip: Healing spells have a chance to call forth an Onyxia Whelpling to protect you in "
         "battle for 15 sec. (45s cooldown)",
+        # Raid drops players wore into refused sims on 11 and 12 December 2026. Each equip spell
+        # is a dummy aura (4) the server acts on, as Claymore of Two Moons' is: no row links it to
+        # what it does, so the item is worn without it.
+        # Rumination 278218: its aura (1306682, SpellAuraOptions 247078: ProcChance 50, 6 sec
+        # recovery, ProcTypeMask 20, melee swings and specials) names no spell and no miss. The
+        # client has two weapon strikes of the name (1306683 and 1306684, Weapon Damage of 0),
+        # and no row says which hand strikes, whether a special strikes again as itself or as a
+        # swing, or that a miss is what wakes it.
+        "Equip: Misses with Rumination have a 50% chance to strike again. (Proc chance: 50%, 6s "
+        "cooldown)",
+        # Prism of Duality 278304: its aura (1308128, ProcChance 100 on harmful spells, 100 ms
+        # recovery) names no spell. The client has a Nature hit and an Arcane hit of the name
+        # (1308131 and 1308132, 154 with variance 0.4), and no row states which one a cast deals.
+        "Equip: Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 "
+        "times as much damage to Elves. (100ms cooldown)",
+        # Totem of Elders 278963: its aura (1308939, ProcChance 100 on harmful spells) holds 1000
+        # and 2000 ms, and no row states how a Flame Shock extended by part of a tick period
+        # ticks. The engine has no damage over time a hit lengthens.
+        "Equip: Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec. "
+        "Against Beasts, this duration is extended by an additional 2 sec.",
+        # Bulwark of Lost Seasons 278216: its aura (1306676, ProcChance 100 on melee and ranged
+        # hits taken) names no spell. The client has four hits of the name in three schools
+        # (1306675 Fire, 1306677 Nature, 1306678 and 1306679 Shadow, each 57 with variances from 0
+        # to 1.95), and no row states which season is which or which one is live.
+        "Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the "
+        "Season.",
+        # Totem of The Undergrove 278440, refused on 11 and 12 December 2026: its equip spell
+        # (1307208) is a dummy aura (4) of -500 on the wearer with no spell class mask, so no row
+        # names the Shocks that wake it or the Stormstrike it shortens, and it acts on Undead only.
+        "Equip: Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 "
+        "sec.",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row

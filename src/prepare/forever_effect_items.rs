@@ -36,6 +36,12 @@
 //!   (ItemEffect 233726) and is registered beside the blade.
 //!   Weed Whacker (274270), a two-hand axe, carries a Grass Killer row of its own (1293568,
 //!   ItemEffect 233728) of 100 to 152, registered the same way.
+//! - Yjn'raathma, Sword of the Still Wind (278224) and Secare'alas, Edge of Shattering Skies
+//!   (278461) are chance on hit weapons with no stated rate too, registered the same way: a Frost
+//!   hit of 84 (1306933), whose "In Snowy areas" Fire no row carries and no fight here meets, and
+//!   Skyshatter (1307696), a Nature hit of 51 to 71, both on the magic table. Skyshatter is
+//!   tripled when every target is Dragonkin (`CREATURE_TYPE_DAMAGE_ITEMS`); "Winged" is no
+//!   creature type.
 //! - Dreadfrost Saber (274603) is a spell data damage proc (`NewSpellDataDamageProc`), as Fiery
 //!   Plate Gauntlets' "Adds 4 fire damage to your weapon attack" is in the reference: its equip
 //!   aura (1294939) hears the wearer's landed main hand melee hits and casts a Frost hit of 1
@@ -51,6 +57,11 @@
 //!   hit's one effect aims at the unit the proc names, and no row states a hit on the wearer or a
 //!   chance of one, so the wearer is never hit. "Deals 3 times as much damage to Dinosaurs" never
 //!   applies: no creature type is a Dinosaur.
+//! - Soulrip Staff (278229) is one too, in the shape of Farraki Kris's: its equip aura (1307315,
+//!   ProcChance 100, a 1 sec proc recovery) hears the harmful spells the wearer casts and casts
+//!   Soulrip (1307288), a Shadow hit of 82 to 114 on the magic table, on the target. The hit is
+//!   tripled when every target is Undead (`CREATURE_TYPE_DAMAGE_ITEMS`); its drain of 98 mana
+//!   takes nothing from a target with no mana bar.
 //! - Heart of the Primeval (274615) is a stat on-use trinket (`NewSimpleStatActive`), as Talisman
 //!   of Ephemeral Power is in the reference: its client row carries the use as an item effect
 //!   (19 spell damage and healing for 30 sec, on the use spell's own cooldowns), which the shared
@@ -265,6 +276,34 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
             item_name: "Weed Whacker",
         }],
     ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            buff_spell_id: 1306933,
+            is_weapon_proc: true,
+            trigger_spell_id: 1306933,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278224,
+            item_name: "Yjn'raathma, Sword of the Still Wind",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            buff_spell_id: 1307696,
+            is_weapon_proc: true,
+            trigger_spell_id: 1307696,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278461,
+            item_name: "Secare'alas, Edge of Shattering Skies",
+        }],
+    ),
 ];
 
 /// A chance on hit whose damage row triggers a damage over time of its own on the unit it lands
@@ -359,7 +398,7 @@ pub(crate) struct CreatureTypeDamageItem {
 }
 
 /// The chance on hit items that deal more to some creature types.
-pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 4] = [
+pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 6] = [
     CreatureTypeDamageItem {
         // Lightcrest Hammer's Smite (1299631): "Deals 2 times as much damage to Undead." The 2 is
         // the row's second effect (SpellEffect 1323966, a dummy with base points 2), which the
@@ -398,6 +437,25 @@ pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 4] = [
         item_id: 10758,
         spell_id: 1293787,
         creature_types: &["MobTypeUndead"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Soulrip Staff's Soulrip (1307288): "Deals 3 times as much damage to Undead." The 3 is
+        // the row's second effect (SpellEffect 1335209, a dummy with base points 3, client
+        // 1.60.1.71346). The staff's equip aura casts it (`EQUIP_DAMAGE_PROC_ITEMS`).
+        item_id: 278229,
+        spell_id: 1307288,
+        creature_types: &["MobTypeUndead"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Secare'alas, Edge of Shattering Skies' Skyshatter (1307696): "Deals 3 times as much
+        // damage to Dragonkin and Winged enemies." The 3 is the row's second effect (SpellEffect
+        // 1335901, a dummy with base points 3, client 1.60.1.71309). "Winged" is no creature type
+        // a request can name, so only Dragonkin is read.
+        item_id: 278461,
+        spell_id: 1307696,
+        creature_types: &["MobTypeDragonkin"],
         multiplier: 3.0,
     },
 ];
@@ -556,6 +614,20 @@ pub(crate) const EQUIP_DAMAGE_PROC_ITEMS: &[Registration] = &[
         &[ItemVariant {
             item_id: 274647,
             item_name: "Farraki Kris",
+        }],
+    ),
+    // Soulrip Staff's equip aura hears the wearer's harmful spells, as Farraki Kris's does, and
+    // casts a Shadow hit on the target, at most once a second (docs/mechanics.md).
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            trigger_spell_id: 1307315,
+            buff_spell_id: 1307288,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278229,
+            item_name: "Soulrip Staff",
         }],
     ),
 ];

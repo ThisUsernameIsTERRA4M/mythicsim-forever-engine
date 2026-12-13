@@ -49,6 +49,15 @@
 //! Electroshock it casts (1315996): every field of theirs is the client's, read from wago.tools
 //! `product=wowf` with `build=1.60.1.70938` on 16 November 2026.
 //!
+//! Nor are Soulrip Staff's equip spell (1307315) and the Soulrip it casts (1307288): every field
+//! of theirs is the client's, read from wago.tools `product=wowf` with `build=1.60.1.71346` on 12
+//! December 2026.
+//!
+//! Nor are Yjn'raathma, Sword of the Still Wind's chance on hit (1306933) and Secare'alas, Edge of
+//! Shattering Skies' Skyshatter (1307696): every field of theirs is the client's, read from
+//! wago.tools `product=wowf` on 13 December 2026 (SpellEffect and SpellMisc of build
+//! 1.60.1.71309, the rest of 1.60.1.71346).
+//!
 //! A field the client hides and no tooltip states is left at zero: no range check, no missile
 //! travel, no spell power or attack power share. The one exception is `PERIODIC_CAN_CRIT`, which
 //! every Forever-added physical and Fire periodic damage row in the pinned store carries (19 of
@@ -142,6 +151,10 @@ pub(crate) fn rows() -> Vec<Spell> {
         zealot_plate_trigger(),
         zealot_plate_energize(),
         shield_spike(),
+        soulrip_trigger(),
+        soulrip(),
+        yjnraathma(),
+        skyshatter(),
     ]
 }
 
@@ -946,6 +959,225 @@ fn shield_spike() -> Spell {
             target: [1, 0],
             ..Effect::default()
         }],
+        ..Spell::default()
+    }
+}
+
+/// Soulrip Staff's equip spell (ItemEffect 236138, trigger type 1, on equip): "Chance on harmful
+/// spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as
+/// much damage to Undead. (1s cooldown)". An aura on the wearer that casts Soulrip on the target
+/// of a harmful spell the wearer casts, as Farraki Kris's Blood Sacrifice does.
+fn soulrip_trigger() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 854001: Attributes_0 448 (a passive aura) and Attributes_15 8192.
+    attr[0] = 448;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_307_315,
+        name: "Soulrip".to_string(),
+        // SpellMisc 854001: SchoolMask 1, the aura's own. The damage is the other row's.
+        school: 1,
+        attr,
+        // SpellAuraOptions 247143: ProcChance 100, ProcCategoryRecovery 1000 (the tooltip's 1s
+        // cooldown) and ProcTypeMask 65536, harmful spells dealt. The tooltip's "Chance" is read
+        // as the row states it, as Farraki Kris's is: the aura fires on every harmful spell its
+        // recovery allows (`proc_chance_source::ALWAYS`; docs/mechanics.md).
+        proc_chance: 100,
+        proc_chance_source: 2,
+        proc_flags: [65_536, 0],
+        icd_ms: 1000,
+        // SpellEffect 1335244: Apply Aura (6) of Proc Trigger Spell (42) on the caster, base
+        // points 0, triggering 1307288.
+        ref_ids: vec![1_307_288],
+        effects: vec![Effect {
+            id: 1_335_244,
+            spell_id: 1_307_315,
+            index: 0,
+            effect_type: 6,
+            aura: 42,
+            pvp_mult: 1.0,
+            trigger_id: 1_307_288,
+            chain_amp: 1.0,
+            target: [1, 0],
+            ..Effect::default()
+        }],
+        ..Spell::default()
+    }
+}
+
+/// The spell Soulrip Staff's aura casts: a Shadow hit of 98, variance 0.33 (the tooltip's 82 to
+/// 114), on the magic table, tripled against Undead, and a drain of 98 mana from the target.
+fn soulrip() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 853976: Attributes_0 262144, Attributes_2 4096 and Attributes_15 8192.
+    attr[0] = 262_144;
+    attr[2] = 4096;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_307_288,
+        name: "Soulrip".to_string(),
+        // SpellMisc 853976: SchoolMask 32, Shadow.
+        school: 32,
+        // SpellMisc 853976: Speed 35, the missile's travel speed.
+        speed: 35.0,
+        attr,
+        // SpellLevels 153061: SpellLevel 60.
+        spell_level: 60,
+        // SpellMisc 853976: RangeIndex 6, SpellRange's 100 yards.
+        max_range: 100.0,
+        // SpellCategories 186865: magic.
+        defense_type: 1,
+        effects: vec![
+            // SpellEffect 1335208: School Damage (2) of 98 to the target (6), variance 0.33, with
+            // no spell power or attack power coefficient.
+            Effect {
+                id: 1_335_208,
+                spell_id: 1_307_288,
+                index: 0,
+                effect_type: 2,
+                base_points: 98.0,
+                spell_level: 60,
+                variance: 0.33,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1335209: a Dummy (3) with base points 3 on the target (6): the "3 times
+            // as much damage" to Undead, which the server applies and preparation restates
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`).
+            Effect {
+                id: 1_335_209,
+                spell_id: 1_307_288,
+                index: 1,
+                effect_type: 3,
+                base_points: 3.0,
+                spell_level: 60,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1335237: Power Drain (8) of 98 mana (misc 0) from the target (6),
+            // EffectAmplitude 1. A target here has no mana bar, so it drains nothing.
+            Effect {
+                id: 1_335_237,
+                spell_id: 1_307_288,
+                index: 2,
+                effect_type: 8,
+                base_points: 98.0,
+                spell_level: 60,
+                pvp_mult: 1.0,
+                amplitude: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+        ],
+        ..Spell::default()
+    }
+}
+
+/// Yjn'raathma, Sword of the Still Wind's chance on hit (ItemEffect 236126, trigger type 2, no rate
+/// and no cooldown stated): "Blasts a target for 84 Frost damage. In Snowy areas, also deals an
+/// additional 1 to 167 Fire damage." The row is its own trigger, a Frost hit on the magic table.
+/// The Fire has no effect in the row (the server adds it in a snowy area), and no fight here is in
+/// one, so it is never dealt.
+fn yjnraathma() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 853618: Attributes_3 0x40030000 (suppress caster and target procs, and bit 30),
+    // Attributes_4 0x800000 (suppress weapon procs), Attributes_9 32768, Attributes_13 33554432
+    // and Attributes_15 8192.
+    attr[3] = 0x4003_0000;
+    attr[4] = 0x0080_0000;
+    attr[9] = 32_768;
+    attr[13] = 33_554_432;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_306_933,
+        name: "Yjn'raathma, Sword of the Still Wind".to_string(),
+        // SpellMisc 853618: SchoolMask 16, Frost.
+        school: 16,
+        // SpellMisc 853618: Speed 30, the missile's travel speed.
+        speed: 30.0,
+        attr,
+        // SpellMisc 853618: RangeIndex 6, SpellRange's 100 yards. SpellLevels 153009: SpellLevel
+        // 0.
+        max_range: 100.0,
+        // SpellCategories 186749: magic.
+        defense_type: 1,
+        // SpellEffect 1334573: School Damage (2) of 84 to the target (6), with no variance and no
+        // spell power or attack power coefficient.
+        effects: vec![Effect {
+            id: 1_334_573,
+            spell_id: 1_306_933,
+            index: 0,
+            effect_type: 2,
+            base_points: 84.0,
+            pvp_mult: 1.0,
+            chain_amp: 1.0,
+            target: [6, 0],
+            ..Effect::default()
+        }],
+        ..Spell::default()
+    }
+}
+
+/// Secare'alas, Edge of Shattering Skies' chance on hit (ItemEffect 236225, trigger type 2, no rate
+/// and no cooldown stated): "Deal 51 to 71 Nature damage to the target. Deals 3 times as much
+/// damage to Dragonkin and Winged enemies." The row is its own trigger, a Nature hit on the magic
+/// table, in Soulrip's attributes.
+fn skyshatter() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 854369: Attributes_0 262144, Attributes_2 4096 and Attributes_15 8192.
+    attr[0] = 262_144;
+    attr[2] = 4096;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_307_696,
+        name: "Skyshatter".to_string(),
+        // SpellMisc 854369: SchoolMask 8, Nature.
+        school: 8,
+        attr,
+        // SpellLevels 153085: SpellLevel 60.
+        spell_level: 60,
+        // SpellMisc 854369: RangeIndex 6, SpellRange's 100 yards.
+        max_range: 100.0,
+        // SpellCategories 186956: magic.
+        defense_type: 1,
+        effects: vec![
+            // SpellEffect 1335900: School Damage (2) of 61 to the target (6), variance 0.33 (50.9
+            // to 71.1, the tooltip's 51 to 71), with no spell power or attack power coefficient.
+            Effect {
+                id: 1_335_900,
+                spell_id: 1_307_696,
+                index: 0,
+                effect_type: 2,
+                base_points: 61.0,
+                spell_level: 60,
+                variance: 0.33,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1335901: a Dummy (3) with base points 3 on the target (6): the "3 times
+            // as much damage" to Dragonkin, which the server applies and preparation restates
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`). "Winged" is no creature type
+            // a request names.
+            Effect {
+                id: 1_335_901,
+                spell_id: 1_307_696,
+                index: 1,
+                effect_type: 3,
+                base_points: 3.0,
+                spell_level: 60,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+        ],
         ..Spell::default()
     }
 }

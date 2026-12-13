@@ -27,6 +27,9 @@ pub(crate) struct VersusBonus {
     /// Melee attack power against the type (aura 102, `A_MOD_ATTACK_POWER_VERSUS`); ranged
     /// attacks do not read it.
     pub(crate) melee_attack_power: f64,
+    /// Melee and ranged attack power against the type (auras 102 and 131 of the same amount),
+    /// as Spirit of Eskhandar's two-piece Humanoid Slaying 30 grants.
+    pub(crate) attack_power: f64,
     /// Damage of magical spells and effects against the type (aura 59).
     pub(crate) spell_damage: f64,
 }
@@ -76,6 +79,7 @@ impl Sim {
             aura,
             mob_type,
             melee_attack_power: 36.0,
+            attack_power: 0.0,
             spell_damage: 0.0,
         });
         aura
@@ -96,6 +100,7 @@ impl Sim {
             aura,
             mob_type,
             melee_attack_power: 0.0,
+            attack_power: 0.0,
             spell_damage: 21.0,
         });
         aura

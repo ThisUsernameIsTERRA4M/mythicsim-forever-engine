@@ -91,10 +91,28 @@ fn set_undead_slaying(env: &mut Environment, aura: AuraId) {
 
 /// Go `setHumanoidAttackPower`: attack power against humanoids, which the attack tables carry as
 /// mob type bonus stats and the export lists as unrepresented.
+///
+/// Under Forever's rules it is the client's Humanoid Slaying 30 (1298478, Spirit of Eskhandar's
+/// two-piece, ItemSetSpell 8147): auras 102 and 131 of 30 on creature type mask 64, Humanoid,
+/// melee and ranged attack power against Humanoids. It is described as a Tier 1 set bonus's
+/// attack power against a type is (`client_set_effects::VersusBonus`): when every target is a
+/// Humanoid, and inert against any other, so a Humanoid target sims rather than being refused.
 fn set_humanoid_attack_power(env: &mut Environment, aura: AuraId, n: f64) {
     let unit = env.player;
     env.sim.apply_on_gain(aura, Rc::new(|_: &mut Sim, _| {}));
     env.sim.apply_on_expire(aura, Rc::new(|_: &mut Sim, _| {}));
+    if env.sim.rules == super::sim::Rules::Forever {
+        env.sim
+            .versus_bonuses
+            .push(super::client_set_effects::VersusBonus {
+                aura,
+                mob_type: "MobTypeHumanoid",
+                melee_attack_power: 0.0,
+                attack_power: n,
+                spell_damage: 0.0,
+            });
+        return;
+    }
     env.post_finalize
         .push(Rc::new(move |env: &mut Environment| {
             for defender in env.sim.all_units() {

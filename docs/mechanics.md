@@ -2810,6 +2810,57 @@ the Go goldens and exporter uses. The departures:
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
+- Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
+  written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
+  December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,
+  Rumination 278218, Wand of Forgotten Wails 278226, Soulrip Staff 278229, Mask of Festering
+  Madness 278237, Greathelm of the Colossus 278258, Prism of Duality 278304, Gharalis' Nightmare
+  278504, Sorrow's Reflection 278667, Totem of Elders 278963).
+  - Stated numbers apply: stats, hit, crit, Defense, bonus armor, spell damage and healing, and
+    Gharalis' Nightmare's 42 attack power and 23 spell damage against Undead (creature type bonus
+    rows).
+  - Soulrip Staff's "Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target
+    and drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)" is read as Farraki
+    Kris's is: its equip spell (1307315) is a Proc Trigger Spell aura with SpellAuraOptions 247143,
+    ProcChance 100, ProcTypeMask 65536 (harmful spells) and a 1000 ms proc recovery, casting
+    Soulrip (1307288): School Damage of 98, variance 0.33, Shadow, on the magic table, with no
+    spell power coefficient, and a missile speed of 35. It registers as an equip damage proc
+    (`forever_effect_items::EQUIP_DAMAGE_PROC_ITEMS`), both rows restated in
+    `src/data/forever_client_spells.rs`. Its dummy of 3 triples the hit when every target is Undead
+    (`CREATURE_TYPE_DAMAGE_ITEMS`, now read for equip damage procs too). Its Power Drain of 98
+    takes nothing: a target here has no mana bar.
+  - Not modelled, each a dummy aura (4) the server acts on, whose link to what it does no row
+    states, in the shape of Claymore of Two Moons': Rumination's "Misses with Rumination have a
+    50% chance to strike again" (1306682, ProcChance 50, 6 sec recovery; the client's two weapon
+    strikes 1306683 and 1306684 are named by no row, nor which hand strikes or that a miss wakes
+    it), Prism of Duality's Nature or Arcane hit (1308128; hits 1308131 and 1308132, no row states
+    which a cast deals), Totem of Elders' Flame Shock extension (1308939, 1000 and 2000 ms; the
+    engine has no damage over time a hit lengthens) and Bulwark of Lost Seasons' damage on a block
+    (1306676; four hits in three schools, 1306675 and 1306677 to 1306679, no row states the live
+    season). The items are worn without them. Lines that change nothing in a fight are left out
+    as well: a shorter Disease on the wearer, a charm resistance and a longer melee reach.
+- Gear refused on 11 and 12 December 2026 after those (`tests/forever_refusals_20261213.rs`): six
+  rows written the same way, checked against the Item rows of client 1.60.1.71346 (Seed of
+  Eternity 278208, Yjn'raathma, Sword of the Still Wind 278224, Leggings of Borrowed Flesh 278436,
+  Totem of The Undergrove 278440, Secare'alas, Edge of Shattering Skies 278461, Venomclasp
+  Gauntlets 278938).
+  - Yjn'raathma and Secare'alas are chance on hit weapons with no stated rate (ItemEffect trigger
+    type 2, no SpellAuraOptions row), registered at the assumed rate as Lightcrest Hammer is
+    (`CHANCE_ON_HIT_ITEMS`): a Frost hit of 84 (1306933, missile speed 30) and Skyshatter
+    (1307696), a Nature hit of 61 with variance 0.33, both on the magic table with no
+    coefficient, both rows restated from the client. Skyshatter's dummy of 3 triples it when every
+    target is Dragonkin; "Winged" is no creature type. Yjn'raathma's "In Snowy areas" Fire has no
+    effect in its row, and no fight here is in a snowy area.
+  - Not modelled: Totem of The Undergrove's Stormstrike cooldown on Shocks against Undead
+    (1307208, a dummy aura of -500 with no spell class mask, in the shape of Totem of Elders'),
+    Seed of Eternity's use (1308118, healing received, which changes no damage, threat or mana)
+    and Venomclasp Gauntlets' poison removal on a heal (1308911). The items are worn without them.
+- Spirit of Eskhandar's two-piece, Humanoid Slaying 30 (1298478, ItemSetSpell 8147: auras 102 and
+  131 of 30 on creature type mask 64), is 30 attack power, melee and ranged, when every target is
+  a Humanoid, described as a Tier 1 set bonus against a type is (`client_set_effects::VersusBonus`)
+  and inert against any other type. The reference's attack table bonus was listed as unrepresented,
+  so a request with a Humanoid target and two pieces was refused (two Best Gear runs, 12 December
+  2026). The reference's rules keep the attack table bonus.
 - Classic stats the live rows kept where the Wowhead Forever tooltip no longer states them
   (`tests/forever_live_items_20261115.rs`, 15 November 2026). `tools/rust_live_items.py` dropped
   a stat the tooltip does not state only for primary stats, resistances, spell penetration, mana
