@@ -15,8 +15,8 @@
 //!   Faerie Fire or Curse of Recklessness: 0 applications in 14,568 hits of 12 wearers on targets
 //!   under either, against 1,523 in 72,420 on targets under neither.
 //! - Waveslicer (18324) rolls 1.95 times a minute: 910 procs in 9,170 landed hits of 5 wearers.
-//! - The Lion Horn of Stormwind (14557) rolls 5%: its tooltip reads "has a 5% chance ... This
-//!   chance is doubled in Strongholds and Cities", and the row's 10% is the doubled chance.
+//! - The Lion Horn of Stormwind (14557) rolls 5% by default. The tooltip doubles that chance
+//!   in Strongholds and Cities, matching the 10% stored in spell 20847.
 //!
 //! The Go reference keeps its own rules.
 
@@ -286,6 +286,23 @@ fn lion_horn_chance(mut request: Value, rules: Rules) -> f64 {
 fn the_lion_horn_rolls_half_its_row() {
     let chance = lion_horn_chance(board("protection-warrior", 1), Rules::Forever);
     assert_eq!(chance, 0.05);
+}
+
+/// Only the named terrain doubles the 5% chance. The default fight has no area.
+#[test]
+fn the_lion_horn_doubles_in_strongholds_and_cities() {
+    for (area, expected) in [
+        ("AreaTypeForestGrassland", 0.05),
+        ("AreaTypeStrongholdsCities", 0.10),
+    ] {
+        let mut request = board("protection-warrior", 1);
+        request["encounter"]["areaTypes"] = json!([area]);
+        assert_eq!(
+            lion_horn_chance(request, Rules::Forever),
+            expected,
+            "{area}"
+        );
+    }
 }
 
 /// The reference keeps the row's 10%.
