@@ -274,6 +274,44 @@ the Go goldens and exporter uses. The departures:
   will move with level 60 raids. The reference, like Go, counts every heal in full. The prepared
   player carries `overheal`, and each heal's overhealing is reported beside its healing
   (`src/prepare/overheal.rs`, `validation/2026-10-24-healer-overheal.json`).
+- For level 60 Holy Priests on Onyxia (10184), rank 7 Flash Heal (10917) uses 49%
+  overhealing before 120 seconds and 16% from 120 seconds. Use the time the heal
+  lands. Holy must have more points than either other tree. Other ranks, other
+  bosses and Discipline builds keep the usual Flash Heal share.
+
+  Across 126 Holy Priests in 49 kills, pool the rank's healing and overhealing
+  within each raid, separately for each window. Stop at the kill or 600 seconds.
+  The opening had 218 heals in 39 raids and a median raid overhealing share of
+  48.96%. After the opening, 1,800 heals in 46 raids gave 15.84%. A raid with no
+  healing from this rank in a window contributes no share for that window.
+  [Opening events](https://forever.warcraftlogs.com/reports/2H4yzpdaZbmAYhMq?fight=4&type=healing&source=17&ability=10917&view=events)
+  and [later events](https://forever.warcraftlogs.com/reports/mna3QBrTvJ9j4D6x?fight=2&type=healing&source=11&ability=10917&view=events).
+
+  On 22 other kills, 27 of 53 Priests landed this rank at least five times in
+  the first 300 seconds. Holding their logged gross healing fixed, mean absolute
+  error in effective HPS for this rank fell from 16.15 to 4.94 versus the usual
+  1.02% overhealing. The estimate uses raid medians. It cannot predict
+  which player the Priest will target or that player's missing health.
+  [Example from the separate sample](https://forever.warcraftlogs.com/reports/7qmWQPtFvfAkgwdc?fight=3&type=healing&source=6&ability=10917&view=events).
+- For level 60 Holy Priests on Onyxia, rank 9 Renew (10929) uses 67%
+  overhealing on ticks before 120 seconds. A cast that crosses 120 seconds
+  changes share on the first tick at or after the boundary. The same talent
+  rule as Flash Heal applies. Other Renew ranks keep their usual share.
+
+  In 90 kills with 231 Holy Priests, 89 raids had this rank in the opening.
+  The median raid share of overhealing in 9,569 ticks was 67.13%. Pool healing
+  and overhealing within each raid before taking the median.
+  [Example opening](https://forever.warcraftlogs.com/reports/C4BWVXrvJfwNFT2G?fight=3&type=healing&source=35&ability=10929&view=events).
+  In [a separate sample](https://forever.warcraftlogs.com/reports/NKG1C9nLtawXHkzP?fight=5&type=healing&source=32&ability=10929&view=events)
+  of 54 Priests on 20 other kills, 50 landed at least five ticks in the
+  opening. At their logged gross healing, mean absolute error for this rank
+  fell from 89.91 to 14.33 effective HPS.
+
+  The usual 16.06% still applies from 120 seconds on. It understates
+  overhealing. We measured 60.66% on 36,502 later ticks in 89 raids through
+  the kill or 600 seconds. Applying that number as well made longer estimates
+  worse because the preset also misses casts. This correction covers only
+  the opening of longer fights.
 - For a level 60 healer fighting Onyxia (10184), rank 3 Prayer of Mending (cast 1240827,
   logged heal 1313381) uses the time each charge lands. During the first 120 seconds of a
   calibration kill, 80 charges healed 35,267 and overhealed 42,476. After that, 320 charges
@@ -329,12 +367,39 @@ the Go goldens and exporter uses. The departures:
   [validation kill](https://forever.warcraftlogs.com/reports/Jgqm63kHGTD7nQjt?fight=2&type=healing&ability=1238215&by=target).
 - Six Restoration Druids on six Onyxia kills recorded median overhealing of 52.29% for rank 9
   Regrowth (9858), 15.61% for Swiftmend (18562) and 79.86% for Bloom (1328622). The encounter
-  uses the nearest whole percent for each. With gross healing held at its logged value on four
-  other kills, mean absolute error per Druid fell from 95.6 to 17.5 HPS for Regrowth, from 8.4
-  to 4.1 for Swiftmend (nine users), and from 98.0 to 7.4 for Bloom (ten users). Predicting
-  the amount cast and each player's assignment introduces additional error.
+  originally used the nearest whole percent for each. With gross healing held at its
+  logged value on four other kills, mean absolute error per Druid fell from 95.6 to
+  17.5 HPS for Regrowth, from 8.4 to 4.1 for Swiftmend (nine users), and from 98.0
+  to 7.4 for Bloom (ten users). Predicting the amount cast and each player's
+  assignment introduces additional error.
   [Calibration events](https://forever.warcraftlogs.com/reports/DgM16WnKVZxmXpRL?fight=7&type=healing&source=77&view=events),
   [held-out events](https://forever.warcraftlogs.com/reports/4mrbak1XtRCTK89G?fight=6&type=healing&source=12&view=events).
+- Swiftmend (18562) on Onyxia now uses 19% overhealing before 120 seconds and 11%
+  starting at 120 seconds. Use the instant heal's time even if its periodic heal
+  started earlier. Both windows pool rosters. In 616 Restoration Druid builds on
+  272 kills the effective share was 80.9% in the opening, 89.1% from 120 to 300
+  seconds and 88.2% thereafter through 600 seconds. For 65 users on 40-player
+  raids with ten healers the previous roster multiplier predicted 63.6% effective
+  healing across the fight. The logs showed 85.4%.
+  [Ten-healer example](https://forever.warcraftlogs.com/reports/4fBWTxkbagCRZXnP?fight=1&type=healing&source=21&ability=18562&view=events),
+  [second sample](https://forever.warcraftlogs.com/reports/pmzwMyDnKYHx71VZ?fight=5&type=healing&source=106&ability=18562&view=events).
+
+  We recorded predictions before reading healing and casts for 67 and 51 more
+  Druids on 29 and 19 separate kills. Through the kill or 600 seconds, whichever
+  came first, 112 Druids on 47 kills landed 1,260 Swiftmends. With their logged
+  gross healing held fixed, mean absolute Swiftmend error fell from 5.83 to 3.30
+  HPS. It fell in both samples. A fixed 84% effective share across rosters
+  also performed well. The difference between that simpler estimate and the two
+  windows was uncertain. Comparing simulated and logged healing per Swiftmend,
+  the mean absolute error across Druids fell from 305 to 236 health.
+
+  The preset can cast Swiftmend too often. With its predicted cast counts and
+  all 118 builds, five-minute Swiftmend error rose from 17.98 to 20.13 HPS.
+  Total error fell from 57.57 to 56.67 HPS at two minutes, rose from 57.92 to
+  58.92 at five minutes and rose from 57.73 to 58.49 through the capped kill.
+  These runs used the logged gear, talents, weapon oils and rosters, reference
+  buffs, 120 iterations and seed 42. The evidence supports the amount credited
+  to an individual heal. Forecasting a player's total remains uncertain.
 - Rank 3 Wild Growth uses 13% effective healing in the first 120 seconds on Onyxia,
   before the roster adjustment below. After 120 seconds it uses the existing 37%.
   The opening estimate is the median roster-normalized effective share from 16 raids
@@ -348,7 +413,8 @@ the Go goldens and exporter uses. The departures:
   [independent kill](https://forever.warcraftlogs.com/reports/vWAbaQJgZjMH13wY?fight=5&type=healing&source=39&ability=1238215&view=events).
 - For a level 60 Restoration Druid on Onyxia, the optional encounter inputs
   `onyxiaRaidSize` and `onyxiaHealers` count all players and healers, including the Druid.
-  On the five ranks above, multiply the effective share by members per healer divided by
+  For rank 10 Rejuvenation, rank 9 Regrowth, Bloom and rank 3 Wild Growth,
+  multiply the effective share by members per healer divided by
   37/7, the median across six calibration raids. Bound members per healer to the observed
   range of 39/10 to 39/7. The ordinary encounter fractions apply when both inputs are absent.
   Eight other Druids on four new kills had a mean absolute prediction error of 49.7 HPS
@@ -357,8 +423,27 @@ the Go goldens and exporter uses. The departures:
   of 306 HPS. These inputs describe raid demand and leave individual assignments uncertain.
   [Nine-healer raid](https://forever.warcraftlogs.com/reports/RpcV4wnPFvLC716B?fight=1&type=summary),
   [seven-healer raid](https://forever.warcraftlogs.com/reports/8BNfFJbtz4C6wpPv?fight=5&type=summary).
-- Rank 7 Rejuvenation (8910) and rank 6 Regrowth (9750) use the same Onyxia overhealing
-  estimates as their higher ranks, 61% and 52%. We checked 41 Druids in 19 additional kills.
+- On Onyxia, Rejuvenation ranks 1, 7 and 8 (774, 8910, 9839) use 76% overhealing
+  on ticks from the pull up to but excluding 120 seconds. Ticks at 120 seconds or
+  later use 61%, even on casts made earlier. Both shares pool raid sizes. Rank 10
+  keeps its roster adjustment. The rank order comes from the Druid heal registrations
+  for client 1.60.1.70425. These percentages estimate encounter demand.
+
+  In 272 calibration kills, effective healing divided by gross healing in the
+  opening was about 23%, 24% and 26% respectively. We tested a common 24% on
+  separate Warcraft Logs kills. Of 465 Druids on 201 kills, 145 on 109 kills had
+  positive gross healing from these ranks in the first two minutes. Including fully
+  overhealed ticks and ticks from prepull casts, the observed share was 23.2% over
+  10,224 ticks. For each Druid, apply the old and new shares to logged gross healing
+  and compare the sum for those ranks with their logged effective healing over 120
+  seconds. Mean absolute error fell from 15.60 to 7.94 HPS. It fell on 85 of 109
+  kills when averaging the errors within each kill. This checks credit for known
+  healing amounts. The rotation still has to predict the casts.
+  [Rank 1](https://forever.warcraftlogs.com/reports/97qPJkYxHKjwt8Tv?fight=1&type=healing&source=23&ability=774&view=events),
+  [rank 7](https://forever.warcraftlogs.com/reports/vwypa6hM3KD1JgLY?fight=1&type=healing&source=28&ability=8910&view=events)
+  and [rank 8](https://forever.warcraftlogs.com/reports/97qPJkYxHKjwt8Tv?fight=1&type=healing&source=31&ability=9839&view=events).
+- The original whole-fight estimates for rank 7 Rejuvenation (8910) and rank 6 Regrowth
+  (9750) used 61% and 52% overhealing. We checked 41 Druids in 19 additional kills.
   Four Druids cast rank 7 at least five times. Given their logged gross healing, the mean
   absolute error in that spell's effective HPS fell from 61.17 to 10.21. Five Druids used
   rank 6 Regrowth at least five times and its error fell from 45.03 to 5.88 HPS. These
@@ -367,14 +452,14 @@ the Go goldens and exporter uses. The departures:
   casting pace are separate inputs.
   [Rejuvenation events](https://forever.warcraftlogs.com/reports/4vTpyBFhHkAPYqZC?fight=20&type=healing&source=160&ability=8910&view=events),
   [Regrowth events](https://forever.warcraftlogs.com/reports/X2Kn91QPJdcvmhfg?fight=6&type=healing&source=67&ability=9750&view=events).
-- Rank 1 Rejuvenation also uses 61% overhealing on Onyxia. Among 47 Druids on 20
+- The original rank 1 Rejuvenation estimate used 61% overhealing. Among 47 Druids on 20
   additional kills, six cast the rank at least five times. They healed 8 to 23
   distinct non-tanks and 0 to 3 tanks each with this rank. Given each Druid's
   logged gross healing, mean absolute error fell from 3.26 to 0.89 HPS across the
   six. Their individual overhealing ranged from 32% to 85%.
   [Druid with 32% overhealing](https://forever.warcraftlogs.com/reports/M1wWfhmNdbqVA8jp?fight=1&type=healing&source=14&ability=774&view=events)
   and [Druid with 85% overhealing](https://forever.warcraftlogs.com/reports/H6KYW3bMqNCkBanF?fight=2&type=healing&source=17&ability=774&view=events).
-- Onyxia uses the same Rejuvenation fraction for rank 8 and the same Regrowth
+- The whole-fight check used the same Rejuvenation fraction for rank 8 and the same Regrowth
   fraction for rank 7. Across 19 additional kills, five Druids regularly used
   rank 8 and eight used rank 7. Given their logged gross healing, mean absolute
   error fell from 56.57 to 12.04 HPS for rank 8 and from 36.59 to 12.29 HPS for
@@ -1279,8 +1364,7 @@ the Go goldens and exporter uses. The departures:
   seconds for 30 seconds), Dreamwalker Raiment's Healing Touch crit returning 30% of its cost,
   Vestments of Transcendence's rank 5 Renew on each Greater Heal, and Idol of Rejuvenation's 5%
   on Regrowth's direct heal while a Rejuvenation of the druid's is up (read as "on a target
-  under your Rejuvenation", since heals land on whoever needs them), Idol of Synthesis (a second
-  off Swiftmend's cooldown for each heal over time up as it is cast), Garments of the Oracle (3:
+  under your Rejuvenation", since heals land on whoever needs them), Garments of the Oracle (3:
   a heal's 20% chance to heal the healer for 10% of it), Rotmender's Raiment (5: a heal's cast
   has a chance, at most every 2 seconds, to put up Rotmending's 40 every 3 seconds for 15
   seconds, counted at once; the chance is 1.6 a minute of the heal's cast time, at least 1.5
@@ -1289,6 +1373,11 @@ the Go goldens and exporter uses. The departures:
   combat logs of 15 to 18 November 2026, 261 procs in 5,230 heal casts of 27 wearers, 1.60 (1.42
   to 1.79), `validation/2026-11-19-rotmending-rate.json`), The Earthshatterer (4: the party's Mana Spring 25% stronger; 8: Lightning Shield's 15
   mana per 5 seconds, read as kept up) and Redemption Armor (4: Lay on Hands 12 minutes sooner).
+  [Idol of Synthesis](https://www.wowhead.com/forever/item=272429/idol-of-synthesis)
+  takes one second off Swiftmend's cooldown for each of the Druid's periodic heals on
+  its target when cast. The sim counts at most one rank each of Rejuvenation, Regrowth
+  and Wild Growth. It assumes these spells overlap on the recipient even when the rotation
+  spreads heals across players. Wild Growth cannot supply the heal Swiftmend copies.
   On use, Blessed Prayer Beads heal for 648 and Enamored Water Spirit's totem restores 33 mana
   every 2 seconds for 24 seconds; Wushoolay's Charm of Spirits, a Lightning Shield trinket, is
   worn without effect. Bonuses that help only the heal's target (Dreamwalker's Rejuvenation
@@ -1857,6 +1946,15 @@ the Go goldens and exporter uses. The departures:
   Warlock's four demons now deal 5% more of all their damage and Firebolt and Lash of Pain
   nothing more; a gear guardian such as the Emerald Dragon Whelp gets nothing
   (`tests/orc_command_20261106.rs`). The Hunter's pet keeps its 5%.
+- Command on a Hunter's guardians (12 December 2026, Forever preparation). A Hunter's Command is
+  20576 (SkillLineAbility 59880, class mask 4), whose one effect in client 1.60.1.71346
+  (SpellEffect 697944) adds 5 to all effect points of class set 9 mask_0 0x2000000, which names
+  the tamed pet's Tamed Pet Passive (DND) 8875 alone (aura 79, all schools, base 0). A guardian
+  has no such passive, so an Orc Hunter's Emerald Dragon Whelp (Dragon's Call) no longer takes
+  the 5% the tamed pet takes (`tests/orc_command_guardians_20261212.rs`). Summon Hawk's hawks are
+  the Hunter's own spells, never a pet, and never took it; Gnomish Battle Chicken, the
+  Dragonlings and the Summon Skeleton off hands (Book of the Dead, Ancient Cornerstone Grimoire)
+  summon nothing in a fight here, their uses having no effect prepared.
 - Warrior threat measurements at levels 20 to 24 (in game, 7 November 2026). The rage of an
   avoided hit, Shield Specialization's on a block and Master of Defense's on a dodge or parry,
   makes 5 threat a point in Battle and Defensive Stance alike and Defiance does not scale it, so

@@ -12,6 +12,105 @@ use serde_json::{json, Value};
 use std::{fs, path::Path};
 
 #[test]
+fn onyxia_flash_heal_is_specific_to_holy_and_rank_seven() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/holy-priest.request.json"
+    ))
+    .unwrap();
+    let prepare = |request: &Value| {
+        forever_engine::prepare(&serde_json::to_vec(request).unwrap(), "flash-heal").unwrap()
+    };
+    let share = |p: &PreparedV2, id| *p.player.overheal.iter().find(|s| s.spell_id == id).unwrap();
+    let ordinary = |p: &PreparedV2, id| {
+        let heal = share(p, id);
+        assert!(heal.opening.is_none());
+        assert_eq!(heal.fraction, 0.0102);
+    };
+    ordinary(&prepare(&request), 10917);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    let holy = prepare(&request);
+    check_prepared(&holy).unwrap();
+    for id in [2061, 9472, 9473, 9474, 10915, 10916] {
+        ordinary(&holy, id);
+    }
+    let rank = share(&holy, 10917);
+    assert_eq!(rank.fraction, 0.16);
+    let early = rank.opening.unwrap();
+    assert_eq!(early.until, 120_000_000_000);
+    assert_eq!(early.fraction, 0.49);
+
+    // Holy and Discipline use the same healer spec. Keep ties on the ordinary share.
+    for talents in ["5-1", "1-1", "0-1-1", ""] {
+        request["raid"]["parties"][0]["players"][0]["talentsString"] = json!(talents);
+        ordinary(&prepare(&request), 10917);
+    }
+}
+
+#[test]
+fn onyxia_flash_heal_uses_the_landing_time_including_the_boundary() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/holy-priest.request.json"
+    ))
+    .unwrap();
+    request["encounter"]["duration"] = json!(145);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    request["simOptions"] = json!({"iterations": 1, "randomSeed": "42", "debug": true});
+    request["raid"]["parties"][0]["players"][0]["rotation"] = json!({
+        "type": "TypeAPL", "priorityList": [
+            {"action":{"schedule":{"schedule":"5s,118.5s,132s","innerAction":{
+                "castSpell":{"spellId":{"spellId":10917},"target":{"type":"Self"}}}}}},
+            {"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}
+        ]
+    });
+    let prepared =
+        forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "flash-heal").unwrap();
+    let result = simulate_prepared(&prepared).unwrap().result;
+    let times = check_onyxia_overheal(&result, 10917, [0.49, 0.16]);
+    assert_eq!(times, [6.5, 120.0, 133.5]);
+}
+
+#[test]
+fn onyxia_renew_only_changes_rank_nine_ticks_before_two_minutes_for_holy() {
+    let mut request: Value = serde_json::from_slice(include_bytes!(
+        "../../fixtures/healers/holy-priest.request.json"
+    ))
+    .unwrap();
+    let prepare = |request: &Value| {
+        forever_engine::prepare(&serde_json::to_vec(request).unwrap(), "renew").unwrap()
+    };
+    let ordinary = |p: &PreparedV2, id| {
+        let share = p.player.overheal.iter().find(|s| s.spell_id == id).unwrap();
+        assert_eq!(share.fraction, 0.1606);
+        assert!(share.opening.is_none());
+    };
+    ordinary(&prepare(&request), 10929);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    request["encounter"]["duration"] = json!(145);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"] = json!({"iterations": 1, "randomSeed": "42", "debug": true});
+    request["raid"]["parties"][0]["players"][0]["rotation"] = json!({
+        "type": "TypeAPL", "priorityList": [
+            {"action":{"schedule":{"schedule":"114s","innerAction":{
+                "castSpell":{"spellId":{"spellId":10929},"target":{"type":"Self"}}}}}},
+            {"action":{"wait":{"duration":{"const":{"val":"100ms"}}}}}
+        ]
+    });
+    let holy = prepare(&request);
+    for id in [139, 6074, 6075, 6076, 6077, 6078, 10927, 10928] {
+        ordinary(&holy, id);
+    }
+    // One cast straddles the boundary. The tick at 120 uses the ordinary share.
+    let result = simulate_prepared(&holy).unwrap().result;
+    let times = check_onyxia_overheal(&result, 10929, [0.67, 0.1606]);
+    assert_eq!(times, [117.0, 120.0, 123.0, 126.0, 129.0]);
+    for talents in ["5-1", "1-1", "0-1-1", ""] {
+        request["raid"]["parties"][0]["players"][0]["talentsString"] = json!(talents);
+        ordinary(&prepare(&request), 10929);
+    }
+}
+
+#[test]
 fn onyxia_mending_changes_at_the_time_each_charge_heals() {
     let mut request: Value = serde_json::from_slice(include_bytes!(
         "../../fixtures/healers/holy-priest.request.json"
@@ -44,9 +143,20 @@ fn onyxia_mending_changes_at_the_time_each_charge_heals() {
     assert!(rank(&prepared, 1240826).is_none());
     assert_eq!(rank(&prepared, 1240827).unwrap().until, 120_000_000_000);
     let result = simulate_prepared(&prepared).unwrap().result;
-    let mut observed = [0, 0];
+    check_onyxia_overheal(
+        &result,
+        1240827,
+        [42_476.0 / 77_743.0, 111_107.0 / 317_061.0],
+    );
+    request["encounter"]["targets"][0]["id"] = json!(213336);
+    assert!(rank(&prepare(&request), 1240827).is_none());
+}
+
+fn check_onyxia_overheal(result: &Value, id: i32, expected: [f64; 2]) -> Vec<f64> {
+    let spell = format!("{{SpellID: {id}}}");
+    let mut times = Vec::new();
     for line in result["logs"].as_str().unwrap().lines() {
-        if !line.contains("{SpellID: 1240827}") || !line.contains(" healing, ") {
+        if !line.contains(&spell) || !line.contains(" healing, ") {
             continue;
         }
         let (time, rest) = line.strip_prefix('[').unwrap().split_once(']').unwrap();
@@ -58,14 +168,14 @@ fn onyxia_mending_changes_at_the_time_each_charge_heals() {
             .unwrap();
         let excess: f64 = rest.split_whitespace().next().unwrap().parse().unwrap();
         let total = effective.parse::<f64>().unwrap() + excess;
-        let later = usize::from(time.parse::<f64>().unwrap() >= 120.0);
-        let expected = [42_476.0 / 77_743.0, 111_107.0 / 317_061.0][later];
-        assert!((excess / total - expected).abs() < 0.00001, "{line}");
-        observed[later] += 1;
+        let time = time.parse::<f64>().unwrap();
+        let fraction = expected[usize::from(time >= 120.0)];
+        assert!((excess / total - fraction).abs() < 0.00001, "{line}");
+        times.push(time);
     }
-    assert!(observed.into_iter().all(|n| n > 0));
-    request["encounter"]["targets"][0]["id"] = json!(213336);
-    assert!(rank(&prepare(&request), 1240827).is_none());
+    assert!(times.iter().any(|&t| t < 120.0));
+    assert!(times.iter().any(|&t| t >= 120.0));
+    times
 }
 
 fn production() -> Value {

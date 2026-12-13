@@ -75,6 +75,13 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
                     if expanded.item_id == item && shared_items::registers(*kind, &expanded) {
                         shared_items::apply(env, *kind, &expanded);
                         if env.sim.rules == super::sim::Rules::Forever {
+                            // An additional equip proc can coexist with the reference proc
+                            // (Skullflame Shield's Flamestrike alongside Drain Life).
+                            if let Some(extra) =
+                                super::forever_effect_items::equip_damage_proc(item)
+                            {
+                                shared_items::apply(env, ProcKind::Damage, &extra);
+                            }
                             // A reference chance on hit whose Forever tooltip adds a creature
                             // type (Eater of the Dead, X'caliboar).
                             super::forever_effect_items::apply_creature_type_damage(env, item);

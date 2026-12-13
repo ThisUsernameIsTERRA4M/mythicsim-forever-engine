@@ -148,6 +148,23 @@ fn onyxia_shaman_healing(id: i32) -> Option<(f64, f64)> {
     })
 }
 
+// Both healing Priest specializations use healer_priest. Only Holy builds with
+// more points in Holy than either other tree were in the Flash Heal and Renew samples.
+fn holy_priest(player: &Message) -> bool {
+    if !player.has("healer_priest") {
+        return false;
+    }
+    let mut trees = player.str("talents_string").split('-').map(|tree| {
+        tree.chars()
+            .filter_map(|digit| digit.to_digit(10))
+            .sum::<u32>()
+    });
+    let discipline = trees.next().unwrap_or_default();
+    let holy = trees.next().unwrap_or_default();
+    let shadow = trees.next().unwrap_or_default();
+    holy > discipline && holy > shadow
+}
+
 /// The player's `overheal` entries: one for each heal of a healer sim's spellbook whose client
 /// name, or class spell, the table holds, none for any other spec.
 pub(crate) fn export(
@@ -188,6 +205,18 @@ pub(crate) fn export(
                 continue;
             }
         }
+        // Rank 7 Flash Heal on Onyxia. The share changes when the heal lands.
+        if (boss, id) == (10184, 10917) && holy_priest(player) {
+            entries.push(json!({
+                "spell_id": id,
+                "fraction": 0.16,
+                "opening": {
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 0.49
+                }
+            }));
+            continue;
+        }
         // Rank 3 Prayer of Mending on Onyxia. The first 120 seconds and the
         // rest of the calibration kill have distinct overhealing shares.
         // The event totals and independent comparisons are in docs/mechanics.md.
@@ -198,6 +227,19 @@ pub(crate) fn export(
                 "opening": {
                     "until": 120 * crate::core::time::NS_PER_SECOND,
                     "fraction": 42_476.0 / (35_267.0 + 42_476.0)
+                }
+            }));
+            continue;
+        }
+        // Swiftmend's effective share changed much less across Onyxia rosters
+        // than the raid-wide demand factor predicts. Pool rosters in each window.
+        if (boss, id) == (10184, 18562) {
+            entries.push(json!({
+                "spell_id": id,
+                "fraction": 0.11,
+                "opening": {
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 0.19
                 }
             }));
             continue;
@@ -218,7 +260,6 @@ pub(crate) fn export(
         let encounter_share: Option<f64> = match (boss, id) {
             (10184, 774 | 8910 | 9839 | 9841) => Some(0.61),
             (10184, 9750 | 9856 | 9858) => Some(0.52),
-            (10184, 18562) => Some(0.16),
             (10184, 1_328_622) => Some(0.80),
             (10184, 1_238_215) => Some(0.63),
             (10184, 19940..=19943) => Some(0.3974),
@@ -237,10 +278,23 @@ pub(crate) fn export(
             .or_else(|| share(name));
         if let Some(share) = fraction {
             let mut entry = json!({"spell_id": id, "fraction": share});
-            if (boss, id) == (10184, 1_238_215) {
+            let opening = match (boss, id) {
+                (10184, 1_238_215) => Some(1.0 - 0.13 * demand.unwrap_or(1.0)),
+                // Rank 9 Renew. Only the opening tick share is calibrated here.
+                (10184, 10929) if holy_priest(player) => Some(0.67),
+                _ => None,
+            };
+            if let Some(fraction) = opening {
                 entry["opening"] = json!({
                     "until": 120 * crate::core::time::NS_PER_SECOND,
-                    "fraction": 1.0 - 0.13 * demand.unwrap_or(1.0),
+                    "fraction": fraction,
+                });
+            } else if matches!((boss, id), (10184, 774 | 8910 | 9839)) {
+                // Rejuvenation ranks 1, 7 and 8 land less healing in the opening.
+                // As for their later ticks, the sample pools all raid sizes.
+                entry["opening"] = json!({
+                    "until": 120 * crate::core::time::NS_PER_SECOND,
+                    "fraction": 0.76,
                 });
             }
             entries.push(entry);

@@ -471,7 +471,14 @@ pub(crate) fn read_ley_line_regen_multiplier(rules: Rules) -> f64 {
 ///
 /// So the owner's pets deal 5% more damage of every kind and Firebolt and Lash of Pain nothing
 /// more. A class that names its own pets for it (the Warlock's demons, not a gear guardian such
-/// as the Emerald Dragon Whelp) gets them; the others keep every pet.
+/// as the Emerald Dragon Whelp) gets them.
+///
+/// A Hunter's Command is 20576 (SkillLineAbility 59880, class mask 4), whose one effect
+/// (SpellEffect 697944, client 1.60.1.71346) is the same flat 5 on class set 9 mask_0 0x2000000,
+/// which is the tamed pet's Tamed Pet Passive (DND) 8875 alone (aura 79, all schools, base 0).
+/// A guardian has no Tamed Pet Passive, so the other classes keep every pet but their guardians:
+/// a Hunter's Emerald Dragon Whelp (Dragon's Call) deals no more. Summon Hawk's hawks are the
+/// Hunter's own spells, not pets, and take nothing either.
 fn apply_command(env: &mut Environment, unit: UnitId) {
     if !matches!(
         env.sim.character(unit).class.as_str(),
@@ -479,10 +486,15 @@ fn apply_command(env: &mut Environment, unit: UnitId) {
     ) {
         return;
     }
-    let pets = env
-        .agent
-        .command_pets()
-        .unwrap_or_else(|| env.sim.unit(unit).pets.clone());
+    let pets = env.agent.command_pets().unwrap_or_else(|| {
+        env.sim
+            .unit(unit)
+            .pets
+            .iter()
+            .copied()
+            .filter(|&pet| !env.sim.pet_data(pet).is_guardian)
+            .collect()
+    });
     for pet in pets {
         env.sim.unit_mut(pet).pseudo_stats.damage_dealt_multiplier *= 1.05;
     }

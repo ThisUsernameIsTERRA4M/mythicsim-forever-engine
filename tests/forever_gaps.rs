@@ -310,6 +310,41 @@ fn judgement_of_light_runs_on_several_targets() {
     run("protection-paladin-judgement-of-light-three-targets");
 }
 
+/// This tank wears Skullflame Shield. The leech hits the attacker, while the second
+/// equip effect deals Fire damage to every enemy around the wearer.
+#[test]
+fn skullflame_shield_keeps_drain_life_and_hits_all_three_targets() {
+    let (input, player) = run("protection-paladin-judgement-of-light-three-targets");
+    assert!(action(&player, 18817, 0).1 > 0.0, "Drain Life");
+    let flame = input["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|effect| effect["trigger_aura"] == "Skullflame Shield - Flamestrike")
+        .expect("Flamestrike listener");
+    assert_eq!(flame["struck"], true);
+    assert_eq!(flame["proc_chance"], 0.02);
+    assert_eq!(flame["average"], 115.0);
+    let spread = flame["variance"].as_f64().unwrap() * 115.0;
+    assert!((spread - 50.0).abs() < 0.001, "90 to 140 Fire");
+    assert_eq!(flame["area"]["splits"], false);
+    let hit = player["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["id"]["spellId"] == 18818)
+        .expect("Flamestrike damage");
+    assert_eq!(hit["spellSchool"], 4);
+    let targets = hit["targets"].as_array().unwrap();
+    assert_eq!(
+        targets
+            .iter()
+            .filter(|t| t["damage"].as_f64().unwrap_or_default() > 0.0)
+            .count(),
+        3
+    );
+}
+
 /// The mana percent of a demon the fight never summons reads its full bar, as Go's reset leaves
 /// it.
 #[test]
