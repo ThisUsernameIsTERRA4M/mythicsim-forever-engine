@@ -9,6 +9,9 @@
 //!   applied since 12 November 2026, and the (4) heal on block and (5) Stamina when taking damage
 //!   since 13 November 2026 (`tests/forever_client_items_tank_procs_20261113.rs`).
 
+#[path = "support/warrior_trees_20261104.rs"]
+mod warrior_trees_20261104;
+
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared,
     PrepareError, Rules,
@@ -55,6 +58,8 @@ fn warrior(items: &[(usize, i64)]) -> Value {
 }
 
 fn prepare(request: &Value) -> Value {
+    let mut request = request.clone();
+    warrior_trees_20261104::forever_request(&mut request);
     prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever)
         .unwrap_or_else(|err| panic!("{err}"))
 }
