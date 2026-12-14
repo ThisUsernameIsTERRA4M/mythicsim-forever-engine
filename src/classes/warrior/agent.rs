@@ -234,6 +234,7 @@ pub(crate) struct WarriorAgent {
     rend: Option<Rend>,
     overpower: f64,
     mortal_strike: f64,
+    mortal_strike_weapon_share: f64,
     spearing_strike: Option<SpearingStrike>,
     slam: f64,
     /// Without Improved Slam the cast stops the swings.
@@ -600,15 +601,24 @@ impl WarriorAgent {
                     });
                 }
                 Effect::Overpower { base_damage, .. } => fight.agent.overpower = *base_damage,
-                Effect::MortalStrike { base_damage, .. } => {
-                    fight.agent.mortal_strike = *base_damage
-                }
-                Effect::SpearingStrike {
+                Effect::MortalStrike {
+                    base_damage,
                     weapon_share,
-                    mob_multiplier,
                     ..
                 } => {
+                    fight.agent.mortal_strike = *base_damage;
+                    fight.agent.mortal_strike_weapon_share = *weapon_share;
+                }
+                Effect::SpearingStrike {
+                    spell_id,
+                    weapon_share,
+                    mob_multiplier,
+                    rage_gain,
+                } => {
+                    let gain = (*rage_gain > 0.0)
+                        .then(|| (*rage_gain, rage_metrics(&mut fight, *spell_id)));
                     fight.agent.spearing_strike = Some(SpearingStrike {
+                        gain,
                         weapon_share: *weapon_share,
                         mob_multiplier: *mob_multiplier,
                     })
@@ -809,6 +819,7 @@ impl WarriorAgent {
                     aura,
                     proc_chance,
                     physical_damage_done,
+                    crit_physical_damage_done,
                 } => {
                     // Go AttachSpellMod with the physical school: every physical spell of the
                     // warrior without SpellFlagNoSpellMods.
@@ -830,6 +841,9 @@ impl WarriorAgent {
                         trigger: fight.player_aura(trigger_aura)?,
                         aura: fight.player_aura(aura)?,
                         proc_chance: *proc_chance,
+                        normal_bonus: *physical_damage_done,
+                        critical_bonus: *crit_physical_damage_done,
+                        strong: false,
                         damage_mod,
                     });
                 }
@@ -1518,7 +1532,13 @@ impl Agent for WarriorAgent {
             }
             WarriorSpell::MortalStrike => {
                 let base = fight.agent.mortal_strike;
-                mortal_strike::apply(fight, spell, target, base);
+                mortal_strike::apply(
+                    fight,
+                    spell,
+                    target,
+                    base,
+                    fight.agent.mortal_strike_weapon_share,
+                );
             }
             WarriorSpell::SpearingStrike => {
                 let params = fight
@@ -1860,9 +1880,10 @@ impl Agent for WarriorAgent {
                 let params = fight.agent.bloodrage.expect("Bloodrage is bound");
                 bloodrage::tick(fight, params);
             }
-            enrage::PERIODIC_TAG => {
-                let params = fight.agent.enrage.expect("Enrage is bound");
-                enrage::enrage(fight, params);
+            enrage::PERIODIC_TAG | enrage::CRITICAL_TAG => {
+                let mut params = fight.agent.enrage.expect("Enrage is bound");
+                params.apply(fight, tag == enrage::CRITICAL_TAG);
+                fight.agent.enrage = Some(params);
             }
             blood_craze::PERIODIC_TAG => {
                 let params = fight.agent.blood_craze.expect("Blood Craze is bound");

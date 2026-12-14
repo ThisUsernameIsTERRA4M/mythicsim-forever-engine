@@ -3145,3 +3145,22 @@ no mana cost itself, so it uses the originating Vigil cast for its refund.
 The announcement and talent text name Vigil but do not specify a proc cap.
 The model treats each critical party heal as eligible independently. Check
 this against post-maintenance mana events before relying on refund counts.
+
+### Warrior
+
+[Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
+raises only the normalized weapon component of Mortal Strike to 150%.
+Spearing Strike keeps its Battle Stance requirement, cooldown, 75% weapon
+share and existing doubled damage against giants and dragonkin. It now
+generates 15 Rage on cast, including avoided casts unless live data shows
+otherwise. An active physical absorb on the target grants the doubled
+damage once. Current PvE encounters do not supply enemy absorb shields.
+Shields on the player do not count.
+
+The regular Enrage still rolls 30% on a damaging hit taken and grants 2%
+physical damage per point. A damaging critical hit guarantees 5% per point
+instead. Both use the same 12 second aura. The weaker proc may replace
+the stronger one only below three seconds remaining, checked at application.
+Iron Will has three points, reducing fear and stun duration by 5% each.
+The model records these modifiers but current encounters do not apply fear
+or stun to the warrior. Reference rules keep five ranks and the former curves.

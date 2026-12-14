@@ -450,3 +450,132 @@ fn raging_blows_leaves_the_fury_tree() {
     assert_eq!(flat(Rules::GoReference), -3);
     assert_eq!(flat(Rules::Forever), 0);
 }
+
+#[test]
+fn december_arms_changes_only_the_weapon_share_and_replaces_the_spearing_cost() {
+    let mut request = with_talents("arms-warrior", ARMS);
+    let player = player_mut(&mut request);
+    player["dpsWarrior"]["options"]["classOptions"]["defaultStance"] = json!("WarriorStanceBattle");
+    player["rotation"] = rotation(&[json!({"spellId":1310222}), json!({"spellId":21553})]);
+    let live = prepared(&request, Rules::Forever);
+    let mortal = effect(&live, "mortal_strike").unwrap();
+    assert_eq!(mortal["weapon_share"], 1.5);
+    assert_eq!(mortal["base_damage"], 160.0);
+    assert_eq!(effect(&live, "spearing_strike").unwrap()["rage_gain"], 15.0);
+    assert!(spell(&live, 1310222).unwrap()["cost"].is_null());
+    let log = first_fight_log(&request, 25.0, 1);
+    let gains = log
+        .lines()
+        .filter(|line| line.contains("{SpellID: 1310222}") && line.contains("Gained 15.000 rage"))
+        .count();
+    assert_eq!(gains, 2, "{log}");
+    let reference = prepared(&production("arms-warrior"), Rules::GoReference);
+    assert!(effect(&reference, "mortal_strike")
+        .unwrap()
+        .get("weapon_share")
+        .is_none());
+    assert!(effect(&reference, "spearing_strike")
+        .unwrap()
+        .get("rage_gain")
+        .is_none());
+    assert_eq!(spell(&reference, 1310222).unwrap()["cost"]["base_cost"], 15);
+}
+
+#[test]
+fn december_iron_will_caps_at_three_only_in_forever() {
+    let input = with_talents("protection-warrior", "--003");
+    prepared(&input, Rules::Forever);
+    let too_many = with_talents("protection-warrior", "--004");
+    let reason = refusal(&too_many, Rules::Forever);
+    assert!(reason.contains("Iron Will has 3 ranks"), "{reason}");
+    prepared(
+        &with_talents("protection-warrior", "--005"),
+        Rules::GoReference,
+    );
+}
+
+#[test]
+fn december_enrage_has_two_bonus_curves() {
+    for rank in 1..=5 {
+        let talents = format!("-0525003{rank}-250033120310021251");
+        let live = prepared(
+            &with_talents("protection-warrior", &talents),
+            Rules::Forever,
+        );
+        let enrage = effect(&live, "warrior_enrage").unwrap();
+        assert_eq!(enrage["proc_chance"], 0.30);
+        assert_eq!(enrage["physical_damage_done"], f64::from(rank * 2) / 100.0);
+        assert_eq!(
+            enrage["crit_physical_damage_done"],
+            f64::from(rank * 5) / 100.0
+        );
+        let aura = live["player"]["auras"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["label"] == "Enrage")
+            .unwrap();
+        assert_eq!(aura["duration_ns"], 12_000_000_000i64);
+    }
+}
+
+#[test]
+fn critical_hits_trigger_enrage_without_the_normal_roll() {
+    let mut live = prepared(
+        &with_talents("protection-warrior", PROTECTION),
+        Rules::Forever,
+    );
+    live["sim"]["iterations"] = json!(1);
+    live["sim"]["debug_first_iteration"] = json!(true);
+    live["encounter"]["duration_ns"] = json!(15_000_000_000i64);
+    live["encounter"]["duration_variation_ns"] = json!(0);
+    let enrage = live["effects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|e| e["kind"] == "warrior_enrage")
+        .unwrap();
+    enrage["proc_chance"] = json!(0.0);
+    for table in ["rolls", "reduced_avoidance_rolls"] {
+        for row in live["enemy"][table].as_array_mut().unwrap() {
+            for chance in [
+                "block_chance",
+                "miss_chance",
+                "parry_chance",
+                "dodge_chance",
+                "crush_chance",
+            ] {
+                row[chance] = json!(0.0);
+            }
+            row["crit_chance"] = json!(1.0);
+        }
+    }
+    let simulate = |value: Value| {
+        let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
+        check_prepared(&prepared).unwrap();
+        simulate_prepared(&prepared).unwrap().result
+    };
+    let result = simulate(live.clone());
+    let log = result["logs"].as_str().unwrap();
+    assert!(log.contains("Aura gained: {SpellID: 12880}"));
+    assert!(log.contains("Aura refreshed: {SpellID: 12880}"));
+    let enrage = live["effects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|e| e["kind"] == "warrior_enrage")
+        .unwrap();
+    enrage
+        .as_object_mut()
+        .unwrap()
+        .remove("crit_physical_damage_done");
+    let old = simulate(live);
+    assert!(!old["logs"]
+        .as_str()
+        .unwrap()
+        .contains("Aura gained: {SpellID: 12880}"));
+    assert!(
+        result["raidMetrics"]["dps"]["avg"].as_f64().unwrap()
+            > old["raidMetrics"]["dps"]["avg"].as_f64().unwrap()
+    );
+}

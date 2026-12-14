@@ -268,7 +268,10 @@ impl Warrior {
                 flags: F::APL | F::MELEE_METRICS,
                 class_spell_mask: masks::SPEARING_STRIKE,
                 max_range: f64::from(rank.max_range),
-                cost: rage_cost_with_refund(rank),
+                cost: match sim.rules {
+                    crate::prepare::sim::Rules::Forever => Default::default(),
+                    crate::prepare::sim::Rules::GoReference => rage_cost_with_refund(rank),
+                },
                 cast: cast_config(rank.gcd(), true, cd),
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,
