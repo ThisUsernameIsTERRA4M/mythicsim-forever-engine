@@ -92,6 +92,40 @@ fn flasks_elixirs_food_and_classic_buffs_add_their_client_stats() {
 }
 
 #[test]
+fn school_elixirs_beside_the_school_elixir_stack_once_each() {
+    // Elixir of Shadow Power in the slot, Fire Power and Frost Power beside it, Shadow Power
+    // and Fire Power named again.
+    let (with, without) = base(
+        r#"{"schoolElixirId":9264,"schoolElixirIds":[6373,17708,9264,6373]}"#,
+    );
+    let gain = |s: Stat| stat(&with, s) - stat(&without, s);
+    assert_eq!(gain(Stat::ShadowDamage), 40.0);
+    assert_eq!(gain(Stat::FireDamage), 10.0);
+    assert_eq!(gain(Stat::FrostDamage), 15.0);
+    assert_eq!(gain(Stat::SpellDamage), 0.0);
+    // Without the slot, the list alone.
+    let (with, without) = base(r#"{"schoolElixirIds":[250343,21546]}"#);
+    let gain = |s: Stat| stat(&with, s) - stat(&without, s);
+    assert_eq!(gain(Stat::NatureDamage), 40.0);
+    assert_eq!(gain(Stat::HolyDamage), 40.0);
+}
+
+#[test]
+fn school_elixir_ids_refuse_other_consumables() {
+    // Greater Arcane Elixir is the spell power elixir, not a school elixir.
+    let request = r#"{"simOptions":{"iterations":1,"randomSeed":"100"},
+        "raid":{"parties":[{"players":[{"name":"Player","class":"ClassWarrior",
+          "race":"RaceHuman","profession1":"Alchemy","buffs":{},
+          "consumables":{"schoolElixirIds":[13454]}}]}]},
+        "encounter":{"duration":180,"targets":[{"level":63,"mobType":"MobTypeElemental"}]}}"#;
+    let request = Request::from_json(request.as_bytes()).expect("a valid request");
+    match Environment::new(request.message(), factory) {
+        Ok(_) => panic!("Greater Arcane Elixir in schoolElixirIds was accepted"),
+        Err(refusal) => assert!(refusal.to_string().contains("school elixir 13454"), "{refusal}"),
+    }
+}
+
+#[test]
 fn a_consumable_missing_from_the_database_adds_nothing() {
     let (with, without) = base(r#"{"flaskId":999999999,"foodId":999999998}"#);
     assert_eq!(
