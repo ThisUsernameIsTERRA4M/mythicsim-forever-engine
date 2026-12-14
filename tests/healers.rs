@@ -473,7 +473,7 @@ fn restoration_shaman_heals_as_its_rows_state() {
     // Chain Heal rank 3 (10623) lands on up to three players, each with its own roll of 473 to
     // 539 plus 0.714 of healing power, the second at half and the third at a quarter. The heals
     // of one cast land on one timestamp.
-    // The first player heals 25% more with a Riptide up (the Riptide holder, see
+    // The first player heals 50% more with a Riptide up (the Riptide holder, see
     // `Shaman::riptide_chain_heal_bonus`): the fixture's Riptide is up for nearly every cast, and
     // the casts it is not up for read the roll without it.
     let field = |line: &str, name: &str| -> f64 {
@@ -502,8 +502,8 @@ fn restoration_shaman_heals_as_its_rows_state() {
             let roll = base / 0.5f64.powi(jump as i32) - 0.714 * healing_power;
             let boosted = jump == 0 && !(472.5..=539.5).contains(&roll);
             let roll = if boosted {
-                // The first player's whole heal, roll and healing power, is 25% larger.
-                base / 1.25 - 0.714 * healing_power
+                // The first player's whole heal, roll and healing power, is 50% larger.
+                base / 1.50 - 0.714 * healing_power
             } else {
                 roll
             };
@@ -520,9 +520,8 @@ fn restoration_shaman_heals_as_its_rows_state() {
     );
     let reference = run_reference("restoration-shaman");
     assert_eq!(players_a_cast(&reference, 10623), 3.0);
-    // Riptide recast every 12 seconds (its cooldown under Forever's rules) keeps its 15 second heal
-    // over time on each player: about five ticks a cast, not the two or three a cut short one
-    // would give.
+    // Riptide recast every 8 seconds (its cooldown under Forever's rules) keeps its 15 second heal
+    // over time on each player, with an extra tick at application.
     let riptide = player(&result)["actions"]
         .as_array()
         .unwrap()
@@ -539,7 +538,7 @@ fn restoration_shaman_heals_as_its_rows_state() {
     };
     let ticks = sum("ticks") + sum("critTicks");
     assert!(
-        ticks > 4.5 * sum("casts"),
+        ticks > 5.5 * sum("casts"),
         "{ticks} ticks for {} casts",
         sum("casts")
     );

@@ -422,8 +422,8 @@ pub(crate) const FLAWLESS_EXECUTION_COST_20261102: f64 = -15.0;
 pub(crate) const RIPTIDE_COSTS_20261104: [(i32, i32); 3] =
     [(408521, 150), (1239242, 180), (1239243, 230)];
 
-/// Riptide's cooldown under the notes of 2 November.
-pub(crate) const RIPTIDE_COOLDOWN_MS_20261102: i32 = 12000;
+/// December 15 class tuning.
+const RIPTIDE_COOLDOWN_MS_20261215: i32 = 8000;
 
 /// Light's Vigil's range in yards as Wowhead's Forever tooltips read it on 6 November 2026, a
 /// single 40 yd on ranks 1 to 3 (1310911, 1311590 and 1311595; the frozen rows say 20, a hostile
@@ -1016,14 +1016,14 @@ fn build() -> HashMap<i32, &'static Spell> {
         });
     }
 
-    // Shaman (notes of 2 November, mana as Wowhead states it on 4 November): Riptide has a 12 sec
-    // cooldown (was 6) and no initial heal, only the heal over time. The direct heal (effect 1,
-    // a heal) turns into an inert dummy so the effects keep their places: the Chain Heal bonus
-    // reads the third.
+    // December 15: the new initial tick uses the periodic effect, never the original
+    // direct heal. Keep November's costs and effect positions.
     for (id, cost) in RIPTIDE_COSTS_20261104 {
         patch(id, &|row| {
             row.powers[0].cost = cost;
-            row.category_cooldown_ms = RIPTIDE_COOLDOWN_MS_20261102;
+            row.category_cooldown_ms = RIPTIDE_COOLDOWN_MS_20261215;
+            row.effects[1].sp_coef = 0.20;
+            row.effects[2].base_points = 50.0;
             row.effects[0].effect_type = dbcenums::E_DUMMY;
         });
     }
@@ -1142,12 +1142,13 @@ mod tests {
         for (id, mana) in RIPTIDE_COSTS_20261104 {
             let riptide = hotfixed(id).unwrap();
             assert_eq!(riptide.powers[0].cost, mana, "{id}");
-            assert_eq!(riptide.category_cooldown_ms, 12000, "{id}");
+            assert_eq!(riptide.category_cooldown_ms, 8000, "{id}");
             // The heal effect is gone and the heal over time and the Chain Heal bonus keep their
             // places.
             assert!(riptide.heal_effect().is_nil(), "{id}");
             assert_eq!(riptide.effects[1].aura, dbcenums::A_PERIODIC_HEAL, "{id}");
-            assert_eq!(riptide.effects[2].base_points, 25.0, "{id}");
+            assert_eq!(riptide.effects[1].sp_coef, 0.20);
+            assert_eq!(riptide.effects[2].base_points, 50.0, "{id}");
             assert_eq!(must_find(id).category_cooldown_ms, 6000, "{id}");
             assert!(!must_find(id).heal_effect().is_nil(), "{id}");
         }

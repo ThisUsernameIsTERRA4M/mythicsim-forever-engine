@@ -3110,3 +3110,20 @@ the Go goldens and exporter uses. The departures:
       three Frostfire Bolt chances, now gone.
     - Shadow Priest, Raiments of Conviction: Shadow Word: Death's cooldown falls from 18 to 15 sec.
 
+
+## December 15, 2026 class tuning
+
+[Blizzard's class changes, posts 1 and 2](https://us.forums.blizzard.com/en/wow/t/2447984)
+supersede the November values above under Forever rules. The Go reference retains its frozen data.
+
+### Restoration Shaman
+
+Riptide keeps November's mana costs and takes 8 seconds to recharge. It ticks on
+application and five times at 3 second intervals, each tick using 20% healing power.
+The application uses the same periodic snapshot and critical roll as a later tick.
+It does not restore the old direct heal. The first Chain Heal target with Riptide
+gets 50% more healing, with unchanged jumps. Purification removes 100 ms per point
+from Healing Wave and Chain Heal, stacking with Improved Healing Wave. Tidal Focus
+saves 2% mana per point on healing spells and retains the same hit chance.
+Mana Tide Totem restores 25% more at each rank for both the caster and the party.
+The existing MP5 model converts the increased amount without intermediate rounding.

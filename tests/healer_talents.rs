@@ -97,7 +97,7 @@ fn healing_a_cast(prepared: &Value, spell: i64) -> f64 {
     sum(&result, spell, "healing") / sum(&result, spell, "casts")
 }
 
-/// Riptide (1239243): a Chain Heal cast directly on its target heals 25% more (the talent's
+/// Riptide (1239243): a Chain Heal cast directly on its target heals 50% more (the talent's
 /// tooltip, the Riptide rows' third effect). The first player of a Chain Heal is read as the
 /// Riptide holder while one is up; its jumps keep their falloff of the unboosted heal.
 #[test]
@@ -119,7 +119,7 @@ fn riptide_raises_the_first_chain_heal_player() {
         .iter()
         .find(|heal| heal["spell_id"] == CHAIN_HEAL)
         .unwrap();
-    assert_eq!(chain["hot_bonus"]["multiplier"], 1.25);
+    assert_eq!(chain["hot_bonus"]["multiplier"], 1.50);
     assert_eq!(chain["hot_bonus"]["first_target_only"], true);
     assert!(chain["hot_bonus"]["spell_ids"]
         .as_array()
@@ -156,9 +156,36 @@ fn riptide_raises_the_first_chain_heal_player() {
         .all(|heal| heal.get("hot_bonus").is_none()));
 
     // The first player is a share of a cast's players (1, then half and a quarter of it when
-    // the party's damage reaches them): 25% on it is about 15% on the cast.
+    // the party's damage reaches them): 50% on it is about 30% on the cast.
     let ratio = healing_a_cast(&with_riptide, CHAIN_HEAL) / healing_a_cast(&without, CHAIN_HEAL);
-    assert!((1.10..1.20).contains(&ratio), "Chain Heal ratio {ratio}");
+    assert!((1.25..1.35).contains(&ratio), "Chain Heal ratio {ratio}");
+}
+
+#[test]
+fn december_shaman_talents_scale_by_rank_and_leave_lesser_wave_cast_time_alone() {
+    for rank in 0..=5 {
+        let talents = format!("-055-5{rank}315000155131{rank}1");
+        let data = prepared(
+            &request("restoration-shaman", &talents, &[CHAIN_HEAL]),
+            Rules::Forever,
+        );
+        for id in [10396, 10468, CHAIN_HEAL, RIPTIDE] {
+            let heal = spell(&data, id);
+            let cost = heal["cost"]["additive_percent_modifier"].as_f64().unwrap();
+            assert!(
+                (cost - (1.0 - 0.02 * f64::from(rank))).abs() < 1e-9,
+                "{id} rank {rank} cost {cost}"
+            );
+            if id != RIPTIDE {
+                let ns = if id == 10468 {
+                    1_500_000_000
+                } else {
+                    2_500_000_000i64 - i64::from(rank) * 100_000_000
+                };
+                assert_eq!(heal["default_cast"]["cast_time_ns"], ns, "{id} rank {rank}");
+            }
+        }
+    }
 }
 
 /// Genesis (1223081): 2% a rank since push 113531, on the periodic healing of Rejuvenation,
@@ -320,8 +347,8 @@ fn aura_times(result: &Value, spell: i64) -> (f64, f64) {
 }
 
 /// Mana Tide Totem (1325256, rank 4, the Restoration shaman's own cast under Forever's rules):
-/// 60 mana, 13 sec, a 5 minute cooldown and the rank's Mana Tide row, 290 mana every 3 sec, which
-/// the sim takes as MP5 as Mana Spring Totem's ticks are: 483.3 MP5 for 13 sec, 1,257 mana.
+/// 60 mana, 13 sec, a 5 minute cooldown and the rank's Mana Tide row, 362.5 mana every 3 sec, which
+/// the sim takes as MP5 as Mana Spring Totem's ticks are: 604.17 MP5 for 13 sec, 1,571 mana.
 /// It takes the water totem slot: its cast ends a Healing Stream Totem, and a Healing Stream
 /// Totem cast ends it.
 #[test]
@@ -332,6 +359,13 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
         &[(MANA_TIDE_TOTEM, None), (CHAIN_HEAL, None)],
     );
     let prepared_totem = prepared(&with_totem, Rules::Forever);
+    let source = prepared_totem["player"]["mp5_sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|source| source["aura"] == "Mana Tide Totem (Self)")
+        .unwrap();
+    assert!((source["mp5"].as_f64().unwrap() - 362.5 * 5.0 / 3.0).abs() < 1e-9);
     let totem = effect(&prepared_totem, "mana_tide_totem");
     assert_eq!(totem["duration_ns"], 13_000_000_000_i64);
     assert!(totem["healing_stream_totems"]
@@ -363,7 +397,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
         .iter()
         .all(|effect| effect["kind"] != "mana_tide_totem"));
 
-    // One cast a fight (a 5 minute cooldown), the fight's mana regeneration up to 1,257 more: cast
+    // One cast a fight (a 5 minute cooldown), the fight's mana regeneration up to 1,571 more: cast
     // at the pull, with the mana full, part of the first ticks has nowhere to go.
     let control = request_if(
         "restoration-shaman",
@@ -376,7 +410,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
     );
     assert_eq!(sum(&tide, MANA_TIDE_TOTEM, "casts"), 40.0);
     let gained = (regeneration(&tide) - regeneration(&control)) / 40.0;
-    assert!((900.0..1350.0).contains(&gained), "{gained} mana a fight");
+    assert!((1200.0..1650.0).contains(&gained), "{gained} mana a fight");
 
     // A Healing Stream Totem recast the moment it is down ends the tide at once; a rotation that
     // lets it stand keeps it the 13 sec.

@@ -6,7 +6,7 @@
 //! under Forever's rules it jumps only to players the party's damage hit lately
 //! (`prepare::party_damage`).
 //! Healing Stream Totem heals the party of five every two seconds while it stands. Riptide
-//! (408521) also makes a Chain Heal cast directly on its target heal 25% more
+//! (408521) also makes a Chain Heal cast directly on its target heal 50% more
 //! ([`Shaman::riptide_chain_heal_bonus`]); Nature's Swiftness makes the next heal with a cast
 //! time instant (`prepare::healer_gear`).
 
@@ -51,7 +51,7 @@ pub(super) fn healing_stream_totems() -> Vec<i32> {
 }
 /// Riptide's third effect: a dummy aura whose points are the percent a Chain Heal on the target
 /// gains (the talent's tooltip, "increases the effectiveness of your Chain Heal casts directly
-/// on that target by $s3%"). All three ranks state 25.
+/// on that target by $s3%"). December 15 raises all three to 50.
 const RIPTIDE_CHAIN_HEAL_EFFECT: i32 = 3;
 const HEALING_WAY: i32 = 29206;
 
@@ -76,6 +76,12 @@ impl Shaman {
             let row = must_find(id);
             let rank = register_heal(sim, unit, row, masks::HEAL, shape, None);
             if sim.rules == Rules::Forever {
+                // Purification stacks with Improved Healing Wave. Lesser Healing Wave is unchanged.
+                if HEALING_WAVE.contains(&id) || CHAIN_HEAL.contains(&id) {
+                    let points = self.talent("purification");
+                    sim.spell_mut(rank.spell).default_cast.cast_time -=
+                        i64::from(points) * 100 * crate::prepare::sim::MILLISECOND;
+                }
                 // The healing power contribution falls off after 17 levels.
                 // Chain Heal applies its jump multipliers to this reduced amount.
                 let levels_above = character_level() - i32::from(row.spell_level);
@@ -100,8 +106,7 @@ impl Shaman {
         if self.has_talent("riptide") {
             let timer = sim.new_timer(unit);
             for &id in RIPTIDE {
-                // The notes of 2 November 2026 give Riptide a 12 sec cooldown, less mana and no
-                // initial heal under Forever's rules.
+                // The December 15 initial tick is exported with the periodic heal below.
                 ranks.push(register_heal(
                     sim,
                     unit,
@@ -126,7 +131,7 @@ impl Shaman {
     }
 
     /// Riptide's bonus to Chain Heal, under Forever's rules: a Chain Heal's first player heals
-    /// 25% more while a Riptide of the shaman's is up.
+    /// 50% more while a Riptide of the shaman's is up.
     ///
     /// The row says "directly on that target", and the sim has no per-player auras (a heal
     /// lands on a player who needs it), so the first Chain Heal player is read as the Riptide
@@ -137,13 +142,18 @@ impl Shaman {
         if env.rules != Rules::Forever || !self.has_talent("riptide") {
             return;
         }
-        let row = must_find(RIPTIDE[RIPTIDE.len() - 1]);
+        let row = hotfix_113554::row(env.rules, RIPTIDE[RIPTIDE.len() - 1]);
         let multiplier = 1.0 + row.effect_n(RIPTIDE_CHAIN_HEAL_EFFECT).base_points / 100.0;
         for heal in heals["heals"].as_array_mut().into_iter().flatten() {
-            if heal["spell_id"]
+            let Some(id) = heal["spell_id"]
                 .as_i64()
-                .is_some_and(|id| CHAIN_HEAL.iter().any(|rank| i64::from(*rank) == id))
-            {
+                .and_then(|id| i32::try_from(id).ok())
+            else {
+                continue;
+            };
+            if RIPTIDE.contains(&id) {
+                heal["tick_on_application"] = json!(true);
+            } else if CHAIN_HEAL.contains(&id) {
                 heal["hot_bonus"] = json!({
                     "spell_ids": RIPTIDE,
                     "multiplier": multiplier,
@@ -175,6 +185,12 @@ impl Shaman {
                         ..SpellModConfig::default()
                     },
                 );
+            } else if sim.rules == Rules::Forever && name == "tidal_focus" {
+                // Only the healing cost changes. Hit still comes from the original row.
+                let row = Ladder::talent(spell_id, max_ranks).rank(rank);
+                let mut cost = row.effect_n(1).clone();
+                cost.base_points = -2.0 * f64::from(rank);
+                crate::prepare::heals::heal_talent_mod(sim, unit, &cost);
             } else {
                 apply_heal_talent(sim, unit, spell_id, max_ranks, rank);
             }

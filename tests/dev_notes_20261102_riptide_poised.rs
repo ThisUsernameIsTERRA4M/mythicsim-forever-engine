@@ -154,7 +154,7 @@ fn riptide_reports_noncritical_ticks_before_overhealing() {
 }
 
 /// Riptide costs what the live store states on 5 November (150, 180 and 230 mana, each about the
-/// notes' 40% less than 245, 300 and 385), waits 12 sec (was 6) and has
+/// notes' 40% less than 245, 300 and 385), waits 8 sec after December 15 and has
 /// no initial heal: its heal row carries only the heal over time (89, 115 and 161 every 3 sec,
 /// which Wowhead's buff tooltips state too), and the Go reference keeps the whole frozen spell.
 #[test]
@@ -165,7 +165,7 @@ fn riptide_is_a_cheaper_slower_heal_over_time() {
     for (id, mana, frozen) in RIPTIDE_RANKS {
         assert_eq!(spell(&forever, id)["cost"]["base_cost"], mana, "{id}");
         assert_eq!(spell(&reference, id)["cost"]["base_cost"], frozen, "{id}");
-        assert_eq!(spell(&forever, id)["cd"]["duration_ns"], 12_000_000_000i64);
+        assert_eq!(spell(&forever, id)["cd"]["duration_ns"], 8_000_000_000i64);
         assert_eq!(spell(&reference, id)["cd"]["duration_ns"], 6_000_000_000i64);
     }
     let heal = |prepared: &Value| -> Value {
@@ -189,7 +189,7 @@ fn riptide_is_a_cheaper_slower_heal_over_time() {
         .iter()
         .find(|heal| heal["spell_id"] == 10623)
         .map(|heal| heal["hot_bonus"]["multiplier"].clone());
-    assert_eq!(chain, Some(json!(1.25)));
+    assert_eq!(chain, Some(json!(1.50)));
     // Every rank's heal over time is the row's: Wowhead's buff tooltips read "Heals 89 every 3
     // sec", 115, and 191 at rank 3's max level 68 (161 at level 60, plus 8 levels of 3.7).
     for (id, tick) in [(408521i64, 89.0), (1239242, 115.0), (RIPTIDE, 161.0)] {
@@ -201,25 +201,26 @@ fn riptide_is_a_cheaper_slower_heal_over_time() {
             .unwrap()
             .clone();
         assert_eq!(rank["tick"], tick, "{id}");
+        assert_eq!(rank["tick_on_application"], true);
         assert!(rank["direct"].is_null(), "{id}");
     }
 }
 
-/// In the fights: a Riptide rotation casts half as often, and what it heals is its ticks alone,
-/// about five a cast on each player (the 15 sec heal over time outlasts the 12 sec cooldown).
+/// In the fights: a Riptide rotation casts three quarters as often, and what it heals is its ticks alone,
+/// one on application plus five periodic ticks per full duration.
 #[test]
-fn riptide_casts_every_twelve_seconds_and_heals_only_over_time() {
+fn riptide_casts_every_eight_seconds_and_heals_only_over_time() {
     let request = riptide_request();
     let forever = simulate(&prepared(&request, Rules::Forever));
     let reference = simulate(&prepared(&request, Rules::GoReference));
     let (forever_casts, reference_casts) = (sum(&forever, "casts"), sum(&reference, "casts"));
     assert!(
-        (forever_casts * 2.0 - reference_casts).abs() < reference_casts * 0.2,
+        (forever_casts * 4.0 / 3.0 - reference_casts).abs() < reference_casts * 0.2,
         "{forever_casts} casts against {reference_casts}"
     );
     let ticks = sum(&forever, "ticks") + sum(&forever, "critTicks");
     assert!(
-        ticks > 4.5 * forever_casts,
+        ticks > 5.5 * forever_casts && ticks <= 6.0 * forever_casts,
         "{ticks} ticks for {forever_casts} casts"
     );
     // Every point Riptide heals under Forever's rules comes from a tick (a direct heal would add

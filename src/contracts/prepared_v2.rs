@@ -1664,6 +1664,9 @@ pub struct HealSpell {
     /// states Periodic Can Crit. False is the Go reference, whose heal ticks never crit.
     #[serde(default, skip_serializing_if = "is_false")]
     pub tick_can_crit: bool,
+    /// An extra periodic tick when the aura lands, without advancing its normal clock.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub tick_on_application: bool,
     /// A shield's client absorb at the caster level, counted as shielding when it goes up.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub absorb: Option<f64>,
