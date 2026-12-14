@@ -95,9 +95,8 @@ fn flasks_elixirs_food_and_classic_buffs_add_their_client_stats() {
 fn school_elixirs_beside_the_school_elixir_stack_once_each() {
     // Elixir of Shadow Power in the slot, Fire Power and Frost Power beside it, Shadow Power
     // and Fire Power named again.
-    let (with, without) = base(
-        r#"{"schoolElixirId":9264,"schoolElixirIds":[6373,17708,9264,6373]}"#,
-    );
+    let (with, without) =
+        base(r#"{"schoolElixirId":9264,"schoolElixirIds":[6373,17708,9264,6373]}"#);
     let gain = |s: Stat| stat(&with, s) - stat(&without, s);
     assert_eq!(gain(Stat::ShadowDamage), 40.0);
     assert_eq!(gain(Stat::FireDamage), 10.0);
@@ -121,7 +120,10 @@ fn school_elixir_ids_refuse_other_consumables() {
     let request = Request::from_json(request.as_bytes()).expect("a valid request");
     match Environment::new(request.message(), factory) {
         Ok(_) => panic!("Greater Arcane Elixir in schoolElixirIds was accepted"),
-        Err(refusal) => assert!(refusal.to_string().contains("school elixir 13454"), "{refusal}"),
+        Err(refusal) => assert!(
+            refusal.to_string().contains("school elixir 13454"),
+            "{refusal}"
+        ),
     }
 }
 
