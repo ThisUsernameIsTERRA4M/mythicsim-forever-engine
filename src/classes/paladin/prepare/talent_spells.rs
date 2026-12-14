@@ -35,7 +35,7 @@ pub(super) struct HolyShockRank {
     pub heal: f64,
 }
 
-/// A Holy Shock rank's heal: push 114623's under Forever's rules
+/// December 15 doubles the base heal from push 114623 before healing power
 /// ([`hotfix::HOLY_SHOCK_HEALS_114623`]), the table's in the reference.
 pub(super) fn holy_shock_heal(
     rules: crate::prepare::sim::Rules,
@@ -46,7 +46,7 @@ pub(super) fn holy_shock_heal(
             .iter()
             .find(|(id, _, _)| *id == rank.heal_id)
         {
-            return (average, f64::from(variance));
+            return (2.0 * average, f64::from(variance));
         }
     }
     (rank.heal, 0.0)
@@ -291,8 +291,18 @@ impl Paladin {
     /// Go `registerLightsVigil`: applies Light's Vigil to the target for 30 sec; the next Holy
     /// Shock on them triggers no cooldown.
     fn register_lights_vigil(&mut self, sim: &mut Sim, unit: UnitId) {
-        let ally = self.healer && sim.rules == crate::prepare::sim::Rules::Forever;
+        let forever = sim.rules == crate::prepare::sim::Rules::Forever;
+        let ally = self.healer && forever;
         spell_data().lights_vigil.each(|_, rank| {
+            // This is a new base cost, so Illumination reads the same reduced value.
+            let mut tuned;
+            let rank = if forever {
+                tuned = rank.clone();
+                tuned.powers[0].cost = tuned.powers[0].cost * 4 / 5;
+                &tuned
+            } else {
+                rank
+            };
             if ally {
                 self.register_lights_vigil_ally_rank(sim, unit, rank);
             } else {

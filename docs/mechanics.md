@@ -3127,3 +3127,21 @@ from Healing Wave and Chain Heal, stacking with Improved Healing Wave. Tidal Foc
 saves 2% mana per point on healing spells and retains the same hit chance.
 Mana Tide Totem restores 25% more at each rank for both the caster and the party.
 The existing MP5 model converts the increased amount without intermediate rounding.
+
+### Holy Paladin
+
+The [December 15 announcement](https://us.forums.blizzard.com/en/wow/t/2447984/1)
+doubles the four base Holy Shock heals before healing power, keeping their
+percentage variance. It leaves damaging Holy Shock unchanged. Oath of Light
+costs no mana. Its level 60 bonuses are 600 for Holy Light, 350 for Flash of
+Light and 600 for Holy Shock. Below 60 the bonuses follow the existing linear
+level scaling. Infusion of Light retains its two ranks, taking half a second or
+one second off every Holy Light for 15 seconds. Only the reference and Libram
+of Holy Alacrity consume their haste effects on a Holy Light cast.
+
+Light's Vigil costs 584, 800 or 1072 mana. Illumination retains its proc chance
+per talent rank and refunds 70% of the base cost. The rank's party heal has
+no mana cost itself, so it uses the originating Vigil cast for its refund.
+The announcement and talent text name Vigil but do not specify a proc cap.
+The model treats each critical party heal as eligible independently. Check
+this against post-maintenance mana events before relying on refund counts.

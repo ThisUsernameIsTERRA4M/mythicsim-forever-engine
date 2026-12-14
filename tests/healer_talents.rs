@@ -251,10 +251,10 @@ fn oath_of_light_bonuses_the_tanks_share_of_heals() {
     let oath = effect(&prepared, "oath_of_light");
     // The tank is hit 1.0 a second and the other four 0.2 each.
     assert!((oath["holder_share"].as_f64().unwrap() - 1.0 / 1.8).abs() < 1e-12);
-    // Half as much again since hotfix push 114623 (400, 115 and 229 before).
+    // December 15 leaves Holy Light unchanged.
     assert_eq!(oath["holy_light"], 600.0);
-    assert_eq!(oath["flash_of_light"], 175.0);
-    assert_eq!(oath["holy_shock"], 345.0);
+    assert_eq!(oath["flash_of_light"], 350.0);
+    assert_eq!(oath["holy_shock"], 600.0);
     assert_eq!(oath["boundless_light_crit"], 30.0);
 
     // A share of every Holy Light carries the 600: more a cast than without the Oath's cast,
@@ -458,7 +458,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
     assert!(sum(&result, HEALING_STREAM_TOTEM, "casts") >= 40.0);
 }
 
-/// Light's Vigil (1311595, rank 3, push 113554) in the Holy Paladin healer sim: the cast (1,340
+/// Light's Vigil (1311595, rank 3, push 113554) in the Holy Paladin healer sim: the cast (1,072
 /// mana, 1.5 sec) puts a vigil on the player for 30 sec; the next Holy Shock heal on them is the
 /// vigil's, triggers no cooldown and heals the player and the four others of the party, each with
 /// a roll and crit of its own (704 and 0.143 of healing power at level 60).
@@ -492,10 +492,9 @@ fn lights_vigil_heals_the_party_on_the_next_holy_shock() {
     assert_eq!(rank["heal_spell_id"], LIGHTS_VIGIL_HEAL_RANK_3);
     assert_eq!(rank["players"], 5);
     assert!((rank["average"].as_f64().unwrap() - 704.0).abs() < 1.0);
-    assert_eq!(
-        spell(&prepared_vigil, LIGHTS_VIGIL_RANK_3)["cost"]["base_cost"],
-        1340
-    );
+    for (id, cost) in [(1310911, 584), (1311590, 800), (1311595, 1072)] {
+        assert_eq!(spell(&prepared_vigil, id)["cost"]["base_cost"], cost);
+    }
 
     let result = simulate(&prepared_vigil);
     let casts = sum(&result, LIGHTS_VIGIL_RANK_3, "casts");
@@ -546,4 +545,60 @@ fn lights_vigil_heals_the_party_on_the_next_holy_shock() {
         without >= 10.0 && with_vigil < 9.0,
         "{with_vigil} and {without} sec"
     );
+}
+
+#[test]
+fn infusion_accelerates_every_holy_light_until_expiry() {
+    for rank in [1, 2] {
+        let talents = format!("2232021502{rank}101251-503200005003");
+        let input = request("holy-paladin", &talents, &[25903, HOLY_LIGHT]);
+        let live = prepared(&input, Rules::Forever);
+        let haste = effect(&live, "holy_light_haste");
+        assert_eq!(haste["cast_time_ns"], -500_000_000 * rank);
+        let aura = live["player"]["auras"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["action_id"]["spell_id"] == 437063)
+            .unwrap();
+        assert_eq!(aura["duration_ns"], 15_000_000_000_i64);
+        assert_eq!(aura["callbacks"], json!(["on_gain", "on_expire"]));
+        assert_eq!(effect(&live, "illumination")["refund"], 0.70);
+        assert!(spell(&live, 1328548)["cost"].is_null());
+    }
+}
+
+#[test]
+fn illumination_uses_the_paid_vigil_rank_for_critical_party_heals() {
+    for (id, heal, base) in [
+        (1310911, 1310912, 584.0),
+        (1311590, 1311591, 800.0),
+        (1311595, 1311596, 1072.0),
+    ] {
+        // Stop after one Vigil and Holy Shock, leaving time for delayed refunds.
+        let mut input = request(
+            "holy-paladin",
+            "22320215022101251-503200005003",
+            &[id, HOLY_SHOCK_HEAL_RANK_4],
+        );
+        input["encounter"]["duration"] = json!(5);
+        input["encounter"]["durationVariation"] = json!(0);
+        let live = prepared(&input, Rules::Forever);
+        let result = simulate(&live);
+        let vigil_crits = sum(&result, heal, "crits");
+        let shock_crits = sum(&result, HOLY_SHOCK_HEAL_RANK_4, "crits");
+        assert!(vigil_crits > 0.0 && shock_crits > 0.0);
+        let returned = result["raidMetrics"]["parties"][0]["players"][0]["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| r["id"]["spellId"] == 20210)
+            .map(|r| r["gain"].as_f64().unwrap())
+            .sum::<f64>();
+        let expected = 0.70 * (vigil_crits * base + shock_crits * 325.0);
+        assert!(
+            (returned - expected).abs() < 1e-6,
+            "Vigil {id} refunded {returned}, expected {expected}"
+        );
+    }
 }

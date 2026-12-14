@@ -622,8 +622,23 @@ fn forever_healer_sims_count_healing_less_overhealing() {
     ] {
         reference["player"]["mana"][key] = forever["player"]["mana"][key].clone();
     }
-    // Holy Shock heals 20% more under Forever's rules since hotfix push 114623 (6 December 2026):
-    // the reference heals as Forever does here too.
+    // Match the December 15 refund and Infusion duration in this isolated comparison.
+    // Otherwise mana and cast times diverge before we can compare overhealing.
+    for trigger in reference["effects"].as_array_mut().unwrap() {
+        if trigger["kind"] == "illumination" {
+            assert_eq!(trigger["refund"], 0.50);
+            trigger["refund"] = json!(0.70);
+        }
+    }
+    for aura in reference["player"]["auras"].as_array_mut().unwrap() {
+        if aura["action_id"]["spell_id"] == 437063 {
+            aura["callbacks"]
+                .as_array_mut()
+                .unwrap()
+                .retain(|cb| cb != "on_cast_complete");
+        }
+    }
+    // Give the comparison the same base Holy Shock heals as Forever.
     let heals = |prepared: &Value| -> usize {
         prepared["effects"]
             .as_array()
@@ -1024,8 +1039,7 @@ fn base_healing(result: &Value, spell: i64) -> Vec<f64> {
 /// 2/2, on 284 healing power, sworn on the heal target before the pull and again when under five
 /// seconds are left. The Oath adds its flat bonus to the heal's base amount, before healing power
 /// (the Greater Blessing of Light's 400 and 115 were the same numbers): Holy Light 600, Flash of
-/// Light 175 and Holy Shock 345 since hotfix push 114623, the rows' 10, 2.92 and 5.75 a level at
-/// level 60 (400, 115 and 229 before). While the
+/// Light 350 and Holy Shock 600 at level 60 after December 15. While the
 /// Oath is up a heal reaches its holder, the tank, with the tank's share of the party's hits
 /// (`party_damage::tank_share`, 5 in 9), and only those heals carry the bonus: the rest are a
 /// plain roll.
@@ -1036,8 +1050,8 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         "holy-paladin",
         &result,
         &[
-            // Sworn three seconds before the pull for 8% of the paladin's base mana, 120.
-            "Casting {SpellID: 1328548} (Cost = 120.000, Cast Time = 0s, GCD = 1.5s",
+            // Sworn three seconds before the pull without spending mana.
+            "Casting {SpellID: 1328548} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s",
             "Aura gained: {SpellID: 1328548}",
         ],
     );
@@ -1057,11 +1071,11 @@ fn holy_paladin_oath_of_light_adds_its_bonus_to_the_three_heals() {
         .iter()
         .find(|effect| effect["kind"] == "paladin_heals")
         .unwrap();
-    // The Oath's bonuses since hotfix push 114623 (400 and 115 before).
+    // December 15 bonuses are flat and independent of healing power.
     for (spell, coefficient, bonus) in [
         (10329, 0.714, 600.0),
-        (19943, 0.429, 175.0),
-        (25903, 0.429, 345.0),
+        (19943, 0.429, 350.0),
+        (25903, 0.429, 600.0),
     ] {
         let rank = heals["ranks"]
             .as_array()
@@ -1144,8 +1158,8 @@ fn oath_of_light_takes_boundless_lights_crit_off_the_holy_shock_heal() {
     golden("holy-paladin", &sworn);
 }
 
-/// An Oath cast on any unit but the player swears it on an ally the sim does not model: it costs
-/// the mana and replaces the Oath on the player, whose heals then carry no bonus.
+/// An Oath cast on any unit but the player swears it on an ally the sim does not model. It
+/// replaces the Oath on the player, whose heals then carry no bonus.
 #[test]
 fn an_oath_sworn_on_another_unit_bonuses_nothing() {
     let mut request = request_value("holy-paladin");
@@ -1165,12 +1179,12 @@ fn an_oath_sworn_on_another_unit_bonuses_nothing() {
         .as_str()
         .unwrap()
         .contains("Aura gained: {SpellID: 1328548}"));
-    // Rank 4 rolls 369 to 399, with 0.429 times the paladin's 284 healing power.
+    // Rank 4 rolls 738 to 798, with 0.429 times the paladin's 284 healing power.
     let shocks = base_healing(&elsewhere, 25903);
     assert!(!shocks.is_empty());
     let power = 0.429 * 284.0;
-    let radius = 384.0 * f64::from(0.078947365_f32) / 2.0;
+    let radius = 768.0 * f64::from(0.078947365_f32) / 2.0;
     assert!(shocks
         .iter()
-        .all(|heal| (heal - power - 384.0).abs() <= radius + 0.05));
+        .all(|heal| (heal - power - 768.0).abs() <= radius + 0.05));
 }

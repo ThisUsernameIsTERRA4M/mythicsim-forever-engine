@@ -718,7 +718,17 @@ impl PaladinAgent {
                             .ok_or_else(|| {
                                 format!("vigil heal {} is not registered", rank.heal_spell_id)
                             })?;
+                        let cast = fight
+                            .spells
+                            .iter()
+                            .position(|spell| {
+                                spell.id.spell_id == rank.spell_id && spell.id.tag == 0
+                            })
+                            .ok_or_else(|| {
+                                format!("vigil cast {} is not registered", rank.spell_id)
+                            })?;
                         fight.agent.vigil_allies.push(holy::VigilAlly {
+                            cast,
                             aura: fight.player_aura(&rank.aura)?,
                             heal,
                             average: rank.average,

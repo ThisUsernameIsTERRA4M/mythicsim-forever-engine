@@ -190,7 +190,7 @@ impl Paladin {
     }
 
     /// Infusion of Light: your Holy Shock and Flash of Light critical hits reduce the cast
-    /// time of your next Holy Light cast within 15 sec.
+    /// time of Holy Light for 15 seconds. Only the frozen reference spends it on cast.
     fn apply_infusion_of_light(&mut self, sim: &mut Sim, unit: UnitId) {
         let points = self.talents.i32("infusion_of_light");
         if points == 0 {
@@ -217,15 +217,18 @@ impl Paladin {
                 ..SpellModConfig::default()
             },
         );
-        sim.attach_proc_trigger(
-            infusion,
-            &ProcTrigger {
-                callback: CallbackMask::ON_CAST_COMPLETE,
-                class_spell_mask: masks::HOLY_LIGHT,
-                trigger_immediately: true,
-                ..ProcTrigger::default()
-            },
-        );
+        // The exported callback list controls whether a Holy Light consumes the aura.
+        if sim.rules == Rules::GoReference {
+            sim.attach_proc_trigger(
+                infusion,
+                &ProcTrigger {
+                    callback: CallbackMask::ON_CAST_COMPLETE,
+                    class_spell_mask: masks::HOLY_LIGHT,
+                    trigger_immediately: true,
+                    ..ProcTrigger::default()
+                },
+            );
+        }
 
         sim.make_proc_trigger_aura(
             unit,
