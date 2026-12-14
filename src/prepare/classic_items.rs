@@ -347,7 +347,21 @@ fn darkmoon_card_heroism(env: &mut Environment) {
 }
 
 /// Darkmoon Card: Maelstrom: equip: chance to strike your melee target with lightning for 200 to
-/// 300 Nature damage (23687).
+/// 300 Nature damage (23687). The 1 PPM is master's, and public Forever reports agree with it
+/// (dungeon zone 3000, 14 December 2026, wearers whose every gear snapshot holds the card): 545
+/// procs followed 16,011 white swings that landed with no other melee hit beside them, for 12
+/// wearers, 1.01 (0.93 to 1.10) a minute on the speed of the weapon behind each. It has no
+/// internal cooldown (two procs 0.3 s apart in report V49ywaPFHBY8vkNJ).
+///
+/// The hits that roll it are the ones this trigger hears: specials, Windfury Totem's swing (114
+/// procs after 1,460 hits that came with one; 111.4 expected if both roll, 53.0 if one does),
+/// each target of Whirlwind and Cleave, and Seal of Command's hit (34 after 273 swings that
+/// came with one; 32.6 expected if both roll, 16.3 if one does). A Blade Flurry copy does not
+/// roll it (35 after 978 white swings with a copy; 34.9 expected without the copy, 80.5 with
+/// it), nor does a Seal of Righteousness or Seal of Fury hit (19 after 655 swings; 16.4
+/// without, 32.8 with). Dividing procs by every logged melee hit, copies included, reads 0.88
+/// a minute and is low for that reason; with the copies left out nine Rogues come to 0.99
+/// (0.93 to 1.06) over 931 procs.
 fn darkmoon_card_maelstrom(env: &mut Environment) {
     // Go `NewLegacyPPMManager`, which an item swap rebuilds for the weapons in the hands.
     let trigger_dpm: TriggerDpmFn = Rc::new(|sim, unit| {

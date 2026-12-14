@@ -435,6 +435,7 @@
 {"id":264501,"name":"Ancient Skyborne Blade","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":12,"weapon_damage_max":23,"ilvl":13}},"unique":true}
 {"id":265359,"name":"Novice's Robe","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"30":3},"ilvl":1}}}
 {"id":265360,"name":"Novice's Pants","type":"ItemTypeLegs","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"30":2},"ilvl":1}}}
+{"id":266152,"name":"Bough of the World Tree","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":109,"weapon_damage_max":165,"stats":{"2":10,"3":38,"4":176,"5":58,"16":15},"ilvl":65}},"class_allowlist":["ClassPriest","ClassShaman","ClassDruid"]}
 {"id":267090,"name":"Semblance of Twilight","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":8,"27":8},"ilvl":44}}}
 {"id":269327,"name":"Edge of Oblivion","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":2,"weapon_damage_max":4,"ilvl":1}}}
 {"id":270078,"name":"Guardian Staff","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":60,"weapon_damage_max":90,"stats":{"1":11,"2":11},"ilvl":42}}}
