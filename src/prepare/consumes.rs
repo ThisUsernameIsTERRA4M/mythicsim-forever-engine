@@ -316,13 +316,20 @@ const CONSUMABLE_CRIT_RIDER_ITEMS: [i32; 5] = [13452, 250337, 250338, 250348, 25
 const CONSUMABLE_TYPE_BATTLE_ELIXIR: &str = "ConsumableTypeBattleElixir";
 const CONSUMABLE_TYPE_GUARDIAN_ELIXIR: &str = "ConsumableTypeGuardianElixir";
 
+/// The stats of a battle or guardian elixir that bid in the shared stat category under Forever
+/// rules: Intellect beside Arcane Intellect and Arcane Brilliance, Spirit beside Divine Spirit
+/// and Prayer of Spirit.
+const FOREVER_EXCLUSIVE_ELIXIR_STATS: [Stat; 2] = [Stat::Intellect, Stat::Spirit];
+
 /// Forever rules: a battle or guardian elixir's Intellect does not stack with Arcane Intellect,
-/// Arcane Brilliance, a Scroll of Intellect or another elixir's Intellect; only the strongest
-/// applies. The elixir's other stats still count, so Elixir of Cunning keeps its Agility.
+/// Arcane Brilliance, a Scroll of Intellect or another elixir's Intellect, and its Spirit does
+/// not stack with Divine Spirit, Prayer of Spirit, a Scroll of Spirit or another elixir's
+/// Spirit; only the strongest of each applies. The elixir's other stats still count, so Elixir
+/// of Cunning keeps its Agility and Elixir of Sages its crit.
 ///
-/// Seen in Forever combat logs (forever.warcraftlogs.com, 456 Hyjal Summit reports, December
-/// 2026): a player's maximum mana just before a death, which strips every buff at once,
-/// compared between deaths of the same player in the same gear that differ by one buff.
+/// Intellect, seen in Forever combat logs (forever.warcraftlogs.com, 456 Hyjal Summit reports,
+/// December 2026): a player's maximum mana just before a death, which strips every buff at
+/// once, compared between deaths of the same player in the same gear that differ by one buff.
 /// - Elixir of the Owl: +465 without Arcane Brilliance, +0 with it on both sides. Owl and
 ///   Brilliance together against neither: +540 to +587, the same as Brilliance alone.
 /// - Elixir of Cunning: +375 without Brilliance, +0 with it.
@@ -330,34 +337,54 @@ const CONSUMABLE_TYPE_GUARDIAN_ELIXIR: &str = "ConsumableTypeGuardianElixir";
 /// - The classic Elixir of the Sages (18 Intellect): +330 without Brilliance, +0 with it.
 /// - Cerebral Cortex Compound is not an elixir and does stack: +450 with Brilliance.
 ///
-/// Returns the Intellect to bid with, or `None` when the elixir's Intellect is added as it is.
-fn forever_exclusive_elixir_intellect(rules: Rules, consumable: &Consumable) -> Option<f64> {
-    let intellect = consumable.stats[Stat::Intellect];
+/// Spirit, raised by a player's in-game test (Discord, 15 December 2026) and checked against
+/// the same site's logs (799 Hyjal Summit, Barrow Deeps and Onyxia reports, 418 with a Spirit
+/// elixir): the Spirit in a player's pull snapshot (`combatantinfo`), paired with the buffs a
+/// death later in that pull strips, compared between pulls of the same player in the same
+/// gear and own buffs that differ by one buff.
+/// - Elixir of the Whale: +0 with Prayer of Spirit on both sides in 940 of 984 pairs (170
+///   players); +25 to +34 without it.
+/// - Elixir of Sages: +0 with Prayer of Spirit in 410 of 463 pairs (82 players); +27 to +31
+///   without it.
+/// - Prayer of Spirit adds +44 to +53 to a player with no elixir and +16 to +19 on top of
+///   Elixir of the Whale: the difference between the two, so the stronger one applies alone.
+///
+/// Returns the stats to bid with, each with its amount; empty when the elixir's stats are all
+/// added as they are.
+fn forever_exclusive_elixir_stats(rules: Rules, consumable: &Consumable) -> Vec<(Stat, f64)> {
     let elixir = consumable.kind == CONSUMABLE_TYPE_BATTLE_ELIXIR
         || consumable.kind == CONSUMABLE_TYPE_GUARDIAN_ELIXIR;
-    (rules == Rules::Forever && elixir && intellect > 0.0).then_some(intellect)
+    if rules != Rules::Forever || !elixir {
+        return Vec::new();
+    }
+    FOREVER_EXCLUSIVE_ELIXIR_STATS
+        .into_iter()
+        .map(|stat| (stat, consumable.stats[stat]))
+        .filter(|&(_, amount)| amount > 0.0)
+        .collect()
 }
 
 impl Sim {
-    /// The permanent aura holding an elixir's Intellect in the shared stat category (Forever
-    /// rules, see [`forever_exclusive_elixir_intellect`]).
-    fn register_elixir_intellect_aura(
+    /// The permanent aura holding one stat of an elixir in the shared stat category (Forever
+    /// rules, see [`forever_exclusive_elixir_stats`]).
+    fn register_elixir_stat_aura(
         &mut self,
         unit: UnitId,
         consumable: &Consumable,
-        intellect: f64,
+        stat: Stat,
+        amount: f64,
     ) -> AuraId {
         let aura = self.get_or_register_aura(
             unit,
             AuraConfig {
-                label: format!("{} Intellect", consumable.name),
+                label: format!("{} {}", consumable.name, stat.name()),
                 action_id: Some(ActionId::item(consumable.id)),
                 duration: NEVER_EXPIRES,
                 build_phase: BuildPhase::CONSUMES,
                 ..AuraConfig::default()
             },
         );
-        self.make_exclusive_flat_stat_buff(aura, Stat::Intellect, intellect, STAT_BUFF_CATEGORY);
+        self.make_exclusive_flat_stat_buff(aura, stat, amount, STAT_BUFF_CATEGORY);
         self.make_permanent(aura)
     }
 }
@@ -400,10 +427,10 @@ pub(crate) fn apply_consume_effects(
             }
             riders += 1;
         }
-        if let Some(intellect) = forever_exclusive_elixir_intellect(env.sim.rules, &consumable) {
-            stats[Stat::Intellect] = 0.0;
+        for (stat, amount) in forever_exclusive_elixir_stats(env.sim.rules, &consumable) {
+            stats[stat] = 0.0;
             env.sim
-                .register_elixir_intellect_aura(unit, &consumable, intellect);
+                .register_elixir_stat_aura(unit, &consumable, stat, amount);
         }
         env.sim.add_stats(unit, &consumable_stats(stats));
     };
@@ -456,6 +483,25 @@ pub(crate) fn apply_consume_effects(
     ] {
         let id = consumables.i32(field);
         if id != 0 {
+            add_consumable_stats(env, id);
+        }
+    }
+    // MythicSim Rust-only, beyond the Go reference pin: the school elixirs drunk beside
+    // `school_elixir_id`. Each is its own Mod Damage Done aura of one school (client
+    // 1.60.1.71346: Fire Power 7844, Frost Power 21920, Shadow Power 11474, Holy Power 1310077,
+    // Nature Power 1250972), with no aura or category that excludes another, so they stack as in
+    // Era. One already drunk adds nothing again; an item that is no school elixir is refused.
+    let mut school_elixirs = vec![consumables.i32("school_elixir_id")];
+    for id in consumables.ints("school_elixir_ids") {
+        let id = i32::try_from(id).unwrap_or(0);
+        if consumable_by_id(id).kind != "ConsumableTypeSchoolElixir" {
+            return Err(Refusal::new(
+                "consumable",
+                format!("school elixir {id}: schoolElixirIds lists school elixirs only"),
+            ));
+        }
+        if !school_elixirs.contains(&id) {
+            school_elixirs.push(id);
             add_consumable_stats(env, id);
         }
     }
