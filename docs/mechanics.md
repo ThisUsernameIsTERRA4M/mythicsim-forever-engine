@@ -1463,6 +1463,15 @@ the Go goldens and exporter uses. The departures:
   different spell, not another rank of the same one. Desperate Prayer (19243) is a self heal at
   no cost on a 10 minute cooldown that a rotation casts when it names it. The prepared effect is
   `priest_heal_talents`, and a heal's `crit_absorb` (`tests/healer_spells.rs`).
+- The Priest part of Blizzard's hotfixes of 15 December 2026, from the live rows (push 115007,
+  client 1.60.1.71427): Penance's heal bolts have twice their base points at every rank (850 at
+  rank 4, was 425; the 19% coefficient and the damage bolts are unchanged), and Soul Warding
+  takes 60% (was 15%) off Power Word: Shield's mana, added to Mental Agility's 10% as cost
+  percents are. "Power Word: Shield: This ability now benefits from Power Infusion": a shield
+  already took every healing done multiplier here, Power Infusion's 20% included, so nothing
+  changes. Power Infusion lands on the priest as well when a raid assigns it to another member
+  ([raid.md](raid.md)); cast on the priest, as every single player sim does, it is the one aura
+  it was. (`tests/healer_spells.rs`, `tests/raid.rs`.)
 - Healer talents past the heals, from the client rows and Forever's tooltips: Riptide's third
   effect makes a Chain Heal cast directly on its target heal 25% more. The sim has no
   per-player auras (a heal lands on a player who needs it), so a Chain Heal's first player is

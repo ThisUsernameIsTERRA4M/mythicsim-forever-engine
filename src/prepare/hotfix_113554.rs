@@ -717,6 +717,21 @@ pub(crate) const MAELSTROM_SPELL_HIT_114623: [f64; 5] = [1.0, 3.0, 5.0, 7.0, 9.0
 /// "increase its damage by 15%" at rank 5.
 pub(crate) const MAELSTROM_BOLT_DAMAGE_114623: [f64; 5] = [3.0, 6.0, 9.0, 12.0, 15.0];
 
+/// Penance's heal bolt by rank since live hotfix push 115007 (client 1.60.1.71427), the Priest
+/// part of Blizzard's hotfixes of 15 December 2026: "Base points of healing from this spell have
+/// been increased by 100%", as (spell, SpellEffect, base points): 126, 200, 268 and 425 before.
+/// The points per level, the coefficient and the damage bolts are unchanged.
+pub(crate) const PENANCE_HEAL_ROWS_115007: [(i32, i32, f64); 4] = [
+    (402_289, 1_048_638, 252.0),
+    (1_240_723, 1_239_259, 400.0),
+    (1_240_724, 1_239_260, 536.0),
+    (1_316_991, 1_350_036, 850.0),
+];
+
+/// Soul Warding's cut to Power Word: Shield's mana cost in percent since the same push: 60 (was
+/// 15). Its 4 seconds off the cooldown are unchanged.
+pub(crate) const SOUL_WARDING_COST_PERCENT_115007: f64 = -60.0;
+
 /// Every Lacerate rank's weapon share a stack since live hotfix push 114696 (client 1.60.1.71309,
 /// 5 December 2026), the Druid part of Blizzard's "Class Tuning Incoming - December 4, 7": 20%
 /// (was 10%), as (spell, SpellEffect). Ranks 1 and 2 are push 113531's rows the build adds.
@@ -1028,6 +1043,16 @@ fn build() -> HashMap<i32, &'static Spell> {
     });
     patch(16166, &|row| {
         row.cooldown_ms = LIGHTNING_MASTERY_COOLDOWN_MS_114623
+    });
+
+    // Priest (live hotfix push 115007, the hotfixes of 15 December 2026): Penance's heal and Soul
+    // Warding's cost cut. Power Infusion's third and fourth effects, its own copy on the priest,
+    // are the priest's cast (`priest::talents::power_infusion`).
+    for (spell, id, points) in PENANCE_HEAL_ROWS_115007 {
+        patch(spell, &|row| effect(row, id).base_points = points);
+    }
+    patch(402_000, &|row| {
+        effect(row, 1_048_188).base_points = SOUL_WARDING_COST_PERCENT_115007
     });
 
     // Paladin (live hotfix push 114696, the class tuning of 4 December 2026): Seal of Fury's

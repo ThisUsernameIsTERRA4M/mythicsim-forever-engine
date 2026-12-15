@@ -81,7 +81,8 @@ Innervates or Power Infusions. `simOptions.randomSeed` is required.
      toggle always holds.
 5. **Assignments.** An assigned Innervate or Power Infusion is the caster's own cast: its
    rotation and cooldown decide when, in its own fight, and the cast's aura goes to the target
-   instead of the caster. The target's fight has the aura (`Innervates (External)` or `Power
+   instead of the caster. Power Infusion goes to both since the hotfixes of 15 December 2026
+   (`also_on_caster`). The target's fight has the aura (`Innervates (External)` or `Power
    Infusions (External)`, `RaidLive`) but no assumed cooldown to bring it up; the runner hands
    it the cast at that moment (`Fight::give`, `Fight::take_gift`), for the caster's duration.
    As Go's cast condition reads the target, the cast does not land while another aura of its
@@ -176,8 +177,9 @@ for a raid index with no player holds the target for its windows and nobody take
 - Two warlocks keep one Curse of the Elements up, and two druids one Faerie Fire: each casts it
   less than alone. Faerie Fire beside Curse of Recklessness lowers armor less than both assumed.
 - An assigned Innervate and Power Infusion land on the target exactly when the caster casts
-  them, never on the caster, and replace the target's assumed ones; a caster whose rotation
-  never casts the spell leaves the target as with no assignment.
+  them and replace the target's assumed ones; Power Infusion lands on the priest at the same
+  moment, Innervate never on the druid. A caster whose rotation never casts the spell leaves the
+  target as with no assignment.
 - With two bosses and two tanks, one each, each tank takes about what it takes alone tanking one
   boss (within 5% at 300 iterations; the run to run noise is about 2%), not double. With both bosses
   on one tank, it takes about twice that and the other takes nothing and is not a tank.

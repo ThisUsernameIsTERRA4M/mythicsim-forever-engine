@@ -20,9 +20,10 @@
 use crate::contracts::prepared_v2::{ActionId, CritAbsorb, LitanyOfLight, RenewedHope, SmartHeal};
 use crate::core::time::NS_PER_SECOND;
 use crate::prepare::heals::{
-    apply_heal_talent, register_channel_heal, register_heal, register_heal_from, talent_rank,
-    ChannelHeal, HealShape,
+    apply_heal_talent, heal_talent_mod, register_channel_heal, register_heal, register_heal_from,
+    talent_rank, ChannelHeal, HealShape,
 };
+use crate::prepare::hotfix_113554;
 use crate::prepare::levels::character_level;
 use crate::prepare::party_damage;
 use crate::prepare::sim::{Duration, Rules, Sim, UnitId, MILLISECOND};
@@ -196,7 +197,7 @@ impl Priest {
             let timer = sim.new_timer(unit);
             for &id in PENANCE {
                 let row = must_find(id);
-                let bolt = row.refs()[1].heal_effect();
+                let bolt = hotfix_113554::row(sim.rules, row.refs()[1].id).heal_effect();
                 let amount = bolt.average(character_level());
                 let mut rank = register_channel_heal(
                     sim,
@@ -334,6 +335,17 @@ impl Priest {
     /// Applies the heal talents the healer took.
     pub(super) fn apply_heal_talents(&self, sim: &mut Sim, unit: UnitId) {
         for &(name, spell_id, max_ranks) in HEAL_TALENTS {
+            // Soul Warding's one rank has a live row of its own (push 115007).
+            if sim.rules == Rules::Forever && max_ranks == 1 {
+                if let Some(row) = hotfix_113554::hotfixed(spell_id) {
+                    if talent_rank(&self.talents, name) > 0 {
+                        for effect in &row.effects {
+                            heal_talent_mod(sim, unit, effect);
+                        }
+                    }
+                    continue;
+                }
+            }
             apply_heal_talent(
                 sim,
                 unit,

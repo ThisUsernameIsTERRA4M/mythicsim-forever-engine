@@ -3372,6 +3372,10 @@ pub enum Effect {
         damage_multiplier: f64,
         schools: Vec<usize>,
         healing_multiplier: f64,
+        /// Whether the priest's cast lands on the priest as well when a raid assigns it to
+        /// another member (Forever's rules, since 15 December 2026).
+        #[serde(default, skip_serializing_if = "is_false")]
+        also_on_caster: bool,
     },
     /// Starshards, the Night Elf priest's racial: a hit roll, then a snapshotting channel.
     Starshards {
