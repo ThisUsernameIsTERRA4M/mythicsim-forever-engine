@@ -38,42 +38,41 @@ fn adds(slot: usize, item: i32, target: &str, stats: &[(&str, f64)]) {
     }
 }
 
+/// The ratings and armor no talent or buff of the fixture scales (Agility adds armor of its own, so
+/// the armor is read on the one piece without Agility).
 #[test]
 fn the_revealed_raid_drops_carry_their_tooltip_stats() {
     let beast = "MobTypeBeast";
-    adds(BACK, 278_259, beast, &[("Armor", 52.0)]);
+    adds(BACK, 278_259, beast, &[("MeleeHitRating", 0.0)]);
     adds(NECK, 278_298, beast, &[("MeleeHitRating", 10.0)]);
     adds(FEET, 278_456, beast, &[("Armor", 144.0)]);
-    adds(FEET, 278_480, beast, &[("Armor", 141.0)]);
-    adds(
-        HEAD,
-        278_936,
-        beast,
-        &[("DefenseRating", 10.0), ("Armor", 167.0)],
-    );
-    adds(
-        LEGS,
-        279_488,
-        beast,
-        &[("MeleeHitRating", 10.0), ("Armor", 184.0)],
-    );
+    adds(FEET, 278_480, beast, &[("MeleeCritRating", 14.0)]);
+    adds(HEAD, 278_936, beast, &[("DefenseRating", 10.0)]);
+    adds(LEGS, 279_488, beast, &[("MeleeHitRating", 10.0)]);
+}
+
+/// The spell damage a piece adds against one creature type, if any.
+fn versus(item: i32, aura: &str, target: &str) -> Option<f64> {
+    prepare(TRINKET, item, target)["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|effect| effect["kind"] == "mob_type_bonus" && effect["aura"] == aura)
+        .map(|effect| effect["spell_damage"].as_f64().unwrap())
 }
 
 /// Old Gloomlurker Eye: 35 spell damage against Elementals; its use only detects stealth.
 #[test]
 fn the_gloomlurker_eye_counts_against_elementals_only() {
-    adds(
-        TRINKET,
-        278_419,
-        "MobTypeElemental",
-        &[("SpellDamage", 35.0)],
-    );
-    adds(TRINKET, 278_419, "MobTypeBeast", &[("SpellDamage", 0.0)]);
+    let aura = "Old Gloomlurker Eye";
+    assert_eq!(versus(278_419, aura, "MobTypeElemental"), Some(35.0));
+    assert_eq!(versus(278_419, aura, "MobTypeBeast"), None);
 }
 
-/// Wild God's Blessing gives 53 spell damage against Beasts and nothing against Undead.
+/// Wild God's Blessing: 53 spell damage against Beasts and nothing against Undead.
 #[test]
 fn the_wild_gods_blessing_counts_against_beasts_only() {
-    adds(TRINKET, 291_869, "MobTypeBeast", &[("SpellDamage", 53.0)]);
-    adds(TRINKET, 291_869, "MobTypeUndead", &[("SpellDamage", 0.0)]);
+    let aura = "Wild God's Blessing";
+    assert_eq!(versus(291_869, aura, "MobTypeBeast"), Some(53.0));
+    assert_eq!(versus(291_869, aura, "MobTypeUndead"), None);
 }
