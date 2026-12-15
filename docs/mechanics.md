@@ -2077,6 +2077,24 @@ the Go goldens and exporter uses. The departures:
     healing potions are, see Hellfire's health floor above), enemy damage in dungeons (the
     request sets the target's damage), item class lists and unique categories (the application
     picks the gear) and the Plated Armorfish food, which the consumable table lacks.
+- Blizzard's level 60 item pass of 14 December 2026 ("WoW Forever Raid Items Update Incoming";
+  the hotfix notes of that day: raid loot "modestly improved"), live hotfix push 114977, which no
+  client build carries (the items' ItemSparse rows ship encrypted): 342 rows of
+  `data/forever-client-items.jsonl` and `data/forever-live-items.jsonl` and 34 creature type
+  bonuses hold the new values. Most raid and tier pieces rise from item level 65 to 68, 70 or 72
+  with the stats, armor and weapon damage of the new level; others keep their level with other
+  stats.
+  - 56 rows are the level 60 Wowhead Forever tooltips of 15 December
+    (`tests/forever_raid_items_20261214.rs`). The other 286 are Wowhead's Forever planner of the
+    same day (`https://nether.wowhead.com/forever/data/gear-planner?dv=100`), whose values the 56
+    tooltip rows match on every field; a tooltip that still shows item level 65 already shows the
+    new stat lines (`tests/forever_raid_items_20261214_rest.rs`).
+  - Five weapons swing slower: Dreampiercer 3.2, Wyr'raendor 3.7, Temerabor 3.5, Hexcalibur 3.4
+    and Blackmaw Chopper 3.3. Regent's Veil trades its 15 health per 5 sec for 1% hit. Quel'Serrar's
+    Sanctuary also grants 13 Defense.
+  - Not carried: the pass's proc lines (Quel'Serrar's attack power against Dragonkin, Hexcalibur's
+    spell power proc, Abysswalker Greathammer's Holy damage) and 18 items of the pass the item
+    data does not hold.
 - The item absorbs of Blizzard's WoW Forever hotfixes of 8 December 2026 ("to correct for the
   impact of the previously implemented increase in player stamina") hold 25% more under Forever's
   rules (`prepare::hotfix_113554::ITEM_ABSORBS_20261208`, `tests/forever_item_absorbs_20261208.rs`):

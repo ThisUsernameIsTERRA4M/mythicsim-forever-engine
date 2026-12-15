@@ -28,19 +28,18 @@
 {"id":278454,"name":"Astralthorn Dagger","spell_damage_versus":{"MobTypeElemental":28}}
 {"id":278473,"name":"Sky-Shorn Bracers","melee_attack_power_versus":{"MobTypeDragonkin":39}}
 {"id":278478,"name":"Temerabor, Greatsword of Reckoning","melee_attack_power_versus":{"MobTypeHumanoid":60}}
-{"id":278504,"name":"Gharalis' Nightmare","melee_attack_power_versus":{"MobTypeUndead":42},"spell_damage_versus":{"MobTypeUndead":23}}
+{"id":278504,"name":"Gharalis' Nightmare","melee_attack_power_versus":{"MobTypeUndead":51},"spell_damage_versus":{"MobTypeUndead":30}}
 {"id":278511,"name":"Kaldorei Resistance Leggings","melee_attack_power_versus":{"MobTypeDemon":45}}
 {"id":278524,"name":"Moon Guard Warhelm","melee_attack_power_versus":{"MobTypeDemon":63}}
 {"id":278537,"name":"Great-Horn Gauntlets","melee_attack_power_versus":{"MobTypeBeast":27}}
 {"id":278541,"name":"Vest of Unshackled Beasts","spell_damage_versus":{"MobTypeHumanoid":21}}
 {"id":278544,"name":"Wildfang Chainmail","melee_attack_power_versus":{"MobTypeBeast":45}}
-{"id":278550,"name":"Regent's Veil","health_per_five":15}
 {"id":278553,"name":"Prestor's Stride","melee_attack_power_versus":{"MobTypeHumanoid":30}}
 {"id":278555,"name":"Deepscar Knucklebreaker","melee_attack_power_versus":{"MobTypeHumanoid":42}}
 {"id":278614,"name":"Strataspike","melee_attack_power_versus":{"MobTypeGiant":42}}
 {"id":278659,"name":"Webwoven Sash","spell_damage_versus":{"MobTypeBeast":28}}
 {"id":278668,"name":"The Tangleclaw","spell_damage_versus":{"MobTypeBeast":19}}
-{"id":278918,"name":"Gemcutter's Grips","melee_attack_power_versus":{"MobTypeElemental":18}}
+{"id":278918,"name":"Gemcutter's Grips","melee_attack_power_versus":{"MobTypeElemental":33}}
 {"id":278919,"name":"Pulsewalker Boots","melee_attack_power_versus":{"MobTypeElemental":39}}
 {"id":278960,"name":"Crown of the Blackmaw","melee_attack_power_versus":{"MobTypeBeast":60}}
 {"id":279833,"name":"Courier's Clasp","spell_damage_versus":{"MobTypeHumanoid":10}}
@@ -48,7 +47,7 @@
 {"id":279885,"name":"Ceremonial Mallet","melee_attack_power_versus":{"MobTypeUndead":33}}
 {"id":279893,"name":"Nama's Cherished Necklace","melee_attack_power_versus":{"MobTypeHumanoid":19}}
 {"id":279910,"name":"Beastslayer's Trident","melee_attack_power_versus":{"MobTypeBeast":33}}
-{"id":280206,"name":"Abysswalker Greathammer","melee_attack_power_versus":{"MobTypeUndead":33}}
+{"id":280206,"name":"Abysswalker Greathammer","melee_attack_power_versus":{"MobTypeUndead":36}}
 {"id":282085,"name":"Dragonblood Greatsword","melee_attack_power_versus":{"MobTypeDragonkin":42}}
 {"id":284072,"name":"Scarlet Judge's Mace","spell_damage_versus":{"MobTypeUndead":11}}
 {"id":284091,"name":"Scarlet Forgemaster's Bindings","melee_attack_power_versus":{"MobTypeUndead":33}}

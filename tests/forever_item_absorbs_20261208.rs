@@ -55,7 +55,11 @@ fn the_item_absorbs_hold_a_quarter_more() {
         (TRINKET, 20072, 616.0, 770.0),
     ];
     for (slot, item, before, since) in items {
-        assert_eq!(absorb(slot, item, Rules::GoReference), before, "item {item}");
+        assert_eq!(
+            absorb(slot, item, Rules::GoReference),
+            before,
+            "item {item}"
+        );
         assert_eq!(absorb(slot, item, Rules::Forever), since, "item {item}");
     }
 }
