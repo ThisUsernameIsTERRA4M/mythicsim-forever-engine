@@ -85,7 +85,8 @@ fn the_rotcleaver_casts_its_proc() {
     assert!(rotcleaver_hits(&simulate(&bare)).is_empty());
 }
 
-/// Rotcleaver rolls 1.8 procs a minute of the axe's own 3.4 second speed.
+/// Rotcleaver rolls 1.8 procs a minute of the axe's own speed: 3.7 seconds since the item pass
+/// of 14 December 2026 (3.4 when the rate was counted).
 #[test]
 fn the_rotcleaver_rolls_its_measured_rate() {
     let with = prepared(&request(SHAMAN));
@@ -104,8 +105,8 @@ fn the_rotcleaver_rolls_its_measured_rate() {
     for chance in chances {
         let chance = chance["chance"].as_f64().unwrap();
         assert!(
-            (chance - 1.8 * 3.4 / 60.0).abs() < 1e-9,
-            "{chance} is not 1.8 a minute of 3.4 s"
+            (chance - 1.8 * 3.7 / 60.0).abs() < 1e-9,
+            "{chance} is not 1.8 a minute of 3.7 s"
         );
     }
 }

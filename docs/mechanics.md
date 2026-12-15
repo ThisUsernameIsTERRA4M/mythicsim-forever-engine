@@ -2962,7 +2962,8 @@ the Go goldens and exporter uses. The departures:
     healing and 7 damage "doubled at Night" are worn at their base amounts: a fight here states
     no water and no time of day.
   - Wyr'raendor, the Rotcleaver's chance on hit (Rotcleaver 1306622) procs at 1.8 a minute of
-    its 3.4 s speed, the rate public logs measured on Enhancement Shamans (13 December 2026:
+    its speed (3.7 s since the item pass of 14 December 2026; the count was taken at 3.4 s, so
+    it is worth a recount at the new speed), the rate public logs measured on Enhancement Shamans (13 December 2026:
     1,067 procs in 10,462 landed physical hits, 1.86 on isolated white swings;
     `shared_items::MEASURED_CHANCE_ON_HIT_PPM`): a Nature hit of 105 to 147 on the magic table on
     the target and its nearest ally, tripled when every target is Undead.
