@@ -19,6 +19,10 @@
 //!
 //! The lower ranks of Blizzard's hotfixes of 11 December 2026 (live hotfix push 114997: absorbs
 //! and Drain Life on the ranks below level 60) are here too.
+//!
+//! So are the item absorbs of Blizzard's hotfixes of 8 December 2026 (25% more, "to correct for
+//! the impact of the previously implemented increase in player stamina"), whose rows client
+//! 1.60.1.71427 carries.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -71,6 +75,23 @@ pub(crate) const WILD_GROWTH_TICK_COEFFICIENTS_113718: [(i32, i32, f64); 3] = [
     (408120, 1072065, 0.066),
     (1238214, 1235327, 0.066),
     (1238215, 1235329, 0.066),
+];
+
+/// The item absorbs of Blizzard's hotfixes of 8 December 2026, each 25% more: "Arena Grand
+/// Master's absorb increased by 25%", "Mark of the Red Flight's Fire damage absorb increased by
+/// 25%", "All versions of the Talisman of Arathor and Defiler's Talisman absorb increased by 25%"
+/// and "Gnomish Harm Prevention Belt absorb increased by 25%". As (spell, SpellEffect, base
+/// points), the rows of client 1.60.1.71427 (builds 71309 and 71346 still carried the frozen
+/// values): Renewing Flame (Mark of the Red Flight) 570 before, Harm Prevention Belt 500, Aura of
+/// Protection (Arena Grand Master) 1080, and the talismans' Damage Absorb 616, 504, 392 and 308.
+pub(crate) const ITEM_ABSORBS_20261208: [(i32, i32, f64); 7] = [
+    (1_314_412, 1_346_259, 713.0),
+    (13234, 690_546, 625.0),
+    (23506, 699_104, 1350.0),
+    (23991, 700_071, 770.0),
+    (25746, 685_593, 630.0),
+    (25747, 688_132, 490.0),
+    (25750, 690_802, 385.0),
 ];
 
 /// The lower ranks of Blizzard's hotfixes of 11 December 2026 (live hotfix push 114997): "to
@@ -1121,6 +1142,14 @@ fn build() -> HashMap<i32, &'static Spell> {
         }
     }
 
+    // The item absorbs of the hotfixes of 8 December 2026.
+    for (spell, id, points) in ITEM_ABSORBS_20261208 {
+        let row = rows
+            .entry(spell)
+            .or_insert_with(|| must_find(spell).clone());
+        effect(row, id).base_points = points;
+    }
+
     rows.into_iter()
         .map(|(id, row)| (id, &*Box::leak(Box::new(row))))
         .collect()
@@ -1142,6 +1171,29 @@ fn effect(row: &mut Spell, id: i32) -> &mut Effect {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each item absorb of the hotfixes of 8 December 2026 is 25% more than the frozen row, to
+    /// the point the client rounds to, and the Go reference keeps the frozen row.
+    #[test]
+    fn the_item_absorbs_of_8_december_are_a_quarter_more() {
+        for (spell, id, points) in ITEM_ABSORBS_20261208 {
+            let points_of = |row: &Spell| {
+                row.effects
+                    .iter()
+                    .find(|effect| effect.id == id)
+                    .unwrap()
+                    .base_points
+            };
+            let frozen = points_of(must_find(spell));
+            assert!(
+                (points - frozen * 1.25).abs() <= 0.5 + 1e-9,
+                "spell {spell}: {points} against {frozen} x 1.25"
+            );
+            assert_eq!(points_of(row(Rules::Forever, spell)), points);
+            assert_eq!(points_of(row(Rules::GoReference, spell)), frozen);
+            assert_eq!(row(Rules::Forever, spell).absorb_effect().id, id);
+        }
+    }
 
     /// Each lower rank of the hotfixes of 11 December 2026 is the post's percentage of the frozen
     /// row to within half a percent (the push rounds: Fire Ward rank 2 is 369, as Frost Ward rank

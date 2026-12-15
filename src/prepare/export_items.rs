@@ -337,7 +337,15 @@ pub(crate) fn simple_stat_active(env: &Environment, spell: SpellId) -> Option<St
 /// the effect rolls, or heals it directly, a share of maximum health or a rolled amount.
 fn survival_on_use(env: &Environment, spell: SpellId, item: i32) -> Option<Value> {
     let effect = only_on_use_effect(item)?;
-    let row = find(effect.i32("buff_id"));
+    let buff = effect.i32("buff_id");
+    // Forever's rules read the hotfixed row where one exists (the item absorbs of Blizzard's
+    // hotfixes of 8 December 2026).
+    let row = match env.sim.rules {
+        super::sim::Rules::Forever => {
+            super::hotfix_113554::hotfixed(buff).unwrap_or_else(|| find(buff))
+        }
+        super::sim::Rules::GoReference => find(buff),
+    };
     if row.is_nil() {
         return None;
     }

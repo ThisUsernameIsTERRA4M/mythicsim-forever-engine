@@ -2077,6 +2077,16 @@ the Go goldens and exporter uses. The departures:
     healing potions are, see Hellfire's health floor above), enemy damage in dungeons (the
     request sets the target's damage), item class lists and unique categories (the application
     picks the gear) and the Plated Armorfish food, which the consumable table lacks.
+- The item absorbs of Blizzard's WoW Forever hotfixes of 8 December 2026 ("to correct for the
+  impact of the previously implemented increase in player stamina") hold 25% more under Forever's
+  rules (`prepare::hotfix_113554::ITEM_ABSORBS_20261208`, `tests/forever_item_absorbs_20261208.rs`):
+  Arena Grand Master 1350 (was 1080), Mark of the Red Flight 713 Fire (was 570), Gnomish Harm
+  Prevention Belt 625 (was 500) and the Talisman of Arathor and Defiler's Talisman 770, 630, 490
+  and 385 by version (were 616, 504, 392 and 308). The values are client 1.60.1.71427's rows, the
+  first build to carry them. The reference keeps the frozen rows.
+  - Not modelled: Blazing Emblem's and Jang'thraze the Protector's absorbs, Ankh of Life, the
+    Recombobulators, the two Orbs, the lower Healthstone ranks and the food and drink of the same
+    post, none of which a sim uses.
 - Blizzard's WoW Forever hotfixes of 11 December 2026, live hotfix push 114997: lower ranks
   absorb and drain more "to improve leveling gameplay without increasing player power at level
   60" (`prepare::hotfix_113554::LOWER_RANKS_114997`, `tests/forever_drift_20261213.rs`). The
