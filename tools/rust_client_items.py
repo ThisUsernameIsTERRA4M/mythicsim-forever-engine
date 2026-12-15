@@ -117,7 +117,7 @@ JUNK_NAME = re.compile(
 # Testament of Hope 13315 reads as a test row to `\btest` (five refused sims, 29 November 2026).
 # Old Greatsword 1513, a grey two-hand sword, reads as one to `^old` (a refused Retribution Paladin
 # Quick Sim, 5 December 2026).
-REAL_ITEMS = {280505, 13315, 1513}
+REAL_ITEMS = {278419, 280505, 13315, 1513}
 
 # Items of the client's quest class (Item.ClassID 12) with an equipment slot that characters wear
 # into a fight. Gahz'ridian Detector 9978 is a head piece with no armor and no stats (two refused
@@ -457,6 +457,9 @@ RESISTANCES = [35, 36, 37, 38, 39]
 # travel, mount and swim speed, a zone the fight is never in, falling, stealth detection, a
 # gathering or crafting profession, quest text, and uses and procs that only control or dispel
 # an enemy, or only raise the damage the wearer takes. Each names the items it was written for.
+# A unique-equipped group that allows one piece ("Unique-Equipped: Gift of the Wild Gods (1)", Wild
+# God's Blessing 291869, the only item of its group): for one item it is the unique flag.
+UNIQUE_GROUP = re.compile(r"Unique-Equipped: [^()]+ \(1\)")
 NO_FIGHT_EFFECT = [
     re.compile(pattern)
     for pattern in [
@@ -484,6 +487,16 @@ NO_FIGHT_EFFECT = [
         # Filcher's Cowl 219343: its equip spell (443632) raises the stealth level and the range
         # of Disarm Trap, Pick Pocket and Distract, none of which a fight reads.
         r"Equip: Increases your effective stealth level by \d+\.",
+        # Raid drops revealed by 16 December 2026: Foreststalker Treads 278480 (stealth in forests), Old
+        # Gloomlurker Eye 278419 (stealth detection), Mask of the Dreadmother 278936 (poison duration),
+        # Rootbinder's Boots 278456 (roots the first enemy to strike the wearer) and Skywarden Pendant
+        # 278298 (ranged damage taken, which no encounter deals).
+        r"Equip: Increases your effective stealth level by \d+ in [A-Za-z ]+ areas\.",
+        r"Use: Increases your effective stealth detection level by \d+ for \d+ sec\. .*",
+        r"Equip: Reduces the duration of all poison effects applied to you by \d+%\.",
+        r"Use: Call upon nature's protection for \d+ sec\. The first enemy to strike you with a melee "
+        r"attack becomes Rooted for \d+ sec\. .*",
+        r"Equip: Reduces ranged damage taken by \d+\.",
         # Wicked Ritualist's Kris 273832; Razza's Heart, Skarr's Broken Gauntlet, Mushgog's Crown
         # of Thorns 277556 to 277558.
         r"Quest Item",
@@ -945,7 +958,7 @@ def parse_tooltip(response):
             pass
         elif re.fullmatch(r'"[^"]*"', line):
             pass
-        elif line in ("Unique", "Unique-Equipped"):
+        elif line in ("Unique", "Unique-Equipped") or UNIQUE_GROUP.fullmatch(line):
             # Both are the row's unique flag (Emergency Field Cloak is Unique-Equipped).
             out["unique"] = True
         elif match := re.fullmatch(r"Classes: (.+)", line):
