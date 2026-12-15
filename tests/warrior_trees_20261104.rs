@@ -452,7 +452,7 @@ fn raging_blows_leaves_the_fury_tree() {
 }
 
 #[test]
-fn december_arms_changes_only_the_weapon_share_and_replaces_the_spearing_cost() {
+fn december_arms_changes_mortal_strike_and_spearing_rage_and_cooldown() {
     let mut request = with_talents("arms-warrior", ARMS);
     let player = player_mut(&mut request);
     player["dpsWarrior"]["options"]["classOptions"]["defaultStance"] = json!("WarriorStanceBattle");
@@ -462,6 +462,10 @@ fn december_arms_changes_only_the_weapon_share_and_replaces_the_spearing_cost() 
     assert_eq!(mortal["weapon_share"], 1.5);
     assert_eq!(mortal["base_damage"], 160.0);
     assert_eq!(effect(&live, "spearing_strike").unwrap()["rage_gain"], 15.0);
+    assert_eq!(
+        spell(&live, 1310222).unwrap()["cd"]["duration_ns"],
+        15_000_000_000_i64
+    );
     assert!(spell(&live, 1310222).unwrap()["cost"].is_null());
     let log = first_fight_log(&request, 25.0, 1);
     let gains = log
@@ -478,6 +482,10 @@ fn december_arms_changes_only_the_weapon_share_and_replaces_the_spearing_cost() 
         .unwrap()
         .get("rage_gain")
         .is_none());
+    assert_eq!(
+        spell(&reference, 1310222).unwrap()["cd"]["duration_ns"],
+        20_000_000_000_i64
+    );
     assert_eq!(spell(&reference, 1310222).unwrap()["cost"]["base_cost"], 15);
 }
 

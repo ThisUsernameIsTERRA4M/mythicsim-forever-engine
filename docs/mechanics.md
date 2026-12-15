@@ -3150,7 +3150,9 @@ this against post-maintenance mana events before relying on refund counts.
 
 [Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
 raises only the normalized weapon component of Mortal Strike to 150%.
-Spearing Strike keeps its Battle Stance requirement, cooldown, 75% weapon
+The [December 15 hotfix log](https://us.forums.blizzard.com/en/wow/t/2403040)
+confirms a 15 second Spearing Strike cooldown, down from 20 seconds.
+Spearing Strike keeps its Battle Stance requirement, 75% weapon
 share and existing doubled damage against giants and dragonkin. It now
 generates 15 Rage on cast, including avoided casts unless live data shows
 otherwise. An active physical absorb on the target grants the doubled
