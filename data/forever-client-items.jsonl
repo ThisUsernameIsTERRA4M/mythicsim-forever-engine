@@ -739,7 +739,7 @@
 {"id":278503,"name":"Boots of Hidden Tracks","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":20,"2":26,"30":153},"ilvl":75}}}
 {"id":278504,"name":"Gharalis' Nightmare","type":"ItemTypeNeck","scaling_options":{"0":{"ilvl":75}}}
 {"id":278505,"name":"Shackles of Lost Sisters","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"4":42,"5":14,"16":13,"30":50},"ilvl":75}}}
-{"id":278506,"name":"Ring of Root and Star","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":11,"1":7,"2":15,"25":4},"ilvl":75}},"unique":true}
+{"id":278506,"name":"Ring of Root and Star","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":7,"2":15,"24":11,"25":4},"ilvl":75}},"unique":true}
 {"id":278507,"name":"Dream Prison Shackles","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":17,"4":20,"5":20,"20":9,"25":5,"30":370},"ilvl":75}}}
 {"id":278508,"name":"Last Seer's Handwraps","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":21,"4":33,"5":11,"16":10,"30":63},"ilvl":65}}}
 {"id":278509,"name":"Vest of the Lightless Sky","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":23,"1":18,"2":23,"21":14,"30":197},"ilvl":65}}}

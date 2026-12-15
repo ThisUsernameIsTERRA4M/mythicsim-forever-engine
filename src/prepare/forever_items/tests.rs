@@ -361,8 +361,9 @@ fn ring_of_root_and_star_answers_a_landed_melee_hit_with_both_schools() {
         .unwrap();
     assert!(ring.unique);
     assert_eq!(ring.item_type, "ItemTypeFinger");
-    assert_eq!(ring.stats[Stat::Strength], 11.0);
-    assert_eq!(ring.stats[Stat::Agility], 7.0);
+    assert_eq!(ring.stats[Stat::Strength], 7.0);
+    assert_eq!(ring.stats[Stat::Agility], 0.0);
+    assert_eq!(ring.stats[Stat::ExpertiseRating], 11.0);
     assert_eq!(ring.stats[Stat::Stamina], 15.0);
     assert_eq!(ring.stats[Stat::DefenseRating], 4.0);
 
