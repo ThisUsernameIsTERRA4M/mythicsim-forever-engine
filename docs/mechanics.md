@@ -1696,6 +1696,20 @@ the Go goldens and exporter uses. The departures:
   cooldown does (it binds when picked up, so it is farmed rather than bought). A Druid registers
   nothing: it fights in a form, where the item cannot be used (`tests/classes/juju_flurry.rs`).
   Nothing changes without the field.
+- More than one school elixir, from a player report (Discord, 9 and 12 December 2026: Greater
+  Arcane, Shadow Power and Fire Power all stack in game, as in Era) and the live client's rows
+  (1.60.1.71346 on wago.tools, product wowf). Elixir of Fire Power 6373 (spell 7844, fire, +10),
+  Frost Power 17708 (21920, frost, +15), Shadow Power 9264 (11474, shadow, +40), Holy Power 21546
+  (1310077, holy, +40) and Nature Power 250343 (1250972, nature, +40) each apply their own Mod
+  Damage Done aura (aura 13) of one school. None has a SpellAuraOptions row, their only shared
+  SpellCategories value is category 99 "Instant Spell" (also on Flask of Supreme Power, Greater
+  Arcane Elixir, Slice and Dice and Thorns), and their items share category 2593 "Item - Elixir /
+  Flask" for the 3 second use cooldown alone. Nothing marks them exclusive, so they stack.
+  `consumables.schoolElixirIds`, a repeated Rust-only int32 of the consumables message
+  (`FOREVER_FIELDS`, field 1008; the Go reference refuses it), lists the school elixirs drunk
+  beside `schoolElixirId`. Each adds its client stats once (one named again, or the slot's own,
+  adds nothing), and an item that is not a school elixir is refused (`src/prepare/consumes.rs`).
+  Nothing changes without the field.
 - The Zul'Gurub crafted sets, from the client 1.60.1.70425 ItemSet and ItemSetSpell rows: Blood
   Tiger Harness needs Leatherworking and The Darksoul Blacksmithing (RequiredSkill 165 and 164
   at 300), as Bloodvine Garb needs Tailoring, and Bloodsoul Embrace and The Darksoul give their

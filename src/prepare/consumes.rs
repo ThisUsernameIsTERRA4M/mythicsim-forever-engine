@@ -486,6 +486,25 @@ pub(crate) fn apply_consume_effects(
             add_consumable_stats(env, id);
         }
     }
+    // MythicSim Rust-only, beyond the Go reference pin: the school elixirs drunk beside
+    // `school_elixir_id`. Each is its own Mod Damage Done aura of one school (client
+    // 1.60.1.71346: Fire Power 7844, Frost Power 21920, Shadow Power 11474, Holy Power 1310077,
+    // Nature Power 1250972), with no aura or category that excludes another, so they stack as in
+    // Era. One already drunk adds nothing again; an item that is no school elixir is refused.
+    let mut school_elixirs = vec![consumables.i32("school_elixir_id")];
+    for id in consumables.ints("school_elixir_ids") {
+        let id = i32::try_from(id).unwrap_or(0);
+        if consumable_by_id(id).kind != "ConsumableTypeSchoolElixir" {
+            return Err(Refusal::new(
+                "consumable",
+                format!("school elixir {id}: schoolElixirIds lists school elixirs only"),
+            ));
+        }
+        if !school_elixirs.contains(&id) {
+            school_elixirs.push(id);
+            add_consumable_stats(env, id);
+        }
+    }
     if consumables.bool("dragonbreath_chili") {
         register_dragonbreath_chili(env);
     }
