@@ -291,10 +291,10 @@ impl Shaman {
 
     /// Mana Tide Totem (16190, rank 4 at level 60 is 1325256), the Restoration shaman's own cast
     /// under Forever's rules (Rust only; the reference never casts it). The totem stands for 13 sec
-    /// on a 5 minute cooldown, costs the row's 60 mana and gives 362.5 mana every 3 sec to its
+    /// on a 5 minute cooldown, costs the row's 60 mana and gives 363 mana every 3 sec to its
     /// group (the rank's Mana Tide row, 1325257). The sim models only the shaman's own mana, and
     /// as Mana Spring Totem's ticks and the raid's external Mana Tide Totem are, the ticks are
-    /// the form MP5 takes: 362.5 every 3 sec is 604.17 MP5 for the 13 sec, 1,571 mana against the
+    /// the form MP5 takes: 363 every 3 sec is 605 MP5 for the 13 sec, 1,573 mana against the
     /// 1,450 of four whole ticks. It stands in the water totem slot, so it ends a Healing Stream
     /// Totem and a Healing Stream Totem cast ends it (`ManaTideTotem`'s runtime).
     pub(super) fn register_mana_tide_totem_spell(&self, sim: &mut Sim, unit: UnitId) {
@@ -302,7 +302,7 @@ impl Shaman {
         let rank = data.mana_tide_totem.highest();
         let duration = rank.duration();
         // The raid's external Mana Tide Totem reads the same row, so it is the same MP5 to the bit;
-        // a levelling shaman's is the rank it knows (rank 2's 166.25 every 3 sec at level 42).
+        // a levelling shaman's is the rank it knows (rank 2's 166 every 3 sec at level 42).
         let value = crate::prepare::buffs::Meta::mana_tide_mp5(sim.rules);
         let mut config = rank_totem_config(rank, masks::BASIC_TOTEM);
         config.cast.cd = Cooldown {

@@ -347,7 +347,7 @@ fn aura_times(result: &Value, spell: i64) -> (f64, f64) {
 }
 
 /// Mana Tide Totem (1325256, rank 4, the Restoration shaman's own cast under Forever's rules):
-/// 60 mana, 13 sec, a 5 minute cooldown and the rank's Mana Tide row, 362.5 mana every 3 sec, which
+/// 60 mana, 13 sec, a 5 minute cooldown and the rank's Mana Tide row, 363.0 mana every 3 sec, which
 /// the sim takes as MP5 as Mana Spring Totem's ticks are: 604.17 MP5 for 13 sec, 1,571 mana.
 /// It takes the water totem slot: its cast ends a Healing Stream Totem, and a Healing Stream
 /// Totem cast ends it.
@@ -365,7 +365,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
         .iter()
         .find(|source| source["aura"] == "Mana Tide Totem (Self)")
         .unwrap();
-    assert!((source["mp5"].as_f64().unwrap() - 362.5 * 5.0 / 3.0).abs() < 1e-9);
+    assert!((source["mp5"].as_f64().unwrap() - 363.0 * 5.0 / 3.0).abs() < 1e-9);
     let totem = effect(&prepared_totem, "mana_tide_totem");
     assert_eq!(totem["duration_ns"], 13_000_000_000_i64);
     assert!(totem["healing_stream_totems"]
@@ -492,7 +492,7 @@ fn lights_vigil_heals_the_party_on_the_next_holy_shock() {
     assert_eq!(rank["heal_spell_id"], LIGHTS_VIGIL_HEAL_RANK_3);
     assert_eq!(rank["players"], 5);
     assert!((rank["average"].as_f64().unwrap() - 704.0).abs() < 1.0);
-    for (id, cost) in [(1310911, 584), (1311590, 800), (1311595, 1072)] {
+    for (id, cost) in [(1310911, 585), (1311590, 800), (1311595, 1070)] {
         assert_eq!(spell(&prepared_vigil, id)["cost"]["base_cost"], cost);
     }
 
@@ -571,9 +571,9 @@ fn infusion_accelerates_every_holy_light_until_expiry() {
 #[test]
 fn illumination_uses_the_paid_vigil_rank_for_critical_party_heals() {
     for (id, heal, base) in [
-        (1310911, 1310912, 584.0),
+        (1310911, 1310912, 585.0),
         (1311590, 1311591, 800.0),
-        (1311595, 1311596, 1072.0),
+        (1311595, 1311596, 1070.0),
     ] {
         // Stop after one Vigil and Holy Shock, leaving time for delayed refunds.
         let mut input = request(

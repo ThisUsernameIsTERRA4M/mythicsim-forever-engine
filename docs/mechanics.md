@@ -3199,7 +3199,7 @@ level scaling. Infusion of Light retains its two ranks, taking half a second or
 one second off every Holy Light for 15 seconds. Only the reference and Libram
 of Holy Alacrity consume their haste effects on a Holy Light cast.
 
-Light's Vigil costs 584, 800 or 1072 mana. Illumination retains its proc chance
+Light's Vigil costs 585, 800 or 1070 mana. Illumination retains its proc chance
 per talent rank and refunds 70% of the base cost. The rank's party heal has
 no mana cost itself, so it uses the originating Vigil cast for its refund.
 The announcement and talent text name Vigil but do not specify a proc cap.
@@ -3209,7 +3209,9 @@ this against post-maintenance mana events before relying on refund counts.
 ### Warrior
 
 [Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
-raises only the normalized weapon component of Mortal Strike to 150%.
+raises Mortal Strike to 150% weapon damage. The percent scales the rank's flat
+damage too (160 becomes 240 at rank 4): the live row (SpellEffect 1378988, push
+114967 on client 1.60.1.71427) is the same weapon percent effect as Holy Strike's.
 The [December 15 hotfix log](https://us.forums.blizzard.com/en/wow/t/2403040)
 confirms a 15 second Spearing Strike cooldown, down from 20 seconds.
 Spearing Strike keeps its Battle Stance requirement, 75% weapon
