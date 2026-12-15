@@ -590,6 +590,20 @@ pub(crate) fn off_hand_hit(item: i32) -> Option<(&'static str, f64)> {
         .map(|(_, name, percent)| (*name, *percent))
 }
 
+/// The live client items whose equip line takes a share off what spells cost: the item, its name and
+/// the percent. "Reduces the Mana cost of spells by 1%." is Efficiency - Mana 01 (1306650), a power
+/// cost aura (72) of -1 on mana over school mask 126, every school but Physical (SpellEffect
+/// 1334130, client 1.60.1.71427), held by the item's permanent aura.
+pub(crate) const SPELL_COST_ITEMS: [(i32, &str, f64); 1] = [(278238, "Thornrot Treads", -1.0)];
+
+/// The item's name and the percent it adds to spells' mana costs, if it is one of these.
+pub(crate) fn spell_cost(item: i32) -> Option<(&'static str, f64)> {
+    SPELL_COST_ITEMS
+        .iter()
+        .find(|(id, _, _)| *id == item)
+        .map(|(_, name, percent)| (*name, *percent))
+}
+
 /// The equip damage procs, as `forever_items_generated::ITEMS` lists the reference's (Fiery Plate
 /// Gauntlets, Coldflame Saber): the equip aura's row is the trigger and the row it casts the
 /// damage.

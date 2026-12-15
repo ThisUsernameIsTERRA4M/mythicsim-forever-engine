@@ -3006,6 +3006,18 @@ the Go goldens and exporter uses. The departures:
   279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
   included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
   which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
+- The other level 60 raid pieces the live client lists on 16 December 2026, in the same test file:
+  266151, 266153, 278238, 278278, 278452, 278460, 278476, 278487, 278501, 278545, 280207, 280209 and
+  280213.
+  - Thornrot Treads (278238) take 1% off the mana cost of every magic spell (Efficiency - Mana 01,
+    1306650: a power cost aura of -1 over school mask 126).
+  - Bark of the Scale (278476) and Shard of the Scale (17064) are Scale of the Gods, the renamed Shard
+    of the Gods (ItemSet 241). Forever's two-piece is +10 All Resistances and 53 spell damage
+    against Dragonkin; the reference's is +15.
+  - Dawnbloom Bracers' (278545) healing and damage, "doubled during the Day", are worn at their base amounts.
+  - Not modelled: Blackthorne Boots' (278501) crit below 25% health, Warplate of Burden's (278452)
+    Strength with full bags, Amalgamation Splitter's (280207) chance on hit, Taldramir's (266153)
+    wisp, and the idol's (278460) and libram's (278278) dummy auras.
 - Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
   written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
   December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,

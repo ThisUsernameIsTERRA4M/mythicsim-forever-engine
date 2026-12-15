@@ -137,6 +137,11 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             attach_off_hand_hit(env, aura, percent);
             return Ok(true);
         }
+        if let Some((name, percent)) = super::forever_effect_items::spell_cost(item) {
+            let aura = register_item_bonus_aura(env, item, name);
+            attach_spell_cost(env, aura, percent);
+            return Ok(true);
+        }
         if item == THRASH_BLADE {
             thrash_blade(env);
             return Ok(true);
@@ -356,6 +361,22 @@ fn attach_off_hand_hit(env: &mut Environment, aura: AuraId, percent: f64) {
             proc_mask: ProcMask::MELEE_OH,
             kind: SpellModType::BonusHitPercent,
             float_value: percent,
+            ..SpellModConfig::default()
+        },
+    );
+}
+
+/// An equip line's spell cost share (`forever_effect_items::SPELL_COST_ITEMS`): a percent on every
+/// spell of a magic school that costs mana, while the item's aura is up.
+fn attach_spell_cost(env: &mut Environment, aura: AuraId, percent: f64) {
+    use super::spell_mod::{SpellModConfig, SpellModType};
+    env.sim.attach_spell_mod(
+        aura,
+        SpellModConfig {
+            kind: SpellModType::PowerCostPct,
+            school: !super::spell::school::PHYSICAL & 0x7f,
+            resource_type: Some(super::spell::Resource::Mana),
+            float_value: percent / 100.0,
             ..SpellModConfig::default()
         },
     );

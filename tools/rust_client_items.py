@@ -165,7 +165,12 @@ REFERENCE_SETS = {
     "Grovekeeper Rage": 2113,
     "Grovekeeper Eclipse": 2114,
     "Grovekeeper Ferocity": 2115,
+    # Bark of the Scale 278476 and Shard of the Scale 17064.
+    "Scale of the Gods": 241,
 }
+# The name a set's reference rows carry where the client has renamed it: preparation finds a reference
+# set by name.
+REFERENCE_SET_NAMES = {"Scale of the Gods": "Shard of the Gods"}
 # Soulforge Armor (ItemSet 1673) is the reissued Tier 0.5 Paladin set: its reference rows are
 # 226969 to 226992, and the client adds Soulforge Boots 226999 of the same set. The pieces count
 # together by set_id; preparation gives them Soulforge Armor's bonuses by name
@@ -497,6 +502,15 @@ NO_FIGHT_EFFECT = [
         r"Use: Call upon nature's protection for \d+ sec\. The first enemy to strike you with a melee "
         r"attack becomes Rooted for \d+ sec\. .*",
         r"Equip: Reduces ranged damage taken by \d+\.",
+        # Darkened Apotheosis Signet 280213, Gloves of Stolen Divinity 280209 and the quest use of
+        # Twisted Bough of the World Tree 266151.
+        r"Equip: Reduces the hit chance of Fear effects against you by \d+%\.",
+        r"Equip: Increases the chance your Pick Pocket and Distract abilities are successful by \d+%\.",
+        r"Use: Use: Commune with slumbering druids within the Stormrage Barrow Dens\. .*",
+        # The second line of Taldramir 266153's wisp (UNSTATED_PROC).
+        r"If brought below 20% health, it flourishes to instantly heal for its remaining potential\. .*",
+        # Bark of the Scale 278476: no fight here kills a target for experience.
+        r"Equip: Restores \d+ Health when you kill a Dragonkin that gives experience\. .*",
         # Inverted Stopwatch 278975: the use is movement speed while walking backwards.
         r"Use: Increases movement speed while walking backwards by \d+% for \d+ sec\. .*",
         # Wicked Ritualist's Kris 273832; Razza's Heart, Skarr's Broken Gauntlet, Mushgog's Crown
@@ -632,6 +646,8 @@ ENGINE_EFFECT = [
         "target. Deals 3 times as much damage to Dinosaurs. (Proc chance: 15%, 3s cooldown)",
         # Vaelorian's Clutches 278264: off hand hit (OFF_HAND_HIT_ITEMS).
         "Equip: Improves your chance to hit with Off Hand attacks by 2.0%.",
+        # Thornrot Treads 278238: a share off mana costs (forever_effect_items::SPELL_COST_ITEMS).
+        "Equip: Reduces the Mana cost of spells by 1%.",
         # Soulrip Staff 278229: Soulrip (EQUIP_DAMAGE_PROC_ITEMS), read as Farraki Kris's is.
         "Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and "
         "drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)",
@@ -758,6 +774,25 @@ UNSTATED_PROC = [
         # Totem of Elders' is, and no row states how a Rake extended by part of a tick period ticks.
         "Equip: Shred damage extends the duration of your Rake on the target by 1 sec. Against "
         "Demons, this duration is extended by an additional 2 sec.",
+        # The other raid pieces of level 60 that Wowhead lists by 16 December 2026. Blackthorne Boots
+        # 278501 (1306900): a crit aura for targets below 25% health, and a healer's targets have no
+        # simulated health here.
+        "Equip: Improves your chance to get a critical strike or heal by 6.0% against targets below "
+        "25% Health.",
+        # Warplate of Burden 278452 (1307760): a dummy aura for a full inventory, which no request states.
+        "Equip: Increases Strength by 10 while carrying a full inventory.",
+        # Idol of the Wild Court 278460 (1307400) and Libram of the Wild Sky 278278 (1306786): dummy
+        # auras, as Totem of Elders' and Totem of The Undergrove's are. No row names the spells.
+        "Equip: Wrath critical strikes extend the duration of your Insect Swarm on the target by 1 "
+        "sec. Against Beasts, this duration is extended by an additional 2 sec.",
+        "Equip: Judgement casts against Beasts reduce the remaining cooldown on Holy Strike by 1.0 "
+        "sec.",
+        # Amalgamation Splitter 280207 (Split 1308463): a chance on hit no row gives a rate.
+        "Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 "
+        "times as much damage if applied while in front of the target.",
+        # Taldramir 266153 (1277872): a wisp off healing spells at a chance no row or tooltip states.
+        "Equip: Your healing spells have a chance to bestow a wisp onto your target which heals them "
+        "for 720 health over 18 sec.",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row
@@ -829,10 +864,10 @@ FRACTIONAL_RATING_LINES = {
 FRACTIONAL_RATING_ITEMS = {line: item_id for item_id, (line, _) in FRACTIONAL_RATING_LINES.items()}
 # A clause that doubles an equip line in a city or stronghold, where no fight is (Black Horn
 # Necklace 279863): the line reads as its base amount. So does a line doubled in or on water
-# (Stillwater Striders 278930) or at night (Moonwoven Leggings 278203): a fight here states no
+# (Stillwater Striders 278930), at night (Moonwoven Leggings 278203) or by day (Dawnbloom Bracers 278545): a fight here states no
 # water and no time of day, so the item is worn at its base amount everywhere.
 CITY_CLAUSE = re.compile(
-    r" This effect is doubled (?:in Strongholds and Cities|while in or on Water|at Night)\.$"
+    r" This effect is doubled (?:in Strongholds and Cities|while in or on Water|at Night|during the Day)\.$"
 )
 
 
@@ -1135,7 +1170,7 @@ def row_for(item_id, sparse, item, response):
     set_fields = {}
     if parsed.get("set"):
         set_id = {**CLIENT_SETS, **REFERENCE_SETS}[parsed["set"]]
-        set_fields = {"set_name": parsed["set"], "set_id": set_id}
+        set_fields = {"set_name": REFERENCE_SET_NAMES.get(parsed["set"], parsed["set"]), "set_id": set_id}
     if item_class == ARMOR_CLASS and subclass == 6:
         if inventory != 14:
             raise Unreadable(f"shield in slot {inventory}")

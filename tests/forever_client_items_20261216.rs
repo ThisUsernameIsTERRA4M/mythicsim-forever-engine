@@ -84,10 +84,20 @@ fn the_last_barrow_deeps_drops_carry_their_tooltip_stats() {
     const FINGER: usize = 10;
     let beast = "MobTypeBeast";
     adds(FINGER, 278_945, beast, &[("ExpertiseRating", 9.0)]);
-    adds(FINGER, 278_981, beast, &[("MeleeHitRating", 12.0), ("SpellPenetration", 3.0)]);
+    adds(
+        FINGER,
+        278_981,
+        beast,
+        &[("MeleeHitRating", 12.0), ("SpellPiercing", 3.0)],
+    );
     adds(FINGER, 279_499, beast, &[("ArcaneDamage", 37.0)]);
     adds(NECK, 278_980, beast, &[("MeleeHitRating", 16.0)]);
-    adds(NECK, 279_498, beast, &[("MeleeCritRating", 21.0), ("ExpertiseRating", 10.0)]);
+    adds(
+        NECK,
+        279_498,
+        beast,
+        &[("MeleeCritRating", 21.0), ("ExpertiseRating", 10.0)],
+    );
 }
 
 /// Every one of the twenty is an item the engine takes. Riftbite's and Buriza-Do Kyanon's chances
@@ -108,4 +118,90 @@ fn the_last_barrow_deeps_drops_are_not_refused() {
             prepare(slot, *item, "MobTypeDemon");
         }
     }
+}
+
+/// The other level 60 raid pieces the live client lists: their stats, and what each is worn without is
+/// in `docs/mechanics.md`.
+#[test]
+fn the_other_raid_pieces_are_not_refused() {
+    let slots = [
+        (6, &[278_545][..]),
+        (7, &[280_209]),
+        (4, &[278_452]),
+        (FEET, &[278_238, 278_501]),
+        (10, &[280_213]),
+        (TRINKET, &[278_476, 278_487]),
+        (14, &[266_151, 266_153, 280_207]),
+        (16, &[278_278, 278_460]),
+    ];
+    for (slot, items) in slots {
+        for item in items {
+            prepare(slot, *item, "MobTypeBeast");
+        }
+    }
+    let beast = "MobTypeBeast";
+    adds(
+        10,
+        280_213,
+        beast,
+        &[("HealingPower", 40.0), ("SpellDamage", 13.0)],
+    );
+}
+
+/// Thornrot Treads' "Reduces the Mana cost of spells by 1%." (1306650): every magic spell that costs
+/// mana costs 1% less than in the bare slot, and nothing else changes price.
+#[test]
+fn thornrot_treads_take_a_hundredth_off_mana_costs() {
+    let costs = |item: i32| -> Vec<(Value, f64)> {
+        prepare(FEET, item, "MobTypeBeast")["player"]["spells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|spell| {
+                (
+                    spell["action_id"].clone(),
+                    spell["cost"]["percent_modifier"].as_f64().unwrap_or(0.0),
+                )
+            })
+            .collect()
+    };
+    let (bare, worn) = (costs(0), costs(278_238));
+    assert_eq!(bare.len(), worn.len());
+    let mut cheaper = 0;
+    for ((id, before), (_, after)) in bare.iter().zip(&worn) {
+        if (after - before * 0.99).abs() < 1e-9 && *before > 0.0 {
+            cheaper += 1;
+        } else {
+            assert_eq!(before, after, "{id}");
+        }
+    }
+    assert!(cheaper > 5, "only {cheaper} spells cost less");
+}
+
+/// Bark of the Scale and Shard of the Scale together: 10 to every resistance, and 53 spell damage
+/// against Dragonkin beside the 33 each trinket has of its own.
+#[test]
+fn the_scale_of_the_gods_pair_follows_the_live_set() {
+    let pair = |target: &str| {
+        let mut request: Value = serde_json::from_str(include_str!(
+            "../fixtures/forever-gaps/elemental-shaman-the-elements.request.json"
+        ))
+        .unwrap();
+        let gear = &mut request["raid"]["parties"][0]["players"][0]["equipment"]["items"];
+        gear[TRINKET] = json!({ "id": 278_476 });
+        gear[TRINKET + 1] = json!({ "id": 17_064 });
+        for enemy in request["encounter"]["targets"].as_array_mut().unwrap() {
+            enemy["mobType"] = json!(target);
+        }
+        let prepared =
+            prepare_json_with(request.to_string().as_bytes(), "raid", Rules::Forever).unwrap();
+        prepared["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|effect| effect["kind"] == "mob_type_bonus")
+            .map(|effect| effect["spell_damage"].as_f64().unwrap())
+            .sum::<f64>()
+    };
+    assert_eq!(pair("MobTypeDragonkin") - pair("MobTypeBeast"), 119.0);
 }

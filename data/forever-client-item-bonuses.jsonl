@@ -28,7 +28,9 @@
 {"id":278449,"name":"Tunic of the Restless","melee_attack_power_versus":{"MobTypeUndead":39}}
 {"id":278454,"name":"Astralthorn Dagger","spell_damage_versus":{"MobTypeElemental":28}}
 {"id":278473,"name":"Sky-Shorn Bracers","melee_attack_power_versus":{"MobTypeDragonkin":39}}
+{"id":278476,"name":"Bark of the Scale","spell_damage_versus":{"MobTypeDragonkin":33}}
 {"id":278478,"name":"Temerabor, Greatsword of Reckoning","melee_attack_power_versus":{"MobTypeHumanoid":60}}
+{"id":278487,"name":"Wild God's Favor","melee_attack_power_versus":{"MobTypeBeast":90}}
 {"id":278504,"name":"Gharalis' Nightmare","melee_attack_power_versus":{"MobTypeUndead":51},"spell_damage_versus":{"MobTypeUndead":30}}
 {"id":278511,"name":"Kaldorei Resistance Leggings","melee_attack_power_versus":{"MobTypeDemon":45}}
 {"id":278524,"name":"Moon Guard Warhelm","melee_attack_power_versus":{"MobTypeDemon":63}}
