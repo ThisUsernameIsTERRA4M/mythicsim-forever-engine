@@ -198,9 +198,12 @@ fn chance_on_hit_defense(env: &mut Environment, cfg: &SpellDataProc) {
     }
 }
 
-/// Movement and threat bonuses from the Forever raid items' equip spells.
+/// Movement, threat and damage shields from the Forever raid items' equip spells.
 pub(crate) fn is_raid_equip_effect(item: i32) -> bool {
-    matches!(item, 278211 | 278316 | 278299 | 278929 | 279493 | 278540)
+    matches!(
+        item,
+        278211 | 278316 | 278299 | 278929 | 279493 | 278540 | 278506
+    )
 }
 
 fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
@@ -216,6 +219,27 @@ fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
         278929 => ("Moonmist Mask", 1298502, 0.0, 0.98),
         279493 => ("Chillhowl's Dominion", 1292684, 0.0, 1.02),
         278540 => ("Starlight Throwing Knives", 1292683, 0.0, 1.01),
+        // Ring of Root and Star has two distinct damage shields in build 1.60.1.71346.
+        // Keep both spell IDs so each school takes its own modifiers and reports its hits.
+        278506 => {
+            super::classic_items::damage_shield(
+                env,
+                "Bramble Root",
+                item,
+                1307508,
+                school::NATURE,
+                3.0,
+            );
+            super::classic_items::damage_shield(
+                env,
+                "Blazing Star",
+                item,
+                1307509,
+                school::ARCANE,
+                3.0,
+            );
+            return;
+        }
         _ => return,
     };
     let aura = env.sim.register_aura(

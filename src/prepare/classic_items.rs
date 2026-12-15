@@ -65,7 +65,7 @@ pub(crate) const ITEMS: [i32; 15] = [
 /// Go `newDamageShieldEffect`: a damage shield: "When struck in combat inflicts damage to the
 /// attacker", off every melee hit the wearer takes. The damage neither crits nor partially
 /// resists.
-fn damage_shield(
+pub(super) fn damage_shield(
     env: &mut Environment,
     name: &str,
     item_id: i32,

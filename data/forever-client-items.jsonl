@@ -435,6 +435,7 @@
 {"id":264501,"name":"Ancient Skyborne Blade","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":12,"weapon_damage_max":23,"ilvl":13}},"unique":true}
 {"id":265359,"name":"Novice's Robe","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"30":3},"ilvl":1}}}
 {"id":265360,"name":"Novice's Pants","type":"ItemTypeLegs","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"30":2},"ilvl":1}}}
+{"id":266152,"name":"Bough of the World Tree","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":109,"weapon_damage_max":165,"stats":{"2":10,"3":38,"4":176,"5":58,"16":15},"ilvl":65}},"class_allowlist":["ClassPriest","ClassShaman","ClassDruid"]}
 {"id":267090,"name":"Semblance of Twilight","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":8,"27":8},"ilvl":44}}}
 {"id":269027,"name":"Sonya's Darkened Glaive","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOneHand","weapon_speed":2.5,"scaling_options":{"0":{"weapon_damage_min":90,"weapon_damage_max":168,"stats":{"2":-11},"ilvl":70}}}
 {"id":269327,"name":"Edge of Oblivion","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":3,"scaling_options":{"0":{"weapon_damage_min":2,"weapon_damage_max":4,"ilvl":1}}}
@@ -744,6 +745,7 @@
 {"id":278503,"name":"Boots of Hidden Tracks","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":30,"2":12,"30":153},"ilvl":75}}}
 {"id":278504,"name":"Gharalis' Nightmare","type":"ItemTypeNeck","scaling_options":{"0":{"ilvl":75}}}
 {"id":278505,"name":"Shackles of Lost Sisters","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"4":42,"5":14,"16":13,"30":50},"ilvl":75}}}
+{"id":278506,"name":"Ring of Root and Star","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":7,"2":15,"24":11,"25":4},"ilvl":75}},"unique":true}
 {"id":278507,"name":"Dream Prison Shackles","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":17,"4":20,"5":20,"20":9,"25":5,"30":370},"ilvl":75}}}
 {"id":278508,"name":"Last Seer's Handwraps","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":21,"4":33,"5":11,"16":10,"30":63},"ilvl":65}}}
 {"id":278509,"name":"Vest of the Lightless Sky","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":23,"1":18,"2":15,"20":10,"21":21,"30":197},"ilvl":65}}}
@@ -963,6 +965,7 @@
 {"id":280086,"name":"Octofinger Gauntlets","type":"ItemTypeHands","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":16,"20":8,"28":12,"30":373},"ilvl":57}}}
 {"id":280205,"name":"Cloak of Wild Majesty","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"3":11,"4":33,"5":11,"16":6,"30":55},"ilvl":72}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":280206,"name":"Abysswalker Greathammer","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.6,"scaling_options":{"0":{"weapon_damage_min":193,"weapon_damage_max":290,"stats":{"0":27,"2":25},"ilvl":70}}}
+{"id":280208,"name":"Bracers of the Unmade King","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":14,"3":11,"4":13,"5":13,"15":3,"30":44},"ilvl":65}}}
 {"id":280210,"name":"Ritualforged Breastplate","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":21,"2":21,"3":15,"4":23,"5":23,"20":10,"30":458},"ilvl":72}}}
 {"id":280211,"name":"Bracers of Borrowed Power","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":16,"1":9,"2":12,"3":9,"9":13,"30":356},"ilvl":72}}}
 {"id":280450,"name":"Manaflare Robes","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","set_name":"Manaflare Regalia","set_id":2098,"scaling_options":{"0":{"stats":{"2":21,"3":15,"4":20,"5":20,"20":11,"21":14,"30":100,"38":10},"ilvl":65}},"class_allowlist":["ClassMage"]}
