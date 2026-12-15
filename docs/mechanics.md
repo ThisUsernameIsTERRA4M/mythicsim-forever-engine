@@ -2541,7 +2541,12 @@ the Go goldens and exporter uses. The departures:
     1324684) runs at 1 proc per minute on landed melee hits of either hand, priced on the hitting
     weapon: four five piece wearers on forever.warcraftlogs.com (22 November 2026) gained it 548
     times in about 111 minutes of melee, up 35 to 55% of the time. From 13 to 22 November every
-    landed main hand hit refreshed it (the row's ProcChance 100 read as the rate).
+    landed main hand hit refreshed it (the row's ProcChance 100 read as the rate). Since 11
+    December 2026 a proc starts a 10 sec cooldown: the live Wowhead Forever tooltip of 1324684
+    reads "(10s cooldown)" (the client's SpellAuraOptions row 248691 still states none), and in
+    the public Forever dungeon reports listed on 10 December (2,492 reports, 8 wearers after the
+    server hotfix of 8 December) 2 of 293 gaps between one wearer's procs were under 10 sec (0.53
+    sec on an unnamed unit, and 9.99 sec), against 72 of 224 for a wearer on 6 December.
   - Heart of the Primeval (274615), a trinket of item level 40: +18 Frost Resistance and "Use:
     Increases damage and healing done by magical spells and effects by up to 19 for 30 sec. (6
     Min Cooldown)". ItemEffect 234049 uses Heart of the Primeval (1295233) with no cooldowns of

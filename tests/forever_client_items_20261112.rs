@@ -385,6 +385,15 @@ fn five_defias_enforcer_pieces_proc_defias_juggernaut() {
         effect["gain_log"],
         "Gained {\"PhysicalCritPercent\": 2.000,\"SpellCritPercent\": 2.000,} from {SpellID: 1324683}."
     );
+    // A proc starts a 10 sec cooldown on the five piece's listener (Wowhead Forever tooltip of
+    // 11 December 2026; logs after the server hotfix of 8 December).
+    let set_aura = prepared["player"]["auras"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|aura| aura["label"] == "Defias Enforcer's Garb 5P")
+        .expect("the five piece's aura");
+    assert_eq!(set_aura["icd"]["duration_ns"], 10_000_000_000_i64);
     // Four pieces have no buff.
     let (four_prepared, _) = run(&four);
     assert!(!has_aura(&four_prepared, "Defias Juggernaut"));
@@ -552,5 +561,50 @@ fn the_reference_rules_still_refuse_the_items() {
             reason.contains(&format!("no item with id {id}")),
             "{reason}"
         );
+    }
+}
+
+/// With every melee hit rolling Defias Juggernaut and a 1 sec buff, the buff is gained once every
+/// 10 sec at most: the cooldown a proc starts holds back the hits that follow it.
+#[test]
+fn defias_juggernaut_procs_at_most_once_every_ten_seconds() {
+    let mut five = rogue(&[
+        (HEAD, DEFIAS_MASK),
+        (SHOULDER, DEFIAS_SHOULDERPADS),
+        (CHEST, DEFIAS_CHEST),
+        (LEGS, DEFIAS_LEGGUARDS),
+        (FEET, DEFIAS_PROWLERS),
+    ]);
+    five["encounter"]["duration"] = json!(60);
+    five["encounter"]["durationVariation"] = json!(0);
+    five["simOptions"]["iterations"] = json!(1);
+    five["simOptions"]["debugFirstIteration"] = json!(true);
+    five["simOptions"]["randomSeed"] = json!("7");
+    let mut value = prepare(&five);
+    for effect in value["effects"].as_array_mut().unwrap() {
+        if effect["trigger_aura"] == "Defias Enforcer's Garb 5P" {
+            for entry in effect["chances"].as_array_mut().unwrap() {
+                entry["chance"] = json!(1.0);
+            }
+        }
+    }
+    for aura in value["player"]["auras"].as_array_mut().unwrap() {
+        if aura["label"] == "Defias Juggernaut" {
+            aura["duration_ns"] = json!(1_000_000_000_i64);
+        }
+    }
+    let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
+    let logs = simulate_prepared(&prepared).unwrap().result["logs"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let gains: Vec<f64> = logs
+        .lines()
+        .filter(|line| line.contains("Gained") && line.contains("SpellID: 1324683"))
+        .map(|line| line[1..line.find(']').unwrap()].trim().parse().unwrap())
+        .collect();
+    assert!(gains.len() >= 5 && gains.len() <= 6, "{gains:?}");
+    for pair in gains.windows(2) {
+        assert!(pair[1] - pair[0] >= 10.0 - 1e-6, "{gains:?}");
     }
 }
