@@ -22,6 +22,7 @@
 {"id":278394,"name":"Drake Root Pauldrons","melee_attack_power_versus":{"MobTypeDragonkin":39}}
 {"id":278395,"name":"Band of the Bound Wyrm","spell_damage_versus":{"MobTypeDemon":28}}
 {"id":278410,"name":"Spaulders of the King's Hunt","melee_attack_power_versus":{"MobTypeBeast":30}}
+{"id":278419,"name":"Old Gloomlurker Eye","spell_damage_versus":{"MobTypeElemental":35}}
 {"id":278421,"name":"Spaulders of Lost Paths","melee_attack_power_versus":{"MobTypeElemental":36}}
 {"id":278435,"name":"Bands of the Abyss","melee_attack_power_versus":{"MobTypeUndead":39}}
 {"id":278449,"name":"Tunic of the Restless","melee_attack_power_versus":{"MobTypeUndead":39}}
@@ -65,3 +66,4 @@
 {"id":287043,"name":"Predaceous Band","melee_attack_power_versus":{"MobTypeBeast":18}}
 {"id":287072,"name":"Bladewhisper's Namesake","melee_attack_power_versus":{"MobTypeHumanoid":8}}
 {"id":287077,"name":"Demonbane Knife","melee_attack_power_versus":{"MobTypeDemon":16}}
+{"id":291869,"name":"Wild God's Blessing","spell_damage_versus":{"MobTypeBeast":53}}
