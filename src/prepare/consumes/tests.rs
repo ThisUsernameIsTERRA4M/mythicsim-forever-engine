@@ -696,3 +696,123 @@ fn explosives_describe_themselves_as_the_exporter_does() {
     assert_eq!(effect["aoe_cap_multiplier"], 1.0);
     assert!(unrepresented.is_empty());
 }
+
+/// A Warrior with one flask, in or out of Hyjal (`Encounter.in_hyjal`).
+fn flasked(flask: i32, in_hyjal: bool, rules: Rules) -> Environment {
+    let request = format!(
+        r#"{{"simOptions":{{"iterations":1,"randomSeed":"100"}},
+        "raid":{{"parties":[{{"players":[{{"name":"Player","class":"ClassWarrior",
+          "race":"RaceHuman","buffs":{{}},"consumables":{{"flaskId":{flask}}}}}]}}]}},
+        "encounter":{{"duration":180,"inHyjal":{in_hyjal},
+          "targets":[{{"level":63,"mobType":"MobTypeElemental"}}]}}}}"#
+    );
+    let request = Request::from_json(request.as_bytes()).expect("a valid request");
+    match Environment::with_rules(request.message(), factory, rules) {
+        Ok(env) => env,
+        Err(refusal) => panic!("{refusal}"),
+    }
+}
+
+/// Forever rules: the live Flasks of Natural Accuracy, Aggression, Precision and Swiftness give
+/// 30 Stamina, and 2% of their own stat in Mount Hyjal, Hyjal Summit and the Barrow Deeps.
+#[test]
+fn natural_flasks_give_30_stamina_and_2_percent_in_hyjal() {
+    const ZONE_STATS: [Stat; 7] = [
+        Stat::MeleeHitRating,
+        Stat::SpellHitRating,
+        Stat::MeleeCritRating,
+        Stat::SpellCritRating,
+        Stat::ExpertiseRating,
+        Stat::MeleeHasteRating,
+        Stat::SpellHasteRating,
+    ];
+    let cases: [(i32, &[(Stat, f64)]); 4] = [
+        (
+            FLASK_OF_NATURAL_ACCURACY,
+            &[(Stat::MeleeHitRating, 20.0), (Stat::SpellHitRating, 20.0)],
+        ),
+        (
+            FLASK_OF_NATURAL_AGGRESSION,
+            &[(Stat::MeleeCritRating, 28.0), (Stat::SpellCritRating, 28.0)],
+        ),
+        (FLASK_OF_NATURAL_PRECISION, &[(Stat::ExpertiseRating, 20.0)]),
+        (
+            FLASK_OF_NATURAL_SWIFTNESS,
+            &[
+                (Stat::MeleeHasteRating, 20.0),
+                (Stat::SpellHasteRating, 20.0),
+            ],
+        ),
+    ];
+    let bare = flasked(0, true, Rules::Forever);
+    let gain = |env: &Environment, s: Stat| stat(env, s) - stat(&bare, s);
+    for (flask, zone) in cases {
+        let outside = flasked(flask, false, Rules::Forever);
+        let inside = flasked(flask, true, Rules::Forever);
+        // 30 Stamina, before the Warrior's own Stamina multipliers (none on this build).
+        assert_eq!(
+            gain(&outside, Stat::Stamina),
+            30.0,
+            "flask {flask} elsewhere"
+        );
+        assert_eq!(gain(&inside, Stat::Stamina), 30.0, "flask {flask} in Hyjal");
+        for s in ZONE_STATS {
+            let want = zone
+                .iter()
+                .find(|(named, _)| *named == s)
+                .map_or(0.0, |&(_, amount)| amount);
+            assert_eq!(
+                gain(&inside, s),
+                want,
+                "flask {flask} in Hyjal, {}",
+                s.name()
+            );
+            assert_eq!(
+                gain(&outside, s),
+                0.0,
+                "flask {flask} elsewhere, {}",
+                s.name()
+            );
+        }
+    }
+}
+
+/// Outside Forever's rules the flasks keep their pinned row: 60 Stamina and nothing in Hyjal.
+#[test]
+fn natural_flasks_keep_their_pinned_row_outside_forever() {
+    let bare = flasked(0, true, Rules::GoReference);
+    for flask in [
+        FLASK_OF_NATURAL_ACCURACY,
+        FLASK_OF_NATURAL_AGGRESSION,
+        FLASK_OF_NATURAL_PRECISION,
+        FLASK_OF_NATURAL_SWIFTNESS,
+    ] {
+        let inside = flasked(flask, true, Rules::GoReference);
+        assert_eq!(
+            stat(&inside, Stat::Stamina) - stat(&bare, Stat::Stamina),
+            60.0,
+            "flask {flask}"
+        );
+        for s in [
+            Stat::MeleeHitRating,
+            Stat::MeleeCritRating,
+            Stat::ExpertiseRating,
+        ] {
+            assert_eq!(
+                stat(&inside, s),
+                stat(&bare, s),
+                "flask {flask}, {}",
+                s.name()
+            );
+        }
+        assert_eq!(
+            forever_natural_flask_stats(Rules::GoReference, flask, true),
+            None
+        );
+    }
+    // Any other flask reads its row under either rules.
+    assert_eq!(
+        forever_natural_flask_stats(Rules::Forever, 13512, true),
+        None
+    );
+}

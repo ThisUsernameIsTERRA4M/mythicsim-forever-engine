@@ -45,7 +45,11 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
 /// item id: Forever's school elixirs are separate buffs that stack (`src/prepare/consumes.rs`).
 ///
 /// The two Onyxia encounter counts describe the raid that shares incoming damage.
-const FOREVER_FIELDS: [ForeverField; 11] = [
+///
+/// `Encounter.in_hyjal` puts the fight in Mount Hyjal, Hyjal Summit or the Barrow Deeps, where a
+/// Flask of Natural Accuracy, Aggression, Precision or Swiftness adds its second effect
+/// (`src/prepare/consumes.rs`).
+const FOREVER_FIELDS: [ForeverField; 12] = [
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -125,6 +129,13 @@ const FOREVER_FIELDS: [ForeverField; 11] = [
         "onyxiaHealers",
         1009,
         FieldKind::Int32,
+    ),
+    ForeverField::scalar(
+        "proto.Encounter",
+        "in_hyjal",
+        "inHyjal",
+        1010,
+        FieldKind::Bool,
     ),
 ];
 
