@@ -611,9 +611,9 @@
 {"id":278240,"name":"Rootbound Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":21,"4":21,"5":21,"20":10,"25":6,"30":415},"ilvl":65}}}
 {"id":278247,"name":"Hood of Twisted Renewal","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":22,"4":29,"5":10,"16":16,"21":28,"30":81},"ilvl":65}}}
 {"id":278248,"name":"Leggings of Forgotten Duty","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":24,"2":24,"24":5,"25":14,"30":173},"ilvl":65}}}
-{"id":278250,"name":"Sporebloom Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":13,"4":26,"5":9,"30":86,"38":10},"ilvl":65}}}
+{"id":278250,"name":"Sporebloom Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":10,"3":7,"4":26,"5":9,"30":86,"38":10},"ilvl":65}}}
 {"id":278251,"name":"Blightbark Hauberk","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":16,"3":14,"4":27,"5":27,"16":14,"20":16,"30":416},"ilvl":65}}}
-{"id":278253,"name":"Fallen Grove Sabatons","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":21,"4":29,"5":10,"16":13,"30":507},"ilvl":65,"area_stats":[{"area_type":"AreaTypeWasteland","stats":{"34":10}}]}}}
+{"id":278253,"name":"Fallen Grove Sabatons","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":16,"3":12,"4":29,"5":10,"16":13,"30":507},"ilvl":65,"area_stats":[{"area_type":"AreaTypeWasteland","stats":{"34":10}}]}}}
 {"id":278254,"name":"Footwraps of the Fallen Watch","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":14,"3":14,"4":19,"5":19,"16":12,"30":72},"ilvl":68}}}
 {"id":278255,"name":"Echoesworn Brigandine","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":26,"3":20,"4":37,"5":12,"16":18,"30":197},"ilvl":65}}}
 {"id":278256,"name":"Belt of Endless Marches","type":"ItemTypeWaist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":26,"2":15,"3":8,"16":8,"30":234},"ilvl":65}}}
