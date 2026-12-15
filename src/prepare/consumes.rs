@@ -312,6 +312,79 @@ fn add_mob_type_bonus_stats(env: &mut Environment, mob_type: &'static str, bonus
 /// applies once, however many are taken.
 const CONSUMABLE_CRIT_RIDER_ITEMS: [i32; 5] = [13452, 250337, 250338, 250348, 250351];
 
+/// Forever's Hyjal flasks: Flask of Natural Accuracy, Aggression, Precision and Swiftness.
+pub(crate) const FLASK_OF_NATURAL_ACCURACY: i32 = 274273;
+pub(crate) const FLASK_OF_NATURAL_AGGRESSION: i32 = 274274;
+pub(crate) const FLASK_OF_NATURAL_PRECISION: i32 = 274275;
+pub(crate) const FLASK_OF_NATURAL_SWIFTNESS: i32 = 274276;
+
+/// The percent a Flask of Natural Accuracy, Aggression, Precision or Swiftness adds in Mount
+/// Hyjal, Hyjal Summit and the Barrow Deeps.
+const NATURAL_FLASK_HYJAL_PERCENT: f64 = 2.0;
+
+/// Forever rules: what a Flask of Natural Accuracy, Aggression, Precision or Swiftness gives,
+/// in place of its pinned row (60 Stamina alone, client 1.60.1.70425). `None` for any other
+/// consumable and outside Forever's rules.
+///
+/// From the live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026) and
+/// the Wowhead Forever tooltips of the same day, which agree: "Increases your Stamina by 30.
+/// While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance"
+/// (Aggression: "2% Critical Strike Chance"; Precision: "2% reduced chance to be dodged or
+/// parried"; Swiftness: "2% Haste"). Each use spell (1293740 to 1293743) has a Mod Stat row of 30
+/// Stamina (aura 29, misc 2), a dummy row of 2 (aura 4) and its zone effect's rows at zero base
+/// points, which the game fills in those zones:
+/// - Accuracy 1293740: Mod Hit Chance (aura 54) and Mod Spell Hit Chance (aura 55), so melee,
+///   ranged and spell hit.
+/// - Aggression 1293741: Mod Crit Pct (aura 290), every kind of crit.
+/// - Precision 1293742: Mod Expertise (aura 240).
+/// - Swiftness 1293743: melee and ranged haste (aura 342) and casting speed (aura 65).
+///
+/// `in_hyjal` is the encounter's `in_hyjal`; elsewhere the flask is its Stamina alone.
+fn forever_natural_flask_stats(rules: Rules, id: i32, in_hyjal: bool) -> Option<Stats> {
+    use super::character::constants::{
+        EXPERTISE_RATING_PER_EXPERTISE_PERCENT, PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT,
+        PHYSICAL_HIT_RATING_PER_HIT_PERCENT, SPELL_CRIT_RATING_PER_CRIT_PERCENT,
+        SPELL_HIT_RATING_PER_HIT_PERCENT,
+    };
+    use super::sim::{
+        PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT, SPELL_HASTE_RATING_PER_HASTE_PERCENT,
+    };
+
+    if rules != Rules::Forever {
+        return None;
+    }
+    let percent = NATURAL_FLASK_HYJAL_PERCENT;
+    let zone: &[(Stat, f64)] = match id {
+        FLASK_OF_NATURAL_ACCURACY => &[
+            (Stat::MeleeHitRating, PHYSICAL_HIT_RATING_PER_HIT_PERCENT),
+            (Stat::SpellHitRating, SPELL_HIT_RATING_PER_HIT_PERCENT),
+        ],
+        FLASK_OF_NATURAL_AGGRESSION => &[
+            (Stat::MeleeCritRating, PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT),
+            (Stat::SpellCritRating, SPELL_CRIT_RATING_PER_CRIT_PERCENT),
+        ],
+        FLASK_OF_NATURAL_PRECISION => &[(
+            Stat::ExpertiseRating,
+            EXPERTISE_RATING_PER_EXPERTISE_PERCENT,
+        )],
+        FLASK_OF_NATURAL_SWIFTNESS => &[
+            (
+                Stat::MeleeHasteRating,
+                PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT,
+            ),
+            (Stat::SpellHasteRating, SPELL_HASTE_RATING_PER_HASTE_PERCENT),
+        ],
+        _ => return None,
+    };
+    let mut stats = Stats::from_pairs(&[(Stat::Stamina, 30.0)]);
+    if in_hyjal {
+        for &(stat, rating_per_percent) in zone {
+            stats[stat] = percent * rating_per_percent;
+        }
+    }
+    Some(stats)
+}
+
 /// `proto.ConsumableType` names of the battle and guardian elixirs.
 const CONSUMABLE_TYPE_BATTLE_ELIXIR: &str = "ConsumableTypeBattleElixir";
 const CONSUMABLE_TYPE_GUARDIAN_ELIXIR: &str = "ConsumableTypeGuardianElixir";
@@ -421,6 +494,9 @@ pub(crate) fn apply_consume_effects(
     let mut add_consumable_stats = |env: &mut Environment, id: i32| {
         let consumable = consumable_by_id(id);
         let mut stats = consumable.stats;
+        if let Some(live) = forever_natural_flask_stats(env.sim.rules, id, env.encounter.in_hyjal) {
+            stats = live;
+        }
         if CONSUMABLE_CRIT_RIDER_ITEMS.contains(&id) {
             if riders > 0 {
                 stats[Stat::MeleeCritRating] = 0.0;

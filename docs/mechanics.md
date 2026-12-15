@@ -1710,6 +1710,23 @@ the Go goldens and exporter uses. The departures:
   beside `schoolElixirId`. Each adds its client stats once (one named again, or the slot's own,
   adds nothing), and an item that is not a school elixir is refused (`src/prepare/consumes.rs`).
   Nothing changes without the field.
+- The Hyjal flasks, asked for by a player (Discord, 15 December 2026): Flask of Natural Accuracy
+  274273, Aggression 274274, Precision 274275 and Swiftness 274276 (use spells 1293740 to
+  1293743). The live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026)
+  and the Wowhead Forever tooltips of the same day agree: "Increases your Stamina by 30. While in
+  Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance" (Aggression "2%
+  Critical Strike Chance", Precision "2% reduced chance to be dodged or parried", Swiftness "2%
+  Haste"). Each spell has a Mod Stat row of 30 Stamina (aura 29, misc 2), a dummy row of 2 (aura
+  4) and its zone effect's rows at zero base points, which the game fills in those zones: Mod Hit
+  Chance and Mod Spell Hit Chance (auras 54 and 55) on Accuracy, Mod Crit Pct (aura 290) on
+  Aggression, Mod Expertise (aura 240) on Precision, and melee and ranged haste with casting
+  speed (auras 342 and 65) on Swiftness. The pinned rows (1.60.1.70425) are 60 Stamina with a
+  dummy of 5, 4, 5 and 5, which the reference reads as 60 Stamina alone and keeps.
+  `encounter.inHyjal`, a Rust-only bool of the encounter message (`FOREVER_FIELDS`, field 1010;
+  the Go reference refuses it), puts the fight in one of the three zones. Under Forever's rules a
+  flask is then 30 Stamina and 2% of its stat (melee, ranged and spell alike for hit, crit and
+  haste), and 30 Stamina alone without the field (`forever_natural_flask_stats` in
+  `src/prepare/consumes.rs`). Nothing changes for a request that drinks none of the four.
 - The Zul'Gurub crafted sets, from the client 1.60.1.70425 ItemSet and ItemSetSpell rows: Blood
   Tiger Harness needs Leatherworking and The Darksoul Blacksmithing (RequiredSkill 165 and 164
   at 300), as Bloodvine Garb needs Tailoring, and Bloodsoul Embrace and The Darksoul give their
