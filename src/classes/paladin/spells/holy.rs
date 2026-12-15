@@ -36,6 +36,8 @@ pub(crate) fn lights_vigil(fight: &mut Fight<PaladinAgent>, spell: SpellId, rank
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct VigilAlly {
     pub(crate) aura: AuraRef,
+    /// Illumination refunds the originating rank's cost on a party heal crit.
+    pub(crate) cast: SpellId,
     /// The party heal's spell.
     pub(crate) heal: SpellId,
     pub(crate) average: f64,

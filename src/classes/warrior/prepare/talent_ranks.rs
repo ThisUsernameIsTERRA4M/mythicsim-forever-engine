@@ -8,7 +8,7 @@
 //! (row, then column, as Wowhead's Forever talent calculator lists it): Arms keeps its order with
 //! Improved Tactical Mastery at three ranks and Bloodthrill at two, Fury has 18 talents with
 //! Raging Blows gone and Reckless Swings, Gore Drinker and Improved Whirlwind placed among the
-//! others, and Protection is unchanged.
+//! others. December 15 reduces Iron Will from five ranks to three.
 
 use crate::prepare::sim::Rules;
 use crate::prepare::talent_layout::{new_talent, talent, LayoutTalent};
@@ -109,32 +109,36 @@ const FOREVER_FURY: &[LayoutTalent] = &[
     talent("bloodthirst", "Bloodthirst", 1),
 ];
 
-const PROTECTION: &[LayoutTalent] = &[
-    talent("improved_bloodrage", "Improved Bloodrage", 2),
-    talent("shield_specialization", "Shield Specialization", 5),
-    talent("iron_will", "Iron Will", 5),
-    talent("anticipation", "Anticipation", 5),
-    talent("improved_revenge", "Improved Revenge", 3),
-    talent("improved_thunder_clap", "Improved Thunder Clap", 3),
-    talent("last_stand", "Last Stand", 1),
-    talent("master_of_defense", "Master of Defense", 2),
-    talent("improved_disarm", "Improved Disarm", 3),
-    talent("defiance", "Defiance", 3),
-    talent("improved_sunder_armor", "Improved Sunder Armor", 3),
-    talent("vanguard", "Vanguard", 1),
-    talent("improved_shield_bash", "Improved Shield Bash", 2),
-    talent("improved_shield_wall", "Improved Shield Wall", 2),
-    talent("concussion_blow", "Concussion Blow", 1),
-    talent("focused_rage", "Focused Rage", 3),
-    talent("bastion", "Bastion", 5),
-    talent("shield_slam", "Shield Slam", 1),
-];
+const fn protection(iron_will_ranks: u32) -> [LayoutTalent; 18] {
+    [
+        talent("improved_bloodrage", "Improved Bloodrage", 2),
+        talent("shield_specialization", "Shield Specialization", 5),
+        talent("iron_will", "Iron Will", iron_will_ranks),
+        talent("anticipation", "Anticipation", 5),
+        talent("improved_revenge", "Improved Revenge", 3),
+        talent("improved_thunder_clap", "Improved Thunder Clap", 3),
+        talent("last_stand", "Last Stand", 1),
+        talent("master_of_defense", "Master of Defense", 2),
+        talent("improved_disarm", "Improved Disarm", 3),
+        talent("defiance", "Defiance", 3),
+        talent("improved_sunder_armor", "Improved Sunder Armor", 3),
+        talent("vanguard", "Vanguard", 1),
+        talent("improved_shield_bash", "Improved Shield Bash", 2),
+        talent("improved_shield_wall", "Improved Shield Wall", 2),
+        talent("concussion_blow", "Concussion Blow", 1),
+        talent("focused_rage", "Focused Rage", 3),
+        talent("bastion", "Bastion", 5),
+        talent("shield_slam", "Shield Slam", 1),
+    ]
+}
+const FOREVER_PROTECTION: &[LayoutTalent] = &protection(3);
+const GO_PROTECTION: &[LayoutTalent] = &protection(5);
 
 /// The three trees under `rules`, in the order a talent string lists them.
 pub(super) fn trees(rules: Rules) -> [&'static [LayoutTalent]; 3] {
     match rules {
-        Rules::Forever => [FOREVER_ARMS, FOREVER_FURY, PROTECTION],
-        Rules::GoReference => [GO_ARMS, GO_FURY, PROTECTION],
+        Rules::Forever => [FOREVER_ARMS, FOREVER_FURY, FOREVER_PROTECTION],
+        Rules::GoReference => [GO_ARMS, GO_FURY, GO_PROTECTION],
     }
 }
 

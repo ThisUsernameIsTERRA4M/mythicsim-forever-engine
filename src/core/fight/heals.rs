@@ -42,6 +42,7 @@ pub(crate) struct BoundHeal {
     tick_base_drop: Option<f64>,
     copied_tick_coefficient: Option<f64>,
     tick_can_crit: bool,
+    tick_on_application: bool,
     pub(crate) dot: Option<DotId>,
     absorb: Option<f64>,
     smart: Option<SmartHeal>,
@@ -151,6 +152,7 @@ impl HealBook {
                     tick_base_drop: heal.tick_base_drop,
                     copied_tick_coefficient: heal.copied_tick_coefficient,
                     tick_can_crit: heal.tick_can_crit,
+                    tick_on_application: heal.tick_on_application,
                     dot: heal.tick.and(dot),
                     absorb: heal.absorb,
                     smart: heal.smart,
@@ -379,6 +381,9 @@ impl HealBook {
             fight.dots[dot].snapshot_base = snapshot;
             fight.dots[dot].snapshot_copied_healing_bonus = copied_bonus;
             fight.dots[dot].snapshot_heal_tick_drop = drop;
+            if heal.tick_on_application {
+                self.tick(fight, dot);
+            }
         }
     }
 

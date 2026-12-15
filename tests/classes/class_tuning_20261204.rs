@@ -145,8 +145,8 @@ fn protection_paladin_rows() {
     assert!(close(number(judgement, "bonus_coefficient"), 0.352));
 }
 
-/// Holy Shock heals 20% more by rank (137, 187, 276 and 384), and Oath of Light's bonuses are
-/// half as much again (600, 175 and 345 at level 60).
+/// The December 15 pass doubles the base heals of the December 4 rows and
+/// raises Oath of Light's Flash of Light and Holy Shock bonuses.
 #[test]
 fn holy_paladin_rows() {
     let live = prepare("holy-paladin", Rules::Forever);
@@ -166,16 +166,16 @@ fn holy_paladin_rows() {
     assert_eq!(
         heals,
         [
-            (1_311_605, 132.0, 142.0),
-            (25914, 180.0, 194.0),
-            (25913, 266.0, 286.0),
-            (25903, 369.0, 399.0)
+            (1_311_605, 264.0, 284.0),
+            (25914, 360.0, 388.0),
+            (25913, 531.0, 573.0),
+            (25903, 738.0, 798.0)
         ]
     );
     let oath = effect(&live, "oath_of_light");
     assert_eq!(
         ["holy_light", "flash_of_light", "holy_shock"].map(|field| number(oath, field)),
-        [600.0, 175.0, 345.0]
+        [600.0, 350.0, 600.0]
     );
 }
 

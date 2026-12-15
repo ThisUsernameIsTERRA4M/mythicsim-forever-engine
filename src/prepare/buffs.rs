@@ -149,6 +149,18 @@ impl Meta {
         .value(talent_points)
     }
 
+    /// Use the same amount and conversion order for the caster, party and stat checks.
+    pub(crate) fn mana_tide_mp5(rules: Rules) -> f64 {
+        let tide = &generated::MANA_TIDE_TOTEMS;
+        if rules != Rules::Forever {
+            return tide.known_value(0);
+        }
+        let spell = super::levels::known_buff_rank(tide.spell);
+        let mut options = tide.options(0);
+        options.amount_as = forever_amounts(spell);
+        dry_run(must_find(spell), options).applied[0].value
+    }
+
     /// Go `Meta.Duration`.
     pub(crate) fn duration(&self, talent_points: i32) -> Duration {
         if self.talent_scales_duration {
@@ -393,6 +405,10 @@ fn forever_amounts(spell: i32) -> Vec<(i32, f64)> {
     }
     if let Some((_, amount)) = TRUESHOT_AURA_114597.iter().find(|(id, _)| *id == spell) {
         return vec![(1, *amount)];
+    }
+    // December 15: every rank of Mana Tide restores 25% more per tick.
+    if matches!(spell, 16191 | 17355 | 17360 | 1325257) {
+        return vec![(1, must_find(spell).effect_n(1).base_points * 1.25)];
     }
     Vec::new()
 }

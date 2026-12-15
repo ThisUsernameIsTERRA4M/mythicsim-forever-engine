@@ -4,6 +4,9 @@
 //! the item on one of fixtures/forever-gaps' requests, checks what the export carries, and that
 //! the request passes the gate and the effect acts. None of it reaches the Go reference's rules.
 
+#[path = "support/warrior_trees_20261104.rs"]
+mod warrior_trees_20261104;
+
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
 };
@@ -88,6 +91,7 @@ fn prepared(request: &Value, rules: Rules) -> Result<Value, String> {
     let mut request = request.clone();
     if rules == Rules::Forever {
         rogue_113483::forever_request(&mut request);
+        warrior_trees_20261104::forever_request(&mut request);
     }
     prepare_json_with(request.to_string().as_bytes(), "rust", rules).map_err(|e| e.to_string())
 }

@@ -1710,6 +1710,23 @@ the Go goldens and exporter uses. The departures:
   beside `schoolElixirId`. Each adds its client stats once (one named again, or the slot's own,
   adds nothing), and an item that is not a school elixir is refused (`src/prepare/consumes.rs`).
   Nothing changes without the field.
+- The Hyjal flasks, asked for by a player (Discord, 15 December 2026): Flask of Natural Accuracy
+  274273, Aggression 274274, Precision 274275 and Swiftness 274276 (use spells 1293740 to
+  1293743). The live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026)
+  and the Wowhead Forever tooltips of the same day agree: "Increases your Stamina by 30. While in
+  Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance" (Aggression "2%
+  Critical Strike Chance", Precision "2% reduced chance to be dodged or parried", Swiftness "2%
+  Haste"). Each spell has a Mod Stat row of 30 Stamina (aura 29, misc 2), a dummy row of 2 (aura
+  4) and its zone effect's rows at zero base points, which the game fills in those zones: Mod Hit
+  Chance and Mod Spell Hit Chance (auras 54 and 55) on Accuracy, Mod Crit Pct (aura 290) on
+  Aggression, Mod Expertise (aura 240) on Precision, and melee and ranged haste with casting
+  speed (auras 342 and 65) on Swiftness. The pinned rows (1.60.1.70425) are 60 Stamina with a
+  dummy of 5, 4, 5 and 5, which the reference reads as 60 Stamina alone and keeps.
+  `encounter.inHyjal`, a Rust-only bool of the encounter message (`FOREVER_FIELDS`, field 1010;
+  the Go reference refuses it), puts the fight in one of the three zones. Under Forever's rules a
+  flask is then 30 Stamina and 2% of its stat (melee, ranged and spell alike for hit, crit and
+  haste), and 30 Stamina alone without the field (`forever_natural_flask_stats` in
+  `src/prepare/consumes.rs`). Nothing changes for a request that drinks none of the four.
 - The Zul'Gurub crafted sets, from the client 1.60.1.70425 ItemSet and ItemSetSpell rows: Blood
   Tiger Harness needs Leatherworking and The Darksoul Blacksmithing (RequiredSkill 165 and 164
   at 300), as Bloodvine Garb needs Tailoring, and Bloodsoul Embrace and The Darksoul give their
@@ -3144,3 +3161,59 @@ the Go goldens and exporter uses. The departures:
       three Frostfire Bolt chances, now gone.
     - Shadow Priest, Raiments of Conviction: Shadow Word: Death's cooldown falls from 18 to 15 sec.
 
+
+## December 15, 2026 class tuning
+
+[Blizzard's class changes, posts 1 and 2](https://us.forums.blizzard.com/en/wow/t/2447984)
+supersede the November values above under Forever rules. The Go reference retains its frozen data.
+
+### Restoration Shaman
+
+Riptide keeps November's mana costs and takes 8 seconds to recharge. It ticks on
+application and five times at 3 second intervals, each tick using 20% healing power.
+The application uses the same periodic snapshot and critical roll as a later tick.
+It does not restore the old direct heal. The first Chain Heal target with Riptide
+gets 50% more healing, with unchanged jumps. Purification removes 100 ms per point
+from Healing Wave and Chain Heal, stacking with Improved Healing Wave. Tidal Focus
+saves 2% mana per point on healing spells and retains the same hit chance.
+Mana Tide Totem restores 25% more at each rank for both the caster and the party.
+The existing MP5 model converts the increased amount without intermediate rounding.
+
+### Holy Paladin
+
+The [December 15 announcement](https://us.forums.blizzard.com/en/wow/t/2447984/1)
+doubles the four base Holy Shock heals before healing power, keeping their
+percentage variance. It leaves damaging Holy Shock unchanged. Oath of Light
+costs no mana. Its level 60 bonuses are 600 for Holy Light, 350 for Flash of
+Light and 600 for Holy Shock. Below 60 the bonuses follow the existing linear
+level scaling. Infusion of Light retains its two ranks, taking half a second or
+one second off every Holy Light for 15 seconds. Only the reference and Libram
+of Holy Alacrity consume their haste effects on a Holy Light cast.
+
+Light's Vigil costs 584, 800 or 1072 mana. Illumination retains its proc chance
+per talent rank and refunds 70% of the base cost. The rank's party heal has
+no mana cost itself, so it uses the originating Vigil cast for its refund.
+The announcement and talent text name Vigil but do not specify a proc cap.
+The model treats each critical party heal as eligible independently. Check
+this against post-maintenance mana events before relying on refund counts.
+
+### Warrior
+
+[Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
+raises only the normalized weapon component of Mortal Strike to 150%.
+The [December 15 hotfix log](https://us.forums.blizzard.com/en/wow/t/2403040)
+confirms a 15 second Spearing Strike cooldown, down from 20 seconds.
+Spearing Strike keeps its Battle Stance requirement, 75% weapon
+share and existing doubled damage against giants and dragonkin. It now
+generates 15 Rage on cast, including avoided casts unless live data shows
+otherwise. An active physical absorb on the target grants the doubled
+damage once. Current PvE encounters do not supply enemy absorb shields.
+Shields on the player do not count.
+
+The regular Enrage still rolls 30% on a damaging hit taken and grants 2%
+physical damage per point. A damaging critical hit guarantees 5% per point
+instead. Both use the same 12 second aura. The weaker proc may replace
+the stronger one only below three seconds remaining, checked at application.
+Iron Will has three points, reducing fear and stun duration by 5% each.
+The model records these modifiers but current encounters do not apply fear
+or stun to the warrior. Reference rules keep five ranks and the former curves.

@@ -160,7 +160,7 @@ impl Paladin {
             effects.push(json!({
                 "kind": "illumination", "trigger_aura": format!("Illumination{label}"),
                 "proc_chance": data.illumination.effect_at(1).fraction_at(illumination),
-                "refund": data.illumination.effect_at(3).fraction_at(illumination),
+                "refund": if sim.rules == Rules::Forever { 0.70 } else { data.illumination.effect_at(3).fraction_at(illumination) },
                 "metrics_action_id": action_id(Some(&spell_action(data.illumination.highest().id))),
             }));
         }

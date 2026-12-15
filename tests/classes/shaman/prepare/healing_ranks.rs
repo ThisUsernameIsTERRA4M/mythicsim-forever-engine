@@ -54,7 +54,7 @@ fn shaman_wave_and_chain_heal_ranks_keep_the_base_roll() {
     assert_eq!(rank(8010)["direct"]["average"], 316.0);
     assert_eq!(rank(1064)["direct"]["average"], 263.0);
     assert_eq!(rank(1064)["jump_multiplier"], 0.5);
-    assert_eq!(rank(1064)["hot_bonus"]["multiplier"], 1.25);
+    assert_eq!(rank(1064)["hot_bonus"]["multiplier"], 1.50);
 }
 
 #[test]

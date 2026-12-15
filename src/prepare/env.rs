@@ -30,6 +30,10 @@ pub(crate) struct Encounter {
     /// Drops the boss's 1% hit suppression on melee and ranged attacks (the fork's patch 125,
     /// the request's `Encounter.no_hit_suppression`).
     pub no_hit_suppression: bool,
+    /// The fight is in Mount Hyjal, Hyjal Summit or the Barrow Deeps (the request's Rust-only
+    /// `Encounter.in_hyjal`), where the Flasks of Natural Accuracy, Aggression, Precision and
+    /// Swiftness add their second effect (`consumes::forever_natural_flask_stats`).
+    pub in_hyjal: bool,
 }
 
 /// What a raid member's fight takes from the other members' casts (`engine::raid`). The raid's
@@ -144,6 +148,7 @@ fn new_encounter(sim: &mut Sim, options: &Message) -> Result<Encounter, Refusal>
         targets: Vec::new(),
         end_fight_at_health: 0.0,
         no_hit_suppression: options.bool("no_hit_suppression"),
+        in_hyjal: options.bool("in_hyjal"),
     };
     for area in options.enum_names("area_types") {
         if area != "AreaTypeUnknown" && !encounter.area_types.contains(&area) {

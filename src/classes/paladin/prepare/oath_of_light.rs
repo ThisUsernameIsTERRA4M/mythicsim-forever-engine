@@ -16,7 +16,7 @@
 //! only with the tank's share of the party's hits (`prepare::party_damage::tank_share`, 5 in 9);
 //! that share carries the bonus, and the rest reach players without the Oath, where Boundless
 //! Light's crit holds. A cast on any other unit swears the Oath on an ally the sim does not
-//! model: it costs mana and the global cooldown, replaces the Oath on the player and bonuses
+//! model: it takes the global cooldown, replaces the Oath on the player and bonuses
 //! nothing.
 
 use serde_json::{json, Value};
@@ -32,7 +32,7 @@ use super::util::{gcd_cast, mana_cost, spell_action};
 use super::Paladin;
 
 impl Paladin {
-    /// The talent's cast: instant, on the global cooldown, for the row's mana, with the aura it
+    /// The talent's cast: instant, on the global cooldown, free of charge, with the aura it
     /// puts on the ally. The spell carries no proc mask, as upstream's does not (it heals
     /// nothing, so it takes no overhealing share and no heal listener hears it).
     pub(super) fn register_oath_of_light(&mut self, sim: &mut Sim, unit: UnitId) {

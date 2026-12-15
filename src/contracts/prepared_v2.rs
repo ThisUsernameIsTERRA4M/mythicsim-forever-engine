@@ -1664,6 +1664,9 @@ pub struct HealSpell {
     /// states Periodic Can Crit. False is the Go reference, whose heal ticks never crit.
     #[serde(default, skip_serializing_if = "is_false")]
     pub tick_can_crit: bool,
+    /// An extra periodic tick when the aura lands, without advancing its normal clock.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub tick_on_application: bool,
     /// A shield's client absorb at the caster level, counted as shielding when it goes up.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub absorb: Option<f64>,
@@ -4924,6 +4927,8 @@ pub enum Effect {
     MortalStrike {
         spell_id: i32,
         base_damage: f64,
+        #[serde(default = "one", skip_serializing_if = "is_one")]
+        weapon_share: f64,
     },
     /// Spearing Strike: a share of normalized main hand damage, raised against giants and
     /// dragonkin.
@@ -4931,6 +4936,8 @@ pub enum Effect {
         spell_id: i32,
         weapon_share: f64,
         mob_multiplier: f64,
+        #[serde(default, skip_serializing_if = "is_zero_f64")]
+        rage_gain: f64,
     },
     /// Slam: a base on main hand weapon damage after its cast.
     Slam {
@@ -5080,6 +5087,8 @@ pub enum Effect {
         aura: String,
         proc_chance: f64,
         physical_damage_done: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        crit_physical_damage_done: Option<f64>,
     },
     /// Improved Hamstring: a landed Hamstring activates the root on the target at a chance,
     /// after a delay.

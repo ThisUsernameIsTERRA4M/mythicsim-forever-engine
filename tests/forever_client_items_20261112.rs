@@ -20,6 +20,9 @@
 //!
 //! No refused request was at hand, so the tests dress the characters of `fixtures/forever-gaps`.
 
+#[path = "support/warrior_trees_20261104.rs"]
+mod warrior_trees_20261104;
+
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared,
     PrepareError, Rules,
@@ -109,6 +112,8 @@ fn shaman(items: &[(usize, i64)]) -> Value {
 }
 
 fn prepare(request: &Value) -> Value {
+    let mut request = request.clone();
+    warrior_trees_20261104::forever_request(&mut request);
     prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever)
         .unwrap_or_else(|err| panic!("{err}"))
 }
