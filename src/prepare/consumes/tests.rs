@@ -231,20 +231,87 @@ fn an_elixirs_intellect_bids_in_the_shared_stat_category() {
 }
 
 #[test]
-fn an_elixirs_intellect_adds_as_it_is_outside_forever() {
+fn an_elixirs_spirit_bids_in_the_shared_stat_category() {
+    // Elixir of Sages and Elixir of the Whale (25 Spirit, crit); Elixir of Greater Spirit (18).
+    let without = player("{}");
+    let gain = |env: &Environment, s: Stat| stat(env, s) - stat(&without, s);
+
+    // Alone, an elixir's Spirit counts in full: 25 and the test Human's 10% Spirit.
+    let sages = player(r#"{"guardianElixirId":250338}"#);
+    let sages_spirit = gain(&sages, Stat::Spirit);
+    assert!((sages_spirit - 27.5).abs() <= 0.5, "{sages_spirit}");
+    assert_eq!(gain(&sages, Stat::MeleeCritRating), 28.0);
+    let aura = sages
+        .sim
+        .get_aura(sages.player, "Elixir of Sages Spirit")
+        .expect("the elixir's Spirit aura");
+    let aura = sages.sim.aura(aura);
+    assert!(aura.active);
+    assert_eq!(aura.duration, NEVER_EXPIRES);
+    let effect = &sages.sim.effects[aura.exclusive_effects[0].0];
+    assert_eq!(
+        sages.sim.categories[effect.category.0].name,
+        "StatBuffSpiritAdd"
+    );
+    assert_eq!(effect.priority, 25.0);
+    let greater_spirit = gain(&player(r#"{"guardianElixirId":250347}"#), Stat::Spirit);
+    assert!((greater_spirit - 19.8).abs() <= 0.5, "{greater_spirit}");
+
+    // Prayer of Spirit (40 Spirit) beats each of them: the elixir's Spirit adds nothing, its
+    // crit still counts.
+    let prayer = player_with_buffs(r#"{"prayerOfSpirit":true}"#, "{}");
+    assert_eq!(gain(&prayer, Stat::Spirit), 44.0);
+    for (elixir, crit) in [(250338, 28.0), (250348, 28.0), (250347, 0.0)] {
+        let with = player_with_buffs(
+            r#"{"prayerOfSpirit":true}"#,
+            &format!(r#"{{"guardianElixirId":{elixir}}}"#),
+        );
+        assert_eq!(
+            stat(&with, Stat::Spirit),
+            stat(&prayer, Stat::Spirit),
+            "{elixir}"
+        );
+        assert_eq!(
+            stat(&with, Stat::MeleeCritRating) - stat(&prayer, Stat::MeleeCritRating),
+            crit,
+            "{elixir}"
+        );
+    }
+
+    // A Scroll of Spirit (15) shares the category too: the elixir's 25 wins, they do not add.
+    let scroll = player(r#"{"guardianElixirId":250338,"scrollSpi":true}"#);
+    assert_eq!(gain(&scroll, Stat::Spirit), sages_spirit);
+}
+
+#[test]
+fn an_elixirs_stats_add_as_they_are_outside_forever() {
     let cunning = consumable_by_id(250328);
     assert_eq!(
-        forever_exclusive_elixir_intellect(Rules::Forever, &cunning),
-        Some(25.0)
+        forever_exclusive_elixir_stats(Rules::Forever, &cunning),
+        vec![(Stat::Intellect, 25.0)]
     );
     assert_eq!(
-        forever_exclusive_elixir_intellect(Rules::GoReference, &cunning),
-        None
+        forever_exclusive_elixir_stats(Rules::GoReference, &cunning),
+        vec![]
+    );
+    let sages = consumable_by_id(250338);
+    assert_eq!(
+        forever_exclusive_elixir_stats(Rules::Forever, &sages),
+        vec![(Stat::Spirit, 25.0)]
+    );
+    assert_eq!(
+        forever_exclusive_elixir_stats(Rules::GoReference, &sages),
+        vec![]
+    );
+    // Elixir of the Mongoose has neither stat: nothing to bid.
+    assert_eq!(
+        forever_exclusive_elixir_stats(Rules::Forever, &consumable_by_id(13452)),
+        vec![]
     );
     // Cerebral Cortex Compound stacks with Arcane Brilliance in Forever's logs: not an elixir.
     assert_eq!(
-        forever_exclusive_elixir_intellect(Rules::Forever, &consumable_by_id(8423)),
-        None
+        forever_exclusive_elixir_stats(Rules::Forever, &consumable_by_id(8423)),
+        vec![]
     );
 }
 
