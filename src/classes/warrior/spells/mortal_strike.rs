@@ -8,9 +8,10 @@ pub(crate) fn apply<A: Agent>(
     spell: SpellId,
     target: Side,
     base_damage: f64,
+    weapon_share: f64,
 ) {
     let attack_power = fight.melee_attack_power();
-    let base = base_damage + fight.mh_normalized_weapon_damage(attack_power);
+    let base = base_damage + weapon_share * fight.mh_normalized_weapon_damage(attack_power);
     let outcome = PhysicalOutcome::MeleeWeaponSpecialHitAndCrit { count: true };
     let result = fight.calc_physical_damage(spell, target, base, outcome);
     fight.deal_damage(spell, result, false);

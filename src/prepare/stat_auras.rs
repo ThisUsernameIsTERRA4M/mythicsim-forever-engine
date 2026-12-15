@@ -4,7 +4,7 @@
 
 use serde_json::{json, Map, Value};
 
-use super::buffs::generated::MANA_TIDE_TOTEMS;
+use super::buffs::Meta;
 use super::env::Environment;
 use super::sim::{AuraId, UnitId};
 use super::stats::Stat;
@@ -403,7 +403,7 @@ pub(crate) fn stat_auras_effect_reading(
     if layout.stacks.iter().any(|&stacks| stacks > 0) {
         effect["stacks"] = json!(layout.stacks);
     }
-    let raw = raw_mp5_bonuses(layout, &raw_mp5)?;
+    let raw = raw_mp5_bonuses(layout, &raw_mp5, env.rules)?;
     if !raw.is_empty() {
         effect["raw_mp5"] = json!(raw);
     }
@@ -426,6 +426,7 @@ const SELF_MANA_TIDE_LABEL: &str = "Mana Tide Totem (Self)";
 fn raw_mp5_bonuses(
     layout: &StatLayout,
     raw: &[f64],
+    rules: super::sim::Rules,
 ) -> Result<std::collections::BTreeMap<String, f64>, Refusal> {
     let mut bonuses = std::collections::BTreeMap::new();
     for (j, label) in layout.labels.iter().enumerate() {
@@ -436,7 +437,7 @@ fn raw_mp5_bonuses(
         {
             continue;
         }
-        let value = MANA_TIDE_TOTEMS.known_value(0);
+        let value = Meta::mana_tide_mp5(rules);
         if (label == EXTERNAL_MANA_TIDE_LABEL || label == SELF_MANA_TIDE_LABEL)
             && raw[0] + value == first
         {

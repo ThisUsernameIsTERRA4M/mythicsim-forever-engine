@@ -534,8 +534,12 @@ impl Warrior {
             "base_damage": overpower.damage_effect().average(level)}));
         if self.has_talent("mortal_strike") {
             let row = data.mortal_strike.highest();
-            effects.push(json!({"kind": "mortal_strike", "spell_id": row.id,
-                "base_damage": row.damage_effect().average(level)}));
+            let mut strike = json!({"kind": "mortal_strike", "spell_id": row.id,
+                "base_damage": row.damage_effect().average(level)});
+            if sim.rules == Rules::Forever {
+                strike["weapon_share"] = json!(1.5);
+            }
+            effects.push(strike);
         }
         if self.has_talent("spearing_strike") {
             let row = trees::spearing_strike(sim.rules);
@@ -545,8 +549,12 @@ impl Warrior {
             } else {
                 1.0
             };
-            effects.push(json!({"kind": "spearing_strike", "spell_id": row.id,
-                "weapon_share": row.effects[1].percent(), "mob_multiplier": mob_multiplier}));
+            let mut strike = json!({"kind": "spearing_strike", "spell_id": row.id,
+                "weapon_share": row.effects[1].percent(), "mob_multiplier": mob_multiplier});
+            if sim.rules == Rules::Forever {
+                strike["rage_gain"] = json!(15.0);
+            }
+            effects.push(strike);
         }
         // slam.go: the client base on main hand weapon damage.
         let slam = data.slam.highest();
@@ -884,10 +892,15 @@ impl Warrior {
         if self.talent("enrage") > 0 {
             if let Some(enrage) = sim.get_aura(unit, "Enrage") {
                 if takes_damage {
-                    effects.push(json!({"kind": "warrior_enrage",
+                    let mut effect = json!({"kind": "warrior_enrage",
                         "trigger_aura": "Enrage - Trigger", "aura": sim.aura(enrage).label,
                         "proc_chance": f64::from(data.enrage.rank(self.talent("enrage")).proc_chance) / 100.0,
-                        "physical_damage_done": data.enrage.fraction_at(self.talent("enrage"))}));
+                        "physical_damage_done": data.enrage.fraction_at(self.talent("enrage"))});
+                    if sim.rules == Rules::Forever {
+                        effect["crit_physical_damage_done"] =
+                            json!(f64::from(self.talent("enrage") * 5) / 100.0);
+                    }
+                    effects.push(effect);
                     if let Some(effect) =
                         exclusive_category_effect(sim, unit, "player", "Enrage", notes)
                     {

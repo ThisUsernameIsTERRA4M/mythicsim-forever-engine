@@ -97,6 +97,13 @@ impl Warrior {
         if rank == 0 {
             return;
         }
+        if sim.rules == crate::prepare::sim::Rules::Forever {
+            let multiplier = 1.0 - f64::from(rank * 5) / 100.0;
+            let pseudo = &mut sim.unit_mut(unit).pseudo_stats;
+            pseudo.fear_duration_multiplier = multiplier;
+            pseudo.stun_duration_multiplier = multiplier;
+            return;
+        }
         let ladder = &spell_data().iron_will;
         let pseudo = &mut sim.unit_mut(unit).pseudo_stats;
         pseudo.fear_duration_multiplier = ladder

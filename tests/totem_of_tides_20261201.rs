@@ -42,9 +42,9 @@ fn totem_of_tides_prepares_and_cuts_riptides_cost_by_five_percent() {
     assert_eq!(ranged["id"], json!(22345));
     *ranged = json!({});
     let (with, without) = (riptide_cost(&worn), riptide_cost(&bare));
-    // The fixture's Tidal Focus (5/5) already takes 5% off in the same additive cost percentage,
-    // so the base cost is `without / 0.95` and the totem takes another 5% of it.
-    let base = without / 0.95;
+    // The fixture's Tidal Focus (5/5) already takes 10% off in the same additive cost percentage,
+    // so the base cost is `without / 0.90` and the totem takes another 5% of it.
+    let base = without / 0.90;
     assert!(
         (with - (without - 0.05 * base)).abs() < 1e-9,
         "Riptide costs {with} with the totem and {without} without"

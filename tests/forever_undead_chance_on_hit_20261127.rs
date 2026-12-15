@@ -12,6 +12,9 @@
 //! The tests dress the Fury Warrior of `fixtures/forever-gaps/dps-warrior-pummel` with the weapon
 //! in place of Ironfoe and no off hand.
 
+#[path = "support/warrior_trees_20261104.rs"]
+mod warrior_trees_20261104;
+
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
 };
@@ -49,6 +52,10 @@ fn wielding(weapon: i64, mob_type: &str) -> Value {
 }
 
 fn prepared(request: &Value, rules: Rules) -> Value {
+    let mut request = request.clone();
+    if rules == Rules::Forever {
+        warrior_trees_20261104::forever_request(&mut request);
+    }
     prepare_json_with(request.to_string().as_bytes(), "rust", rules)
         .unwrap_or_else(|err| panic!("{err}"))
 }

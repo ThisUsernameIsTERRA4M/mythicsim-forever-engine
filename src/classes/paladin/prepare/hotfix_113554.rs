@@ -12,7 +12,7 @@ use std::sync::OnceLock;
 
 use crate::prepare::dbcenums;
 use crate::prepare::sim::{Duration, MILLISECOND, SECOND};
-use crate::prepare::spelldata::{must_find, Effect, Power, Spell};
+use crate::prepare::spelldata::{must_find, Effect, Spell};
 
 /// A talent of push 113554's Paladin tree: its field, its client name and its ranks. The field
 /// is the pinned proto's name where the talent is there; a talent the push adds has upstream
@@ -212,7 +212,8 @@ pub(crate) const VENGEANCE_MAX_STACKS: i32 = 5;
 /// of Light duration increased to 60 minutes." Live hotfix push 114623 (5 December 2026, "Oath of
 /// Light's benefits increased by approximately 50%") states the three effects for the first time
 /// in a row wago.tools carries (SpellEffect 1367618 to 1367620): 10, 2.91667 and 5.75 a level,
-/// half as much again, 600, 175 and 345 at level 60.
+/// half as much again, 600, 175 and 345 at level 60. December 15 removes the mana
+/// cost and raises Flash of Light to 350 and Holy Shock to 600 at level 60.
 pub(crate) const OATH_OF_LIGHT: i32 = 1_328_548;
 
 /// The Oath of Light row.
@@ -242,14 +243,9 @@ pub(crate) fn oath_of_light() -> &'static Spell {
             max_targets: 1,
             effects: vec![
                 effect(1367618, 0, dbcenums::A_PERIODIC_DUMMY, 10.0),
-                effect(1367619, 1, dbcenums::A_DUMMY, f64::from(2.916_67_f32)),
-                effect(1367620, 2, dbcenums::A_DUMMY, 5.75),
+                effect(1367619, 1, dbcenums::A_DUMMY, 350.0 / 60.0),
+                effect(1367620, 2, dbcenums::A_DUMMY, 10.0),
             ],
-            powers: vec![Power {
-                power_type: dbcenums::POWER_MANA,
-                cost_pct: 8.0,
-                ..Power::default()
-            }],
             ..Spell::default()
         }
     })
@@ -403,10 +399,9 @@ mod tests {
             row.effect_n(n)
                 .average(crate::prepare::levels::character_level())
         };
-        // "up to 400 ... up to 115 ... up to 229" (Holy Light, Flash of Light, Holy Shock) before
-        // push 114623, half as much again since.
-        assert_eq!([bonus(1), bonus(2), bonus(3)], [600.0, 175.0, 345.0]);
-        assert_eq!(row.mana_cost().base_cost_percent, 8.0);
+        assert_eq!([bonus(1), bonus(2), bonus(3)], [600.0, 350.0, 600.0]);
+        assert_eq!(row.mana_cost().base_cost_percent, 0.0);
+        assert_eq!(row.mana_cost().flat_cost, 0);
         // 60 minutes since the hotfixes of 25 November 2026 (was 5).
         assert_eq!(row.duration(), 3600 * SECOND);
         assert_eq!(row.gcd(), 1500 * MILLISECOND);

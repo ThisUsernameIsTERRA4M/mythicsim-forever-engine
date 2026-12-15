@@ -79,8 +79,8 @@ fn mana_spring_and_mana_tide_get_rows_and_the_mana_gained_is_unchanged() {
         json!({ "spell_id": MANA_TIDE_TOTEM })
     );
     assert_eq!(sources[1]["aura"], "Mana Tide Totem (External)");
-    // 290 mana every 3 sec as MP5.
-    assert!((sources[1]["mp5"].as_f64().unwrap() - 290.0 * 5.0 / 3.0).abs() < 1e-9);
+    // 362.5 mana every 3 sec as MP5.
+    assert!((sources[1]["mp5"].as_f64().unwrap() - 362.5 * 5.0 / 3.0).abs() < 1e-9);
 
     let result = simulate(&prepared);
     let spring = row(&result, MANA_SPRING_TOTEM).expect("a Mana Spring Totem row");

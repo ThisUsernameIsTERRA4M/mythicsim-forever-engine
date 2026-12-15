@@ -3110,3 +3110,59 @@ the Go goldens and exporter uses. The departures:
       three Frostfire Bolt chances, now gone.
     - Shadow Priest, Raiments of Conviction: Shadow Word: Death's cooldown falls from 18 to 15 sec.
 
+
+## December 15, 2026 class tuning
+
+[Blizzard's class changes, posts 1 and 2](https://us.forums.blizzard.com/en/wow/t/2447984)
+supersede the November values above under Forever rules. The Go reference retains its frozen data.
+
+### Restoration Shaman
+
+Riptide keeps November's mana costs and takes 8 seconds to recharge. It ticks on
+application and five times at 3 second intervals, each tick using 20% healing power.
+The application uses the same periodic snapshot and critical roll as a later tick.
+It does not restore the old direct heal. The first Chain Heal target with Riptide
+gets 50% more healing, with unchanged jumps. Purification removes 100 ms per point
+from Healing Wave and Chain Heal, stacking with Improved Healing Wave. Tidal Focus
+saves 2% mana per point on healing spells and retains the same hit chance.
+Mana Tide Totem restores 25% more at each rank for both the caster and the party.
+The existing MP5 model converts the increased amount without intermediate rounding.
+
+### Holy Paladin
+
+The [December 15 announcement](https://us.forums.blizzard.com/en/wow/t/2447984/1)
+doubles the four base Holy Shock heals before healing power, keeping their
+percentage variance. It leaves damaging Holy Shock unchanged. Oath of Light
+costs no mana. Its level 60 bonuses are 600 for Holy Light, 350 for Flash of
+Light and 600 for Holy Shock. Below 60 the bonuses follow the existing linear
+level scaling. Infusion of Light retains its two ranks, taking half a second or
+one second off every Holy Light for 15 seconds. Only the reference and Libram
+of Holy Alacrity consume their haste effects on a Holy Light cast.
+
+Light's Vigil costs 584, 800 or 1072 mana. Illumination retains its proc chance
+per talent rank and refunds 70% of the base cost. The rank's party heal has
+no mana cost itself, so it uses the originating Vigil cast for its refund.
+The announcement and talent text name Vigil but do not specify a proc cap.
+The model treats each critical party heal as eligible independently. Check
+this against post-maintenance mana events before relying on refund counts.
+
+### Warrior
+
+[Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
+raises only the normalized weapon component of Mortal Strike to 150%.
+The [December 15 hotfix log](https://us.forums.blizzard.com/en/wow/t/2403040)
+confirms a 15 second Spearing Strike cooldown, down from 20 seconds.
+Spearing Strike keeps its Battle Stance requirement, 75% weapon
+share and existing doubled damage against giants and dragonkin. It now
+generates 15 Rage on cast, including avoided casts unless live data shows
+otherwise. An active physical absorb on the target grants the doubled
+damage once. Current PvE encounters do not supply enemy absorb shields.
+Shields on the player do not count.
+
+The regular Enrage still rolls 30% on a damaging hit taken and grants 2%
+physical damage per point. A damaging critical hit guarantees 5% per point
+instead. Both use the same 12 second aura. The weaker proc may replace
+the stronger one only below three seconds remaining, checked at application.
+Iron Will has three points, reducing fear and stun duration by 5% each.
+The model records these modifiers but current encounters do not apply fear
+or stun to the warrior. Reference rules keep five ranks and the former curves.
