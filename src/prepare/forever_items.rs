@@ -120,6 +120,12 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         }
         let off_hand_hit = super::forever_effect_items::off_hand_hit(item);
         if let Some(bonus) = item_bonuses(item) {
+            // A weapon with a chance on hit beside its bonuses (Wyr'raendor, the Rotcleaver's
+            // attack power against Elementals and its Rotcleaver): the chance on hit's aura, which
+            // has the item's name and is up while the item is worn, carries the bonuses too.
+            if off_hand_hit.is_none() && apply_chance_on_hit_item(env, item) {
+                return Ok(true);
+            }
             let aura = register_item_bonus_aura(env, item, &bonus.name);
             if let Some((_, percent)) = off_hand_hit {
                 attach_off_hand_hit(env, aura, percent);

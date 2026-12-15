@@ -195,7 +195,12 @@ impl Warlock {
         ));
         // drain_life.go: a channeled dot scaled by Soul Siphon, which counts every registered
         // Affliction aura on the target (warlock.go AfflictionCount), and healing for each tick.
-        let mut drain = warlock_tick(data.drain_life.highest(), unrepresented);
+        // Under Forever's rules ranks 1 to 5 drain more a tick since the hotfixes of 11 December
+        // 2026.
+        let mut drain = warlock_tick(
+            crate::prepare::hotfix_113554::row(sim.rules, data.drain_life.highest().id),
+            unrepresented,
+        );
         let mut soul_siphon = 1.0;
         let soul_siphon_points = talents.i32("soul_siphon");
         if soul_siphon_points > 0 {

@@ -2077,6 +2077,18 @@ the Go goldens and exporter uses. The departures:
     healing potions are, see Hellfire's health floor above), enemy damage in dungeons (the
     request sets the target's damage), item class lists and unique categories (the application
     picks the gear) and the Plated Armorfish food, which the consumable table lacks.
+- Blizzard's WoW Forever hotfixes of 11 December 2026, live hotfix push 114997: lower ranks
+  absorb and drain more "to improve leveling gameplay without increasing player power at level
+  60" (`prepare::hotfix_113554::LOWER_RANKS_114997`, `tests/forever_drift_20261213.rs`). The
+  reference keeps the frozen rows.
+  - Power Word: Shield ranks 1 to 6 absorb 30% more, rank 7 20%, rank 8 15% and rank 9 7%; rank
+    10 is unchanged. A level 38 priest's rank 6 holds 484 (was 373).
+  - Ice Barrier ranks 1 and 2 absorb 20% more and rank 3 10%; Mana Shield ranks 1 to 4 20% and
+    rank 5 8%; Fire Ward and Frost Ward ranks 1 to 3 30% and rank 4 15%. Mana Shield and the
+    wards are not cast in a sim.
+  - Drain Life ranks 1 to 4 drain 20% more a tick and rank 5 9%; rank 6 is unchanged. A level 30
+    warlock's rank 3 drains 26 a tick (was 22).
+  - Not modelled: elixir and Firewater durations (60 and 30 min) outlast every fight already.
 - Blizzard's WoW Forever Hunter tuning of 4 December 2026 ("Class Tuning Incoming - December 4,
   7"), live hotfix push 114597 on client 1.60.1.71139, whose rows wago.tools carries for product
   wowf (`prepare::hotfix_113554`, `tests/forever_hunter_tuning_20261204.rs`). The reference keeps
@@ -2921,9 +2933,14 @@ the Go goldens and exporter uses. The departures:
   - Stillwater Striders' 1% crit "doubled while in or on Water" and Moonwoven Leggings' 22
     healing and 7 damage "doubled at Night" are worn at their base amounts: a fight here states
     no water and no time of day.
-  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Wyr'raendor
-    (Rotcleaver 1306622), Abysswalker Greathammer (Light in the Dark 1307940) and Hexcalibur
-    (1308843), whose tooltips state no chance and whose spells have no SpellAuraOptions row, and
+  - Wyr'raendor, the Rotcleaver's chance on hit (Rotcleaver 1306622) procs at 1.8 a minute of
+    its 3.4 s speed, the rate public logs measured on Enhancement Shamans (13 December 2026:
+    1,067 procs in 10,462 landed physical hits, 1.86 on isolated white swings;
+    `shared_items::MEASURED_CHANCE_ON_HIT_PPM`): a Nature hit of 105 to 147 on the magic table on
+    the target and its nearest ally, tripled when every target is Undead.
+  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Abysswalker
+    Greathammer (Light in the Dark 1307940) and Hexcalibur (1308843), whose tooltips state no
+    chance and whose spells have no SpellAuraOptions row, and
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.

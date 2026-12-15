@@ -21,6 +21,10 @@
 //! - Lightcrest Hammer (276419) is one more chance on hit weapon with no stated rate: Smite, a
 //!   Holy hit of 105 on the magic table, doubled when every target is Undead
 //!   (`CREATURE_TYPE_DAMAGE_ITEMS`).
+//! - Wyr'raendor, the Rotcleaver (278217) is a chance on hit two-hand axe with no stated rate:
+//!   Rotcleaver, a Nature hit of 105 to 147 on the magic table on the target and its nearest
+//!   ally, tripled when every target is Undead, at the rate public logs measured for it
+//!   (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`). A request names no Plant creature type.
 //! - Sul'thraze the Lasher (9372) is a reference item whose chance on hit the reference's list
 //!   leaves out ("deals damage and debuffs the target", docs/forever-chance-on-hit.md), so it sat
 //!   in a fight with no effect. It is registered here at the same assumed rate: Rage of Sul'thraze,
@@ -219,6 +223,20 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
     Registration::Proc(
         ProcKind::Damage,
         SpellDataProc {
+            buff_spell_id: 1306622,
+            is_weapon_proc: true,
+            trigger_spell_id: 1306622,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278217,
+            item_name: "Wyr'raendor, the Rotcleaver",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
             buff_spell_id: 1294430,
             is_weapon_proc: true,
             trigger_spell_id: 1294430,
@@ -400,7 +418,7 @@ pub(crate) struct CreatureTypeDamageItem {
 }
 
 /// The chance on hit items that deal more to some creature types.
-pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 6] = [
+pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 7] = [
     CreatureTypeDamageItem {
         // Lightcrest Hammer's Smite (1299631): "Deals 2 times as much damage to Undead." The 2 is
         // the row's second effect (SpellEffect 1323966, a dummy with base points 2), which the
@@ -458,6 +476,16 @@ pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 6] = [
         item_id: 278461,
         spell_id: 1307696,
         creature_types: &["MobTypeDragonkin"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Wyr'raendor, the Rotcleaver's Rotcleaver (1306622): "Deals 3 times as much damage to
+        // Plants and Undead." The 3 is the row's second effect (SpellEffect 1334090, a dummy with
+        // base points 3, client 1.60.1.71346). The client has no Plant creature type and a request
+        // can name none, so only Undead is read.
+        item_id: 278217,
+        spell_id: 1306622,
+        creature_types: &["MobTypeUndead"],
         multiplier: 3.0,
     },
 ];

@@ -128,7 +128,9 @@ impl Priest {
                         aegis: Option<CritAbsorb>| {
             let timer = shared_cd.then(|| sim.new_timer(unit));
             for &id in ids {
-                let row = must_find(id);
+                // Under Forever's rules a hotfixed row (Power Word: Shield's lower ranks since
+                // the hotfixes of 11 December 2026) in place of the frozen one.
+                let row = crate::prepare::hotfix_113554::row(sim.rules, id);
                 let mut rank = register_heal(sim, unit, row, masks::HEAL, shape, timer);
                 if sim.rules == Rules::Forever
                     && matches!(ids, LESSER_HEAL | HEAL | GREATER_HEAL | FLASH_HEAL | RENEW)
