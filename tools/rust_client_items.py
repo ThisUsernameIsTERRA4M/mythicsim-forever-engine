@@ -497,6 +497,8 @@ NO_FIGHT_EFFECT = [
         r"Use: Call upon nature's protection for \d+ sec\. The first enemy to strike you with a melee "
         r"attack becomes Rooted for \d+ sec\. .*",
         r"Equip: Reduces ranged damage taken by \d+\.",
+        # Inverted Stopwatch 278975: the use is movement speed while walking backwards.
+        r"Use: Increases movement speed while walking backwards by \d+% for \d+ sec\. .*",
         # Wicked Ritualist's Kris 273832; Razza's Heart, Skarr's Broken Gauntlet, Mushgog's Crown
         # of Thorns 277556 to 277558.
         r"Quest Item",
@@ -744,6 +746,18 @@ UNSTATED_PROC = [
         # names the Shocks that wake it or the Stormstrike it shortens, and it acts on Undead only.
         "Equip: Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 "
         "sec.",
+        # The Barrow Deeps' last drops, listed since 16 December 2026 (client 1.60.1.71427).
+        # Riftbite 278665 (1309191: 70 Arcane, variance 0.33) and Buriza-Do Kyanon 278957 (1309005:
+        # 54 Frost, variance 0.23, up to 3 targets) are chances on hit (ItemEffect trigger type 2)
+        # with no SpellAuraOptions row and no chance in the tooltip, so no row states a rate.
+        "Chance on hit: Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage "
+        "if the target is casting.",
+        "Chance on hit: Deal 48 to 60 Frost damage and slow movement speed by 40% for 5 sec. "
+        "Strikes up to 2 additional nearby enemies, may strike the original target multiple times.",
+        # Idol of Primal Attraction 278969: its aura (1309062) is a dummy of 1000 and 2000 ms, as
+        # Totem of Elders' is, and no row states how a Rake extended by part of a tick period ticks.
+        "Equip: Shred damage extends the duration of your Rake on the target by 1 sec. Against "
+        "Demons, this duration is extended by an additional 2 sec.",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row

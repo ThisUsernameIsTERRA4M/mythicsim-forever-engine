@@ -76,3 +76,36 @@ fn the_wild_gods_blessing_counts_against_beasts_only() {
     assert_eq!(versus(291_869, aura, "MobTypeBeast"), Some(53.0));
     assert_eq!(versus(291_869, aura, "MobTypeUndead"), None);
 }
+
+/// The Barrow Deeps' last drops, listed since 16 December 2026: the ratings and haste their
+/// tooltips state, for pieces an Elemental Shaman can wear.
+#[test]
+fn the_last_barrow_deeps_drops_carry_their_tooltip_stats() {
+    const FINGER: usize = 10;
+    let beast = "MobTypeBeast";
+    adds(FINGER, 278_945, beast, &[("ExpertiseRating", 9.0)]);
+    adds(FINGER, 278_981, beast, &[("MeleeHitRating", 12.0), ("SpellPenetration", 3.0)]);
+    adds(FINGER, 279_499, beast, &[("ArcaneDamage", 37.0)]);
+    adds(NECK, 278_980, beast, &[("MeleeHitRating", 16.0)]);
+    adds(NECK, 279_498, beast, &[("MeleeCritRating", 21.0), ("ExpertiseRating", 10.0)]);
+}
+
+/// Every one of the twenty is an item the engine takes. Riftbite's and Buriza-Do Kyanon's chances
+/// on hit and Idol of Primal Attraction's longer Rake state no rate, so they are worn without them.
+#[test]
+fn the_last_barrow_deeps_drops_are_not_refused() {
+    let slots = [
+        (4, &[278_964][..]),
+        (6, &[278_943, 278_978]),
+        (7, &[278_941, 278_971, 279_503]),
+        (FEET, &[278_937, 278_966]),
+        (TRINKET, &[278_975]),
+        (14, &[269_027, 278_665, 278_670, 278_671]),
+        (16, &[278_957, 278_969]),
+    ];
+    for (slot, items) in slots {
+        for item in items {
+            prepare(slot, *item, "MobTypeDemon");
+        }
+    }
+}

@@ -2999,6 +2999,13 @@ the Go goldens and exporter uses. The departures:
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
+- The Barrow Deeps' last drops, listed since 16 December 2026 (`tests/forever_client_items_20261216.rs`):
+  twenty rows written by `tools/rust_client_items.py add` from the Wowhead Forever tooltips of that
+  day and the Item rows of client 1.60.1.71427 (269027, 278665, 278670, 278671, 278937, 278941,
+  278943, 278945, 278957, 278964, 278966, 278969, 278971, 278975, 278978, 278980, 278981, 279498,
+  279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
+  included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
+  which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
 - Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
   written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
   December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,
