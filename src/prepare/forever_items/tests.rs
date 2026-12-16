@@ -348,3 +348,53 @@ fn onyxia_blood_talisman_has_passive_health_regeneration_in_forever() {
     let reference = super::super::items::database_item(18406).unwrap();
     assert_eq!(reference.item_effects[0].i32("buff_id"), 1287808);
 }
+
+#[test]
+fn ring_of_root_and_star_answers_a_landed_melee_hit_with_both_schools() {
+    let env = environment(&[(278506, 0)]);
+    let ring = env
+        .sim
+        .character(env.player)
+        .equipment
+        .iter()
+        .find(|item| item.id == 278506)
+        .unwrap();
+    assert!(ring.unique);
+    assert_eq!(ring.item_type, "ItemTypeFinger");
+    assert_eq!(ring.stats[Stat::Strength], 7.0);
+    assert_eq!(ring.stats[Stat::Agility], 0.0);
+    assert_eq!(ring.stats[Stat::ExpertiseRating], 11.0);
+    assert_eq!(ring.stats[Stat::Stamina], 15.0);
+    assert_eq!(ring.stats[Stat::DefenseRating], 4.0);
+
+    let mut missing = Vec::new();
+    let hits = crate::prepare::export_items::hit_taken_item_listeners(&env, true, &mut missing);
+    assert!(missing.is_empty());
+    assert_eq!(hits.len(), 2);
+    for (label, id, school) in [
+        ("Bramble Root", 1307508, school::NATURE),
+        ("Blazing Star", 1307509, school::ARCANE),
+    ] {
+        let listener = env.sim.aura(aura(&env, label));
+        assert_eq!(listener.action_id_for_proc, Some(ActionId::item(278506)));
+        assert_eq!(
+            listener.callback_names(),
+            ["on_reset", "on_spell_hit_taken"]
+        );
+        let spell = env.sim.spell(spell(&env, &ActionId::spell(id)));
+        assert_eq!(spell.spell_school, school);
+        let hit = hits
+            .iter()
+            .find(|hit| hit["trigger_aura"] == label)
+            .unwrap();
+        assert_eq!(hit["roll"], serde_json::json!([3.0, 3.0]));
+        assert_eq!(hit["proc_chance"], 1.0);
+        assert_eq!(hit["landed_only"], true);
+        assert_eq!(hit["skips_full_blocks"], true);
+        assert_eq!(hit["can_crit"], false);
+    }
+    let idle = crate::prepare::export_items::hit_taken_item_listeners(&env, false, &mut missing);
+    assert!(missing.is_empty());
+    assert_eq!(idle.len(), 2);
+    assert!(idle.iter().all(|effect| effect["kind"] == "inert_listener"));
+}

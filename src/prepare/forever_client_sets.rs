@@ -104,7 +104,7 @@ use super::dbcenums::A_MOD_CRIT_PCT;
 use super::env::Environment;
 use super::export_items::aura_named;
 use super::item_sets::{ClientItemSet, ItemSet};
-use super::sim::AuraId;
+use super::sim::{AuraId, Duration, SECOND};
 use super::spell::ProcMask;
 use super::spelldata::must_find;
 use super::stats::{Stat, Stats};
@@ -154,6 +154,13 @@ pub(crate) const DEFIAS_JUGGERNAUT_AURA: &str = "Defias Juggernaut";
 const DEFIAS_JUGGERNAUT_PPM: f64 = 1.0;
 /// The hits it rolls on: the melee hits of either hand, white and special.
 const DEFIAS_JUGGERNAUT_MASK: ProcMask = ProcMask::MELEE;
+/// The proc's cooldown. The live Wowhead Forever tooltip of 1324684 (11 December 2026) reads
+/// "(10s cooldown)", while the client's SpellAuraOptions row 248691 still states none. In the
+/// 2,492 public Forever dungeon reports listed on 10 December (forever.warcraftlogs.com, zone
+/// 3000), 8 wearers after the server hotfix of 8 December logged 293 gaps between procs, 2 of
+/// them under 10 sec (0.53 sec on an unnamed unit, and 9.99 sec); a wearer's 224 gaps of 6
+/// December had 72.
+pub(crate) const DEFIAS_JUGGERNAUT_ICD: Duration = 10 * SECOND;
 /// The listener's name, which the exported proc rolls under.
 pub(crate) const DEFIAS_JUGGERNAUT_TRIGGER: &str = "Defias Juggernaut";
 /// The buff's spell, for the export's logs.
@@ -173,7 +180,8 @@ pub(crate) fn defias_juggernaut_stats() -> Stats {
 }
 
 /// Defias Enforcer's Garb (5): the buff, and a listener on the set's aura that rolls 1 proc per
-/// minute on landed melee hits of either hand that dealt damage, through a manager an item swap
+/// minute on landed melee hits of either hand that dealt damage, at most once every 10 sec
+/// ([`DEFIAS_JUGGERNAUT_ICD`]), through a manager an item swap
 /// rebuilds for the weapons in the hands, as Lightforge Armor's Crusader's Wrath does. Blizzard's
 /// hotfixes of 8 December 2026: "Fixed a bug where ... the Defias Enforcer's Garb set bonus could
 /// be incorrectly activated by non-damaging attacks or could be incorrectly activated twice by
@@ -207,6 +215,7 @@ fn defias_enforcers_garb_5(env: &mut Environment, aura: AuraId) {
             proc_mask: DEFIAS_JUGGERNAUT_MASK,
             outcome: HitOutcome::LANDED,
             require_damage_dealt: true,
+            icd: DEFIAS_JUGGERNAUT_ICD,
             dpm: Some(dpm),
             ..ProcTrigger::default()
         },

@@ -10,19 +10,28 @@ use super::super::agent::PriestAgent;
 #[derive(Clone, Debug)]
 pub(crate) struct PowerInfusion {
     pub(crate) aura: AuraRef,
+    /// Whether a cast on another member lands on the priest too.
+    pub(crate) also_on_caster: bool,
 }
 
-pub(crate) fn bind(fight: &mut Fight<PriestAgent>, aura: &str) -> Result<PowerInfusion, String> {
+pub(crate) fn bind(
+    fight: &mut Fight<PriestAgent>,
+    aura: &str,
+    also_on_caster: bool,
+) -> Result<PowerInfusion, String> {
     Ok(PowerInfusion {
         aura: fight.player_aura(aura)?,
+        also_on_caster,
     })
 }
 
 impl PowerInfusion {
-    /// The cast's `ApplyEffects`, on another member when a raid assigns it one.
+    /// The cast's `ApplyEffects`, on another member when a raid assigns it one. Since the hotfixes
+    /// of 15 December 2026 "this talent now also always applies its effect to the Priest as well
+    /// as the Priest's target" (effects 1379273 and 1379274 of 10060, push 115007).
     pub(crate) fn apply(&self, fight: &mut Fight<PriestAgent>) {
         let duration = fight.aura(self.aura).duration;
-        if !fight.give(Gift::PowerInfusion, duration) {
+        if !fight.give(Gift::PowerInfusion, duration) || self.also_on_caster {
             fight.activate_aura(self.aura);
         }
     }

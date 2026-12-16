@@ -366,12 +366,16 @@ impl PriestAgent {
                 }
                 // The priest's own copy of the aura; the external caster's belongs to the
                 // external cooldown.
-                Effect::PowerInfusion { aura, .. }
+                Effect::PowerInfusion {
+                    aura,
+                    also_on_caster,
+                    ..
+                }
                     if !prepared.effects.iter().any(|other| {
                         matches!(other, Effect::ExternalCooldown { aura: external, .. } if external == aura)
                     }) =>
                 {
-                    let bound = power_infusion::bind(&mut fight, aura)?;
+                    let bound = power_infusion::bind(&mut fight, aura, *also_on_caster)?;
                     fight.agent.power_infusion = Some(Rc::new(bound));
                 }
                 Effect::Heals {

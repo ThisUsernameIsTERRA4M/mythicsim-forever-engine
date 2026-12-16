@@ -298,7 +298,7 @@ impl Paladin {
             let mut tuned;
             let rank = if forever {
                 tuned = rank.clone();
-                tuned.powers[0].cost = tuned.powers[0].cost * 4 / 5;
+                tuned.powers[0].cost = light_vigil_cost(rank.id, tuned.powers[0].cost);
                 &tuned
             } else {
                 rank
@@ -719,4 +719,15 @@ fn holy_shield_cost(sim: &Sim, rank: &Row) -> crate::prepare::spell::CostOptions
         }
     }
     cost
+}
+
+/// Light's Vigil's cost since the 15 December 2026 tuning: 20% less, in the live rows' rounding
+/// (client 1.60.1.71427's hotfix rows: 585, 800 and 1070 mana). Any other rank keeps its own.
+fn light_vigil_cost(spell: i32, cost: i32) -> i32 {
+    match spell {
+        1310911 => 585,
+        1311590 => 800,
+        1311595 => 1070,
+        _ => cost,
+    }
 }

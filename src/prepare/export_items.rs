@@ -337,7 +337,15 @@ pub(crate) fn simple_stat_active(env: &Environment, spell: SpellId) -> Option<St
 /// the effect rolls, or heals it directly, a share of maximum health or a rolled amount.
 fn survival_on_use(env: &Environment, spell: SpellId, item: i32) -> Option<Value> {
     let effect = only_on_use_effect(item)?;
-    let row = find(effect.i32("buff_id"));
+    let buff = effect.i32("buff_id");
+    // Forever's rules read the hotfixed row where one exists (the item absorbs of Blizzard's
+    // hotfixes of 8 December 2026).
+    let row = match env.sim.rules {
+        super::sim::Rules::Forever => {
+            super::hotfix_113554::hotfixed(buff).unwrap_or_else(|| find(buff))
+        }
+        super::sim::Rules::GoReference => find(buff),
+    };
     if row.is_nil() {
         return None;
     }
@@ -1214,12 +1222,14 @@ pub(crate) fn melee_item_listeners(env: &Environment) -> Vec<Value> {
 /// (item_sets_classic.go `setStatProc`): a 15% chance on the melee hits the wearer takes, so
 /// without a tank it never rolls. A tank's is a struck stat proc under Forever's rules and stays
 /// refused as a reaction to the target's swings under Go's.
-const HIT_TAKEN_ITEM_PROCS: [(&str, i32, i32); 11] = [
+const HIT_TAKEN_ITEM_PROCS: [(&str, i32, i32); 13] = [
     ("Essence of the Pure Flame", 0, 0),
     ("Force Reactive Disk", 0, 0),
     ("Naglering", 0, 0),
     ("Drillborer Disk", 0, 0),
     ("Razor Gauntlets", 0, 0),
+    ("Bramble Root", 0, 0),
+    ("Blazing Star", 0, 0),
     (LION_HORN, 0, 0),
     ("Uther's Strength", 8397, 10368),
     ("Enchant Chest - Minor Absorption", 7445, 7423),
@@ -1231,11 +1241,14 @@ const HIT_TAKEN_ITEM_PROCS: [(&str, i32, i32); 11] = [
 /// main.go `damageShieldItems`: the damage shields of common/classic/items_trinkets.go and
 /// items_armor.go (`newDamageShieldEffect`): the spell each casts on its attacker and the amount,
 /// which neither crits nor partially resists.
-const DAMAGE_SHIELD_ITEMS: [(&str, i32, f64); 4] = [
+/// Also includes both shields on Forever's Ring of Root and Star.
+const DAMAGE_SHIELD_ITEMS: [(&str, i32, f64); 6] = [
     ("Essence of the Pure Flame", 23266, 13.0),
     ("Naglering", 15438, 3.0),
     ("Drillborer Disk", 15438, 3.0),
     ("Razor Gauntlets", 1302193, 7.0),
+    ("Bramble Root", 1307508, 3.0),
+    ("Blazing Star", 1307509, 3.0),
 ];
 
 /// main.go `forceReactiveDiskProc`: classic items_armor.go Force Reactive Disk: a listener on the

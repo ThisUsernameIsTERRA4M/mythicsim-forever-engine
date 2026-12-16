@@ -746,7 +746,26 @@ fn spiders_kiss_2(env: &mut Environment, aura: AuraId) {
 }
 
 set_stats!(dal_rends_arms_2, set_attack_power(50.0));
-set_stats!(shard_of_the_gods_2, set_resistances(15.0));
+
+/// Shard of the Gods (2): +15 to every resistance in the reference. The live set, renamed Scale of
+/// the Gods (ItemSet 241, worn as Bark of the Scale and Shard of the Scale), gives +10 (18681) and 53
+/// spell damage against Dragonkin (1308237, an aura of 53 on creature type mask 2).
+fn shard_of_the_gods_2(env: &mut Environment, aura: AuraId) {
+    if env.sim.rules != super::sim::Rules::Forever {
+        env.sim.attach_stats_buff(aura, set_resistances(15.0));
+        return;
+    }
+    env.sim.attach_stats_buff(aura, set_resistances(10.0));
+    env.sim
+        .versus_bonuses
+        .push(super::client_set_effects::VersusBonus {
+            aura,
+            mob_type: "MobTypeDragonkin",
+            melee_attack_power: 0.0,
+            attack_power: 0.0,
+            spell_damage: 53.0,
+        });
+}
 
 fn spirit_of_eskhandar_2(env: &mut Environment, aura: AuraId) {
     set_humanoid_attack_power(env, aura, 30.0);

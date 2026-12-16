@@ -16,6 +16,13 @@
 //! here too, from the live hotfix pushes wago.tools carries for product wowf: 114597 (Hunter),
 //! 114623 (Rogue, Shadow Priest, Holy Paladin and Shaman) and 114696 (Druid and Protection
 //! Paladin), on client 1.60.1.71309.
+//!
+//! The lower ranks of Blizzard's hotfixes of 11 December 2026 (live hotfix push 114997: absorbs
+//! and Drain Life on the ranks below level 60) are here too.
+//!
+//! So are the item absorbs of Blizzard's hotfixes of 8 December 2026 (25% more, "to correct for
+//! the impact of the previously implemented increase in player stamina"), whose rows client
+//! 1.60.1.71427 carries.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -68,6 +75,71 @@ pub(crate) const WILD_GROWTH_TICK_COEFFICIENTS_113718: [(i32, i32, f64); 3] = [
     (408120, 1072065, 0.066),
     (1238214, 1235327, 0.066),
     (1238215, 1235329, 0.066),
+];
+
+/// The item absorbs of Blizzard's hotfixes of 8 December 2026, each 25% more: "Arena Grand
+/// Master's absorb increased by 25%", "Mark of the Red Flight's Fire damage absorb increased by
+/// 25%", "All versions of the Talisman of Arathor and Defiler's Talisman absorb increased by 25%"
+/// and "Gnomish Harm Prevention Belt absorb increased by 25%". As (spell, SpellEffect, base
+/// points), the rows of client 1.60.1.71427 (builds 71309 and 71346 still carried the frozen
+/// values): Renewing Flame (Mark of the Red Flight) 570 before, Harm Prevention Belt 500, Aura of
+/// Protection (Arena Grand Master) 1080, and the talismans' Damage Absorb 616, 504, 392 and 308.
+pub(crate) const ITEM_ABSORBS_20261208: [(i32, i32, f64); 7] = [
+    (1_314_412, 1_346_259, 713.0),
+    (13234, 690_546, 625.0),
+    (23506, 699_104, 1350.0),
+    (23991, 700_071, 770.0),
+    (25746, 685_593, 630.0),
+    (25747, 688_132, 490.0),
+    (25750, 690_802, 385.0),
+];
+
+/// The lower ranks of Blizzard's hotfixes of 11 December 2026 (live hotfix push 114997): "to
+/// improve leveling gameplay without increasing player power at level 60", Power Word: Shield
+/// ranks 1 to 6 absorb 30% more, rank 7 20%, rank 8 15% and rank 9 7% (rank 10 unchanged); Ice
+/// Barrier ranks 1 and 2 20% more and rank 3 10% (rank 4 unchanged); Mana Shield ranks 1 to 4 20%
+/// more and rank 5 8%; Fire Ward and Frost Ward ranks 1 to 3 30% more and rank 4 15%; Drain Life
+/// ranks 1 to 4 drain 20% more a tick and rank 5 9% (rank 6 unchanged). As (spell, SpellEffect,
+/// base points, points per level where the row scales with level). The values are the push's
+/// rows, each within half a percent of the post's percentage of the frozen row.
+pub(crate) const LOWER_RANKS_114997: [(i32, i32, f64, Option<f32>); 30] = [
+    // Power Word: Shield ranks 1 to 9: 44, 86, 154, 226, 291, 368, 470, 591, 749 before, and 0.8,
+    // 1.2, 1.6, 2, 2.3, 2.6, 3, 3.4, 3.9 a level.
+    (17, 687563, 57.0, Some(1.0)),
+    (592, 691263, 112.0, Some(1.6)),
+    (600, 686327, 200.0, Some(2.1)),
+    (3747, 680737, 294.0, Some(2.6)),
+    (6065, 684533, 378.0, Some(3.0)),
+    (6066, 685847, 478.0, Some(3.4)),
+    (10898, 687788, 564.0, Some(3.6)),
+    (10899, 688062, 680.0, Some(3.9)),
+    (10900, 687799, 801.0, Some(4.2)),
+    // Ice Barrier ranks 1 to 3: 431, 542, 671 before, and 2.8, 3.2, 3.6 a level.
+    (11426, 688591, 517.0, Some(3.4)),
+    (13031, 690830, 650.0, Some(3.8)),
+    (13032, 690153, 738.0, Some(4.0)),
+    // Mana Shield ranks 1 to 5: 120, 210, 300, 390, 480 before.
+    (1463, 680332, 144.0, None),
+    (8494, 687693, 252.0, None),
+    (8495, 685057, 360.0, None),
+    (10191, 687805, 468.0, None),
+    (10192, 687748, 518.0, None),
+    // Fire Ward ranks 1 to 4: 162, 285, 463, 668 before.
+    (543, 678894, 211.0, None),
+    (8457, 687414, 369.0, None),
+    (8458, 686122, 602.0, None),
+    (10223, 687910, 768.0, None),
+    // Frost Ward ranks 1 to 4: 162, 284, 463, 668 before.
+    (6143, 685051, 211.0, None),
+    (8461, 686139, 369.0, None),
+    (8462, 686192, 602.0, None),
+    (10177, 687290, 768.0, None),
+    // Drain Life ranks 1 to 5, a tick: 10, 14, 22, 28, 39 before.
+    (689, 679110, 12.0, None),
+    (699, 680111, 17.0, None),
+    (709, 679278, 26.0, None),
+    (7651, 685861, 34.0, None),
+    (11699, 690580, 43.0, None),
 ];
 
 /// Mage cooldown category 19, Fire Blast's, which Ice Lance joins (push 113531).
@@ -645,6 +717,21 @@ pub(crate) const MAELSTROM_SPELL_HIT_114623: [f64; 5] = [1.0, 3.0, 5.0, 7.0, 9.0
 /// "increase its damage by 15%" at rank 5.
 pub(crate) const MAELSTROM_BOLT_DAMAGE_114623: [f64; 5] = [3.0, 6.0, 9.0, 12.0, 15.0];
 
+/// Penance's heal bolt by rank since live hotfix push 115007 (client 1.60.1.71427), the Priest
+/// part of Blizzard's hotfixes of 15 December 2026: "Base points of healing from this spell have
+/// been increased by 100%", as (spell, SpellEffect, base points): 126, 200, 268 and 425 before.
+/// The points per level, the coefficient and the damage bolts are unchanged.
+pub(crate) const PENANCE_HEAL_ROWS_115007: [(i32, i32, f64); 4] = [
+    (402_289, 1_048_638, 252.0),
+    (1_240_723, 1_239_259, 400.0),
+    (1_240_724, 1_239_260, 536.0),
+    (1_316_991, 1_350_036, 850.0),
+];
+
+/// Soul Warding's cut to Power Word: Shield's mana cost in percent since the same push: 60 (was
+/// 15). Its 4 seconds off the cooldown are unchanged.
+pub(crate) const SOUL_WARDING_COST_PERCENT_115007: f64 = -60.0;
+
 /// Every Lacerate rank's weapon share a stack since live hotfix push 114696 (client 1.60.1.71309,
 /// 5 December 2026), the Druid part of Blizzard's "Class Tuning Incoming - December 4, 7": 20%
 /// (was 10%), as (spell, SpellEffect). Ranks 1 and 2 are push 113531's rows the build adds.
@@ -958,6 +1045,16 @@ fn build() -> HashMap<i32, &'static Spell> {
         row.cooldown_ms = LIGHTNING_MASTERY_COOLDOWN_MS_114623
     });
 
+    // Priest (live hotfix push 115007, the hotfixes of 15 December 2026): Penance's heal and Soul
+    // Warding's cost cut. Power Infusion's third and fourth effects, its own copy on the priest,
+    // are the priest's cast (`priest::talents::power_infusion`).
+    for (spell, id, points) in PENANCE_HEAL_ROWS_115007 {
+        patch(spell, &|row| effect(row, id).base_points = points);
+    }
+    patch(402_000, &|row| {
+        effect(row, 1_048_188).base_points = SOUL_WARDING_COST_PERCENT_115007
+    });
+
     // Paladin (live hotfix push 114696, the class tuning of 4 December 2026): Seal of Fury's
     // proc and Judgement of Fury on every rank, and the seal's absorb share. Holy Shield, Holy
     // Shock, Oath of Light and Righteous Fury are the Paladin's (`paladin::hotfix_113554`).
@@ -1058,6 +1155,26 @@ fn build() -> HashMap<i32, &'static Spell> {
         effect(row, id).base_points = LACERATE_WEAPON_SHARE_PERCENT_114696;
     }
 
+    // The lower ranks of the hotfixes of 11 December 2026 (push 114997).
+    for (spell, id, points, per_level) in LOWER_RANKS_114997 {
+        let row = rows
+            .entry(spell)
+            .or_insert_with(|| must_find(spell).clone());
+        let effect = effect(row, id);
+        effect.base_points = points;
+        if let Some(per_level) = per_level {
+            effect.ppl = f64::from(per_level);
+        }
+    }
+
+    // The item absorbs of the hotfixes of 8 December 2026.
+    for (spell, id, points) in ITEM_ABSORBS_20261208 {
+        let row = rows
+            .entry(spell)
+            .or_insert_with(|| must_find(spell).clone());
+        effect(row, id).base_points = points;
+    }
+
     rows.into_iter()
         .map(|(id, row)| (id, &*Box::leak(Box::new(row))))
         .collect()
@@ -1079,6 +1196,110 @@ fn effect(row: &mut Spell, id: i32) -> &mut Effect {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each item absorb of the hotfixes of 8 December 2026 is 25% more than the frozen row, to
+    /// the point the client rounds to, and the Go reference keeps the frozen row.
+    #[test]
+    fn the_item_absorbs_of_8_december_are_a_quarter_more() {
+        for (spell, id, points) in ITEM_ABSORBS_20261208 {
+            let points_of = |row: &Spell| {
+                row.effects
+                    .iter()
+                    .find(|effect| effect.id == id)
+                    .unwrap()
+                    .base_points
+            };
+            let frozen = points_of(must_find(spell));
+            assert!(
+                (points - frozen * 1.25).abs() <= 0.5 + 1e-9,
+                "spell {spell}: {points} against {frozen} x 1.25"
+            );
+            assert_eq!(points_of(row(Rules::Forever, spell)), points);
+            assert_eq!(points_of(row(Rules::GoReference, spell)), frozen);
+            assert_eq!(row(Rules::Forever, spell).absorb_effect().id, id);
+        }
+    }
+
+    /// Each lower rank of the hotfixes of 11 December 2026 is the post's percentage of the frozen
+    /// row to within half a percent (the push rounds: Fire Ward rank 2 is 369, as Frost Ward rank
+    /// 2, where 30% of 285 is 370.5), and the top ranks the post leaves alone keep the frozen row.
+    #[test]
+    fn the_lower_ranks_of_11_december_follow_the_post() {
+        // (spell, the post's increase in percent).
+        let post = [
+            (17, 30.0),
+            (592, 30.0),
+            (600, 30.0),
+            (3747, 30.0),
+            (6065, 30.0),
+            (6066, 30.0),
+            (10898, 20.0),
+            (10899, 15.0),
+            (10900, 7.0),
+            (11426, 20.0),
+            (13031, 20.0),
+            (13032, 10.0),
+            (1463, 20.0),
+            (8494, 20.0),
+            (8495, 20.0),
+            (10191, 20.0),
+            (10192, 8.0),
+            (543, 30.0),
+            (8457, 30.0),
+            (8458, 30.0),
+            (10223, 15.0),
+            (6143, 30.0),
+            (8461, 30.0),
+            (8462, 30.0),
+            (10177, 15.0),
+            (689, 20.0),
+            (699, 20.0),
+            (709, 20.0),
+            (7651, 20.0),
+            (11699, 9.0),
+        ];
+        assert_eq!(post.len(), LOWER_RANKS_114997.len());
+        for (spell, id, points, _) in LOWER_RANKS_114997 {
+            let percent = post.iter().find(|row| row.0 == spell).unwrap().1;
+            let frozen = must_find(spell)
+                .effects
+                .iter()
+                .find(|effect| effect.id == id)
+                .unwrap()
+                .base_points;
+            let expected = frozen * (1.0 + percent / 100.0);
+            assert!(
+                (points - expected).abs() <= (0.005 * expected).max(0.5) + 1e-9,
+                "spell {spell}: {points} against {frozen} x {percent}%"
+            );
+            let live = row(Rules::Forever, spell)
+                .effects
+                .iter()
+                .find(|effect| effect.id == id)
+                .unwrap()
+                .base_points;
+            assert_eq!(live, points, "spell {spell}");
+            assert_eq!(
+                row(Rules::GoReference, spell)
+                    .effects
+                    .iter()
+                    .find(|effect| effect.id == id)
+                    .unwrap()
+                    .base_points,
+                frozen,
+                "spell {spell}"
+            );
+        }
+        // Power Word: Shield rank 8 at its level 53 cap: 680 + 5 x 3.9, floored.
+        assert_eq!(row(Rules::Forever, 10899).effects[0].average(60), 699.0);
+        // The top ranks keep the frozen rows: Power Word: Shield 10, Ice Barrier 4, Drain Life 6.
+        assert!(hotfixed(10901).is_none());
+        assert!(hotfixed(11700).is_none());
+        assert_eq!(
+            row(Rules::Forever, 13033).effects[0].base_points,
+            must_find(13033).effects[0].base_points
+        );
+    }
 
     #[test]
     fn every_patch_finds_its_row() {

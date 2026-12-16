@@ -126,6 +126,44 @@ fn penance_heals_for_a_discipline_priest() {
     assert!(sum(&result, 1316995, "healing") > 0.0);
 }
 
+/// Blizzard's hotfixes of 15 December 2026 (push 115007): Penance's base healing doubles at every
+/// rank with its coefficient as it was, and Soul Warding takes 60% (was 15%) off Power Word:
+/// Shield's 500 mana. The reference keeps the frozen rows.
+#[test]
+fn penance_and_soul_warding_follow_the_december_15_hotfixes() {
+    const PENANCE_RANKS: [(i64, f64, f64); 4] = [
+        (402174, 126.0, 0.87 * 9.0),
+        (1240720, 200.0, 0.98 * 9.0),
+        (1240721, 268.0, 1.27 * 9.0),
+        (1316995, 425.0, 0.0),
+    ];
+    let casts: Vec<(i64, Option<Value>)> = [1316995, 10901].map(|id| (id, None)).to_vec();
+    let request = request("holy-priest", DISCIPLINE, &casts);
+    let live = prepared(&request);
+    let spell = |prepared: &Value, id: i64| -> Value {
+        prepared["player"]["spells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|spell| spell["action_id"]["spell_id"] == id)
+            .unwrap_or_else(|| panic!("no spell {id}"))
+            .clone()
+    };
+    for (id, before, levels) in PENANCE_RANKS {
+        let average = heal(&live, id)["direct"]["average"].as_f64().unwrap();
+        assert_eq!(average, (2.0 * before + levels).floor(), "{id}");
+        assert_eq!(heal(&live, id)["tick"].as_f64().unwrap(), average, "{id}");
+        let coefficient = spell(&live, id)["bonus_coefficient"].as_f64().unwrap();
+        assert!((coefficient - 0.19).abs() < 1e-6, "{id}: {coefficient}");
+    }
+    let result = simulate(&live);
+    assert!(sum(&result, 10901, "casts") > 0.0);
+    // 500 less Soul Warding's 60% and Mental Agility's 10%; Penance takes neither.
+    let cost = |id: i64| spell(&live, id)["default_cast"]["cost"].as_f64().unwrap();
+    assert!((cost(10901) - 150.0).abs() < 1e-6, "{}", cost(10901));
+    assert_eq!(cost(1316995), 385.0);
+}
+
 /// Tranquility (9863) heals the party of five each 2 sec over its 10 sec channel, which a
 /// 5 minute cooldown follows.
 #[test]
