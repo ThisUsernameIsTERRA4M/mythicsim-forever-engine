@@ -3172,6 +3172,11 @@ the Go goldens and exporter uses. The departures:
   nothing, as they do in Go. Hotfix push 114670 (client 1.60.1.71139, Wowhead Forever's tooltips
   of 5 December 2026, before the raid opens on 9 December) rewrote nine bonuses, which the lines
   below follow.
+  - The December 16 Forever planner and level 60 tooltips (client 1.60.1.71427) put the
+    18 Tier 1 helms at item level 70 and the four cloth chests at 72. The client rows keep
+    their set IDs. The planner resolves the rounded 1.1% lines to 15 crit rating on 280450,
+    280455, 280898, 280904 and 280912, and 13 dodge rating on 280986. The allowlist in
+    `tools/rust_client_items.py` checks the exact item and line before applying either value.
   - The crafted pieces themselves (273884 to 273951, four of each set: legs, hands, shoulders,
     feet) are armor alone at item level 61 in the reference rows. The hotfixes of 20 November 2026
     gave them their stats, and their live rows (`data/forever-live-items.jsonl`, written by

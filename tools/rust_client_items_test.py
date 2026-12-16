@@ -954,6 +954,32 @@ class ParseTests(unittest.TestCase):
         with self.assertRaisesRegex(tool.Unreadable, "fractional rating"):
             tool.row_for(280085, None, dagger, other)
 
+    def test_tier_one_ratings_use_the_planner_value_for_the_exact_piece(self):
+        # Both planner percentages round to 1.1% on the December 16 Forever tooltips.
+        crit = "Equip: Improves your chance to get a critical strike by 1.1%."
+        dodge = "Equip: Increases your chance to Dodge an attack by 1.1%."
+
+        def head(item_id, subclass, line):
+            name = {280455: "Manaflare Crown", 280986: "Grovekeeper Headdress"}[item_id]
+            armor = {1: "Cloth", 2: "Leather"}[subclass]
+            tooltip = (
+                f"{name}<br>Item Level 70<br>Head<br>{armor}<br>Requires Level 60<br>"
+                f'<span class="q2">{line}</span><!--itemEffects:1-->'
+            )
+            return tool.row_for(
+                item_id,
+                None,
+                {**item(4, subclass), "InventoryType": "1"},
+                {"name": name, "quality": 4, "tooltip": tooltip},
+            )["scaling_options"]["0"]["stats"]
+
+        self.assertEqual(head(280455, 1, crit)["21"], 15)
+        self.assertEqual(head(280986, 2, dodge)["28"], 13)
+        with self.assertRaisesRegex(tool.Unreadable, "listed for another item"):
+            head(280455, 1, dodge)
+        with self.assertRaisesRegex(tool.Unreadable, "listed for another item"):
+            head(280986, 2, crit)
+
     def test_a_worn_quest_item_of_the_ranged_slot_is_a_ranged_row_of_no_type(self):
         # Item row 13289: class 12 (quest), subclass 0, InventoryType 26.
         quest = {**item(tool.QUEST_CLASS, 0), "InventoryType": "26"}
