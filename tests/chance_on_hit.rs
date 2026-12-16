@@ -282,7 +282,7 @@ fn seeping_willow_ticks_on_every_target() {
 }
 
 /// Deathbringer (17068): a Shadow Bolt (1305398) of 140 Shadow damage at once on the hit, at
-/// 1.8% a second of the weapon's 2.9 sec speed.
+/// the 1.9 procs a minute public raid logs show, priced on the weapon's 2.9 sec speed.
 #[test]
 fn deathbringer_casts_its_shadow_bolt() {
     let (prepared, player) = run(&fight(17068, 300, 1));
@@ -292,7 +292,7 @@ fn deathbringer_casts_its_shadow_bolt() {
     let speed = item_rows()[&17068]["weapon_speed"].as_f64().unwrap();
     for chance in chances(proc[0]) {
         assert!(
-            (chance - speed * 1.8 / 100.0).abs() < 1e-9,
+            (chance - speed * 1.9 / 60.0).abs() < 1e-9,
             "chance {chance}"
         );
     }
