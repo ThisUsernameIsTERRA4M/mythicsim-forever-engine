@@ -3015,6 +3015,11 @@ the Go goldens and exporter uses. The departures:
   Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
   original class restrictions. The corresponding Alliance and Horde items give identical stats.
   See `tests/forever_live_items_20261216.rs` for the Luminous pieces.
+- The other 224 Premier pieces buffed on 16 December 2026 (weapons, shields and the rest of the
+  armor sets, item level 65 to 68 or 70) and the four Watcher's Signets (275981 to 275984, item
+  level 65 to 70) have live rows written by `tools/rust_live_items.py refresh` from their level 60
+  Forever tooltips. The eight Premier Emboldened Seals moved to item level 68 too; they are upgrade
+  tokens, not gear. Same test file.
 - Fourteen more level 60 items appeared in the WoW Forever planner on 16 December 2026.
   The Forever tooltips and the Item rows of client 1.60.1.71427 supplied the data for
   `tools/rust_client_items.py add` (278556, 278678, 278913, 278916, 278925, 278940, 278946,
