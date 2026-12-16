@@ -41,6 +41,7 @@ pub(crate) mod healing_needed;
 pub(crate) mod heals;
 pub(crate) mod health_regen;
 mod log;
+pub(crate) mod mana_breakdown;
 pub(crate) mod melee;
 pub(crate) mod metrics;
 pub(crate) mod movement;
@@ -2177,6 +2178,8 @@ pub(crate) struct Fight<A: Agent> {
     /// The party's mana totems whose share of each mana tick the results name (see
     /// [`mp5_sources`]).
     pub(crate) mp5_sources: Vec<mp5_sources::Mp5Source>,
+    /// What gave the mana in each of the player's mana rows, for the results only.
+    pub(crate) mana_breakdown: mana_breakdown::ManaBreakdown,
     /// Forever's rule that a rotation's move waits for a queued spell to fire.
     pub(crate) move_waits_for_queued_cast: bool,
     /// Forever's rule that a melee swing leaves the Auto Shot timer alone.
@@ -4525,6 +4528,7 @@ impl<A: Agent> Fight<A> {
             hp_percent_for_defensives: player.hp_percent_for_defensives,
             casting_regen_at_once: player.casting_regen_at_once,
             mp5_sources: Vec::new(),
+            mana_breakdown: Default::default(),
             move_waits_for_queued_cast: player.move_waits_for_queued_cast,
             melee_keeps_auto_shot_timer: player.melee_keeps_auto_shot_timer,
             move_arrives_at_destination: player.move_arrives_at_destination,
@@ -4564,6 +4568,7 @@ impl<A: Agent> Fight<A> {
             fight.enable_energy_bar(energy);
         }
         fight.bind_mp5_sources(&player.mp5_sources, &stat_places)?;
+        fight.bind_mana_regen_sources(&player.mana_regen_sources, &stat_places)?;
         for effect in effects {
             let mut struck = energy::StruckEnergize::default();
             let (rng_label, chances, resource, amount, metrics_action_id, delay_ns) = match effect {

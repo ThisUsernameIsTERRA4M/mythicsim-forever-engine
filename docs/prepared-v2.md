@@ -520,6 +520,23 @@ leaving at least 1. The cooldowns a rotation casts on low health are cast as the
 them, with its own empty bar. Reading it changes nothing simulated
 (`tests/healing_needed_20261207.rs`).
 
+A player with mana also gets `manaBreakdown`
+([src/core/fight/mana_breakdown.rs](../src/core/fight/mana_breakdown.rs)): what gave the mana in
+its mana rows, over every fight. Each entry names a row by its `id` (`source`) and lists `parts`,
+each with the `events`, `gain` and `actualGain` the row itself counts:
+
+- A row a hit, crit or cast triggers (Judgement of Wisdom, Master of Elements, Sanctified
+  Judgement) lists the player's spells that triggered it.
+- Regeneration while casting (`OtherActionManaRegen` tag 1) and while not casting (tag 2) list
+  the items, buffs, consumables and talents whose MP5, or whose share of Spirit regeneration,
+  made the mana: the prepared player's `mana_regen_sources`. A set bonus has no ID and carries
+  its `name` ("Soulforge Armor 3P") beside an empty `id`. Spirit out of casting is
+  `OtherActionManaRegen` tag 3, and a tick under Evocation's full regeneration is Evocation's.
+
+A row with nothing to list has no entry, and what a row holds beyond its parts has no known
+source. It tallies mana already gained, so it changes nothing simulated
+(`tests/mana_breakdown_20261217.rs`).
+
 A code names the kind of refusal and stays the same however the input varies, so a
 worker can count fallbacks by it; the text says what this input lacks. An invalid input
 is an error, never a refusal. `REFUSAL_CODES` in

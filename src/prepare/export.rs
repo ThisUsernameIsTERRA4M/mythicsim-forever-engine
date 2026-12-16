@@ -1330,6 +1330,12 @@ pub(crate) fn export_state(
         if !mp5_sources.is_empty() {
             prepared["player"]["mp5_sources"] = json!(mp5_sources);
         }
+        // The items, buffs, oils and talents behind the rest of the regeneration, which the
+        // results list under its rows.
+        let regen_sources = super::mana_regen_sources::export(env, &stat_auras, &mp5_sources);
+        if !regen_sources.is_empty() {
+            prepared["player"]["mana_regen_sources"] = json!(regen_sources);
+        }
     }
     if let Some(reads) = &env.rotation_reads {
         prepared["player"]["rotation_reads"] = json!(reads);

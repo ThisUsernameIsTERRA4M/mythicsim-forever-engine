@@ -487,6 +487,11 @@ fn item_enchant_stats(item: &Item) -> Stats {
         .add(&stats_from_pseudo_stats(&item.enchant.pseudo_stats))
 }
 
+/// The MP5 an item gives: its own, its random suffix's and its enchant's.
+pub(crate) fn item_mp5(item: &Item) -> f64 {
+    item_base_stats(item)[Stat::MP5] + item_enchant_stats(item)[Stat::MP5]
+}
+
 /// Go forever_rules.go `unifyGearHitAndCrit`.
 fn unify_gear_hit_and_crit(mut equip: Stats) -> Stats {
     use super::character::constants::*;

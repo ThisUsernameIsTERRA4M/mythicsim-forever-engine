@@ -1329,6 +1329,7 @@ impl<A: Agent> Fight<A> {
         resource.events += 1;
         resource.gain += amount;
         resource.actual_gain += new - old;
+        self.credit_mana_trigger(side, metrics, amount, new - old);
         if self.log.is_some() {
             let line = format!(
                 "Gained {amount:.3} mana from {} ({old:.3} --> {new:.3}) of {max:.0} total.",
@@ -1422,7 +1423,16 @@ impl<A: Agent> Fight<A> {
             let moved = self.credit_casting_regen(regen, actual, metrics);
             left = (left.0 - moved.0, left.1 - moved.1);
         }
-        self.credit_mp5_sources(left.0, left.1, metrics);
+        let moved = self.credit_mp5_sources(left.0, left.1, metrics);
+        self.split_mana_tick(left.0 - moved.0, left.1 - moved.1, casting, metrics);
+    }
+
+    /// `add_mana` for mana a cast or crit of `trigger` gave, outside the hit listeners, so the
+    /// results can list the ability under the row.
+    pub(crate) fn add_mana_from(&mut self, trigger: SpellId, amount: f64, metrics: usize) {
+        let source = self.hit_source.replace(trigger);
+        self.add_mana(amount, metrics);
+        self.hit_source = source;
     }
 
     /// Go `StartSpiritRegenAttribution`, before the source applies its own effect.

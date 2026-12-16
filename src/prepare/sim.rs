@@ -445,6 +445,8 @@ pub(crate) struct Sim {
     pub speed_auras: Vec<(AuraId, [f64; 3])>,
     /// The set bonuses that add attack power or spell damage against a creature type.
     pub versus_bonuses: Vec<super::client_set_effects::VersusBonus>,
+    /// What gives the units' mana regeneration, for the results only (`mana_regen_sources`).
+    pub regen_notes: super::mana_regen_sources::RegenNotes,
 }
 
 /// Which rules preparation follows where Rust departs from the Go reference on purpose: Forever's
@@ -490,6 +492,7 @@ impl Sim {
             rules: Rules::Forever,
             speed_auras: Vec::new(),
             versus_bonuses: Vec::new(),
+            regen_notes: Default::default(),
         }
     }
 
@@ -998,6 +1001,7 @@ impl Sim {
             return;
         }
         assert!(self.aura(id).duration != 0, "Aura with 0 duration");
+        let before = self.regen_before(id);
         let effects = self.aura(id).exclusive_effects.clone();
         for (i, effect) in effects.iter().enumerate() {
             if !self.activate_effect(*effect) {
@@ -1015,6 +1019,7 @@ impl Sim {
         if let Some(on_gain) = self.aura(id).on_gain.clone() {
             on_gain(self, id);
         }
+        self.note_aura_regen(id, before);
     }
 
     /// Go `aura.Refresh`.

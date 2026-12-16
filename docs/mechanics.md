@@ -229,6 +229,10 @@ the Go goldens and exporter uses. The departures:
   resource row of its own, named after the totem (`src/core/fight/mp5_sources.rs`). The mana
   gained is the same; as with Innervate, the rest of the regeneration fills the mana bar first.
   The prepared player carries `mp5_sources`.
+- What gives the mana, from MythicSim's Discord (December 2026): the results can also say which
+  abilities triggered a mana proc, and which items, buffs, consumables and talents the
+  regeneration rows come from (`src/core/fight/mana_breakdown.rs`). It is a list beside the
+  rows, which stay as they are. The prepared player carries `mana_regen_sources`.
 - A Shaman's Spirit regeneration, from the client's `GetManaRegen()` on a level 40 Shaman (client
   1.60.1.71037, 22 November 2026): out of casting a Shaman regenerates 6.25 mana a second and an
   eighth of its Spirit, as Priests and Mages do, where the reference gives every other class 7.5

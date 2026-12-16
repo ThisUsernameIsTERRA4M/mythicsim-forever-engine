@@ -509,6 +509,7 @@ pub(crate) fn apply_consume_effects(
                 .register_elixir_stat_aura(unit, &consumable, stat, amount);
         }
         env.sim.add_stats(unit, &consumable_stats(stats));
+        env.sim.note_item_mp5(unit, id, stats[Stat::MP5]);
     };
 
     let flask = consumables.i32("flask_id");
@@ -877,6 +878,7 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
             },
         );
     }
+    let mp5 = env.sim.unit(unit).stats[Stat::MP5];
     match imbue_id {
         // Mana Oil.
         25123 => {
@@ -930,6 +932,8 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
         ),
         _ => {}
     }
+    let mp5 = env.sim.unit(unit).stats[Stat::MP5] - mp5;
+    env.sim.note_item_mp5(unit, imbue_id, mp5);
 
     let flat = imbue_flat_weapon_damage(imbue_id);
     if flat != 0.0 {
