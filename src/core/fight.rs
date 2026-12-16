@@ -179,6 +179,11 @@ pub(crate) trait Agent: Sized {
     fn extra_cast_condition(_fight: &Fight<Self>, _spell: SpellId, _behavior: Self::Spell) -> bool {
         true
     }
+    /// Whether a debuff on everyone `spell` could go to keeps it from being cast now, as
+    /// Weakened Soul does a Priest's Power Word: Shield.
+    fn no_target_left(_fight: &Fight<Self>, _spell: SpellId) -> bool {
+        false
+    }
     /// Go `ExtraCastCondition` where a class wrapper may log a failure, as the druid's form
     /// check does. Every cast and cast check runs this one.
     fn extra_cast_condition_logged(

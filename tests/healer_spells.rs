@@ -476,3 +476,38 @@ fn the_reference_rules_leave_the_healer_priest_alone() {
         assert!(!text.contains(&format!("\"spell_id\":{spell}")), "{spell}");
     }
 }
+
+/// Soul Warding (402000) removes Power Word: Shield's cooldown, and Weakened Soul (6788, 15 sec)
+/// then limits it: a priest that only shields casts one on each of the party of five, waits for
+/// the first debuff to run out and casts five every 15 seconds. Without the talent the 4 second
+/// cooldown is the limit, and an Onyxia fight heals a raid, where the shield never waits.
+#[test]
+fn weakened_soul_limits_soul_wardings_shields_to_the_party() {
+    let built = |talents: &str, onyxia: bool| -> Value {
+        let mut built = request("holy-priest", talents, &[(POWER_WORD_SHIELD, None)]);
+        built["encounter"]["duration"] = json!(43);
+        built["encounter"]["durationVariation"] = json!(0);
+        if onyxia {
+            built["encounter"]["targets"][0]["id"] = json!(10184);
+        }
+        prepared(&built)
+    };
+    let casts = |prepared: &Value| -> f64 {
+        let result = simulate(prepared);
+        sum(&result, POWER_WORD_SHIELD, "casts") / result["iterationsDone"].as_f64().unwrap()
+    };
+    for renewed_hope in [true, false] {
+        let party = built(&discipline_without(false, !renewed_hope, false), false);
+        let limit = &effects(&party, "priest_heal_talents")[0]["soul_warding"];
+        assert_eq!(limit["members"], 5);
+        assert_eq!(limit["duration_ns"], 15_000_000_000_i64);
+        assert_eq!(limit["shield_spell_ids"].as_array().unwrap().len(), 10);
+        assert_eq!(casts(&party), 15.0, "Renewed Hope {renewed_hope}");
+    }
+    let cooldown = built(&discipline_without(true, false, false), false);
+    assert!(effects(&cooldown, "priest_heal_talents")[0]["soul_warding"].is_null());
+    assert_eq!(casts(&cooldown), 11.0);
+    let raid = built(DISCIPLINE, true);
+    assert!(effects(&raid, "priest_heal_talents")[0]["soul_warding"].is_null());
+    assert!(casts(&raid) > 25.0);
+}

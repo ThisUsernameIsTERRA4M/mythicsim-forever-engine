@@ -18,7 +18,7 @@ use super::{
     },
     talents::{
         inner_focus, litany_of_light, power_in_light, power_infusion, renewed_hope, searing_light,
-        shadow_weaving,
+        shadow_weaving, soul_warding,
     },
 };
 
@@ -92,6 +92,8 @@ pub(crate) struct PriestAgent {
     /// Renewed Hope, and who on the party has Weakened Soul.
     renewed_hope: Option<Rc<renewed_hope::RenewedHope>>,
     pub(crate) souls: renewed_hope::Souls,
+    /// Soul Warding's limit on Power Word: Shield: who in the party has no Weakened Soul.
+    soul_warding: Option<Rc<soul_warding::SoulWarding>>,
     /// Litany of Light, and the spell the last heal cast was, as one of its families.
     litany_of_light: Option<Rc<litany_of_light::LitanyOfLight>>,
     pub(crate) last_heal: Option<usize>,
@@ -397,6 +399,7 @@ impl PriestAgent {
                 Effect::PriestHealTalents {
                     renewed_hope,
                     litany_of_light,
+                    soul_warding,
                 } => {
                     if let Some(spec) = renewed_hope {
                         let (bound, souls) = renewed_hope::bind(&mut fight, spec)?;
@@ -406,6 +409,11 @@ impl PriestAgent {
                     if let Some(spec) = litany_of_light {
                         let bound = litany_of_light::bind(&mut fight, spec)?;
                         fight.agent.litany_of_light = Some(Rc::new(bound));
+                    }
+                    if let Some(spec) = soul_warding {
+                        let bound = soul_warding::bind(&fight, spec)?;
+                        fight.agent.souls.seat(spec.members);
+                        fight.agent.soul_warding = Some(Rc::new(bound));
                     }
                 }
                 Effect::ShadowWordDeath { early_demise_crit } => {
@@ -636,6 +644,14 @@ impl Agent for PriestAgent {
         behavior != PriestSpell::Chastise || fight.agent.humanoid_target
     }
 
+    fn no_target_left(fight: &Fight<Self>, spell: SpellId) -> bool {
+        fight
+            .agent
+            .soul_warding
+            .as_ref()
+            .is_some_and(|warding| warding.no_target_left(fight, spell))
+    }
+
     fn reset(fight: &mut Fight<Self>) {
         fight.agent.mending = None;
         fight.agent.souls.clear();
@@ -676,7 +692,12 @@ impl Agent for PriestAgent {
                 }
                 let crit = match fight.agent.renewed_hope.clone() {
                     Some(hope) => hope.on_cast(fight, spell),
-                    None => 0.0,
+                    None => {
+                        if let Some(warding) = fight.agent.soul_warding.clone() {
+                            warding.on_cast(fight, spell);
+                        }
+                        0.0
+                    }
                 };
                 match book.mending(rank) {
                     Some((charges, duration, onyxia_triggers)) => {

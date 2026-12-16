@@ -6,8 +6,10 @@
 //! Each heal lands on players who need it: Prayer of Healing on the party of five, Binding Heal
 //! on its target and the priest, Prayer of Mending on each of the five players its charges reach
 //! (under Forever's rules, as the party's damage moves them: `prepare::party_damage`).
-//! Power Word: Shield goes up as often as its cooldown lets it, each time on another player, so
-//! Weakened Soul never stops it. Penance's heal is a channel of three bolts, Desperate Prayer a
+//! Power Word: Shield goes up as often as its cooldown lets it, each time on another player. With
+//! its 4 second cooldown a party of five always has a member without Weakened Soul (15 seconds). Soul
+//! Warding removes the cooldown, and a shield then waits for such a member
+//! (`talents::soul_warding`), except in a raid, which has more players than a priest can weaken. Penance's heal is a channel of three bolts, Desperate Prayer a
 //! self heal on a ten minute cooldown the rotation casts when it asks to, and Inner Focus makes
 //! the next heal free through the masks of its two client effects (`talents::inner_focus`).
 //!
@@ -17,7 +19,9 @@
 //! Hope (425280) and Litany of Light (1317006) read the party's Weakened Soul and the heal
 //! before the one cast.
 
-use crate::contracts::prepared_v2::{ActionId, CritAbsorb, LitanyOfLight, RenewedHope, SmartHeal};
+use crate::contracts::prepared_v2::{
+    ActionId, CritAbsorb, LitanyOfLight, RenewedHope, SmartHeal, SoulWarding,
+};
 use crate::core::time::NS_PER_SECOND;
 use crate::prepare::heals::{
     apply_heal_talent, heal_talent_mod, register_channel_heal, register_heal, register_heal_from,
@@ -281,8 +285,9 @@ impl Priest {
     }
 
     /// The `priest_heal_talents` effect under Forever's rules: Renewed Hope and Litany of Light
-    /// at the ranks taken, over the heals this priest registered. None when it took neither.
-    pub(super) fn heal_talents(&self, sim: &Sim) -> Option<serde_json::Value> {
+    /// at the ranks taken, over the heals this priest registered, and Soul Warding's limit on
+    /// shields outside a raid. None when it took none of them.
+    pub(super) fn heal_talents(&self, sim: &Sim, raid: bool) -> Option<serde_json::Value> {
         if sim.rules != Rules::Forever {
             return None;
         }
@@ -322,13 +327,20 @@ impl Priest {
                 metrics_action_id: ActionId::spell(LITANY_OF_LIGHT),
             }
         });
-        if renewed_hope.is_none() && litany_of_light.is_none() {
+        let soul_warding =
+            (talent_rank(&self.talents, "soul_warding") > 0 && !raid).then(|| SoulWarding {
+                shield_spell_ids: ids(&|rank| rank.absorb.is_some()),
+                duration_ns: must_find(WEAKENED_SOUL).duration(),
+                members: party_damage::HIT_RATES.len(),
+            });
+        if renewed_hope.is_none() && litany_of_light.is_none() && soul_warding.is_none() {
             return None;
         }
         Some(serde_json::json!({
             "kind": "priest_heal_talents",
             "renewed_hope": renewed_hope,
             "litany_of_light": litany_of_light,
+            "soul_warding": soul_warding,
         }))
     }
 
