@@ -3019,6 +3019,12 @@ the Go goldens and exporter uses. The departures:
   Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
   original class restrictions. The corresponding Alliance and Horde items give identical stats.
   See `tests/forever_live_items_20261216.rs` for the Luminous pieces.
+- Premier sets with the two-piece spell 14467 give 20 Stamina to damage and tank specs too.
+  The reference sets keep their handlers. For sets the reference lacks, the client bonus reader
+  applies just that spell on non-healers. Healers already read the bonus. The December 16
+  Forever planner gives 15 crit rating (critstrkpct 15/14) for 26 Premier chest and leg pieces
+  whose level 70 tooltips show 1.1%. `PREMIER_CRIT_15` lists the IDs in
+  `tools/rust_live_items.py`. See `tests/forever_live_items_20261216.rs`.
 - The other 224 Premier pieces buffed on 16 December 2026 (weapons, shields and the rest of the
   armor sets, item level 65 to 68 or 70) and the four Watcher's Signets (275981 to 275984, item
   level 65 to 70) have live rows written by `tools/rust_live_items.py refresh` from their level 60

@@ -23,6 +23,18 @@ def row(stats, **extra):
 
 
 class ReadTooltipTest(unittest.TestCase):
+    def test_premier_crit_requires_the_id_level_and_line(self):
+        piece = row({21: 14}, id=272500)
+        line = "Equip: Improves your chance to get a critical strike by 1.1%."
+        current = live.read_tooltip(tooltip("Item Level 70", line))
+        self.assertEqual(live.changes(piece, current)["stats"][21], 15)
+        for other, stated in [
+            (row({21: 14}, id=1), current),
+            (piece, live.read_tooltip(tooltip("Item Level 65", line))),
+            (piece, live.read_tooltip(tooltip("Item Level 70", line.replace("1.1%", "1.0%")))),
+        ]:
+            self.assertNotIn(21, live.changes(other, stated).get("stats", {}))
+
     def test_reads_base_stats_resistances_and_equip_lines(self):
         stated = live.read_tooltip(
             tooltip(

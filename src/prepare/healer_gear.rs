@@ -114,7 +114,7 @@ pub(crate) enum Mana {
     CostShare(f64),
 }
 
-/// Whether the sim is a healer's under Forever's rules, the only sims this module reaches.
+/// Whether the sim is a healer's under Forever's rules.
 pub(crate) fn applies(env: &Environment) -> bool {
     env.rules == Rules::Forever && player_message(env).is_some_and(super::overheal::is_healer)
 }
@@ -146,11 +146,12 @@ pub(crate) fn apply(env: &mut Environment) -> Result<(), Refusal> {
         // Sudden Insight restores mana on any spell cast, a damage spell's too, so Forever's
         // rules give it to any spec that wears the five pieces.
         if env.rules == Rules::Forever {
+            apply_client_set_bonuses(env, true);
             sudden_insight(env);
         }
         return Ok(());
     }
-    apply_client_set_bonuses(env);
+    apply_client_set_bonuses(env, false);
     apply_empty_set_bonuses(env);
     apply_items(env);
     sudden_insight(env);
@@ -158,10 +159,21 @@ pub(crate) fn apply(env: &mut Environment) -> Result<(), Refusal> {
 }
 
 /// The equipped items' sets, as (set ID, the name the items carry, pieces), in slot order.
-fn equipped_sets(sim: &Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
+fn equipped_sets(sim: &Sim, unit: UnitId, premier_only: bool) -> Vec<(i32, String, i32)> {
     let mut sets: Vec<(i32, String, i32)> = Vec::new();
     for item in sim.character(unit).equipment.iter() {
         if item.id == 0 || (item.set_id == 0 && item.set_name.is_empty()) {
+            continue;
+        }
+        // The Premier sets with the two-piece Stamina row in the December 16 client.
+        // Filter before grouping: older sets can have the same name and a different ID.
+        if premier_only
+            && !matches!(
+                item.set_id,
+                383 | 384 | 386..=398 | 402 | 2073 | 2074 | 2076..=2079
+                    | 2083 | 2085 | 2087 | 2089 | 2091 | 2093 | 2095 | 2097
+            )
+        {
             continue;
         }
         match sets
@@ -176,10 +188,10 @@ fn equipped_sets(sim: &Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
 }
 
 /// The client's bonus rows of each set the reference does not register and no client set owns.
-fn apply_client_set_bonuses(env: &mut Environment) {
+fn apply_client_set_bonuses(env: &mut Environment, premier_only: bool) {
     let unit = env.player;
     let go = &tables().item_sets;
-    for (set_id, name, pieces) in equipped_sets(&env.sim, unit) {
+    for (set_id, name, pieces) in equipped_sets(&env.sim, unit, premier_only) {
         // A set a client set owns (`item_sets::client_sets`) applies through it, so reading its
         // rows here would apply each bonus a second time.
         if set_id == 0
@@ -190,7 +202,9 @@ fn apply_client_set_bonuses(env: &mut Environment) {
         }
         let label = set_name(set_id).unwrap_or(&name).to_string();
         for &(_, needed, spell) in set_bonuses(set_id) {
-            if needed > pieces {
+            // Healers already read these rows. Other specs share only the confirmed
+            // Premier two-piece +20 Stamina effect, once, through the same spell.
+            if needed > pieces || (premier_only && (needed, spell) != (2, 14467)) {
                 continue;
             }
             let aura = env
@@ -277,7 +291,7 @@ const HEALING_TOUCH: [u32; 4] = [32, 0, 0, 0];
 /// client rows where the parser carries them.
 fn apply_empty_set_bonuses(env: &mut Environment) {
     let unit = env.player;
-    for (_, name, pieces) in equipped_sets(&env.sim, unit) {
+    for (_, name, pieces) in equipped_sets(&env.sim, unit, false) {
         let reached = |needed: i32| pieces >= needed;
         match name.as_str() {
             // Faster Regrowth Cast (21872) and Increased Rejuvenation Duration (21871).

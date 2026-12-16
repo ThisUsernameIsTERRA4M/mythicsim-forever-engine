@@ -44,7 +44,8 @@ reference row). The rules, per stat of the row's base stats (scaling_options "0"
   (src/prepare/items.rs unify_gear_hit_and_crit), so a tooltip that states one kind ("Improves your
   chance to get a critical strike by 1.0%") drops the row's other kind (Classic's spell crit):
   keeping both sims 2% where the item gives 1% (Tempest Talisman, Ban'thok Sash);
-- hit and crit within one rating point of the tooltip's percentage are the same, and a rating
+- hit and crit within one rating point of the tooltip's percentage are the same except where
+  the planner gives an exact rating for a listed Premier piece (PREMIER_CRIT_15). A rating
   the row carries as a percent pseudo stat (Eye of the Beast's 1% spell crit) is not added again;
 - the weapon skill lines ("Increased Daggers +1") replace the row's weapon skill pseudo stats,
   and a skill the tooltip no longer states is dropped: Forever cut Edgemaster's Handguards from
@@ -375,6 +376,15 @@ def effect_stats(row):
     return out
 
 
+# These Premier chest and leg pairs have critstrkpct 15/14 in the December 16
+# Forever planner. The rounded 1.1% line alone could also mean 16 rating.
+PREMIER_CRIT_15 = {
+    272500, 272506, 272514, 272528, 272542, 272752, 272761, 272762, 272782,
+    272784, 272786, 273340, 273342, 273348, 273350, 273393, 273395, 273405,
+    273408, 274187, 274202, 274204, 274210, 274212, 274238, 274240,
+}
+
+
 def changes(row, live):
     """What the live tooltip states otherwise than the reference row: {stats: {index: value or
     None}, damage, speed, ilvl}, empty when they agree."""
@@ -383,13 +393,21 @@ def changes(row, live):
     effects = effect_stats(row)
     stated = as_row_reads(base, live)
     text = live["text"].lower()
+    premier_crit = (
+        row.get("id") in PREMIER_CRIT_15
+        and live.get("ilvl") == 70
+        and "equip: improves your chance to get a critical strike by 1.1%." in text
+    )
+    if premier_crit:
+        stated[MELEE_CRIT] = 15
     stats = {}
     for stat in sorted(set(base) | set(stated)):
         old, new = base.get(stat), stated.get(stat)
         if old == new:
             continue
         if stat in (MELEE_HIT, MELEE_CRIT) and old and new and abs(old - new) <= 1:
-            continue
+            if stat != MELEE_CRIT or not premier_crit:
+                continue
         if new is None:
             name = DROPPABLE.get(stat)
             # Ring of Binding replaced its legacy armor with a stated bonus armor line.
