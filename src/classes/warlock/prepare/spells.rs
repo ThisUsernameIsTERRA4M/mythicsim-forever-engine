@@ -495,24 +495,34 @@ impl Warlock {
         );
     }
 
+    /// Under Forever's rules every rank is registered, so a rotation can cast a cheaper one; the
+    /// ranks share the cooldown. The Go reference registers the highest rank alone.
     pub(super) fn register_shadow_burn(&mut self, sim: &mut Sim, unit: UnitId) {
-        let rank = spell_data().shadowburn.highest();
+        let ladder = &spell_data().shadowburn;
+        let highest = ladder.highest();
         let timer = sim.new_timer(unit);
-        sim.register_spell(
-            unit,
-            SpellConfig {
-                cost: flat_cost(rank),
-                cast: CastConfig {
-                    cd: Cooldown {
-                        timer: Some(timer),
-                        duration: longest_cooldown(rank),
+        ladder.each(|_, rank| {
+            let forever = sim.rules == Rules::Forever;
+            if !forever && rank.id != highest.id {
+                return;
+            }
+            sim.register_spell(
+                unit,
+                SpellConfig {
+                    rank: if forever { rank.rank_number() } else { 0 },
+                    cost: flat_cost(rank),
+                    cast: CastConfig {
+                        cd: Cooldown {
+                            timer: Some(timer),
+                            duration: longest_cooldown(rank),
+                        },
+                        ..default_cast(rank.gcd(), 0)
                     },
-                    ..default_cast(rank.gcd(), 0)
+                    bonus_coefficient: rank.damage_effect().coeff(),
+                    max_range: f64::from(rank.max_range),
+                    ..damage_config(rank, masks::SHADOW_BURN, SpellFlag::APL | SpellFlag::BINARY)
                 },
-                bonus_coefficient: rank.damage_effect().coeff(),
-                max_range: f64::from(rank.max_range),
-                ..damage_config(rank, masks::SHADOW_BURN, SpellFlag::APL | SpellFlag::BINARY)
-            },
-        );
+            );
+        });
     }
 }
