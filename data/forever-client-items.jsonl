@@ -784,6 +784,7 @@
 {"id":278552,"name":"Grips of Influence","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":8,"3":14,"4":18,"5":18,"15":8,"30":128,"39":5},"ilvl":68}}}
 {"id":278553,"name":"Prestor's Stride","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":26,"2":20,"3":15,"20":10,"30":380,"36":10},"ilvl":68}}}
 {"id":278555,"name":"Deepscar Knucklebreaker","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeOneHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":97,"weapon_damage_max":181,"stats":{"2":5,"17":18,"18":18,"21":7},"ilvl":70}},"unique":true}
+{"id":278556,"name":"Sayaadstep Sandals","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":12,"3":25,"4":37,"5":13,"16":11,"30":74},"ilvl":70}}}
 {"id":278567,"name":"Stromgarde Hood","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"20":5,"30":42,"31":110},"ilvl":39}}}
 {"id":278570,"name":"Mardenholde Armbands","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":10,"3":10,"9":15,"30":39},"ilvl":63}}}
 {"id":278607,"name":"Auroral Epaulets","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":10,"4":26,"5":26,"20":21,"30":148},"ilvl":65}}}
@@ -807,11 +808,15 @@
 {"id":278669,"name":"Blackmaw Chopper","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeTwoHand","weapon_speed":3.3,"scaling_options":{"0":{"weapon_damage_min":177,"weapon_damage_max":266,"stats":{"1":32,"2":23,"3":15,"20":15},"ilvl":70}}}
 {"id":278670,"name":"Edge of Obsession","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeOneHand","weapon_speed":1.8,"scaling_options":{"0":{"weapon_damage_min":65,"weapon_damage_max":121,"stats":{"1":14,"2":6},"ilvl":70}}}
 {"id":278671,"name":"Parallax","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.2,"scaling_options":{"0":{"weapon_damage_min":127,"weapon_damage_max":192,"stats":{"2":27,"3":25,"4":98,"5":98,"34":4},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"id":278678,"name":"Drazhuul, Harvester of Empires","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":3.8,"scaling_options":{"0":{"weapon_damage_min":204,"weapon_damage_max":306,"stats":{"0":25,"2":16,"20":16},"ilvl":70}}}
+{"id":278913,"name":"Umbrinoth's Heart","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":12,"3":10,"4":40,"5":13,"16":11},"ilvl":72}}}
 {"id":278914,"name":"Crystalheart Skullcap","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":24,"4":55,"5":18,"16":23,"30":338},"ilvl":65}}}
+{"id":278916,"name":"Waistguard of Hidden Splendor","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":7,"3":9,"4":29,"5":10,"21":28,"30":445},"ilvl":70}}}
 {"id":278918,"name":"Gemcutter's Grips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":21,"2":12,"21":14,"30":260,"35":10},"ilvl":65}}}
 {"id":278919,"name":"Pulsewalker Boots","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":24,"2":12,"21":14,"30":286},"ilvl":65}}}
 {"id":278920,"name":"Talusguard Legplates","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":25,"2":20,"25":9,"26":5,"27":30,"30":646},"ilvl":65,"area_stats":[{"area_type":"AreaTypeMountainous","stats":{"26":5}}]}}}
 {"id":278921,"name":"Ring of Violet Diamonds","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":11,"3":10,"4":19,"5":19,"24":10},"ilvl":65}},"unique":true}
+{"id":278925,"name":"Skullforged Pauldrons","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":11,"3":20,"30":344},"ilvl":72}}}
 {"id":278927,"name":"Purified Loop","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":13,"3":8,"9":23,"25":6},"ilvl":68}},"unique":true}
 {"id":278928,"name":"Manaflow Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":9,"8":21,"30":46,"34":4},"ilvl":68}}}
 {"id":278929,"name":"Moonmist Mask","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":14,"3":28,"4":29,"5":10,"16":19,"30":167},"ilvl":68}}}
@@ -825,10 +830,12 @@
 {"id":278937,"name":"Flickerstep Treads","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":22,"2":14,"3":18,"30":307},"ilvl":70}}}
 {"id":278938,"name":"Venomclasp Gauntlets","type":"ItemTypeHands","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":19,"4":33,"5":11,"21":14,"30":482},"ilvl":68}}}
 {"id":278939,"name":"The Hanging Thread","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"2":10,"17":30,"18":30,"39":15},"ilvl":68}},"unique":true}
+{"id":278940,"name":"Circlet of Preserved Moments","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":26,"4":86,"5":29,"30":87},"ilvl":70}}}
 {"id":278941,"name":"Songwood Grasps","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":12,"3":12,"4":19,"5":19,"20":19,"30":131},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278942,"name":"Gravesilk Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":21,"3":15,"4":33,"5":11,"30":326,"34":4},"ilvl":68}}}
 {"id":278943,"name":"Bracers of Elsewhere","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":11,"3":8,"4":15,"5":15,"15":5,"30":195},"ilvl":70}}}
 {"id":278945,"name":"The Uncertain Circle","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"1":20,"2":12,"24":9},"ilvl":70}},"unique":true}
+{"id":278946,"name":"Deepburn Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"4":26,"5":26,"20":15,"21":14,"30":83},"ilvl":72}}}
 {"id":278947,"name":"Hands of the Ancestors","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":16,"4":53,"5":18,"16":16,"30":123},"ilvl":65}}}
 {"id":278957,"name":"Buriza-Do Kyanon","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeCrossbow","weapon_speed":3.1,"scaling_options":{"0":{"weapon_damage_min":99,"weapon_damage_max":150,"stats":{"1":8},"ilvl":70}}}
 {"id":278958,"name":"Greatbear Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":19,"1":14,"2":27,"24":10,"25":10,"30":173},"ilvl":65}}}
@@ -839,12 +846,18 @@
 {"id":278963,"name":"Totem of Elders","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeTotem","scaling_options":{"0":{"ilvl":65}}}
 {"id":278964,"name":"Darlissa's Embrace","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":19,"4":30,"5":30,"15":6,"30":107},"ilvl":70}}}
 {"id":278966,"name":"Footpads of Secret Trysts","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":11,"3":10,"4":19,"5":19,"16":20,"21":14,"30":144},"ilvl":70}}}
+{"id":278967,"name":"Kilt of Eternal Devotion","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":16,"3":27,"4":44,"5":15,"16":12,"21":14,"30":390},"ilvl":70}}}
+{"id":278968,"name":"Mantle of Desire","type":"ItemTypeShoulder","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":29,"3":12,"4":14,"5":14,"30":594},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278969,"name":"Idol of Primal Attraction","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeIdol","scaling_options":{"0":{"ilvl":70}}}
 {"id":278971,"name":"Gloves of Distant Self","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":16,"4":25,"5":25,"21":21,"30":67},"ilvl":70}}}
 {"id":278975,"name":"Inverted Stopwatch","type":"ItemTypeTrinket","scaling_options":{"0":{"ilvl":70}},"unique":true,"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"id":278976,"name":"Footpads of Final Judgment","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":19,"4":21,"5":21,"30":76},"ilvl":72}}}
+{"id":278977,"name":"Nightwarden Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":19,"2":10,"20":15,"30":94},"ilvl":72}}}
 {"id":278978,"name":"Bracers of Unending Watch","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":12,"3":10,"4":29,"5":10,"30":201},"ilvl":72}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.3,1.3,1.3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"id":278979,"name":"Warden's Resolve","type":"ItemTypeChest","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":20,"2":29,"25":10,"27":30,"30":814},"ilvl":72}}}
 {"id":278980,"name":"Hunter's Trophy","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"1":12,"2":11,"20":16},"ilvl":72}}}
 {"id":278981,"name":"Signet of Darkhallow","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":9,"3":9,"4":16,"5":16,"15":3,"20":12},"ilvl":72}},"unique":true}
+{"id":278988,"name":"Legionmaster's Handgrips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":12,"4":23,"5":23,"15":4,"20":12,"21":14,"30":286},"ilvl":72}}}
 {"id":278991,"name":"Ancient Verdict","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":159,"weapon_damage_max":239,"stats":{"0":20,"2":30,"25":7,"38":15},"ilvl":62}}}
 {"id":278992,"name":"Barrow Bastion","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":15,"25":6,"27":44,"28":12,"30":2468,"38":10},"ilvl":65}}}
 {"id":279047,"name":"Black Court Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":10,"7":33,"20":10,"30":50},"ilvl":75}}}
@@ -980,6 +993,7 @@
 {"id":280209,"name":"Gloves of Stolen Divinity","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":13,"1":22,"2":12,"21":14,"30":134},"ilvl":72}}}
 {"id":280210,"name":"Ritualforged Breastplate","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":21,"2":21,"3":15,"4":23,"5":23,"20":10,"30":458},"ilvl":72}}}
 {"id":280211,"name":"Bracers of Borrowed Power","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":16,"1":9,"2":12,"3":9,"9":13,"30":356},"ilvl":72}}}
+{"id":280212,"name":"Band of Fallen Ambition","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":16,"1":14,"20":16},"ilvl":72}},"unique":true}
 {"id":280213,"name":"Darkened Apotheosis Signet","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":10,"3":9,"4":40,"5":13},"ilvl":72}},"unique":true}
 {"id":280450,"name":"Manaflare Robes","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","set_name":"Manaflare Regalia","set_id":2098,"scaling_options":{"0":{"stats":{"2":21,"3":15,"4":20,"5":20,"20":11,"21":14,"30":100,"38":10},"ilvl":65}},"class_allowlist":["ClassMage"]}
 {"id":280451,"name":"Manaflare Gloves","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","set_name":"Manaflare Regalia","set_id":2098,"scaling_options":{"0":{"stats":{"2":14,"3":16,"4":15,"5":15,"16":12,"20":11,"30":67,"38":8},"ilvl":70}},"class_allowlist":["ClassMage"]}

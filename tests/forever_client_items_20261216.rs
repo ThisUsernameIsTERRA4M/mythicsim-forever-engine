@@ -52,8 +52,8 @@ fn the_revealed_raid_drops_carry_their_tooltip_stats() {
 }
 
 /// The spell damage a piece adds against one creature type, if any.
-fn versus(item: i32, aura: &str, target: &str) -> Option<f64> {
-    prepare(TRINKET, item, target)["effects"]
+fn versus(slot: usize, item: i32, aura: &str, target: &str) -> Option<f64> {
+    prepare(slot, item, target)["effects"]
         .as_array()
         .unwrap()
         .iter()
@@ -65,16 +65,19 @@ fn versus(item: i32, aura: &str, target: &str) -> Option<f64> {
 #[test]
 fn the_gloomlurker_eye_counts_against_elementals_only() {
     let aura = "Old Gloomlurker Eye";
-    assert_eq!(versus(278_419, aura, "MobTypeElemental"), Some(35.0));
-    assert_eq!(versus(278_419, aura, "MobTypeBeast"), None);
+    assert_eq!(
+        versus(TRINKET, 278_419, aura, "MobTypeElemental"),
+        Some(35.0)
+    );
+    assert_eq!(versus(TRINKET, 278_419, aura, "MobTypeBeast"), None);
 }
 
 /// Wild God's Blessing: 53 spell damage against Beasts and nothing against Undead.
 #[test]
 fn the_wild_gods_blessing_counts_against_beasts_only() {
     let aura = "Wild God's Blessing";
-    assert_eq!(versus(291_869, aura, "MobTypeBeast"), Some(53.0));
-    assert_eq!(versus(291_869, aura, "MobTypeUndead"), None);
+    assert_eq!(versus(TRINKET, 291_869, aura, "MobTypeBeast"), Some(53.0));
+    assert_eq!(versus(TRINKET, 291_869, aura, "MobTypeUndead"), None);
 }
 
 /// The Barrow Deeps' last drops, listed since 16 December 2026: the ratings and haste their
@@ -204,4 +207,39 @@ fn the_scale_of_the_gods_pair_follows_the_live_set() {
             .sum::<f64>()
     };
     assert_eq!(pair("MobTypeDragonkin") - pair("MobTypeBeast"), 119.0);
+}
+
+/// Level 60 Forever items revealed in the December 16 planner refresh.
+/// Check the ratings and armor that this Shaman's buffs do not scale.
+#[test]
+fn december_sixteenth_evening_items_reach_preparation() {
+    const SHOULDER: usize = 2;
+    const WRIST: usize = 5;
+    const HANDS: usize = 6;
+    const FINGER: usize = 10;
+    let beast = "MobTypeBeast";
+    adds(FEET, 278_556, beast, &[("Armor", 74.0)]);
+    adds(HEAD, 278_940, beast, &[("Armor", 87.0)]);
+    adds(
+        SHOULDER,
+        278_946,
+        beast,
+        &[("MeleeHitRating", 15.0), ("MeleeCritRating", 14.0)],
+    );
+    adds(WRIST, 278_977, beast, &[("MeleeHitRating", 15.0)]);
+    adds(
+        HANDS,
+        278_988,
+        beast,
+        &[("MeleeHitRating", 12.0), ("SpellPiercing", 4.0)],
+    );
+    adds(LEGS, 278_967, beast, &[("MeleeCritRating", 14.0)]);
+    adds(FINGER, 280_212, beast, &[("MeleeHitRating", 16.0)]);
+}
+
+#[test]
+fn final_judgment_adds_spell_damage_only_against_humanoids() {
+    let aura = "Footpads of Final Judgment";
+    assert_eq!(versus(FEET, 278_976, aura, "MobTypeHumanoid"), Some(30.0));
+    assert_eq!(versus(FEET, 278_976, aura, "MobTypeDemon"), None);
 }
