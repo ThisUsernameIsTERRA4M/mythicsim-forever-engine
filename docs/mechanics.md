@@ -3011,6 +3011,21 @@ the Go goldens and exporter uses. The departures:
   279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
   included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
   which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
+- The 30 faction pairs of Premier wrist and waist armor have item level 68 in the December 16
+  Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
+  original class restrictions. The corresponding Alliance and Horde items give identical stats.
+  See `tests/forever_live_items_20261216.rs` for the Luminous pieces.
+- The other 224 Premier pieces buffed on 16 December 2026 (weapons, shields and the rest of the
+  armor sets, item level 65 to 68 or 70) and the four Watcher's Signets (275981 to 275984, item
+  level 65 to 70) have live rows written by `tools/rust_live_items.py refresh` from their level 60
+  Forever tooltips. The eight Premier Emboldened Seals moved to item level 68 too; they are upgrade
+  tokens, not gear. Same test file.
+- Fourteen more level 60 items appeared in the WoW Forever planner on 16 December 2026.
+  The Forever tooltips and the Item rows of client 1.60.1.71427 supplied the data for
+  `tools/rust_client_items.py add` (278556, 278678, 278913, 278916, 278925, 278940, 278946,
+  278967, 278968, 278976, 278977, 278979, 278988, 280212). Against demons, Drazhuul adds
+  75 attack power and Skullforged Pauldrons add 33. Footpads of Final Judgment add 30 spell
+  damage against humanoids. The client item tests above check the conditional spell bonus.
 - The other level 60 raid pieces the live client lists on 16 December 2026, in the same test file:
   266151, 266153, 278238, 278278, 278452, 278460, 278476, 278487, 278501, 278545, 280207, 280209 and
   280213.
