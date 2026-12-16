@@ -151,6 +151,7 @@ fn a_tanks_defenses_are_the_fights_own() {
             "rotationPresentationVersion",
             "extraAttackStrikes",
             "castCooldowns",
+            "manaBreakdown",
             "procTriggers",
         ] {
             metrics.remove(key);
