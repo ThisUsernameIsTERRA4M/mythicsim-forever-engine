@@ -58,6 +58,11 @@
 //! wago.tools `product=wowf` on 13 December 2026 (SpellEffect and SpellMisc of build
 //! 1.60.1.71309, the rest of 1.60.1.71346).
 //!
+//! Nor is Wyr'raendor, the Rotcleaver's Rotcleaver (1306622): every field of it is the client's,
+//! read from wago.tools `product=wowf` on 13 December 2026 (SpellMisc 853311, SpellEffect 1334089
+//! to 1334091, SpellLevels 152978 and SpellCategories 186690; it has no SpellAuraOptions or
+//! SpellCooldowns row).
+//!
 //! A field the client hides and no tooltip states is left at zero: no range check, no missile
 //! travel, no spell power or attack power share. The one exception is `PERIODIC_CAN_CRIT`, which
 //! every Forever-added physical and Fire periodic damage row in the pinned store carries (19 of
@@ -143,6 +148,7 @@ pub(crate) fn rows() -> Vec<Spell> {
         blood_sacrifice_trigger(),
         blood_sacrifice(),
         smite(),
+        rotcleaver(),
         bolderok_boulder(),
         grass_killer(),
         weed_whacker_grass_killer(),
@@ -356,6 +362,70 @@ fn grounded_electroshock() -> Spell {
             target: [25, 0],
             ..Effect::default()
         }],
+        ..Spell::default()
+    }
+}
+
+/// Wyr'raendor, the Rotcleaver's chance on hit (trigger type 2, no rate and no cooldown stated):
+/// "Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much
+/// damage to Plants and Undead." The row is its own trigger, a Nature hit on the magic table that
+/// chains to a second target.
+fn rotcleaver() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 853311: Attributes_0 262144, Attributes_2 4096 and Attributes_15 8192.
+    attr[0] = 262_144;
+    attr[2] = 4_096;
+    attr[15] = ATTR_15_BIT_13;
+    let dummy = |id: i32, index: u8, base_points: f64| Effect {
+        id,
+        spell_id: 1_306_622,
+        index,
+        effect_type: 3,
+        base_points,
+        spell_level: 60,
+        pvp_mult: 1.0,
+        chain_amp: 1.0,
+        target: [6, 0],
+        ..Effect::default()
+    };
+    Spell {
+        id: 1_306_622,
+        name: "Rotcleaver".to_string(),
+        // SpellMisc 853311: SchoolMask 8, Nature.
+        school: 8,
+        attr,
+        // SpellLevels 152978: SpellLevel 60.
+        spell_level: 60,
+        // SpellMisc 853311: RangeIndex 6, SpellRange's 100 yards.
+        max_range: 100.0,
+        // SpellCategories 186690: magic.
+        defense_type: 1,
+        effects: vec![
+            // SpellEffect 1334089: School Damage (2) of 126 to the target (6), variance 0.33
+            // (105.2 to 146.8, the tooltip's 105 to 147), on 2 chain targets: the target and its
+            // nearest ally. No spell power or attack power coefficient.
+            Effect {
+                id: 1_334_089,
+                spell_id: 1_306_622,
+                index: 0,
+                effect_type: 2,
+                base_points: 126.0,
+                spell_level: 60,
+                variance: 0.330_000_013_11,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                chain_targets: 2,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1334090: a Dummy (3) with base points 3, the "3 times as much damage"
+            // to Undead, which the server applies and preparation restates
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`).
+            dummy(1_334_090, 1, 3.0),
+            // SpellEffect 1334091: a Dummy (3) with base points 1, which the tooltip does not
+            // name.
+            dummy(1_334_091, 2, 1.0),
+        ],
         ..Spell::default()
     }
 }

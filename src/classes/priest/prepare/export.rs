@@ -152,7 +152,15 @@ fn mod_spells(
 /// client-parsed Power Infusions aura, which the shared `power_infusion_effect` describes.
 fn power_infusion_effect(env: &Environment, notes: &mut Vec<String>) -> Option<Value> {
     let rank = spell_data().power_infusion.highest();
-    crate::prepare::power_infusion::power_infusion_effect(env, &ActionId::spell(rank.id), notes)
+    let mut effect = crate::prepare::power_infusion::power_infusion_effect(
+        env,
+        &ActionId::spell(rank.id),
+        notes,
+    )?;
+    if env.rules == Rules::Forever {
+        effect["also_on_caster"] = json!(true);
+    }
+    Some(effect)
 }
 
 /// `priestShadowfiendEffect`: the summon enables the pet for its timeline aura's duration, and

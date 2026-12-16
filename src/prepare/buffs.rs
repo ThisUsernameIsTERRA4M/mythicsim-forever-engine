@@ -399,6 +399,14 @@ pub(crate) fn tristate(effect: i32, regular: i32, improved: i32) -> i32 {
 /// and 90, Trueshot Aura 15, 30, 45, 65 and 90
 /// ([`super::hotfix_113554::HUNTERS_MARK_114597`], [`super::hotfix_113554::TRUESHOT_AURA_114597`]).
 fn forever_amounts(spell: i32) -> Vec<(i32, f64)> {
+    /// Mana a tick for each rank (client 1.60.1.71427's hotfix rows, SpellEffect 1362475 for
+    /// rank 4); 25% more than before, rounded.
+    const MANA_TIDE_20261215: [(i32, f64); 4] = [
+        (16191, 110.0),
+        (17355, 166.0),
+        (17360, 246.0),
+        (1325257, 363.0),
+    ];
     use super::hotfix_113554::{HUNTERS_MARK_114597, TRUESHOT_AURA_114597};
     if let Some((_, amount)) = HUNTERS_MARK_114597.iter().find(|(id, _)| *id == spell) {
         return vec![(2, *amount)];
@@ -406,9 +414,9 @@ fn forever_amounts(spell: i32) -> Vec<(i32, f64)> {
     if let Some((_, amount)) = TRUESHOT_AURA_114597.iter().find(|(id, _)| *id == spell) {
         return vec![(1, *amount)];
     }
-    // December 15: every rank of Mana Tide restores 25% more per tick.
-    if matches!(spell, 16191 | 17355 | 17360 | 1325257) {
-        return vec![(1, must_find(spell).effect_n(1).base_points * 1.25)];
+    // 15 December 2026: Mana Tide restores 25% more a tick, in the live rows' whole numbers.
+    if let Some((_, amount)) = MANA_TIDE_20261215.iter().find(|(id, _)| *id == spell) {
+        return vec![(1, *amount)];
     }
     Vec::new()
 }

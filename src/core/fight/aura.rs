@@ -1529,8 +1529,19 @@ impl<A: Agent> Fight<A> {
                         let Some(chance) = self.stat_procs[proc].chances[spell] else {
                             continue;
                         };
+                        // The trigger's cooldown, when it has one (Defias Juggernaut), comes
+                        // before the roll and starts on a proc.
+                        let icd = self.aura(aura).icd;
+                        if let Some((timer, _)) = icd {
+                            if self.timers[timer] > self.now {
+                                continue;
+                            }
+                        }
                         // Go `Proc(chance, label)`, reading the label in place.
                         if self.rng.proc(chance, &self.stat_procs[proc].rng_label) {
+                            if let Some((timer, duration)) = icd {
+                                self.timers[timer] = self.now + duration;
+                            }
                             self.schedule_delayed_proc(aura, spell, *result);
                         }
                     }

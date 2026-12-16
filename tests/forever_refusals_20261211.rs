@@ -164,8 +164,9 @@ fn featherstorm_longbow_is_worn_without_storm_shot() {
 fn key_to_the_kingdom_gives_spell_damage_and_penetration() {
     let with = prepared(&request(MAGE));
     let bare = prepared(&without(MAGE, KEY_TO_THE_KINGDOM));
-    assert_eq!(added(&with, &bare, "SpellDamage"), 94.0);
-    assert_eq!(added(&with, &bare, "HealingPower"), 94.0);
+    // 98 at item level 70 since the item pass of 14 December 2026 (94 at 65).
+    assert_eq!(added(&with, &bare, "SpellDamage"), 98.0);
+    assert_eq!(added(&with, &bare, "HealingPower"), 98.0);
     assert_eq!(added(&with, &bare, "SpellPiercing"), 5.0);
 }
 
@@ -177,16 +178,15 @@ fn stillwater_striders_give_their_base_crit_alone() {
     assert_eq!(added(&with, &bare, "MeleeCritRating"), 14.0);
 }
 
-/// The robe's 30 damage and healing, beside the spell power this Priest draws from its 17 Intellect
-/// (19 after Blessing of Kings; 20 until the fixture's elixir Intellect stopped counting beside
-/// Arcane Brilliance on 12 December 2026, which moved where the multiplied total rounds), the same
-/// for both.
+/// The robe's 30 damage and healing, beside the spell power this Priest draws from its 12 Intellect
+/// (13 after Blessing of Kings; 17 Intellect until the item pass of 14 December 2026 traded 5 of
+/// it and 9 Stamina for 2% hit), the same for both.
 #[test]
 fn robe_of_withered_boughs_gives_thirty_spell_damage_and_healing() {
     let with = prepared(&request(PRIEST));
     let bare = prepared(&without(PRIEST, ROBE_OF_WITHERED_BOUGHS));
     let intellect = added(&with, &bare, "Intellect");
-    assert_eq!(intellect, 19.0);
+    assert_eq!(intellect, 13.0);
     let damage = added(&with, &bare, "SpellDamage");
     assert_eq!(damage, added(&with, &bare, "HealingPower"));
     assert!(

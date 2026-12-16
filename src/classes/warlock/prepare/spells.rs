@@ -152,7 +152,10 @@ impl Warlock {
     /// Improved Drains rides on the talent as a dot SpellMod. Soul Siphon has to be counted per
     /// tick, so it stays in the tick.
     pub(super) fn register_drain_life(&mut self, sim: &mut Sim, unit: UnitId) {
-        let rank = spell_data().drain_life.highest();
+        // Under Forever's rules ranks 1 to 5 drain more a tick since the hotfixes of 11 December
+        // 2026.
+        let rank =
+            crate::prepare::hotfix_113554::row(sim.rules, spell_data().drain_life.highest().id);
         let tick = rank.periodic_effect();
         sim.register_spell(
             unit,

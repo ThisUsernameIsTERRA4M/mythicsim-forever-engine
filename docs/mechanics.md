@@ -1463,6 +1463,15 @@ the Go goldens and exporter uses. The departures:
   different spell, not another rank of the same one. Desperate Prayer (19243) is a self heal at
   no cost on a 10 minute cooldown that a rotation casts when it names it. The prepared effect is
   `priest_heal_talents`, and a heal's `crit_absorb` (`tests/healer_spells.rs`).
+- The Priest part of Blizzard's hotfixes of 15 December 2026, from the live rows (push 115007,
+  client 1.60.1.71427): Penance's heal bolts have twice their base points at every rank (850 at
+  rank 4, was 425; the 19% coefficient and the damage bolts are unchanged), and Soul Warding
+  takes 60% (was 15%) off Power Word: Shield's mana, added to Mental Agility's 10% as cost
+  percents are. "Power Word: Shield: This ability now benefits from Power Infusion": a shield
+  already took every healing done multiplier here, Power Infusion's 20% included, so nothing
+  changes. Power Infusion lands on the priest as well when a raid assigns it to another member
+  ([raid.md](raid.md)); cast on the priest, as every single player sim does, it is the one aura
+  it was. (`tests/healer_spells.rs`, `tests/raid.rs`.)
 - Healer talents past the heals, from the client rows and Forever's tooltips: Riptide's third
   effect makes a Chain Heal cast directly on its target heal 25% more. The sim has no
   per-player auras (a heal lands on a player who needs it), so a Chain Heal's first player is
@@ -2094,6 +2103,46 @@ the Go goldens and exporter uses. The departures:
     healing potions are, see Hellfire's health floor above), enemy damage in dungeons (the
     request sets the target's damage), item class lists and unique categories (the application
     picks the gear) and the Plated Armorfish food, which the consumable table lacks.
+- Blizzard's level 60 item pass of 14 December 2026 ("WoW Forever Raid Items Update Incoming";
+  the hotfix notes of that day: raid loot "modestly improved"), live hotfix push 114977, which no
+  client build carries (the items' ItemSparse rows ship encrypted): 342 rows of
+  `data/forever-client-items.jsonl` and `data/forever-live-items.jsonl` and 34 creature type
+  bonuses hold the new values. Most raid and tier pieces rise from item level 65 to 68, 70 or 72
+  with the stats, armor and weapon damage of the new level; others keep their level with other
+  stats.
+  - 56 rows are the level 60 Wowhead Forever tooltips of 15 December
+    (`tests/forever_raid_items_20261214.rs`). The other 286 are Wowhead's Forever planner of the
+    same day (`https://nether.wowhead.com/forever/data/gear-planner?dv=100`), whose values the 56
+    tooltip rows match on every field; a tooltip that still shows item level 65 already shows the
+    new stat lines (`tests/forever_raid_items_20261214_rest.rs`).
+  - Five weapons swing slower: Dreampiercer 3.2, Wyr'raendor 3.7, Temerabor 3.5, Hexcalibur 3.4
+    and Blackmaw Chopper 3.3. Regent's Veil trades its 15 health per 5 sec for 1% hit. Quel'Serrar's
+    Sanctuary also grants 13 Defense.
+  - Not carried: the pass's proc lines (Quel'Serrar's attack power against Dragonkin, Hexcalibur's
+    spell power proc, Abysswalker Greathammer's Holy damage) and 18 items of the pass the item
+    data does not hold.
+- The item absorbs of Blizzard's WoW Forever hotfixes of 8 December 2026 ("to correct for the
+  impact of the previously implemented increase in player stamina") hold 25% more under Forever's
+  rules (`prepare::hotfix_113554::ITEM_ABSORBS_20261208`, `tests/forever_item_absorbs_20261208.rs`):
+  Arena Grand Master 1350 (was 1080), Mark of the Red Flight 713 Fire (was 570), Gnomish Harm
+  Prevention Belt 625 (was 500) and the Talisman of Arathor and Defiler's Talisman 770, 630, 490
+  and 385 by version (were 616, 504, 392 and 308). The values are client 1.60.1.71427's rows, the
+  first build to carry them. The reference keeps the frozen rows.
+  - Not modelled: Blazing Emblem's and Jang'thraze the Protector's absorbs, Ankh of Life, the
+    Recombobulators, the two Orbs, the lower Healthstone ranks and the food and drink of the same
+    post, none of which a sim uses.
+- Blizzard's WoW Forever hotfixes of 11 December 2026, live hotfix push 114997: lower ranks
+  absorb and drain more "to improve leveling gameplay without increasing player power at level
+  60" (`prepare::hotfix_113554::LOWER_RANKS_114997`, `tests/forever_drift_20261213.rs`). The
+  reference keeps the frozen rows.
+  - Power Word: Shield ranks 1 to 6 absorb 30% more, rank 7 20%, rank 8 15% and rank 9 7%; rank
+    10 is unchanged. A level 38 priest's rank 6 holds 484 (was 373).
+  - Ice Barrier ranks 1 and 2 absorb 20% more and rank 3 10%; Mana Shield ranks 1 to 4 20% and
+    rank 5 8%; Fire Ward and Frost Ward ranks 1 to 3 30% and rank 4 15%. Mana Shield and the
+    wards are not cast in a sim.
+  - Drain Life ranks 1 to 4 drain 20% more a tick and rank 5 9%; rank 6 is unchanged. A level 30
+    warlock's rank 3 drains 26 a tick (was 22).
+  - Not modelled: elixir and Firewater durations (60 and 30 min) outlast every fight already.
 - Blizzard's WoW Forever Hunter tuning of 4 December 2026 ("Class Tuning Incoming - December 4,
   7"), live hotfix push 114597 on client 1.60.1.71139, whose rows wago.tools carries for product
   wowf (`prepare::hotfix_113554`, `tests/forever_hunter_tuning_20261204.rs`). The reference keeps
@@ -2558,7 +2607,12 @@ the Go goldens and exporter uses. The departures:
     1324684) runs at 1 proc per minute on landed melee hits of either hand, priced on the hitting
     weapon: four five piece wearers on forever.warcraftlogs.com (22 November 2026) gained it 548
     times in about 111 minutes of melee, up 35 to 55% of the time. From 13 to 22 November every
-    landed main hand hit refreshed it (the row's ProcChance 100 read as the rate).
+    landed main hand hit refreshed it (the row's ProcChance 100 read as the rate). Since 11
+    December 2026 a proc starts a 10 sec cooldown: the live Wowhead Forever tooltip of 1324684
+    reads "(10s cooldown)" (the client's SpellAuraOptions row 248691 still states none), and in
+    the public Forever dungeon reports listed on 10 December (2,492 reports, 8 wearers after the
+    server hotfix of 8 December) 2 of 293 gaps between one wearer's procs were under 10 sec (0.53
+    sec on an unnamed unit, and 9.99 sec), against 72 of 224 for a wearer on 6 December.
   - Heart of the Primeval (274615), a trinket of item level 40: +18 Frost Resistance and "Use:
     Increases damage and healing done by magical spells and effects by up to 19 for 30 sec. (6
     Min Cooldown)". ItemEffect 234049 uses Heart of the Primeval (1295233) with no cooldowns of
@@ -2933,12 +2987,37 @@ the Go goldens and exporter uses. The departures:
   - Stillwater Striders' 1% crit "doubled while in or on Water" and Moonwoven Leggings' 22
     healing and 7 damage "doubled at Night" are worn at their base amounts: a fight here states
     no water and no time of day.
-  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Wyr'raendor
-    (Rotcleaver 1306622), Abysswalker Greathammer (Light in the Dark 1307940) and Hexcalibur
-    (1308843), whose tooltips state no chance and whose spells have no SpellAuraOptions row, and
+  - Wyr'raendor, the Rotcleaver's chance on hit (Rotcleaver 1306622) procs at 1.8 a minute of
+    its speed (3.7 s since the item pass of 14 December 2026; the count was taken at 3.4 s, so
+    it is worth a recount at the new speed), the rate public logs measured on Enhancement Shamans (13 December 2026:
+    1,067 procs in 10,462 landed physical hits, 1.86 on isolated white swings;
+    `shared_items::MEASURED_CHANCE_ON_HIT_PPM`): a Nature hit of 105 to 147 on the magic table on
+    the target and its nearest ally, tripled when every target is Undead.
+  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Abysswalker
+    Greathammer (Light in the Dark 1307940) and Hexcalibur (1308843), whose tooltips state no
+    chance and whose spells have no SpellAuraOptions row, and
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
+- The Barrow Deeps' last drops, listed since 16 December 2026 (`tests/forever_client_items_20261216.rs`):
+  twenty rows written by `tools/rust_client_items.py add` from the Wowhead Forever tooltips of that
+  day and the Item rows of client 1.60.1.71427 (269027, 278665, 278670, 278671, 278937, 278941,
+  278943, 278945, 278957, 278964, 278966, 278969, 278971, 278975, 278978, 278980, 278981, 279498,
+  279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
+  included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
+  which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
+- The other level 60 raid pieces the live client lists on 16 December 2026, in the same test file:
+  266151, 266153, 278238, 278278, 278452, 278460, 278476, 278487, 278501, 278545, 280207, 280209 and
+  280213.
+  - Thornrot Treads (278238) take 1% off the mana cost of every magic spell (Efficiency - Mana 01,
+    1306650: a power cost aura of -1 over school mask 126).
+  - Bark of the Scale (278476) and Shard of the Scale (17064) are Scale of the Gods, the renamed Shard
+    of the Gods (ItemSet 241). Forever's two-piece is +10 All Resistances and 53 spell damage
+    against Dragonkin; the reference's is +15.
+  - Dawnbloom Bracers' (278545) healing and damage, "doubled during the Day", are worn at their base amounts.
+  - Not modelled: Blackthorne Boots' (278501) crit below 25% health, Warplate of Burden's (278452)
+    Strength with full bags, Amalgamation Splitter's (280207) chance on hit, Taldramir's (266153)
+    wisp, and the idol's (278460) and libram's (278278) dummy auras.
 - Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
   written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
   December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,
@@ -3139,7 +3218,7 @@ level scaling. Infusion of Light retains its two ranks, taking half a second or
 one second off every Holy Light for 15 seconds. Only the reference and Libram
 of Holy Alacrity consume their haste effects on a Holy Light cast.
 
-Light's Vigil costs 584, 800 or 1072 mana. Illumination retains its proc chance
+Light's Vigil costs 585, 800 or 1070 mana. Illumination retains its proc chance
 per talent rank and refunds 70% of the base cost. The rank's party heal has
 no mana cost itself, so it uses the originating Vigil cast for its refund.
 The announcement and talent text name Vigil but do not specify a proc cap.
@@ -3149,7 +3228,9 @@ this against post-maintenance mana events before relying on refund counts.
 ### Warrior
 
 [Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
-raises only the normalized weapon component of Mortal Strike to 150%.
+raises Mortal Strike to 150% weapon damage. The percent scales the rank's flat
+damage too (160 becomes 240 at rank 4): the live row (SpellEffect 1378988, push
+114967 on client 1.60.1.71427) is the same weapon percent effect as Holy Strike's.
 The [December 15 hotfix log](https://us.forums.blizzard.com/en/wow/t/2403040)
 confirms a 15 second Spearing Strike cooldown, down from 20 seconds.
 Spearing Strike keeps its Battle Stance requirement, 75% weapon

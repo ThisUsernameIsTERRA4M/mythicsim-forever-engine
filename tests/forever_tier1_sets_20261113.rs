@@ -479,7 +479,14 @@ fn four_spiritcaller_pieces_grant_power_against_any_target() {
         (&storm, "HealingPower", 14.0),
     ] {
         let added = bonus(set, 4, |prepared| stat(prepared, name));
-        assert!(near(added, expected), "{} {name}: {added}", set.name);
+        // Within 1: a piece's own Strength, multiplied and rounded with the rest, can land one
+        // attack power apart in the two differences (Spiritcaller Grips since the item pass of
+        // 14 December 2026).
+        assert!(
+            (added - expected).abs() <= 1.0,
+            "{} {name}: {added}",
+            set.name
+        );
     }
 }
 
