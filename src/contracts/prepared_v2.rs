@@ -1747,6 +1747,19 @@ pub struct RenewedHope {
     pub hit_rates: Vec<f64>,
 }
 
+/// Soul Warding (402000) takes the cooldown off Power Word: Shield, which leaves Weakened Soul
+/// on who it lands on: a shield waits for a member of the party without it.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SoulWarding {
+    /// The shield ranks that leave Weakened Soul, by client spell ID.
+    pub shield_spell_ids: Vec<i32>,
+    /// Weakened Soul's duration, in nanoseconds.
+    pub duration_ns: i64,
+    /// How many players there are to shield.
+    pub members: usize,
+}
+
 /// Litany of Light (1317006): casting a heal after a different heal restores a share of its
 /// base mana cost.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -2818,6 +2831,8 @@ pub enum Effect {
         renewed_hope: Option<RenewedHope>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         litany_of_light: Option<LitanyOfLight>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        soul_warding: Option<SoulWarding>,
     },
     /// Paladin lay_on_hands.go: each rank the rotation names drains the paladin's mana,
     /// restores mana to the paladin when it heals the paladin, and heals for the paladin's

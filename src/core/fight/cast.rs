@@ -298,7 +298,7 @@ impl<A: Agent> Fight<A> {
         }
         let state = &self.spells[spell];
         let side = state.caster;
-        if state.flags.swapped {
+        if state.flags.swapped || A::no_target_left(self, spell) {
             return false;
         }
         // While moving only instant casts are possible.
@@ -331,7 +331,7 @@ impl<A: Agent> Fight<A> {
         }
         let state = &self.spells[spell];
         let unit = self.unit(state.caster);
-        if state.flags.swapped {
+        if state.flags.swapped || A::no_target_left(self, spell) {
             return false;
         }
         if state.flags.channeled && unit.hardcast.expires > self.now + MAX_SPELL_QUEUE_WINDOW {

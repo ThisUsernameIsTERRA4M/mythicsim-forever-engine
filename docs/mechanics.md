@@ -1467,7 +1467,12 @@ the Go goldens and exporter uses. The departures:
   client 1.60.1.71427): Penance's heal bolts have twice their base points at every rank (850 at
   rank 4, was 425; the 19% coefficient and the damage bolts are unchanged), and Soul Warding
   takes 60% (was 15%) off Power Word: Shield's mana, added to Mental Agility's 10% as cost
-  percents are. "Power Word: Shield: This ability now benefits from Power Infusion": a shield
+  percents are. With the shield that cheap and without its cooldown, Weakened Soul is what limits
+  it: a member of the party of five with the debuff takes no shield, so with Soul Warding the
+  spell cannot be cast while all five have it, until one runs out or Renewed Hope cuts it away.
+  Without Soul Warding the 4 second cooldown leaves at most four members with it. An Onyxia fight
+  and a request with more than five players heal a raid, where one priest always finds a player
+  without it. The prepared field is `priest_heal_talents.soul_warding`. "Power Word: Shield: This ability now benefits from Power Infusion": a shield
   already took every healing done multiplier here, Power Infusion's 20% included, so nothing
   changes. Power Infusion lands on the priest as well when a raid assigns it to another member
   ([raid.md](raid.md)); cast on the priest, as every single player sim does, it is the one aura
