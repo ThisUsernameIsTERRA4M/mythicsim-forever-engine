@@ -91,6 +91,7 @@ fn a_tanks_healing_needed_fits_the_fights_own_accounts() {
             "rotationPresentationVersion",
             "extraAttackStrikes",
             "castCooldowns",
+            "manaBreakdown",
             "procTriggers",
         ] {
             object.remove(key);
