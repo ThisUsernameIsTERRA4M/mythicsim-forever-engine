@@ -45,11 +45,20 @@ fn the_rest_of_the_premier_gear_and_the_signets_use_their_live_values() {
     let empty = stats(None);
     for (id, expected) in [
         // Premier Warlord's Mortarplate Armor, item level 70.
-        (272_506, [("Armor", 792.), ("Strength", 22.), ("Stamina", 35.)]),
+        (
+            272_506,
+            [("Armor", 792.), ("Strength", 22.), ("Stamina", 35.)],
+        ),
         // Premier High Warlord's Shield Wall, item level 68.
-        (272_591, [("Armor", 2575.), ("Strength", 9.), ("Stamina", 21.)]),
+        (
+            272_591,
+            [("Armor", 2575.), ("Strength", 9.), ("Stamina", 21.)],
+        ),
         // Premier Centurion's Linked Boots, whose live row was still item level 65.
-        (272_538, [("Armor", 298.), ("Strength", 13.), ("Stamina", 22.)]),
+        (
+            272_538,
+            [("Armor", 298.), ("Strength", 13.), ("Stamina", 22.)],
+        ),
     ] {
         let equipped = stats(Some(id));
         for (key, expected) in expected {
