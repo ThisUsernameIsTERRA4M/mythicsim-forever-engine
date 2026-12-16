@@ -132,6 +132,17 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 ///   on 15 shamans in 106 fights of 15 reports, 1.8 (1.70 to 1.90), 10.2% of landed hits;
 ///   wearers 1.47 to 2.14 (10th to 90th percentile). 5 of its 1,498 hits missed and 269 crit. Its
 ///   client row states no rate.
+///
+/// From about 1,200 of the newest public Onyxia, Hyjal Summit and Barrow Deeps reports listed on
+/// forever.warcraftlogs.com (zones 3001 to 3003, 16 December 2026), every landed hit that rolls
+/// the axe's proc on the rogues and warriors who wore it in the main hand: melee abilities,
+/// Windfury Totem attacks, and the main hand's part of the auto attacks (the log does not tell the
+/// hands apart, so they are split by the two weapon speeds). Priced on its 2.9 s speed. Duplicate
+/// logs of one raid are counted once. Paladins are left out, as for the Rotcleaver:
+///
+/// - Deathbringer (17068), Shadow Bolt 1305398: 4,028 procs in 43,546 landed hits on 17 wearers in
+///   16 reports, 1.9 (wearers 1.55 to 2.7, leaving out one with 23 procs), 9.3% of landed hits.
+///   Its client row states no rate.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -145,6 +156,7 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (260205, 2.75),
     (2099, 3.8),
     (278217, 1.8),
+    (17068, 1.9),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured
