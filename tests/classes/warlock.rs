@@ -6,3 +6,4 @@ mod demonology;
 mod destruction;
 mod life_tap;
 mod prepare;
+mod shadowburn;

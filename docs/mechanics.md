@@ -3252,3 +3252,11 @@ the stronger one only below three seconds remaining, checked at application.
 Iron Will has three points, reducing fear and stun duration by 5% each.
 The model records these modifiers but current encounters do not apply fear
 or stun to the warrior. Reference rules keep five ranks and the former curves.
+
+## December 16, 2026 Shadowburn ranks
+
+Every Shadowburn rank is registered, so a custom rotation that names a lower
+rank casts that rank. All ranks share one cooldown. Before
+this, only the highest rank existed and a rotation naming rank 5 never cast
+Shadowburn at all. A rotation that names no rank, or the highest, is
+unchanged. Reference rules keep the highest rank alone.
