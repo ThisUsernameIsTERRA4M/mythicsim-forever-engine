@@ -655,6 +655,7 @@ impl Environment {
     /// Go `Simulation.reset`: targets first, then the raid.
     fn reset(&mut self) {
         self.sim.current_time = 0;
+        self.sim.regen_notes.auras.clear();
         for target in self.encounter.targets.clone() {
             reset_unit(&mut self.sim, target);
             let default = self.sim.unit(target).default_target;

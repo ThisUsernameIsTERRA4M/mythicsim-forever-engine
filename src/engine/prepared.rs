@@ -327,6 +327,10 @@ pub struct PreparedReport {
     /// [`PreparedReport::add_rotation_stats`] adds them.
     #[serde(skip)]
     proc_triggers: Vec<serde_json::Value>,
+    /// What gave the mana in each of the player's mana rows, kept out of the result unless
+    /// [`PreparedReport::add_rotation_stats`] adds it.
+    #[serde(skip)]
+    mana_breakdown: Vec<serde_json::Value>,
     /// The player's health at the pull and the table the targets' swings rolled on, kept out of
     /// the result unless [`PreparedReport::add_rotation_stats`] adds them. None when no target
     /// swings at the player.
@@ -372,6 +376,15 @@ impl PreparedReport {
             "procTriggers".into(),
             serde_json::Value::Array(self.proc_triggers.clone()),
         );
+        // What gave the mana in each mana row: the abilities that triggered Judgement of Wisdom,
+        // the items, buffs and talents behind the regeneration while casting (MythicSim
+        // Discord, December 2026, WizardXeze).
+        if !self.mana_breakdown.is_empty() {
+            player.insert(
+                "manaBreakdown".into(),
+                serde_json::Value::Array(self.mana_breakdown.clone()),
+            );
+        }
         // A player the target swings at: its health at the pull and the table those swings
         // roll on, at the pull and over the fight, so a tank's result can say what it avoids
         // and blocks and whether a crit or a crushing blow is still on the table (MythicSim
@@ -433,6 +446,7 @@ impl PreparedReport {
         let extra_attack_strikes = report.extra_attack_strikes.clone();
         let cast_cooldowns = report.cast_cooldowns.clone();
         let proc_triggers = report.proc_triggers.clone();
+        let mana_breakdown = report.mana_breakdown.clone();
         let defenses = report.defenses.clone();
         let healing_needed = report.healing_needed.clone();
         Ok(PreparedReport {
@@ -449,6 +463,7 @@ impl PreparedReport {
             extra_attack_strikes,
             cast_cooldowns,
             proc_triggers,
+            mana_breakdown,
             defenses,
             healing_needed,
         })

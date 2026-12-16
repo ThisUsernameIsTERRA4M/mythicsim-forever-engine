@@ -163,10 +163,12 @@ impl Paladin {
             return;
         }
         // Two ranks of 15% since push 113554 under Forever's rules (was 10/20/30).
-        sim.unit_mut(unit).pseudo_stats.spirit_regen_rate_casting += match sim.rules {
+        let talent = &spell_data().reverence;
+        let share = match sim.rules {
             Rules::Forever => hotfix::at(&hotfix::REVERENCE, points) / 100.0,
-            Rules::GoReference => spell_data().reverence.fraction_at(points),
+            Rules::GoReference => talent.fraction_at(points),
         };
+        sim.add_talent_casting_regen(unit, talent, share);
     }
 
     /// Purifying Power: reduces the cooldown of your Exorcism and Holy Wrath spells by 17/33%.

@@ -59,6 +59,7 @@ pub(crate) mod juju_flurry;
 pub(crate) mod level_gap;
 pub(crate) mod levels;
 pub(crate) mod major_cooldown;
+pub(crate) mod mana_regen_sources;
 pub(crate) mod mp5_sources;
 pub(crate) mod oil_of_immolation;
 pub(crate) mod overheal;

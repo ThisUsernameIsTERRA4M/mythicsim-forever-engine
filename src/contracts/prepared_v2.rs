@@ -201,6 +201,10 @@ impl ActionId {
         }
     }
 
+    fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
     /// Go `SameActionIgnoreTag`.
     pub fn same_action_ignore_tag(&self, other: &ActionId) -> bool {
         self.spell_id == other.spell_id
@@ -1103,6 +1107,11 @@ pub struct Player {
     /// Empty is the Go reference, which reports all of it as regeneration.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mp5_sources: Vec<Mp5Source>,
+    /// MythicSim's Forever results: the items, buffs, oils and talents behind the player's own
+    /// mana regeneration, so the results can list them under the regeneration rows
+    /// (`prepare::mana_regen_sources`). Attribution only. Empty is the Go reference.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mana_regen_sources: Vec<ManaRegenSource>,
     /// MythicSim's healer sims under Forever's rules: the length of the window burst healing
     /// per second is measured over, in nanoseconds (`prepare::burst_hps`). None reports no burst,
     /// as Go does not.
@@ -1629,6 +1638,27 @@ pub struct Mp5Source {
     /// The MP5 the buff adds while it is up.
     pub mp5: f64,
     /// The stat aura whose bit says the buff is up; none for a permanent buff, always up.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aura: Option<String>,
+}
+
+/// What gives part of the player's mana regeneration, listed under the regeneration rows.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManaRegenSource {
+    /// The item, buff, consumable or talent; empty for one `name` names.
+    #[serde(default, skip_serializing_if = "ActionId::is_empty")]
+    pub action_id: ActionId,
+    /// The aura's label where it has no ID of its own: a set bonus, "Soulforge Armor 3P".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The MP5 it adds.
+    #[serde(default, skip_serializing_if = "is_zero_f64")]
+    pub mp5: f64,
+    /// The share of Spirit regeneration it lets continue while casting.
+    #[serde(default, skip_serializing_if = "is_zero_f64")]
+    pub casting: f64,
+    /// The stat aura whose bit says it is up; none for what lasts the whole fight.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aura: Option<String>,
 }
