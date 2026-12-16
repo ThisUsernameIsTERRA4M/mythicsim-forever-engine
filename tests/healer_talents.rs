@@ -239,6 +239,26 @@ fn genesis_reaches_wild_growth_and_swiftmend() {
     assert_eq!(swiftmend(&reference), swiftmend(&reference_without));
 }
 
+#[test]
+fn onyxia_changes_only_the_oath_holder_share() {
+    let mut request = fixture("fixtures/healers/holy-paladin.request.json");
+    let ordinary = prepared(&request, Rules::Forever);
+    let mut expected = effect(&ordinary, "oath_of_light").clone();
+    expected["holder_share"] = json!(0.4);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    let onyxia = prepared(&request, Rules::Forever);
+    assert_eq!(effect(&onyxia, "oath_of_light"), &expected);
+    // Compare with identical Onyxia overheal and rotation.
+    let mut control = onyxia.clone();
+    let effects = control["effects"].as_array_mut().unwrap();
+    let oath = effects
+        .iter_mut()
+        .find(|e| e["kind"] == "oath_of_light")
+        .unwrap();
+    *oath = effect(&ordinary, "oath_of_light").clone();
+    assert!(healing_a_cast(&onyxia, HOLY_LIGHT) < healing_a_cast(&control, HOLY_LIGHT));
+}
+
 /// Oath of Light (1328548, push 113554), once cast on the heal target (the tank): while the aura
 /// is up a Holy Light, Flash of Light or Holy Shock heal reaches the tank with the tank's share of
 /// the party's hits, 5 in 9 of them, and only those carry the flat bonus; the other heals are
