@@ -819,6 +819,7 @@
 {"id":278919,"name":"Pulsewalker Boots","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":24,"2":12,"21":14,"30":286},"ilvl":65}}}
 {"id":278920,"name":"Talusguard Legplates","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":25,"2":20,"25":9,"26":5,"27":30,"30":646},"ilvl":65,"area_stats":[{"area_type":"AreaTypeMountainous","stats":{"26":5}}]}}}
 {"id":278921,"name":"Ring of Violet Diamonds","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":11,"3":10,"4":19,"5":19,"24":10},"ilvl":65}},"unique":true}
+{"id":278923,"name":"Grips of Tortured Worlds","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":23,"4":33,"5":11,"16":-15,"21":21,"30":69},"ilvl":72}}}
 {"id":278924,"name":"Mooncrusher Handguards","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":17,"2":22,"24":11,"25":8,"30":134,"31":60},"ilvl":72}}}
 {"id":278925,"name":"Skullforged Pauldrons","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":11,"3":20,"30":344},"ilvl":72}}}
 {"id":278927,"name":"Purified Loop","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":13,"3":8,"9":23,"25":6},"ilvl":68}},"unique":true}
