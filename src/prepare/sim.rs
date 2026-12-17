@@ -269,6 +269,9 @@ pub(crate) struct Unit {
     pub label: String,
     pub level: i32,
     pub mob_type: String,
+    /// The creature families an enemy is (`Target.creature_families`, a Rust-only field), by the
+    /// request's names: the kinds of enemy Forever's items name that no creature type is.
+    pub creature_families: Vec<String>,
     pub reaction_time: Duration,
     pub channel_clip_delay: Duration,
     pub start_distance_from_target: f64,
@@ -347,6 +350,7 @@ impl Unit {
             label,
             level: 0,
             mob_type: "MobTypeUnknown".to_string(),
+            creature_families: Vec::new(),
             reaction_time: 0,
             channel_clip_delay: 0,
             start_distance_from_target: 0.0,

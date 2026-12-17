@@ -25,6 +25,11 @@ pub(crate) fn new_target(sim: &mut Sim, options: &Message, index: i32) -> Result
     unit.index = index;
     unit.level = options.i32("level");
     unit.mob_type = options.enum_name("mob_type");
+    for family in options.enum_names("creature_families") {
+        if family != "CreatureFamilyUnknown" && !unit.creature_families.contains(&family) {
+            unit.creature_families.push(family);
+        }
+    }
     unit.stats = Stats::from_proto_array(&options.f64s("stats"));
     unit.reaction_time = BOSS_GCD;
     unit.enabled = true;

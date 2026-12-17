@@ -19,7 +19,8 @@
 //!   (1293518) with no rate and no cooldown: a School Damage of 63 with variance 0.42, Nature, on
 //!   the magic table (SpellEffect 1314222, SpellMisc 840948, SpellCategories 183662), and a Dummy
 //!   of 3 (SpellEffect 1314223), the tripling against Plants, which no creature type of the
-//!   client or of a request names. One Survival Hunter refusal.
+//!   client names (a request names it as a creature family since 17 December 2026). One Survival
+//!   Hunter refusal.
 //! - Claymore of Two Moons (280080), two-hand sword, item level 57, 121 to 182, speed 3.10, +17
 //!   Stamina: "Equip: Your attacks have a chance to Wax, dealing 189 Arcane damage or Wane,
 //!   granting 40 Strength for 10 sec." ItemEffect 236622 is an equip of Claymore of Two Moons
@@ -318,9 +319,10 @@ fn grass_killer_is_a_nature_hit_on_the_weapons_proc_rate() {
 }
 
 /// "Deals 3 times as much damage to Plants": no creature type a request names is a Plant, so the
-/// hit is the row's own against every one of them.
+/// hit is the row's own against every one of them. A Plant is a creature family
+/// (`tests/forever_conditional_trinkets_20261217.rs`).
 #[test]
-fn grass_killer_is_never_tripled() {
+fn grass_killer_is_never_tripled_by_a_creature_type() {
     let plain = prepared(&rogue(&[(MAIN_HAND, json!({ "id": DEADHEAD_BLADE }))]));
     for mob_type in [
         "MobTypeBeast",

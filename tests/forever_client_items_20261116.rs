@@ -251,9 +251,10 @@ fn the_eyeball_hears_a_warlocks_ticks() {
 }
 
 /// "Deals 3 times as much damage to Dinosaurs": no creature type a request names is one, so the
-/// hit is the row's own against every one of them.
+/// hit is the row's own against every one of them. A Dinosaur is a creature family
+/// (`tests/forever_conditional_trinkets_20261217.rs`).
 #[test]
-fn the_shock_is_never_tripled() {
+fn the_shock_is_never_tripled_by_a_creature_type() {
     let plain = prepared(&rogue(&[(TRINKET, json!({ "id": BOLTS_CHARGED_EYEBALL }))]));
     for mob_type in [
         "MobTypeBeast",

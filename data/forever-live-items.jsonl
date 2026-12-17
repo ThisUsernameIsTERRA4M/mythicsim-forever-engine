@@ -266,7 +266,7 @@
 {"id":12903,"name":"Legguards of the Chromatic Defier","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":9,"1":31,"2":15,"3":7,"30":349,"35":5,"36":5,"37":5,"38":5,"39":5},"ilvl":62}}}
 {"id":12927,"name":"Truestrike Shoulders","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":10,"17":24,"18":24,"20":15,"30":129},"ilvl":61}}}
 {"id":12929,"name":"Emberfury Talisman","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":8,"4":6,"5":6,"21":14,"36":7},"ilvl":61}}}
-{"id":12930,"name":"Briarwood Reed","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"4":15,"5":15},"ilvl":60}},"item_effects":[{"buff_id":1301707,"buff_name":"Briarwood Reed (1301707)"}],"unique":true}
+{"id":12930,"name":"Briarwood Reed","type":"ItemTypeTrinket","scaling_options":{"0":{"stats":{"4":15,"5":15},"ilvl":60,"area_stats":[{"area_type":"AreaTypeSwamp","stats":{"4":15,"5":15}}]}},"item_effects":[{"buff_id":1301707,"buff_name":"Briarwood Reed (1301707)"}],"unique":true}
 {"id":12935,"name":"Warmaster Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":13,"2":16,"28":24,"29":6,"30":575},"ilvl":63}}}
 {"id":12936,"name":"Battleborn Armbraces","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"16":7,"20":10,"21":14,"30":287},"ilvl":63}}}
 {"id":12939,"name":"Dal'Rend's Tribal Guardian","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeOffHand","weapon_speed":1.8,"set_name":"Dal'Rend's Arms","set_id":41,"scaling_options":{"0":{"weapon_damage_min":52,"weapon_damage_max":97,"stats":{"25":7,"30":100,"31":100},"ilvl":63}}}

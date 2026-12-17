@@ -254,8 +254,9 @@ fn grass_killer_row(id: i32, effect_ids: [i32; 2], damage: f64) -> Spell {
                 ..Effect::default()
             },
             // A Dummy (3) with base points 3 on the target (6): the "3 times as much damage" to
-            // Plants, which the server applies. The client's creature types (CreatureType) have
-            // no Plant and a request names none, so nothing reads it.
+            // Plants, which the server applies and preparation restates against a target of the
+            // Plant creature family (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`): the
+            // client's creature types (CreatureType) have no Plant.
             Effect {
                 id: effect_ids[1],
                 spell_id: id,
@@ -311,9 +312,10 @@ fn grounded_electroshocks() -> Spell {
                 ..Effect::default()
             },
             // SpellEffect 1351835: Apply Aura (6) of Dummy (4) on the caster, base points 3: the
-            // "3 times as much damage" to Dinosaurs, which the server applies. The client's
-            // creature types (CreatureType) have no Dinosaur and a request names none, so nothing
-            // reads it.
+            // "3 times as much damage" to Dinosaurs, which the server applies and preparation
+            // restates against a target of the Dinosaur creature family
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`): the client's creature types
+            // (CreatureType) have no Dinosaur.
             Effect {
                 id: 1_351_835,
                 spell_id: 1_311_505,
@@ -419,7 +421,7 @@ fn rotcleaver() -> Spell {
                 ..Effect::default()
             },
             // SpellEffect 1334090: a Dummy (3) with base points 3, the "3 times as much damage"
-            // to Undead, which the server applies and preparation restates
+            // to Plants and Undead, which the server applies and preparation restates
             // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`).
             dummy(1_334_090, 1, 3.0),
             // SpellEffect 1334091: a Dummy (3) with base points 1, which the tooltip does not
