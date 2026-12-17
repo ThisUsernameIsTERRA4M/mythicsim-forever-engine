@@ -18,6 +18,32 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
     ("proto.HunterOptions.Ammo", "SwiftstrikeShot", 14),
 ];
 
+/// Enums Forever has that the pinned reference schema lacks, with their values, each added unless
+/// the schema already holds an enum of that name.
+///
+/// `CreatureFamily` names the kinds of enemy Forever's items deal more to, or act more often
+/// against, that the client's creature types (`MobType`, the client's CreatureType table) have no
+/// value for: "Deals 3 times as much damage to Orcs" (Heart of Wyrmthalak), "to Aquatic enemies",
+/// "to Naga and Satyrs", "to Dinosaurs", "to Plants", "against Dwarves", "against Orcs and Ogres"
+/// and "to Trolls". A target lists the ones it is ([`FOREVER_FIELDS`]' `Target.creature_families`).
+/// It is not the client's CreatureFamily table, which names the families of beasts a Hunter
+/// tames.
+const FOREVER_ENUMS: [(&str, &[(&str, i32)]); 1] = [(
+    "proto.CreatureFamily",
+    &[
+        ("CreatureFamilyUnknown", 0),
+        ("CreatureFamilyOrc", 1),
+        ("CreatureFamilyOgre", 2),
+        ("CreatureFamilyTroll", 3),
+        ("CreatureFamilyDwarf", 4),
+        ("CreatureFamilyNaga", 5),
+        ("CreatureFamilySatyr", 6),
+        ("CreatureFamilyAquatic", 7),
+        ("CreatureFamilyDinosaur", 8),
+        ("CreatureFamilyPlant", 9),
+    ],
+)];
+
 /// Message fields Forever has that the pinned reference schema lacks (docs/mechanics.md),
 /// each added unless the message already has a field of that name or number. They
 /// number from 1000, clear of anything the reference or an upstream merge will add: the
@@ -49,7 +75,13 @@ const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
 /// `Encounter.in_hyjal` puts the fight in Mount Hyjal, Hyjal Summit or the Barrow Deeps, where a
 /// Flask of Natural Accuracy, Aggression, Precision or Swiftness adds its second effect
 /// (`src/prepare/consumes.rs`).
-const FOREVER_FIELDS: [ForeverField; 12] = [
+///
+/// `Target.creature_families` lists the [`FOREVER_ENUMS`] creature families the target is, beside
+/// its one creature type (`mob_type`): `"creatureFamilies": ["CreatureFamilyOrc"]` for an Orc
+/// boss, which is a Humanoid by `mob_type`. An item's bonus against a family holds when every
+/// target is of one it names (`src/prepare/forever_effect_items.rs`). A name the enum lacks is
+/// refused as an unknown `mob_type` is; a target with none is what it was before the field.
+const FOREVER_FIELDS: [ForeverField; 13] = [
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -137,6 +169,17 @@ const FOREVER_FIELDS: [ForeverField; 12] = [
         1010,
         FieldKind::Bool,
     ),
+    ForeverField {
+        repeated: true,
+        type_name: Some("proto.CreatureFamily"),
+        ..ForeverField::scalar(
+            "proto.Target",
+            "creature_families",
+            "creatureFamilies",
+            1011,
+            FieldKind::Enum,
+        )
+    },
 ];
 
 /// Messages Forever has that the reference schema lacks, with their fields.
@@ -405,6 +448,17 @@ fn schema() -> &'static Schema {
                     number,
                 });
             }
+        }
+        for (enum_name, values) in FOREVER_ENUMS {
+            raw.enums.entry(enum_name.to_string()).or_insert_with(|| {
+                values
+                    .iter()
+                    .map(|&(name, number)| RawEnumValue {
+                        name: name.to_string(),
+                        number,
+                    })
+                    .collect()
+            });
         }
         for (name, fields) in FOREVER_MESSAGES {
             raw.messages
