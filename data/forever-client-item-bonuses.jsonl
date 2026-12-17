@@ -40,6 +40,7 @@
 {"id":278553,"name":"Prestor's Stride","melee_attack_power_versus":{"MobTypeHumanoid":30}}
 {"id":278555,"name":"Deepscar Knucklebreaker","melee_attack_power_versus":{"MobTypeHumanoid":42}}
 {"id":278614,"name":"Strataspike","melee_attack_power_versus":{"MobTypeGiant":42}}
+{"id":278655,"name":"Felclaw Gauntlets","melee_attack_power_versus":{"MobTypeHumanoid":45}}
 {"id":278659,"name":"Webwoven Sash","spell_damage_versus":{"MobTypeBeast":28}}
 {"id":278668,"name":"The Tangleclaw","spell_damage_versus":{"MobTypeBeast":19}}
 {"id":278670,"name":"Edge of Obsession","melee_attack_power_versus":{"MobTypeDemon":33}}

@@ -790,9 +790,11 @@
 {"id":278607,"name":"Auroral Epaulets","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":10,"4":26,"5":26,"20":21,"30":148},"ilvl":65}}}
 {"id":278608,"name":"Demonhide Harness","type":"ItemTypeChest","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":23,"3":13,"4":44,"5":15,"16":20,"21":14,"30":215},"ilvl":72}}}
 {"id":278611,"name":"Legguards of Bitter Cold","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":26,"2":18,"3":17,"21":14,"30":364},"ilvl":65,"area_stats":[{"area_type":"AreaTypeSnowy","stats":{"21":14}}]}}}
+{"id":278613,"name":"Pit Lord Pauldrons","type":"ItemTypeShoulder","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":22,"2":16,"24":16,"25":8,"30":610},"ilvl":72}}}
 {"id":278614,"name":"Strataspike","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":3.6,"scaling_options":{"0":{"weapon_damage_min":193,"weapon_damage_max":290,"stats":{"1":25,"2":14,"3":24,"21":14},"ilvl":70}}}
 {"id":278615,"name":"Crown of the Hollow Queen","type":"ItemTypeHead","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":19,"3":18,"4":29,"5":29,"15":3,"20":10,"30":81},"ilvl":65}}}
 {"id":278616,"name":"Winterhide Cinch","type":"ItemTypeWaist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":13,"2":14,"3":13,"21":14,"24":9,"30":111},"ilvl":65}}}
+{"id":278655,"name":"Felclaw Gauntlets","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":15,"3":14,"30":286},"ilvl":72}}}
 {"id":278656,"name":"Snowrunners","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":16,"3":13,"4":21,"5":21,"30":286},"ilvl":65,"area_stats":[{"area_type":"AreaTypeSnowy","stats":{"4":21,"5":21}}]}}}
 {"id":278657,"name":"Deepwell Armguards","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":13,"3":10,"4":26,"5":9,"30":323},"ilvl":65}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278658,"name":"Crystalline Rampart","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":11,"3":11,"4":19,"5":19,"20":10,"27":48,"30":2645},"ilvl":70}}}
@@ -840,6 +842,7 @@
 {"id":278946,"name":"Deepburn Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"4":26,"5":26,"20":15,"21":14,"30":83},"ilvl":72}}}
 {"id":278947,"name":"Hands of the Ancestors","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":16,"4":53,"5":18,"16":16,"30":123},"ilvl":65}}}
 {"id":278951,"name":"Darklash Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":15,"3":15,"21":14,"30":258},"ilvl":72}}}
+{"id":278956,"name":"Doomseer Breastplate","type":"ItemTypeChest","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":13,"4":59,"5":20,"16":29,"21":14,"30":814},"ilvl":72}}}
 {"id":278957,"name":"Buriza-Do Kyanon","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeCrossbow","weapon_speed":3.1,"scaling_options":{"0":{"weapon_damage_min":99,"weapon_damage_max":150,"stats":{"1":8},"ilvl":70}}}
 {"id":278958,"name":"Greatbear Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":19,"1":14,"2":27,"24":10,"25":10,"30":173},"ilvl":65}}}
 {"id":278959,"name":"Skyhowl Spaulder","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":11,"4":28,"5":28,"15":5,"20":10,"30":312},"ilvl":65}}}
