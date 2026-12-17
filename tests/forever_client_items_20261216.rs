@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 const HEAD: usize = 0;
 const NECK: usize = 1;
 const BACK: usize = 3;
+const CHEST: usize = 4;
 const LEGS: usize = 8;
 const FEET: usize = 9;
 const TRINKET: usize = 12;
@@ -49,6 +50,31 @@ fn the_revealed_raid_drops_carry_their_tooltip_stats() {
     adds(FEET, 278_480, beast, &[("MeleeCritRating", 14.0)]);
     adds(HEAD, 278_936, beast, &[("DefenseRating", 10.0)]);
     adds(LEGS, 279_488, beast, &[("MeleeHitRating", 10.0)]);
+}
+
+/// The December 17 Forever planner agrees with both level 60 tooltips. In particular,
+/// the harness adds 44 healing in total, including its 15 spell power.
+#[test]
+fn the_demonhide_harness_and_hood_of_fractured_halls_prepare_their_ratings() {
+    let beast = "MobTypeBeast";
+    adds(
+        CHEST,
+        278_608,
+        beast,
+        &[
+            ("Armor", 215.0),
+            ("HealingPower", 44.0),
+            ("SpellDamage", 15.0),
+            ("MeleeCritRating", 14.0),
+            ("SpellCritRating", 14.0),
+        ],
+    );
+    adds(
+        HEAD,
+        278_972,
+        beast,
+        &[("MeleeHitRating", 17.0), ("SpellHitRating", 17.0)],
+    );
 }
 
 /// The spell damage a piece adds against one creature type, if any.

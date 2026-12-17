@@ -52,7 +52,33 @@ fn the_rest_of_the_premier_gear_and_the_signets_use_their_live_values() {
         // Premier High Warlord's Shield Wall, item level 68.
         (
             272_591,
-            [("Armor", 2575.), ("Strength", 9.), ("Stamina", 21.)],
+            [("Armor", 2575.), ("Strength", 11.), ("Stamina", 19.)],
+        ),
+        // December 17. The Cleaver's 0.5% line is 7 crit rating.
+        (
+            272_592,
+            [
+                ("Stamina", 14.),
+                ("AttackPower", 21.),
+                ("MeleeCritRating", 7.),
+            ],
+        ),
+        (
+            272_839,
+            [
+                ("Stamina", 14.),
+                ("AttackPower", 21.),
+                ("MeleeCritRating", 7.),
+            ],
+        ),
+        // Warden's Signet of Brilliance retains the reference name and limit category.
+        (
+            275_982,
+            [
+                ("Stamina", 13.),
+                ("SpellDamage", 18.),
+                ("SpellCritRating", 14.),
+            ],
         ),
         // Premier Centurion's Linked Boots, whose live row was still item level 65.
         (
