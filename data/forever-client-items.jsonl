@@ -998,7 +998,7 @@
 {"id":280205,"name":"Cloak of Wild Majesty","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"3":11,"4":33,"5":11,"16":6,"30":55},"ilvl":72}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":280206,"name":"Abysswalker Greathammer","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.6,"scaling_options":{"0":{"weapon_damage_min":193,"weapon_damage_max":290,"stats":{"0":27,"2":25},"ilvl":70}}}
 {"id":280207,"name":"Amalgamation Splitter","type":"ItemTypeWeapon","weapon_type":"WeaponTypeAxe","hand_type":"HandTypeOneHand","weapon_speed":2,"scaling_options":{"0":{"weapon_damage_min":66,"weapon_damage_max":123,"stats":{"1":13,"2":9},"ilvl":65}}}
-{"id":280208,"name":"Bracers of the Unmade King","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":14,"3":11,"4":13,"5":13,"15":3,"30":44},"ilvl":65}}}
+{"id":280208,"name":"Bracers of the Unmade King","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":13,"3":12,"4":18,"5":18,"15":3,"30":48},"ilvl":72}}}
 {"id":280209,"name":"Gloves of Stolen Divinity","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":13,"1":22,"2":12,"21":14,"30":134},"ilvl":72}}}
 {"id":280210,"name":"Ritualforged Breastplate","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":21,"2":21,"3":15,"4":23,"5":23,"20":10,"30":458},"ilvl":72}}}
 {"id":280211,"name":"Bracers of Borrowed Power","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":16,"1":9,"2":12,"3":9,"9":13,"30":356},"ilvl":72}}}
