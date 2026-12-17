@@ -328,7 +328,7 @@ pub(crate) fn simple_stat_active(env: &Environment, spell: SpellId) -> Option<St
         return None;
     }
     items::scaling_option(&on_use)?;
-    let (amount, _) = find(on_use.i32("buff_id")).area_bonus(|area| in_area(env, area));
+    let (amount, _) = super::shared_on_use::on_use_stat_factors(env, item, &on_use);
     Some(effect_stats(&on_use).multiply(amount))
 }
 
@@ -441,11 +441,14 @@ pub(crate) fn use_item_effect(
         return Some(vec![effect]);
     }
     // common/classic/items_trinkets.go Second Wind: Go literals, 63 mana a second for 10
-    // seconds on its own metrics, and the automatic use waits for 630 mana missing.
+    // seconds on its own metrics, and the automatic use waits for 630 mana missing. Under
+    // Forever's rules both are doubled in Mountainous areas
+    // (`forever_effect_items::FOREVER_AREA_BONUSES`).
     if item == 11819 && has_mana_bar(env) {
+        let area = super::forever_effect_items::forever_area_amount(env, 15604);
         return Some(vec![json!({
-            "kind": "second_wind", "item_id": item, "mana": 63.0, "ticks": 10,
-            "period_ns": SECOND, "metrics_spell_id": 15604, "min_deficit": 630.0,
+            "kind": "second_wind", "item_id": item, "mana": 63.0 * area, "ticks": 10,
+            "period_ns": SECOND, "metrics_spell_id": 15604, "min_deficit": 630.0 * area,
         })]);
     }
     // A healer's on-use spell mods under Forever's rules.
@@ -523,6 +526,9 @@ fn energize_on_use_effects(
                     );
                 }
                 found = true;
+                // Under Forever's rules a use whose mana is doubled in some areas (Sanctified
+                // Orb's, `forever_effect_items::FOREVER_AREA_BONUSES`).
+                let scale = scale * super::forever_effect_items::forever_area_amount(env, row.id);
                 let mut energize = json!({
                     "kind": "energize_on_use", "item_id": item, "spell_id": row.id,
                     "average": effect.average(level) * scale, "variance": effect.variance,
@@ -681,16 +687,15 @@ fn damage_on_use_effect(
         ));
         return Value::Null;
     }
-    // A live client item's use that deals more to some creature types (Serpentbane Crown's twice
-    // against Beasts) does so when every target is of one, as a fight's targets are of one type.
-    let versus = forever_item
-        .filter(|use_| {
-            env.encounter.targets.iter().all(|&target| {
-                use_.creature_types
-                    .contains(&env.sim.unit(target).mob_type.as_str())
-            })
-        })
-        .map_or(1.0, |use_| use_.multiplier);
+    // Under Forever's rules a use that deals more to some creature types or families
+    // (Serpentbane Crown's twice against Beasts, Smokey's Lighter's and Everlook Pathcarver's twice
+    // against Plants) does so when every target is of one, as a fight's targets are of one type.
+    let versus = match env.sim.rules {
+        super::sim::Rules::Forever => super::forever_effect_items::on_use_versus(item)
+            .filter(|(kinds, _)| super::forever_effect_items::every_target_is(env, kinds))
+            .map_or(1.0, |(_, multiplier)| multiplier),
+        super::sim::Rules::GoReference => 1.0,
+    };
     let mut effect = json!({"kind": "damage_on_use", "item_id": item, "spell": position});
     if !direct.is_nil() {
         let mut scale = versus;
@@ -2990,13 +2995,19 @@ pub(crate) fn melee_proc_effects(env: &Environment, unrepresented: &mut Vec<Stri
     // of Justice (11815): proc triggers on landed melee hits, with the aura's cooldown, whose
     // handlers grant two and one extra main hand attacks at once. Ironfoe's chance follows the
     // rules (`classic_weapons::ironfoe_proc_chance`), Hand of Justice's is Go's literal.
+    // Against Dwarves under Forever's rules it is 3 times as likely
+    // (`forever_effect_items::hand_of_justice_chance`).
     for (label, chance, attacks) in [
         (
             "Fury of Forgewright",
             super::classic_weapons::ironfoe_proc_chance(env.sim.rules),
             2,
         ),
-        ("Hand of Justice", 0.01, 1),
+        (
+            "Hand of Justice",
+            super::forever_effect_items::hand_of_justice_chance(env),
+            1,
+        ),
     ] {
         if let Some(aura) = aura_named(env, label) {
             effects.push(json!({

@@ -791,7 +791,8 @@ the Go goldens and exporter uses. The departures:
 - Live item rows read from Wowhead's Forever tooltips on 12 November 2026
   (`data/forever-live-items.jsonl`): Counterattack Lodestone (18537) gives 30 attack power and
   no parry; Briarwood Reed (12930) 15 spell damage and healing (the tooltip doubles it in Marsh
-  and Swamp areas, which no fight assumes); the Warlock's and the Shaman's Royal Seal of
+  and Swamp areas, which the live row's area stats give a fight in a Swamp area since 17 December
+  2026, below); the Warlock's and the Shaman's Royal Seal of
   Eldre'Thalas (18467, 18471) 18 spell damage and healing, where the rows kept Classic's 23.
 - The rest of the hotfixes of 10 November 2026 (Forever preparation only):
   - Beast Mastery: "Melee damage dealt by the Hawk pet increased by about 80%." The hawk's swing
@@ -2860,8 +2861,8 @@ the Go goldens and exporter uses. The departures:
   `spell_data_damage_proc` effect). Each landed hit or tick rolls 15% while the 3 sec recovery is
   off, and the shock rolls the magic hit and crit on the unit the damage landed on. No row holds
   a hit on the wearer or a chance of one, so "to you or your current target" is read as the row
-  states it and the wearer is never hit. No creature type is a Dinosaur, so the tripling never
-  applies. Under the reference's rules the trinket is still refused as unknown.
+  states it and the wearer is never hit. No creature type is a Dinosaur, so the tripling applies
+  only against a target of the Dinosaur creature family (since 17 December 2026, below). Under the reference's rules the trinket is still refused as unknown.
 - Four items that refused players' sims on 13 November 2026 ("no item with id N") and two more
   rows a run of `tools/rust_client_items.py build` over every candidate found
   (`tests/forever_client_items_20261114b.rs`), from Wowhead's Forever tooltips and the client
@@ -2884,9 +2885,9 @@ the Go goldens and exporter uses. The departures:
     is the same aura of 33 a second time, with the same target and no condition: the spell has no
     SpellAuraRestrictions or SpellTargetRestrictions row, and the aura's description adds the two
     (`$w1+$w2`), so the server decides when "an elemental nearby" holds. No row says whether that
-    is the target, any enemy or a friendly elemental, or how near. The use therefore grants the
-    first 33 alone, against an Elemental target as against any other; the second 33 is not
-    modelled.
+    is the target, any enemy or a friendly elemental, or how near. The use therefore granted the
+    first 33 alone; since 17 December 2026 it grants the second 33 too when every target is an
+    Elemental (below).
   - Tunnelweb Pincer (280085), one-hand dagger, item level 57: 42 to 78, speed 1.60, +7 Agility,
     +8 Stamina and "Equip: Improves your chance to get a critical strike by 0.4%." At 14 rating a
     percent that is 5.6 crit rating, no whole number, which the tool reads for this item alone
@@ -3290,3 +3291,76 @@ rank casts that rank. All ranks share one cooldown. Before
 this, only the highest rank existed and a rotation naming rank 5 never cast
 Shadowburn at all. A rotation that names no rank, or the highest, is
 unchanged. Reference rules keep the highest rank alone.
+
+## December 17, 2026 conditional trinkets
+
+Twenty-two Forever trinkets carry a bonus that holds only against some enemies or in some areas.
+Under Forever's rules each now applies when the request's encounter says it holds, so a board can
+show the gain where the bonus holds. A request that names no creature family, the creature type
+it already named and no area prepares exactly as before. The evidence is the Forever client
+1.60.1.71427 (Spell descriptions and ItemEffect rows from wago.tools), the pinned rows'
+SpellEffect base points and Wowhead's Forever tooltips of 17 December 2026; each number is cited
+beside the code that applies it (`src/prepare/forever_effect_items.rs`), and
+`tests/forever_conditional_trinkets_20261217.rs` pins them. A bonus against a kind of enemy holds
+when every target is of a kind it names, as a fight's targets are copies of one.
+
+The client's creature types have no Orcs, Ogres, Trolls, Dwarves, Naga, Satyrs, Aquatic enemies,
+Dinosaurs or Plants, so a target names them with `creatureFamilies`, a repeated Rust-only enum of
+the target message (`proto.CreatureFamily`, `FOREVER_FIELDS` field 1011; the reference rules
+refuse it): `"targets": [{"mobType": "MobTypeHumanoid", "creatureFamilies": ["CreatureFamilyOrc"]}]`.
+The values are `CreatureFamilyOrc`, `CreatureFamilyOgre`, `CreatureFamilyTroll`,
+`CreatureFamilyDwarf`, `CreatureFamilyNaga`, `CreatureFamilySatyr`, `CreatureFamilyAquatic`,
+`CreatureFamilyDinosaur` and `CreatureFamilyPlant`; a name the enum lacks is refused as an unknown
+`mobType` is. It is not the client's CreatureFamily table of tameable beasts.
+
+Applied:
+
+- Heart of Wyrmthalak (22321): Flame Lash 3 times against Orcs (Spell 27656 `$s2`, SpellEffect
+  1351927 of 3). Darkmoon Card: Maelstrom (19289): Lightning Strike twice against Aquatic enemies
+  (the tooltip's 2; the pinned row of 23686 lacks the `$s2` effect). Highborne Research Tablet
+  (260205): Ancient Power twice against Naga and Satyrs (Spell 1318159 `$s1`, SpellEffect 1351486
+  of 2). Bolt's Charged Eyeball (280032): Grounded Electroshock 3 times against Dinosaurs
+  (SpellEffect 1351835 of 3). Each multiplies the proc spell's damage.
+- Everlook Pathcarver (274759) and Smokey's Lighter (13171): the use's damage twice against Plants
+  (SpellEffects 1317763 and 1351940 of 2), as Serpentbane Crown's against Beasts is. Grass Killer
+  (Deadhead Blade, Brush Cutter, Weed Whacker) and Wyr'raendor's Rotcleaver triple against Plants
+  as well, by the dummies of 3 their rows already restated.
+- Hand of Justice (11815): the extra attack 3 times as likely against Dwarves, 3% where it is 1%
+  ("${$h/3}% chance", the row's chance of 3, and SpellEffect 1325832 of 3).
+- Counterattack Lodestone (18537): 30 more attack power, melee and ranged, against Mechanical
+  targets: Spell 1318938 carries auras 102 and 131 of 30 on creature type mask 256, a creature type
+  bonus row now (`data/forever-live-item-bonuses.jsonl`).
+- Flamebreak Talisman (280071): the second 33 Agility (SpellEffect 1348471) when every target is
+  an Elemental, the one reading of "an elemental nearby" a fight here allows (its only enemies are
+  its targets).
+- Second Wind (11819, 15604, Mountainous), Sanctified Orb (20512, 24865, Wasteland and Haunted)
+  and Mark of Tyranny (13966, Bastion of Tyranny 1287842, Strongholds and Cities): the client
+  descriptions double the effect in those areas and the pinned rows carry no area bonus, so
+  `FOREVER_AREA_BONUSES` gives it under Forever's rules. Second Wind's automatic use then waits for
+  as much missing mana as it restores.
+- Briarwood Reed (12930): the live row's area stats add 15 spell damage and healing in a Swamp
+  area, as Jewel of the Guard Captain's do in Forest and Grassland: the client's second equip spell
+  (1318327) is the same 15 and requires area group 9162.
+- Molten Heart of the Mountain (249470), Frozen Heart of the Mountain (249469) and The Lion Horn of
+  Stormwind (14557) already applied theirs (the rows' AreaBonusGroups, and the Lion Horn's chance
+  halved outside Strongholds and Cities); the tests pin them.
+
+Not applied:
+
+- Blackhand's Breadth (13965): its use (Spell 1318944, aura 306, 5% more chance to be critically
+  struck by the caster on the target for 20 sec) is not modelled at all; the runtime has no
+  per-target crit chance for the caster's attacks. The trinket is worn for its 1% crit alone.
+- Cannonball Runner (13382): the use summons a Scarlet Cannon (creature 11199, 10 sec) that casts
+  Cannon Fire (17501, 1 sec cast) at targets; how often the creature fires is its AI, which no row
+  states. The use is not modelled and the trinket is worn for its 0.5% hit.
+- Chained Essence of Eranikus (10455): the use creates a cloud around the caster (area trigger
+  43368) whose aura 1300240 deals 140 Nature every 2 sec to enemies inside; the radius is not in
+  the readable rows and nothing states when a target is inside. Not modelled. The pinned row's
+  multiplier against Trolls is 2 (SpellEffect 1352467), not 3.
+- Toy Soldier (274386) and Defender's Grip Stabilizer (272440): their uses (3% dodge, 8% block)
+  are not registered, as their item rows carry no stats for the use, so there is nothing to double.
+  The rows already carry the Strongholds and Cities bonus (AreaBonusGroups 9326) for when they are.
+- Uther's Strength (11302): its row's chance, 4% (ProcChance 4), reads as the doubled one, as The
+  Lion Horn's 10% does: the description gives "$s1% chance" with `$s1` 2. Applying the doubling
+  faithfully means 2% outside Wasteland and Haunted areas, which would change a request with no
+  area, so it is left at 4% everywhere pending a decision.

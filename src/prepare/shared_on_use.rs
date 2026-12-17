@@ -112,9 +112,24 @@ pub(crate) fn on_use_cast(sim: &mut Sim, unit: UnitId, effect: &Message) -> Cast
     }
 }
 
+/// The factors of an on-use buff's amount and duration: its row's area bonus, and under Forever's
+/// rules the area bonuses its row lacks and its bonus against the targets
+/// (`forever_effect_items::FOREVER_AREA_BONUSES` and `ON_USE_STAT_VERSUS_ITEMS`).
+pub(crate) fn on_use_stat_factors(env: &Environment, item_id: i32, effect: &Message) -> (f64, f64) {
+    let buff = effect.i32("buff_id");
+    let (amount, duration) = find(buff).area_bonus(|area| in_area(env, area));
+    let forever = super::forever_effect_items::forever_area_amount(env, buff)
+        * super::forever_effect_items::on_use_stat_versus(env, item_id);
+    (amount * forever, duration)
+}
+
 /// Go `onUseStatBuff`: the on-use buff's stats and duration, scaled by its area bonus.
-pub(crate) fn on_use_stat_buff(env: &Environment, effect: &Message) -> (Stats, Duration) {
-    let (amount, duration) = find(effect.i32("buff_id")).area_bonus(|area| in_area(env, area));
+pub(crate) fn on_use_stat_buff(
+    env: &Environment,
+    item_id: i32,
+    effect: &Message,
+) -> (Stats, Duration) {
+    let (amount, duration) = on_use_stat_factors(env, item_id, effect);
     let stats = effect_stats(effect).multiply(amount);
     let millis = (f64::from(effect.i32("effect_duration_ms")) * duration) as i64;
     (stats, millis * MILLISECOND)
@@ -168,7 +183,7 @@ fn apply_simple_stat_active(env: &mut Environment, item_id: i32) {
             cast,
             ..SpellConfig::default()
         };
-        let (stats, duration) = on_use_stat_buff(env, &effect);
+        let (stats, duration) = on_use_stat_buff(env, item_id, &effect);
         env.sim.register_temporary_stats_on_use_cd(
             unit,
             effect.str("buff_name"),

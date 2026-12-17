@@ -917,6 +917,8 @@ fn weapon_proc_aura(
 /// items_trinkets.go Hand of Justice.
 fn hand_of_justice(env: &mut Environment) {
     let unit = env.player;
+    // 3 times as likely against Dwarves under Forever's rules.
+    let proc_chance = super::forever_effect_items::hand_of_justice_chance(env);
     env.sim.make_proc_trigger_aura(
         unit,
         &ProcTrigger {
@@ -925,7 +927,7 @@ fn hand_of_justice(env: &mut Environment) {
             callback: CallbackMask::ON_SPELL_HIT_DEALT,
             proc_mask: ProcMask::MELEE,
             outcome: HitOutcome::LANDED,
-            proc_chance: 0.01,
+            proc_chance,
             icd: 2 * SECOND,
             trigger_immediately: true,
             ..ProcTrigger::default()

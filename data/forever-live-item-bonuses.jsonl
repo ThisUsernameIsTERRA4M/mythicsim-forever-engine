@@ -10,4 +10,5 @@
 {"id":18467,"name":"Royal Seal of Eldre'Thalas","spell_damage_versus":{"MobTypeDemon":18}}
 {"id":18471,"name":"Royal Seal of Eldre'Thalas","spell_damage_versus":{"MobTypeDemon":18}}
 {"id":18473,"name":"Royal Seal of Eldre'Thalas","melee_attack_power_versus":{"MobTypeDemon":45}}
+{"id":18537,"name":"Counterattack Lodestone","melee_attack_power_versus":{"MobTypeMechanical":30}}
 {"id":19812,"name":"Rune of the Dawn","spell_damage_versus":{"MobTypeUndead":46}}
