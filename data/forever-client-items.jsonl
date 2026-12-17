@@ -817,6 +817,7 @@
 {"id":278919,"name":"Pulsewalker Boots","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":24,"2":12,"21":14,"30":286},"ilvl":65}}}
 {"id":278920,"name":"Talusguard Legplates","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":25,"2":20,"25":9,"26":5,"27":30,"30":646},"ilvl":65,"area_stats":[{"area_type":"AreaTypeMountainous","stats":{"26":5}}]}}}
 {"id":278921,"name":"Ring of Violet Diamonds","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":11,"3":10,"4":19,"5":19,"24":10},"ilvl":65}},"unique":true}
+{"id":278924,"name":"Mooncrusher Handguards","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":17,"2":22,"24":11,"25":8,"30":134,"31":60},"ilvl":72}}}
 {"id":278925,"name":"Skullforged Pauldrons","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":11,"3":20,"30":344},"ilvl":72}}}
 {"id":278927,"name":"Purified Loop","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":13,"3":8,"9":23,"25":6},"ilvl":68}},"unique":true}
 {"id":278928,"name":"Manaflow Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":9,"8":21,"30":46,"34":4},"ilvl":68}}}
@@ -838,6 +839,7 @@
 {"id":278945,"name":"The Uncertain Circle","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"1":20,"2":12,"24":9},"ilvl":70}},"unique":true}
 {"id":278946,"name":"Deepburn Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"4":26,"5":26,"20":15,"21":14,"30":83},"ilvl":72}}}
 {"id":278947,"name":"Hands of the Ancestors","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":16,"4":53,"5":18,"16":16,"30":123},"ilvl":65}}}
+{"id":278951,"name":"Darklash Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":15,"3":15,"21":14,"30":258},"ilvl":72}}}
 {"id":278957,"name":"Buriza-Do Kyanon","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeCrossbow","weapon_speed":3.1,"scaling_options":{"0":{"weapon_damage_min":99,"weapon_damage_max":150,"stats":{"1":8},"ilvl":70}}}
 {"id":278958,"name":"Greatbear Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":19,"1":14,"2":27,"24":10,"25":10,"30":173},"ilvl":65}}}
 {"id":278959,"name":"Skyhowl Spaulder","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":11,"4":28,"5":28,"15":5,"20":10,"30":312},"ilvl":65}}}
@@ -859,6 +861,7 @@
 {"id":278979,"name":"Warden's Resolve","type":"ItemTypeChest","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":20,"2":29,"25":10,"27":30,"30":814},"ilvl":72}}}
 {"id":278980,"name":"Hunter's Trophy","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"1":12,"2":11,"20":16},"ilvl":72}}}
 {"id":278981,"name":"Signet of Darkhallow","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":9,"3":9,"4":16,"5":16,"15":3,"20":12},"ilvl":72}},"unique":true}
+{"id":278985,"name":"Felbrand","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":57,"weapon_damage_max":107,"stats":{"4":184,"5":61,"16":-10,"21":14},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.8,1.8,1.8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278988,"name":"Legionmaster's Handgrips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":12,"4":23,"5":23,"15":4,"20":12,"21":14,"30":286},"ilvl":72}}}
 {"id":278991,"name":"Ancient Verdict","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":159,"weapon_damage_max":239,"stats":{"0":20,"2":30,"25":7,"38":15},"ilvl":62}}}
 {"id":278992,"name":"Barrow Bastion","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":15,"25":6,"27":44,"28":12,"30":2468,"38":10},"ilvl":65}}}
