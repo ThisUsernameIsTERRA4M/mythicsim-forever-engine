@@ -2529,7 +2529,8 @@ pub(crate) fn prepared_coverage(
                         if let Some(spell) = rotation_cast_spell(prepared, id) {
                             registered_prepull += 1;
                             reachable.push(spell);
-                            let at_player = unit == Unit::Player && casts_at_player(gate, spell);
+                            let at_player =
+                                unit == Unit::Player && casts_at_player(prepared, gate, spell);
                             if unit != Unit::Target(0) && !at_player {
                                 reasons.push(Refusal::new(
                                     "several_targets_unsupported",
@@ -2912,14 +2913,26 @@ fn several_target_limits(
     reasons
 }
 
-/// Whether a cast of the spell at the player is one the runtime follows: a helpful spell, which
-/// `castFriendlySpell` casts there, or a class spell that acts on the caster alone.
-fn casts_at_player(gate: &ClassGate, spell: &Spell) -> bool {
+/// Helpful spells and actions that affect only the caster can name the player. The runtime
+/// binds these racial and temporary stat cooldowns to a player aura (`ActivateAura`).
+fn casts_at_player(prepared: &PreparedV2, gate: &ClassGate, spell: &Spell) -> bool {
     spell.has_flag("SpellFlagHelpful")
         || spell
             .class_spell
             .as_deref()
             .is_some_and(|name| gate.self_spells.contains(&name))
+        || matches!(
+            spell_capability(spell, prepared, gate),
+            Some(
+                "temporary_stats" // Elune's Light and on-use items.
+                    | "berserking"
+                    | "blood_fury"
+                    | "shatter_curse"
+                    | "stoneform"
+                    | "read_ley_line"
+                    | "skysight"
+            )
+        )
 }
 
 /// Go's `castSpell` names the unit it casts on. Rust casts a spell on a target past the first
@@ -2949,8 +2962,7 @@ fn other_target_casts(
             )
     };
     for item in &rotation.priority_list {
-        // A step of a sequence is cast on its unit as a cast is, with the player only for a
-        // helpful spell.
+        // Sequence steps use the same target rules as individual casts.
         if let Action::Sequence { steps, .. } | Action::StrictSequence(steps) = &item.action {
             if unreachable.contains(&item.position) {
                 continue;
@@ -2962,7 +2974,7 @@ fn other_target_casts(
                 match step.target.resolve(targets) {
                     Some(Unit::Target(0)) if relative(&step.target) => spells.push(spell),
                     None | Some(Unit::Target(0)) => {}
-                    Some(Unit::Player) if casts_at_player(gate, spell) => {}
+                    Some(Unit::Player) if casts_at_player(prepared, gate, spell) => {}
                     Some(Unit::Player) => {
                         reasons.insert(format!(
                             "rotation item {}: a step of a sequence casting {} on the player is \
@@ -3017,11 +3029,9 @@ fn other_target_casts(
             format!("target {}", position + 1)
         };
         if unit == Unit::Player {
-            // A helpful spell is cast on the player as `castFriendlySpell` casts it, which the
-            // class checks with the rest of its spells. A harmful spell whose dot sits on its
-            // target never casts there, as the game refuses it, where Go panics on the
-            // player's missing dot. Any other spell on the player is unsupported.
-            if !casts_at_player(gate, spell) && !harmful_target_dot(spell) {
+            // A harmful spell whose dot sits on its target never casts on the player, as the
+            // game refuses it, where Go panics on the player's missing dot.
+            if !casts_at_player(prepared, gate, spell) && !harmful_target_dot(spell) {
                 reasons.insert(format!(
                     "rotation item {}: castSpell of {id} on the player is unsupported",
                     item.position

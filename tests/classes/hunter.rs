@@ -48,6 +48,93 @@ fn production_marksmanship_hunter_is_supported() {
     assert!(check_prepared(&parse(production())).is_ok());
 }
 
+/// A Survival Hunter can name the player for a racial, Rapid Fire and a temporary stat
+/// trinket. All three activate auras on the caster.
+#[test]
+fn explicit_self_buffs_match_the_default_target() {
+    // The Skyborne casts activate auras with their own spell IDs.
+    for (race, spell, aura, duration) in [
+        ("RaceNightElf", 1259799, 1259799, 15.0),
+        ("RaceTroll", 20554, 20554, 15.0),
+        ("RaceOrc", 20572, 20572, 15.0),
+        ("RaceOrc", 1299026, 1299026, 8.0),
+        ("RaceDwarf", 20594, 20594, 8.0),
+        ("RaceHighOrderSkyborne", 1259705, 1270842, 15.0),
+        ("RaceWindshaperSkyborne", 1259686, 1259688, 15.0),
+    ] {
+        check_self_buffs(race, spell, aura, duration);
+    }
+}
+
+fn check_self_buffs(race: &str, spell: i32, aura: i32, duration: f64) {
+    use forever_engine::{prepare_json_with, Rules};
+
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/hunter-tuning-20261204/survival-hunter.request.json");
+    let mut request: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    request["encounter"]["duration"] = json!(30);
+    request["encounter"]["durationVariation"] = json!(0);
+    request["simOptions"] =
+        json!({"iterations": 1, "randomSeed": "271828", "debugFirstIteration": true});
+    let player = &mut request["raid"]["parties"][0]["players"][0];
+    player["race"] = json!(race);
+    player["equipment"]["items"][12] = json!({"id": 21180}); // Earthstrike
+    player["rotation"] = json!({"type": "TypeAPL", "priorityList": [
+        {"action": {"castSpell": {"spellId": {"spellId": spell}}}},
+        {"action": {"castSpell": {"spellId": {"spellId": 3045}}}},
+        {"action": {"castSpell": {"spellId": {"itemId": 21180}}}}
+    ]});
+    let simulate = |request: &Value| {
+        let prepared =
+            prepare_json_with(request.to_string().as_bytes(), "rust", Rules::Forever).unwrap();
+        simulate_prepared(&parse(prepared)).unwrap().result
+    };
+    let baseline = simulate(&request);
+    let rotation = &mut request["raid"]["parties"][0]["players"][0]["rotation"];
+    for line in rotation["priorityList"].as_array_mut().unwrap() {
+        line["action"]["castSpell"]["target"] = json!({"type": "Self"});
+    }
+    let result = simulate(&request);
+    let player = &result["raidMetrics"]["parties"][0]["players"][0];
+    // The action metrics credit the named unit. The buffs and the fight stay the same.
+    let metric = |kind: &str, id: &Value| {
+        player[kind]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["id"] == *id)
+            .unwrap_or_else(|| panic!("missing {kind} for {id}"))
+    };
+    let rapid_fire = json!({"spellId": 3045});
+    let earthstrike = json!({"itemId": 21180});
+    for id in [&json!({"spellId": spell}), &rapid_fire, &earthstrike] {
+        let targets = &metric("actions", id)["targets"];
+        assert_eq!(targets[1]["unitIndex"], player["unitIndex"]);
+        assert_eq!(targets[1]["casts"], 1, "{id}");
+    }
+    for (id, uptime) in [
+        (json!({"spellId": aura}), duration),
+        (rapid_fire, 15.0),
+        (earthstrike, 20.0),
+    ] {
+        assert_eq!(metric("auras", &id)["uptimeSecondsAvg"], uptime, "{id}");
+    }
+    let reference = &baseline["raidMetrics"]["parties"][0]["players"][0];
+    assert_eq!(player["dps"], reference["dps"], "{race} {spell}");
+    assert_eq!(result["logs"], baseline["logs"], "{race} {spell}");
+}
+
+#[test]
+fn arcane_shot_still_cannot_target_the_hunter() {
+    let mut value = production();
+    value["player"]["rotation"]["priorityList"] = json!([
+        {"action": {"castSpell": {"spellId": {"spellId": 14287}, "target": {"type": "Self"}}}}
+    ]);
+    assert!(reasons(value)
+        .iter()
+        .any(|reason| reason.ends_with("castSpell of spell 14287 on the player is unsupported")));
+}
+
 /// Go attack.go: the first Auto Shot fires at the pull and lands after travel, 12 yards at
 /// missile speed 40.
 #[test]

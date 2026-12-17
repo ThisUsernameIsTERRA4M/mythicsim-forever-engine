@@ -16,7 +16,7 @@ pub(crate) const GATE: ClassGate = ClassGate {
     several_targets: Some(several_targets),
     tanks_several_targets: false,
     other_target_casts: Some(other_target_casts),
-    self_spells: &[],
+    self_spells: &["rapid_fire"],
 };
 
 /// Hunter effect kinds implemented in Rust and validated against the pinned Go reference.
