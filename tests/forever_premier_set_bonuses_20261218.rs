@@ -199,3 +199,28 @@ fn four_wildhide_pieces_speed_bear_form() {
     assert_eq!(speeds(&three, "Cat Form"), [0.25]);
     assert_eq!(speeds(&four, "Cat Form"), [0.25]);
 }
+
+/// A piece counts toward its own set ID only. Premier Warlord's Magus Raiment 272500 and
+/// Centurion's Magus Boots 272504 are two pieces of Warlord's Regalia (387), whose two piece is 20
+/// Stamina (spell 14467). Season of Discovery's General's Silk Boots 231597 carry the same set name
+/// under set 1727 and reach nothing with the Raiment.
+#[test]
+fn a_set_name_shared_by_another_set_id_is_not_a_second_piece() {
+    const ARCANE: &str = "fixtures/dev-notes-20261102/arcane-mage.request.json";
+    let stamina = |chest: i64, feet: i64| {
+        let items: Vec<(usize, i64)> = [(4, chest), (9, feet)]
+            .into_iter()
+            .filter(|(_, id)| *id != 0)
+            .collect();
+        // No buffs or talents, so no Stamina multiplier scales the bonus.
+        let mut request = wearing(ARCANE, &[4, 9], &items);
+        let player = &mut request["raid"]["parties"][0]["players"][0];
+        player["buffs"] = json!({});
+        player["talentsString"] = json!("");
+        stat(&prepare(&request, Rules::Forever), "Stamina")
+    };
+    let pair =
+        |chest, feet| stamina(chest, feet) - stamina(chest, 0) - stamina(0, feet) + stamina(0, 0);
+    assert_eq!(pair(272_500, 272_504), 20.0);
+    assert_eq!(pair(272_500, 231_597), 0.0);
+}

@@ -160,7 +160,7 @@ pub(crate) fn apply(env: &mut Environment) -> Result<(), Refusal> {
 }
 
 /// The equipped items' sets, as (set ID, the name the items carry, pieces), in slot order.
-pub(super) fn equipped_sets(sim: &Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
+fn equipped_sets(sim: &Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
     let mut sets: Vec<(i32, String, i32)> = Vec::new();
     for item in sim.character(unit).equipment.iter() {
         if item.id == 0 || (item.set_id == 0 && item.set_name.is_empty()) {

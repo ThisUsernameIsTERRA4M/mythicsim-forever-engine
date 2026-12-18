@@ -98,9 +98,8 @@ pub(crate) fn model(spell: i32) -> Option<Bonus> {
 pub(crate) fn apply(env: &mut Environment) {
     let unit = env.player;
     let go = &tables().item_sets;
-    for (set_id, name, pieces) in super::healer_gear::equipped_sets(&env.sim, unit) {
-        if set_id == 0
-            || super::item_sets::find_set(go, set_id, &name).is_some()
+    for (set_id, name, pieces) in equipped_sets(&env.sim, unit) {
+        if super::item_sets::find_set(go, set_id, &name).is_some()
             || super::item_sets::is_client_set(set_id, &name)
         {
             continue;
@@ -123,6 +122,24 @@ pub(crate) fn apply(env: &mut Environment) {
             }
         }
     }
+}
+
+/// The equipped items' client sets, as (set ID, the name the items carry, pieces), in slot order.
+/// The client counts a piece toward its own set ID only: Premier Warlord's Magus Raiment (set 387)
+/// and Season of Discovery's General's Silk Boots (set 1727) both name "Warlord's Regalia" and are
+/// not two pieces of one set. An item with no set ID has no client rows to read.
+fn equipped_sets(sim: &super::sim::Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
+    let mut sets: Vec<(i32, String, i32)> = Vec::new();
+    for item in sim.character(unit).equipment.iter() {
+        if item.id == 0 || item.set_id == 0 {
+            continue;
+        }
+        match sets.iter_mut().find(|(id, _, _)| *id == item.set_id) {
+            Some(set) => set.2 += 1,
+            None => sets.push((item.set_id, item.set_name.clone(), 1)),
+        }
+    }
+    sets
 }
 
 /// A plain stat row through the client parser.
