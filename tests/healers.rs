@@ -313,6 +313,33 @@ fn bloom_heals_the_druids_spirit_when_a_heal_over_time_ends() {
 }
 
 #[test]
+fn onyxia_flash_of_light_uses_the_landing_time() {
+    // Both casts start before the cutoff. Only the first lands in the opening.
+    for (start, time, share) in [("118s", "[119.50]", 0.5912), ("118.5s", "[120.00]", 0.2773)] {
+        let mut request = request_value("holy-paladin");
+        request["simOptions"]["iterations"] = json!(1);
+        request["encounter"]["duration"] = json!(120.5);
+        request["encounter"]["durationVariation"] = json!(0);
+        request["encounter"]["targets"][0]["id"] = json!(10184);
+        rotation_of(&mut request)["priorityList"] = json!([
+            {"action":{"wait":{"duration":{"const":{"val":start}}},
+                "condition":{"cmp":{"lhs":{"currentTime":{}},"op":"OpLt","rhs":{"const":{"val":start}}}}}},
+            {"action":{"castSpell":{"spellId":{"spellId":19943},"target":{"type":"Self"}}}}
+        ]);
+        let result = run_value(&request);
+        assert!(result["logs"].as_str().unwrap().lines().any(|line| {
+            line.starts_with(time) && line.contains("Completed cast {SpellID: 19943}")
+        }));
+        let overheal = action_total(&result, 19943, "overhealing");
+        let gross = overheal + action_total(&result, 19943, "healing");
+        assert!(
+            (overheal / gross - share).abs() < 1e-9,
+            "{time} {overheal} / {gross}"
+        );
+    }
+}
+
+#[test]
 fn onyxia_swiftmend_uses_the_time_of_the_direct_heal() {
     // Both Rejuvenations start in the opening. The second Swiftmend lands at 120s.
     for (start, time, share) in [("117s", "[118.50]", 0.81), ("118.5s", "[120.00]", 0.89)] {

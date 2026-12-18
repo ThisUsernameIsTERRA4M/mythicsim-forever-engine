@@ -3298,6 +3298,36 @@ the same comparison after the item and mana updates in `024d2497` gave
 96.22 to 79.91 health. Assignment varies by raid. The share is a
 population estimate and individual HPS remains uncertain.
 
+#### Flash of Light on Onyxia
+
+For level 60 Holy Paladins on Onyxia, rank 6 (19943) overheals 59.12%
+before 120 seconds and 27.73% from 120 seconds onward. Use the time
+the heal lands. Ranks 3 through 5 keep the full-fight estimate of 39.74%.
+These raid medians do not change spell power,
+crit chance, the Oath bonus or the amount before overhealing.
+
+On December 16, 34 of 35 sampled kills had rank 6 heals in each window.
+Within a raid, sum overhealing and divide by effective healing plus
+overhealing for this rank across its Holy Paladins. Take the median
+across raids with observations in that window. There were 1,387 heals
+before 120 seconds and 2,135 between 120 and 300 seconds. See the
+[calibration events](https://forever.warcraftlogs.com/reports/cMXQAbB6yRFLpGdP?fight=1&source=15&type=healing&view=events).
+An initial check on 13 new kills showed that changing only the opening
+worsened five-minute error. We used both measured fractions for the
+subsequent check and kept those 13 kills out of it.
+
+On December 19, 47 Holy Paladins on 36 further public kills supplied
+gear, talents and observed effective class healing. Predictions used
+500 iterations and seed 42. Mean absolute error fell from 84.19 to 70.70
+HPS at two minutes, rose from 65.62 to 65.88 at five minutes, and fell
+from 63.32 to 62.38 through the kill or 600 seconds, whichever came first.
+The later fraction extrapolates beyond the first five minutes. The
+raid median from 300 seconds to the cutoff was 24.12% on 35 kills
+with observations. The evidence supports a better opening estimate.
+Longer windows remain uncertain. Compare
+[early and late heals](https://forever.warcraftlogs.com/reports/VFRztxZQ8BDgTd7K?fight=1&source=6&type=healing&view=events)
+with [another raid](https://forever.warcraftlogs.com/reports/MCGT3nXtPBHm4J6Y?fight=1&source=5&type=healing&view=events).
+
 #### Light's Vigil
 
 Light's Vigil costs 585, 800 or 1070 mana. Illumination retains its proc chance
