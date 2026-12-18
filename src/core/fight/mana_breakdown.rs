@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use super::{metrics::ActionIdReport, Agent, Fight, Side, SpellId};
-use crate::contracts::prepared_v2::{ActionId, ManaRegenSource};
+use crate::contracts::prepared_v2::{ActionId, Effect, ManaRegenSource};
 
 /// The regeneration's Spirit, beside the engine's tags 1 (casting) and 2 (not casting).
 const SPIRIT_TAG: i32 = 3;
@@ -50,6 +50,36 @@ struct RegenSource {
     casting: f64,
     /// The source's stat aura's place in `Fight::stat_mask`; none for one that never goes down.
     place: Option<(u32, u32)>,
+    /// An item swap set's place: the source gives only while the set is worn.
+    worn: Option<(u32, u32)>,
+    /// An item swap set's place: the source gives only while the set is not worn.
+    unworn: Option<(u32, u32)>,
+}
+
+/// The regeneration sources an item swap's set has with the set worn, and the set's stat aura.
+pub(crate) fn swapped_regen_sources(
+    effects: &[Effect],
+) -> Result<Option<(Vec<ManaRegenSource>, &str)>, String> {
+    for effect in effects {
+        let Effect::ItemSwap {
+            swapped,
+            swapped_aura,
+            ..
+        } = effect
+        else {
+            continue;
+        };
+        let Some(change) = swapped
+            .iter()
+            .find(|change| change.path == "/player/mana_regen_sources")
+        else {
+            return Ok(None);
+        };
+        let sources: Vec<ManaRegenSource> = serde_json::from_value(change.value.clone())
+            .map_err(|err| format!("item swap mana_regen_sources: {err}"))?;
+        return Ok(Some((sources, swapped_aura.as_str())));
+    }
+    Ok(None)
 }
 
 #[derive(Clone, Debug, Default)]
@@ -83,22 +113,55 @@ impl<A: Agent> Fight<A> {
         }
     }
 
+    /// Binds the reset's regeneration sources and, beside an item swap that changes them, the
+    /// swap set's: a source only one of the two sets has gives only while that set is worn.
     pub(crate) fn bind_mana_regen_sources(
         &mut self,
         exported: &[ManaRegenSource],
+        swapped: Option<(Vec<ManaRegenSource>, &str)>,
         places: &[(u32, u32)],
     ) -> Result<(), String> {
-        for source in exported {
-            let place = self.source_place(source.aura.as_deref(), places)?;
-            self.mana_breakdown.sources.push(RegenSource {
+        let (swap_sources, set) = match &swapped {
+            Some((sources, aura)) => (sources.as_slice(), self.source_place(Some(aura), places)?),
+            None => (exported, None),
+        };
+        let bind = |fight: &mut Self,
+                    source: &ManaRegenSource,
+                    worn: Option<(u32, u32)>,
+                    unworn: Option<(u32, u32)>|
+         -> Result<(), String> {
+            let place = fight.source_place(source.aura.as_deref(), places)?;
+            fight.mana_breakdown.sources.push(RegenSource {
                 id: source.action_id.clone(),
                 name: source.name.clone(),
                 mp5: source.mp5,
                 casting: source.casting,
                 place,
+                worn,
+                unworn,
             });
+            Ok(())
+        };
+        for source in exported {
+            let kept = swap_sources.contains(source);
+            bind(self, source, None, if kept { None } else { set })?;
+        }
+        for source in swap_sources {
+            if !exported.contains(source) {
+                bind(self, source, set, None)?;
+            }
         }
         Ok(())
+    }
+
+    /// Whether a regeneration source gives now: its stat aura is up and the item swap set it
+    /// belongs to is the one worn.
+    fn regen_source_up(&self, source: &RegenSource) -> bool {
+        self.source_place_up(source.place)
+            && self.source_place_up(source.worn)
+            && source
+                .unworn
+                .is_none_or(|place| !self.source_place_up(Some(place)))
     }
 
     /// Splits what a player's mana tick left in the regeneration row `metrics` between its
@@ -133,7 +196,7 @@ impl<A: Agent> Fight<A> {
         let mut tick = std::mem::take(&mut self.mana_breakdown.tick);
         tick.clear();
         for (index, source) in self.mana_breakdown.sources.iter().enumerate() {
-            if !self.source_place_up(source.place) {
+            if !self.regen_source_up(source) {
                 continue;
             }
             let spirit = if casting {

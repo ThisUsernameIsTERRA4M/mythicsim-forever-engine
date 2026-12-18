@@ -4568,7 +4568,11 @@ impl<A: Agent> Fight<A> {
             fight.enable_energy_bar(energy);
         }
         fight.bind_mp5_sources(&player.mp5_sources, &stat_places)?;
-        fight.bind_mana_regen_sources(&player.mana_regen_sources, &stat_places)?;
+        fight.bind_mana_regen_sources(
+            &player.mana_regen_sources,
+            mana_breakdown::swapped_regen_sources(effects)?,
+            &stat_places,
+        )?;
         for effect in effects {
             let mut struck = energy::StruckEnergize::default();
             let (rng_label, chances, resource, amount, metrics_action_id, delay_ns) = match effect {
