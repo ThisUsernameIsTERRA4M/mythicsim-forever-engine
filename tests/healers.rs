@@ -27,6 +27,9 @@ mod shaman_healing_ranks;
 #[path = "classes/druid/restoration/wild_growth.rs"]
 mod wild_growth;
 
+#[path = "classes/druid/restoration/insight.rs"]
+mod insight;
+
 #[path = "classes/priest/holy/onyxia_mending.rs"]
 mod onyxia_mending;
 

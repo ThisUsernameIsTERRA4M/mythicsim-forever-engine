@@ -202,6 +202,13 @@ impl Druid {
             if sim.rules == crate::prepare::sim::Rules::Forever && self.talents.bool("swiftmend") {
                 heals["swiftmend_preserves_hot"] = json!(true);
             }
+            if sim.rules == crate::prepare::sim::Rules::Forever
+                && sim
+                    .get_aura(unit, super::super::items::Insight::LABEL)
+                    .is_some()
+            {
+                heals["insight_on_application"] = json!(true);
+            }
             effects.push(heals);
             effects.extend(self.bloom_effect());
         }

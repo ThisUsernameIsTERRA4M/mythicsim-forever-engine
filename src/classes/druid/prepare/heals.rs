@@ -35,7 +35,7 @@ pub(crate) const REJUVENATION: &[i32] = &[
 pub(crate) const REGROWTH: &[i32] = &[8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858];
 /// Wild Growth, a Forever talent: a heal over time on the target's party.
 pub(crate) const WILD_GROWTH: &[i32] = &[408120, 1238214, 1238215];
-const SWIFTMEND: i32 = 18562;
+pub(crate) const SWIFTMEND: i32 = 18562;
 /// The triggered heal of the Bloom talent (1328621), as reported by Forever raid logs.
 pub(crate) const BLOOM: i32 = 1_328_622;
 /// Tranquility, by rank.

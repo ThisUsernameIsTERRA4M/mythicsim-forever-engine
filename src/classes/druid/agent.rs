@@ -16,7 +16,7 @@ use crate::{
 
 use super::{
     forms::{self, Forms},
-    items::{self, NaturesBounty, UnendingLifeRefund},
+    items::{self, Insight, NaturesBounty, UnendingLifeRefund},
     spells::{
         bear::{self, Barkskin, Enrage, FrenziedRegeneration, Lacerate, Maul},
         bear_form::{self, BearForm},
@@ -146,6 +146,7 @@ impl FormWeapons {
 pub(crate) struct DruidAgent {
     /// The Restoration druid's heals and the ranks Swiftmend checks, Rejuvenation first.
     heals: Option<Rc<HealBook>>,
+    insight: Option<Insight>,
     swiftmend_hots: Vec<usize>,
     pub(super) swiftmend_preserves_hot: bool,
     /// Bloom (hotfix push 113531, Forever's rules): the heal a heal over time's end makes.
@@ -209,6 +210,7 @@ impl Default for DruidAgent {
     fn default() -> Self {
         DruidAgent {
             heals: None,
+            insight: None,
             swiftmend_hots: Vec::new(),
             swiftmend_preserves_hot: false,
             bloom: None,
@@ -483,7 +485,11 @@ impl DruidAgent {
                     bonus_healing_taken,
                     party,
                     swiftmend_preserves_hot,
+                    insight_on_application,
                 } => {
+                    if *insight_on_application {
+                        fight.agent.insight = Some(Insight::bind(&mut fight)?);
+                    }
                     let book = HealBook::bind(
                         &fight,
                         heals,
@@ -1185,6 +1191,9 @@ impl Agent for DruidAgent {
                     bloom.on_recast(fight, &book, rank);
                 }
                 book.cast(fight, rank);
+                if let Some(insight) = fight.agent.insight {
+                    insight.on_application(fight, spell);
+                }
             }
             DruidSpell::Swiftmend => {
                 let book = fight.agent.heals.clone().expect("the heals are bound");

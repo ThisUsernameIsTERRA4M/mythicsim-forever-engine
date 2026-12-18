@@ -259,9 +259,22 @@ fn claims(effect: &Effect) -> Vec<(&'static str, &str)> {
     }
 }
 
-/// Class limits: Seal of the Crusader.
 fn limits(prepared: &PreparedV2, reachable: &[&Spell]) -> Vec<String> {
-    crusader_limits(prepared, reachable)
+    let mut reasons = crusader_limits(prepared, reachable);
+    // Judgement triggers the active seal's effect. Casting the effect directly bypasses
+    // Judgement's cooldown and can repeat forever without advancing the fight clock.
+    for spell in reachable {
+        let (Some(kind), Some(id)) = (spell.class_spell.as_deref(), &spell.action_id) else {
+            continue;
+        };
+        if kind.starts_with("judgement_of_") {
+            reasons.push(format!(
+                "spell {} is a triggered effect. Cast Judgement (20271) with a seal active instead",
+                id.spell_id
+            ));
+        }
+    }
+    reasons
 }
 
 /// Seal of the Crusader's attack power rides on the stat aura combinations, which the

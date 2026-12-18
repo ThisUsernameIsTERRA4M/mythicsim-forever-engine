@@ -1,4 +1,4 @@
-//! Druid item set bonuses with dynamic behavior, from Go sim/druid/item_sets.go: Feralheart
+//! The Insight enchant and Druid set bonuses from Go sim/druid/item_sets.go: Feralheart
 //! Raiment's four piece Nature's Bounty and Symbols of Unending Life's three piece finisher
 //! refund. Each proc's handler runs one spell batch window later.
 
@@ -7,7 +7,49 @@ use crate::{
     core::fight::{AuraRef, Fight, ResourceKind, SpellId, SpellResult, PRIORITY_REGEN},
 };
 
-use super::agent::DruidAgent;
+use super::{agent::DruidAgent, prepare::heals};
+
+/// Enchant Weapon - Insight (8216). Forever logs place the Spirit gain on the
+/// Rejuvenation or Wild Growth cast. Regrowth already rolls on its direct heal.
+#[derive(Clone, Copy)]
+pub(crate) struct Insight {
+    trigger: AuraRef,
+    proc: usize,
+}
+
+impl Insight {
+    pub(crate) const LABEL: &'static str = "Enchant Weapon - Insight";
+
+    pub(crate) fn bind(fight: &mut Fight<DruidAgent>) -> Result<Self, String> {
+        let trigger = fight.player_aura(Self::LABEL)?;
+        let crate::core::fight::AuraBehavior::SpellDataStatProc(proc) =
+            fight.aura(trigger).behavior
+        else {
+            return Err("Insight needs a spell data stat proc".into());
+        };
+        let state = &mut fight.spell_stat_procs[proc];
+        if !state.heals || state.casts || state.require_damage {
+            return Err("Insight needs its healing listener".into());
+        }
+        // The copied heal and the expiration heal give no extra rolls. Leave
+        // the other listeners of these two direct heals intact.
+        for (spell, heard) in fight.spells.iter().zip(&mut state.trigger_spells) {
+            if matches!(spell.id.spell_id, heals::SWIFTMEND | heals::BLOOM) {
+                *heard = false;
+            }
+        }
+        Ok(Self { trigger, proc })
+    }
+
+    pub(crate) fn on_application(self, fight: &mut Fight<DruidAgent>, spell: SpellId) {
+        let id = fight.spells[spell].id.spell_id;
+        if (heals::REJUVENATION.contains(&id) || heals::WILD_GROWTH.contains(&id))
+            && fight.aura(self.trigger).active
+        {
+            fight.spell_stat_proc_callback(self.trigger, self.proc, Some(spell), None);
+        }
+    }
+}
 
 /// Go `OutcomeMiss | OutcomeDodge | OutcomeBlock | OutcomeParry`.
 const OUTCOME_AVOIDED: u16 = 1 | (1 << 6) | (1 << 9) | (1 << 8);

@@ -268,6 +268,16 @@ the Go goldens and exporter uses. The departures:
   This accounts for the larger Swiftmend to tick ratios on low-rank Rejuvenation.
   [Rank 1 on Onyxia](https://forever.warcraftlogs.com/reports/NjBWafhZvCXQtbpD?fight=5&type=healing&source=5&view=events),
   [another Onyxia kill](https://forever.warcraftlogs.com/reports/ZqKWwpFN1RnVJ3LP?fight=2&type=healing&source=1&view=events).
+- A Restoration Druid with [Insight](https://www.wowhead.com/forever/spell=1248757/enchant-weapon-insight)
+  rolls once when Rejuvenation or Wild Growth goes up. Regrowth already rolls on the direct heal.
+  Swiftmend and Bloom give no extra roll. The existing 35% chance, 45 second cooldown and
+  10 second Spirit buff are unchanged. In [these Onyxia casts](https://forever.warcraftlogs.com/reports/BmQ2nqjb4NdVh3Dr?fight=8&type=casts&source=67&view=events),
+  Rejuvenation at 54.210 seconds and Wild Growth at 143.312 seconds match
+  [Insight gains](https://forever.warcraftlogs.com/reports/BmQ2nqjb4NdVh3Dr?fight=8&type=auras&source=67&view=events)
+  at 54.211 and 143.312. In the first five minutes of 39 Onyxia reports, 77 enchanted
+  Druids gained Insight within 50 ms of 209 of 707 Rejuvenations, 6 of 30 Wild Growths,
+  0 of 64 Swiftmends and 0 of 807 Blooms. Counted only events at least 45 seconds after
+  a previous gain, excluding another cast or a different direct heal within 50 ms.
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal
@@ -1291,9 +1301,10 @@ the Go goldens and exporter uses. The departures:
   stands for the tank; while it holds, each Holy Light heal that reaches the tank heals 400 more,
   each Flash of Light 115 and each Holy Shock 229 (the rows' 6.67, 1.92 and 3.83 a level at
   level 60), added to the heal's base amount before healing power. The sim heals "a player who
-  needs it", so a heal reaches the tank with the tank's share of the party's hits under
+  needs it". By default a heal reaches the tank with the tank's share of the party's hits under
   `prepare::party_damage` (5 in 9, `party_damage::tank_share`, carried as the effect's
-  `holder_share`); the rest reach players without the Oath, get no bonus and, for Holy Shock,
+  `holder_share`). Level 60 Holy Paladins on Onyxia use the raid estimate below.
+  The rest reach players without the Oath, get no bonus and, for Holy Shock,
   keep Boundless Light's crit, which the aura takes off the tank's. A rotation casts it on the
   player (`castFriendlySpell` before the pull, `castSpell` in the list) and again before it ends.
   Bloom heals the target of a Rejuvenation or Regrowth that ends by its duration for 100% of the
@@ -3253,6 +3264,34 @@ Light and 600 for Holy Shock. Below 60 the bonuses follow the existing linear
 level scaling. Infusion of Light retains its two ranks, taking half a second or
 one second off every Holy Light for 15 seconds. Only the reference and Libram
 of Holy Alacrity consume their haste effects on a Holy Light cast.
+
+#### Oath of Light on Onyxia
+
+For level 60 Holy Paladins with Onyxia (10184) as the first target, the
+model sends two in five eligible heals to the Oath holder while the aura
+is active. This assignment estimate applies to Flash of Light, Holy Light
+and Holy Shock. Other encounters keep the party damage estimate of five
+in nine. The spell bonuses and Boundless Light rules are unchanged.
+
+In the opening 300 seconds of nine December 16 Warcraft Logs kills, 12
+Paladins had at least five noncritical rank 6 Flash of Light heals (19943)
+with a spread of at least 280 health before overheal. Splitting each
+player's amounts halfway between the extremes put 264 of 685 in the
+upper group (38.5%, or 42.1% averaging players within each raid and then
+raids). We rounded to 40%. Where an application or refresh identified the
+holder, all 217 classifications agreed with the recipient. See the
+[Oath events](https://forever.warcraftlogs.com/reports/cMXQAbB6yRFLpGdP?fight=1&type=auras&ability=1328548&view=events)
+and [healing events](https://forever.warcraftlogs.com/reports/cMXQAbB6yRFLpGdP?fight=1&type=healing&source=15&view=events).
+A missing application leaves the recipient unknown.
+
+Across two further groups of 13 kills each, 35 of 36 supported builds had
+at least five noncritical rank 6 Flash heals. Mean absolute error in the
+per-player mean gross heal fell from 95.87 to 79.52 health. Repeating
+the same comparison after the item and mana updates in `024d2497` gave
+96.22 to 79.91 health. Assignment varies by raid. The share is a
+population estimate and individual HPS remains uncertain.
+
+#### Light's Vigil
 
 Light's Vigil costs 585, 800 or 1070 mana. Illumination retains its proc chance
 per talent rank and refunds 70% of the base cost. The rank's party heal has
