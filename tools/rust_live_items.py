@@ -430,6 +430,16 @@ def changes(row, live):
     out = {}
     if stats:
         out["stats"] = stats
+    # Blizzard's 17 December 2026 hotfix made the Winter Hats cosmetic. Build 71542
+    # gives both subclass 5. A missing armor line on other gear is inconclusive.
+    if (
+        row["id"] in (21524, 21525)
+        and live.get("ilvl") == 1
+        and text.endswith(" head")
+        and not stated
+        and row.get("armor_type") == "ArmorTypeCloth"
+    ):
+        out["cosmetic"] = True
     damage = (option.get("weapon_damage_min"), option.get("weapon_damage_max"))
     if live.get("damage") and tuple(live["damage"]) != damage and any(damage):
         out["damage"] = list(live["damage"])
@@ -516,6 +526,9 @@ def live_row(row, change):
     if stats:
         option["stats"] = {str(k): stats[k] for k in sorted(stats)}
     else:
+        option.pop("stats", None)
+    if change.get("cosmetic"):
+        row.pop("armor_type", None)
         option.pop("stats", None)
     if "damage" in change:
         option["weapon_damage_min"], option["weapon_damage_max"] = change["damage"]
