@@ -268,6 +268,16 @@ the Go goldens and exporter uses. The departures:
   This accounts for the larger Swiftmend to tick ratios on low-rank Rejuvenation.
   [Rank 1 on Onyxia](https://forever.warcraftlogs.com/reports/NjBWafhZvCXQtbpD?fight=5&type=healing&source=5&view=events),
   [another Onyxia kill](https://forever.warcraftlogs.com/reports/ZqKWwpFN1RnVJ3LP?fight=2&type=healing&source=1&view=events).
+- A Restoration Druid with [Insight](https://www.wowhead.com/forever/spell=1248757/enchant-weapon-insight)
+  rolls once when Rejuvenation or Wild Growth goes up. Regrowth already rolls on the direct heal.
+  Swiftmend and Bloom give no extra roll. The existing 35% chance, 45 second cooldown and
+  10 second Spirit buff are unchanged. In [these Onyxia casts](https://forever.warcraftlogs.com/reports/BmQ2nqjb4NdVh3Dr?fight=8&type=casts&source=67&view=events),
+  Rejuvenation at 54.210 seconds and Wild Growth at 143.312 seconds match
+  [Insight gains](https://forever.warcraftlogs.com/reports/BmQ2nqjb4NdVh3Dr?fight=8&type=auras&source=67&view=events)
+  at 54.211 and 143.312. In the first five minutes of 39 Onyxia reports, 77 enchanted
+  Druids gained Insight within 50 ms of 209 of 707 Rejuvenations, 6 of 30 Wild Growths,
+  0 of 64 Swiftmends and 0 of 807 Blooms. Counted only events at least 45 seconds after
+  a previous gain, excluding another cast or a different direct heal within 50 ms.
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal
