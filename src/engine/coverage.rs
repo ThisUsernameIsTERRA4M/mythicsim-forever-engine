@@ -1278,6 +1278,10 @@ fn swap_change_limit(
     match parts.as_slice() {
         // The stats follow the stat auras, the swap's own among them.
         ["player", "stats", _] | ["player", "mana", _] => None,
+        // What gives the mana regeneration, for the results only: the mana breakdown counts the
+        // swap set's own sources while its aura is up and the reset's while it is down
+        // (`Fight::bind_mana_regen_sources`). Nothing simulated reads it.
+        ["player", "mana_regen_sources"] => None,
         // The player's movement speed after the reset, which the speed auras' gain and expiry
         // move: the swap changes it only through auras it switches.
         ["effects", index, "speed_multiplier"]
