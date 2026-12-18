@@ -859,6 +859,7 @@
 {"id":278969,"name":"Idol of Primal Attraction","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeIdol","scaling_options":{"0":{"ilvl":70}}}
 {"id":278971,"name":"Gloves of Distant Self","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":16,"4":25,"5":25,"21":21,"30":67},"ilvl":70}}}
 {"id":278972,"name":"Hood of Fractured Halls","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":22,"1":20,"2":17,"3":11,"20":17,"30":175},"ilvl":72}}}
+{"id":278974,"name":"Dreadbound Sabatons","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":15,"4":34,"5":34,"25":7,"30":559},"ilvl":72}}}
 {"id":278975,"name":"Inverted Stopwatch","type":"ItemTypeTrinket","scaling_options":{"0":{"ilvl":70}},"unique":true,"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278976,"name":"Footpads of Final Judgment","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":19,"4":21,"5":21,"30":76},"ilvl":72}}}
 {"id":278977,"name":"Nightwarden Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"1":19,"2":10,"20":15,"30":94},"ilvl":72}}}
@@ -867,6 +868,7 @@
 {"id":278980,"name":"Hunter's Trophy","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"1":12,"2":11,"20":16},"ilvl":72}}}
 {"id":278981,"name":"Signet of Darkhallow","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":9,"3":9,"4":16,"5":16,"15":3,"20":12},"ilvl":72}},"unique":true}
 {"id":278985,"name":"Felbrand","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeMainHand","weapon_speed":2.4,"scaling_options":{"0":{"weapon_damage_min":57,"weapon_damage_max":107,"stats":{"4":184,"5":61,"16":-10,"21":14},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.8,1.8,1.8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+{"id":278986,"name":"Defiance Waistcord","type":"ItemTypeWaist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"3":12,"4":33,"5":11,"16":19,"21":14,"30":62},"ilvl":72}}}
 {"id":278988,"name":"Legionmaster's Handgrips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":12,"4":23,"5":23,"15":4,"20":12,"21":14,"30":286},"ilvl":72}}}
 {"id":278991,"name":"Ancient Verdict","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":159,"weapon_damage_max":239,"stats":{"0":20,"2":30,"25":7,"38":15},"ilvl":62}}}
 {"id":278992,"name":"Barrow Bastion","type":"ItemTypeWeapon","weapon_type":"WeaponTypeShield","hand_type":"HandTypeOffHand","scaling_options":{"0":{"stats":{"2":15,"25":6,"27":44,"28":12,"30":2468,"38":10},"ilvl":65}}}
