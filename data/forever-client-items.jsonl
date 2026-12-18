@@ -852,6 +852,7 @@
 {"id":278962,"name":"Omenfur Pelt","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"1":18,"2":10,"20":13,"30":50},"ilvl":65}}}
 {"id":278963,"name":"Totem of Elders","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeTotem","scaling_options":{"0":{"ilvl":65}}}
 {"id":278964,"name":"Darlissa's Embrace","type":"ItemTypeChest","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":19,"4":30,"5":30,"15":6,"30":107},"ilvl":70}}}
+{"id":278965,"name":"Lover's Guile","type":"ItemTypeWaist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":12,"1":21,"2":16,"20":12,"30":118},"ilvl":70}}}
 {"id":278966,"name":"Footpads of Secret Trysts","type":"ItemTypeFeet","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":11,"3":10,"4":19,"5":19,"16":20,"21":14,"30":144},"ilvl":70}}}
 {"id":278967,"name":"Kilt of Eternal Devotion","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":16,"3":27,"4":44,"5":15,"16":12,"21":14,"30":390},"ilvl":70}}}
 {"id":278968,"name":"Mantle of Desire","type":"ItemTypeShoulder","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":29,"3":12,"4":14,"5":14,"30":594},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
