@@ -1407,7 +1407,25 @@ the Go goldens and exporter uses. The departures:
   spells 20% more cost. A stacking trinket whose stacks only melee or ranged hits move, as Badge
   of the Swarmguard, is worn without effect. The prepared effects are `mana_on_cast`,
   `spell_mod_aura_on_use`, `stacking_cd_on_use`, `shield_on_heal` and the heals' shapes; a sim
-  that is not a healer's keeps the reference's gear (`tests/healer_gear.rs`).
+  that is not a healer's keeps the reference's gear (`tests/healer_gear.rs`), except for the set
+  rows below.
+- Damage and tank sims read the same client bonus rows of the sets that neither the reference
+  nor a client set module owns (`src/prepare/client_set_rows.rs`, since 18 December 2026). Before
+  then they counted for nothing outside a healer's sim. They include 43 of the 60 Premier PvP
+  sets of 16 December 2026: the Threads, Regalia, Raiment and Vestments variants and most
+  Sanctuary, Aegis, Refuge, Investiture, Wildhide, Vindication, Earthshaker, Wartide and
+  Thunderfist variants. A bonus is applied whole or
+  not at all. A plain stat row (stats, spell damage and healing, attack power, ratings,
+  resistances, mana per 5, hit and crit) goes through the client parser. A few rows have their own
+  handler, because their spell mods name the client's class masks and the engine registers those
+  spells with its own: Immolate Cast Time Reduction (23047, 0.2 seconds off Immolate's cast and
+  its global cooldown), Shaman Shock Crit Bonus (22804, 2% crit on Earth, Flame and Frost Shock)
+  and Feral Move Speed Increase (23218, 15% passive movement speed in Bear Form; Cat Form's own
+  25% stays the best). Blink, Gouge, Psychic Scream and Hammer of Justice cooldown and duration
+  rows name spells the engine does not register and change nothing. Any other row (procs, dummies,
+  class scripts) is not applied, and the app marks it "Not simulated" from the same rule. Every
+  bonus of the 43 Premier sets is modelled (`client_set_rows` tests,
+  `tests/forever_premier_set_bonuses_20261218.rs`).
 - Lesser Heal, Heal, Greater Heal, Flash Heal and Renew keep their full healing power
   coefficient through 17 levels above the rank's spell level. Each further level takes off
   5% of the original coefficient, down to 10%. The base roll or tick stays the same.

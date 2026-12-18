@@ -18,8 +18,8 @@
 //! - **The Furious Storm**, the five piece of The Elements and four piece of The Five Thunders:
 //!   a cast's chance at 65 spell power for 10 seconds, as a spell data stat proc.
 //!
-//! None of it reaches a sim that is not a healer's, so the damage specs keep the reference's
-//! gear.
+//! None of it reaches a sim that is not a healer's, except Sudden Insight and the plain and
+//! handled client set bonus rows of `client_set_rows`.
 
 use std::collections::BTreeMap;
 
@@ -143,9 +143,11 @@ const READ_AURAS: &[i32] = &[
 /// build phase.
 pub(crate) fn apply(env: &mut Environment) -> Result<(), Refusal> {
     if !applies(env) {
-        // Sudden Insight restores mana on any spell cast, a damage spell's too, so Forever's
-        // rules give it to any spec that wears the five pieces.
+        // The client set bonuses the reference does not register, for damage and tank specs
+        // (`client_set_rows`). Sudden Insight restores mana on any spell cast, a damage spell's
+        // too, so Forever's rules give it to any spec that wears the five pieces.
         if env.rules == Rules::Forever {
+            super::client_set_rows::apply(env);
             sudden_insight(env);
         }
         return Ok(());
@@ -158,7 +160,7 @@ pub(crate) fn apply(env: &mut Environment) -> Result<(), Refusal> {
 }
 
 /// The equipped items' sets, as (set ID, the name the items carry, pieces), in slot order.
-fn equipped_sets(sim: &Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
+pub(super) fn equipped_sets(sim: &Sim, unit: UnitId) -> Vec<(i32, String, i32)> {
     let mut sets: Vec<(i32, String, i32)> = Vec::new();
     for item in sim.character(unit).equipment.iter() {
         if item.id == 0 || (item.set_id == 0 && item.set_name.is_empty()) {
@@ -201,13 +203,13 @@ fn apply_client_set_bonuses(env: &mut Environment) {
     }
 }
 
-fn set_bonuses(set_id: i32) -> impl Iterator<Item = &'static (i32, i32, i32)> {
+pub(super) fn set_bonuses(set_id: i32) -> impl Iterator<Item = &'static (i32, i32, i32)> {
     super::forever_set_spells_generated::SET_BONUSES
         .iter()
         .filter(move |(id, _, _)| *id == set_id)
 }
 
-fn set_name(set_id: i32) -> Option<&'static str> {
+pub(super) fn set_name(set_id: i32) -> Option<&'static str> {
     super::forever_set_spells_generated::SET_NAMES
         .iter()
         .find(|(id, _)| *id == set_id)
