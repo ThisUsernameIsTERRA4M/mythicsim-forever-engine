@@ -524,6 +524,7 @@ impl PrepAgent for Rogue {
             cost: abilities,
             damage: abilities,
             tick: 0,
+            forever: 0,
         })
     }
 }

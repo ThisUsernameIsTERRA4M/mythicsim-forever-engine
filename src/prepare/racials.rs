@@ -27,6 +27,21 @@ pub(crate) struct EurekaSpells {
     pub damage: i64,
     /// Effect 2, SPELLMOD_DOT +10%: the spells whose dot ticks gain the bonus.
     pub tick: i64,
+    /// Spells a Forever hotfix adds to effects 0 and 1 (the cost and the direct damage), which
+    /// the Go reference's rows do not name.
+    pub forever: i64,
+}
+
+impl EurekaSpells {
+    /// The masks under `rules`: Forever's hotfixes add [`EurekaSpells::forever`] to the cost and
+    /// damage effects.
+    pub(crate) fn under(mut self, rules: Rules) -> Self {
+        if rules == Rules::Forever {
+            self.cost |= self.forever;
+            self.damage |= self.forever;
+        }
+        self
+    }
 }
 
 /// Go `applyRaceEffects`. A race with no racial effects registers nothing, as in Go.
@@ -569,11 +584,16 @@ fn apply_eureka(env: &mut Environment) {
     const COST_REDUCTION: f64 = 0.1;
     let action_id = ActionId::spell(spell_id);
     const ANY_CLASS_SPELL: i64 = i64::MAX;
-    let spells = env.agent.eureka_spells().unwrap_or(EurekaSpells {
-        cost: ANY_CLASS_SPELL,
-        damage: ANY_CLASS_SPELL,
-        tick: 0,
-    });
+    let spells = env
+        .agent
+        .eureka_spells()
+        .unwrap_or(EurekaSpells {
+            cost: ANY_CLASS_SPELL,
+            damage: ANY_CLASS_SPELL,
+            tick: 0,
+            forever: 0,
+        })
+        .under(env.sim.rules);
     let sim = &mut env.sim;
 
     let cost_mod = sim.add_dynamic_mod(
@@ -712,11 +732,16 @@ pub(crate) fn eureka_effect(env: &Environment) -> Option<serde_json::Value> {
     use super::spell::{ProcMask, Resource, SpellFlag};
     let player = env.player;
     let aura = env.sim.aura(env.sim.get_aura(player, "Eureka!")?);
-    let masks = env.agent.eureka_spells().unwrap_or(EurekaSpells {
-        cost: i64::MAX,
-        damage: i64::MAX,
-        tick: 0,
-    });
+    let masks = env
+        .agent
+        .eureka_spells()
+        .unwrap_or(EurekaSpells {
+            cost: i64::MAX,
+            damage: i64::MAX,
+            tick: 0,
+            forever: 0,
+        })
+        .under(env.sim.rules);
     let class = env.sim.character(player).class.as_str();
     let mut proc_mask = ProcMask::SPECIAL;
     if class == "ClassPriest" {
