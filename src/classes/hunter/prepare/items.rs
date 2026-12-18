@@ -599,7 +599,8 @@ impl Hunter {
 ///   engine registers (Explosive, Freezing and Immolation Trap), whose cooldown is the one they
 ///   share under Forever's rules (`hotfix_113554`).
 /// - (4) "+36 Attack Power against Beasts." Spell 1301078: melee attack power versus a creature
-///   type (102, mask 1) of 36. It is melee only, as the aura is, so ranged attacks never read it.
+///   type (102, mask 1) of 36, and since hotfix push 115195 (client 1.60.1.71542) ranged attack
+///   power versus the same type (131, row 1380440) of 36, so Auto Shot and the shots read it too.
 /// - (5) The December 10 tooltip of spell 1301252 reduces Aimed Shot, Multi-Shot and Strider
 ///   Kick cooldowns by 1 sec. Multi-Shot and Strider Kick share a timer.
 pub(crate) static CLIENT_ITEM_SETS: &[ClientItemSet] = &[ClientItemSet {
