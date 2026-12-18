@@ -43,6 +43,89 @@ fn assert_supported(value: Value) {
 
 const SECOND: fn() -> Value = || json!({"type": "Target", "index": 1});
 
+/// Naming the caster changes which unit gets the cast in the action metrics. The aura and
+/// its effect on the rest of the rotation must match a cast with the default target.
+#[test]
+fn class_buffs_cast_on_self_match_the_default_target() {
+    use forever_engine::{prepare_json_with, simulate_prepared, Rules};
+
+    let simulate = |request: &Value| {
+        let prepared = prepare_json_with(
+            &serde_json::to_vec(request).unwrap(),
+            "rust",
+            Rules::Forever,
+        )
+        .unwrap();
+        simulate_prepared(&serde_json::from_value(prepared).unwrap())
+            .unwrap()
+            .result
+    };
+    for (case, spells) in [
+        (
+            "mage/prepared-v2/board-arcane-mage-20261119",
+            &[12042, 12043][..],
+        ),
+        (
+            "mage/prepared-v2/board-warrior-20261119",
+            &[12328, 1719, 18499],
+        ),
+        (
+            "mage/prepared-v2/board-protection-warrior-20261119",
+            &[12975],
+        ),
+        ("class-tuning-20261204/elemental-shaman", &[16166]),
+        ("class-tuning-20261204/shadow-priest", &[15473]),
+        ("class-tuning-20261204/feral-bear-druid", &[5229]),
+        (
+            "forever-gaps/affliction-warlock-aoe-board-20261203",
+            &[18288],
+        ),
+    ] {
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("fixtures/{case}.request.json"));
+        let mut request: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        request["encounter"]["duration"] = json!(30);
+        request["encounter"]["durationVariation"] = json!(0);
+        request["simOptions"] =
+            json!({"iterations": 1, "randomSeed": "271828", "debugFirstIteration": true});
+        for &spell in spells {
+            let mut input = request.clone();
+            let priority =
+                &mut input["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"];
+            priority.as_array_mut().unwrap().insert(
+                0,
+                json!({
+                    "action": {"castSpell": {"spellId": {"spellId": spell}}}
+                }),
+            );
+            let baseline = simulate(&input);
+            input["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"][0]["action"]
+                ["castSpell"]["target"] = json!({"type": "Self"});
+            let result = simulate(&input);
+            let player = &result["raidMetrics"]["parties"][0]["players"][0];
+            let reference = &baseline["raidMetrics"]["parties"][0]["players"][0];
+            let cast = player["actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["id"]["spellId"] == spell)
+                .unwrap();
+            assert!(
+                cast["targets"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|t| t["unitIndex"] == player["unitIndex"]
+                        && t["casts"].as_u64().unwrap_or(0) > 0),
+                "{case} {spell}"
+            );
+            assert_eq!(player["auras"], reference["auras"], "{case} {spell}");
+            assert_eq!(player["dps"], reference["dps"], "{case} {spell}");
+            assert_eq!(result["logs"], baseline["logs"], "{case} {spell}");
+        }
+    }
+}
+
 #[test]
 fn a_warlock_casts_a_curse_and_a_dot_at_other_targets() {
     let items = vec![

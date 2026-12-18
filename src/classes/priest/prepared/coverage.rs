@@ -16,7 +16,7 @@ pub(crate) const GATE: ClassGate = ClassGate {
     several_targets: Some(several_targets),
     tanks_several_targets: false,
     other_target_casts: Some(crate::engine::coverage::no_limits),
-    self_spells: &[],
+    self_spells: &["shadowform"],
 };
 
 /// Priest effect kinds implemented in Rust and validated against the pinned Go reference.

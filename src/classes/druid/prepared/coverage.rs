@@ -19,7 +19,7 @@ pub(crate) const GATE: ClassGate = ClassGate {
     // Faerie Fire included: its debuff goes up on that target's copy, and an armor change it
     // makes there is that target's.
     other_target_casts: Some(crate::engine::coverage::no_limits),
-    self_spells: &[],
+    self_spells: &["enrage"],
 };
 
 /// Druid effect kinds implemented in Rust and validated against the pinned Go reference.

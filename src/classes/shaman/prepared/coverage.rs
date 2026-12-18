@@ -21,7 +21,7 @@ pub(crate) const GATE: ClassGate = ClassGate {
     // A totem that only places its aura takes no target, so a cast on the player drops it
     // as a cast at the target does (a healer's Mana Spring Totem cast at Self, 4 November
     // 2026). The damaging totems are not in this class spell.
-    self_spells: &["basic_totem"],
+    self_spells: &["basic_totem", "elemental_mastery"],
 };
 
 /// Shaman effect kinds implemented in Rust and validated against the pinned Go reference.
