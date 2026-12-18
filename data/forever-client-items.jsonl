@@ -815,13 +815,16 @@
 {"id":278913,"name":"Umbrinoth's Heart","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":12,"3":10,"4":40,"5":13,"16":11},"ilvl":72}}}
 {"id":278914,"name":"Crystalheart Skullcap","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":24,"4":55,"5":18,"16":23,"30":338},"ilvl":65}}}
 {"id":278916,"name":"Waistguard of Hidden Splendor","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":7,"3":9,"4":29,"5":10,"21":28,"30":445},"ilvl":70}}}
+{"id":278917,"name":"Drape of the Black March","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":6,"4":26,"5":9,"21":21,"30":55},"ilvl":72}}}
 {"id":278918,"name":"Gemcutter's Grips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":21,"2":12,"21":14,"30":260,"35":10},"ilvl":65}}}
 {"id":278919,"name":"Pulsewalker Boots","type":"ItemTypeFeet","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":24,"2":12,"21":14,"30":286},"ilvl":65}}}
 {"id":278920,"name":"Talusguard Legplates","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":25,"2":20,"25":9,"26":5,"27":30,"30":646},"ilvl":65,"area_stats":[{"area_type":"AreaTypeMountainous","stats":{"26":5}}]}}}
 {"id":278921,"name":"Ring of Violet Diamonds","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"0":11,"3":10,"4":19,"5":19,"24":10},"ilvl":65}},"unique":true}
+{"id":278922,"name":"Legion Commander Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":19,"4":48,"5":16,"30":83},"ilvl":72}}}
 {"id":278923,"name":"Grips of Tortured Worlds","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":15,"3":23,"4":33,"5":11,"16":-15,"21":21,"30":69},"ilvl":72}}}
 {"id":278924,"name":"Mooncrusher Handguards","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":17,"2":22,"24":11,"25":8,"30":134,"31":60},"ilvl":72}}}
 {"id":278925,"name":"Skullforged Pauldrons","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":22,"2":11,"3":20,"30":344},"ilvl":72}}}
+{"id":278926,"name":"Fallen World Girdle","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":22,"4":9,"5":9,"25":9,"27":23,"30":458},"ilvl":72}}}
 {"id":278927,"name":"Purified Loop","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":13,"3":8,"9":23,"25":6},"ilvl":68}},"unique":true}
 {"id":278928,"name":"Manaflow Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":9,"8":21,"30":46,"34":4},"ilvl":68}}}
 {"id":278929,"name":"Moonmist Mask","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":14,"3":28,"4":29,"5":10,"16":19,"30":167},"ilvl":68}}}
@@ -860,6 +863,7 @@
 {"id":278969,"name":"Idol of Primal Attraction","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeIdol","scaling_options":{"0":{"ilvl":70}}}
 {"id":278971,"name":"Gloves of Distant Self","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":16,"4":25,"5":25,"21":21,"30":67},"ilvl":70}}}
 {"id":278972,"name":"Hood of Fractured Halls","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":22,"1":20,"2":17,"3":11,"20":17,"30":175},"ilvl":72}}}
+{"id":278973,"name":"Warhide Vest","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":29,"2":20,"3":22,"30":458},"ilvl":72}}}
 {"id":278974,"name":"Dreadbound Sabatons","type":"ItemTypeFeet","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":15,"4":34,"5":34,"25":7,"30":559},"ilvl":72}}}
 {"id":278975,"name":"Inverted Stopwatch","type":"ItemTypeTrinket","scaling_options":{"0":{"ilvl":70}},"unique":true,"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.5,1.5,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278976,"name":"Footpads of Final Judgment","type":"ItemTypeFeet","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":19,"4":21,"5":21,"30":76},"ilvl":72}}}
