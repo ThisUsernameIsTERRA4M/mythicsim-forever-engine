@@ -19,6 +19,7 @@ pub(crate) mod classic_items;
 pub(crate) mod classic_weapons;
 pub(crate) mod classic_whelp;
 pub(crate) mod client_set_effects;
+pub(crate) mod client_set_rows;
 pub(crate) mod common_effects;
 pub(crate) mod consumable_effects;
 pub(crate) mod consumes;
