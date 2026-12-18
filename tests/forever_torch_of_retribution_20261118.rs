@@ -61,3 +61,27 @@ fn the_reference_keeps_the_torch_of_retribution() {
         .unwrap_or_else(|err| panic!("{err}"));
     assert_eq!(prepared["melee"]["main_hand"]["swing_speed"], 0.5);
 }
+
+#[test]
+fn the_temporary_replica_is_named_only_under_forever_rules() {
+    let fixture = include_bytes!("../fixtures/dev-notes-20261102/arcane-mage.request.json");
+    prepare_json_with(fixture, "rust", Rules::Forever).unwrap();
+    let mut request: Value = serde_json::from_slice(fixture).unwrap();
+    let items = request["raid"]["parties"][0]["players"][0]["equipment"]["items"]
+        .as_array_mut()
+        .unwrap();
+    items.resize(17, json!({}));
+    items[16] = json!({"id": 281060});
+    let data = serde_json::to_vec(&request).unwrap();
+    let refusal = |rules| match prepare_json_with(&data, "rust", rules) {
+        Err(PrepareError::Refused(reason)) => reason,
+        other => panic!("expected a refusal, got {other:?}"),
+    };
+    let reason = refusal(Rules::Forever);
+    assert_eq!(reason.code, "not_a_weapon");
+    assert!(reason.reason.contains("Replica Ironforge Air Rifle"));
+    assert!(reason.reason.contains("export again"));
+    let reference = refusal(Rules::GoReference);
+    assert_eq!(reference.code, "unknown_item");
+    assert_eq!(reference.reason, "no item with id 281060");
+}

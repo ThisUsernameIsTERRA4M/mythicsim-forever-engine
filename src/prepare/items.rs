@@ -222,6 +222,10 @@ fn item_from_row(row: std::rc::Rc<Message>) -> Item {
 /// Retribution Paladin holding it read 36% above its reference weapon (18 November 2026).
 const TORCH_OF_RETRIBUTION: i32 = 10515;
 
+/// The Wowhead Forever tooltip for item 281060 lists a one-hour conjured item with a
+/// minigame use and no combat stats (16 December 2026).
+const REPLICA_IRONFORGE_AIR_RIFLE: i32 = 281060;
+
 /// Go `NewItem` for one `ItemSpec`.
 pub(crate) fn new_item(spec: &Message, rules: Rules) -> Result<Item, Refusal> {
     let id = spec.i32("id");
@@ -230,6 +234,14 @@ pub(crate) fn new_item(spec: &Message, rules: Rules) -> Result<Item, Refusal> {
             "not_a_weapon",
             "Torch of Retribution is a quest item, not a weapon: it has no damage or speed to \
              sim. Equip your weapon and export again"
+                .to_string(),
+        ));
+    }
+    if rules == Rules::Forever && id == REPLICA_IRONFORGE_AIR_RIFLE {
+        return Err(Refusal::new(
+            "not_a_weapon",
+            "Replica Ironforge Air Rifle is a temporary minigame item with no combat stats. \
+             Remove it from your ranged slot and export again"
                 .to_string(),
         ));
     }
