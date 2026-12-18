@@ -381,6 +381,7 @@ impl PrepAgent for Warlock {
             cost: direct | channels,
             damage: direct,
             tick: channels,
+            forever: 0,
         })
     }
 

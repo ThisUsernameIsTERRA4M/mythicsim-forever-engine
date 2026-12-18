@@ -308,6 +308,7 @@ impl PrepAgent for Priest {
             // Penance's first bolt lands with the cast, so it is on the direct list too.
             damage: direct | masks::PENANCE,
             tick: channels,
+            forever: 0,
         })
     }
 
