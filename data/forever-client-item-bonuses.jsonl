@@ -49,6 +49,7 @@
 {"id":278919,"name":"Pulsewalker Boots","melee_attack_power_versus":{"MobTypeElemental":39}}
 {"id":278925,"name":"Skullforged Pauldrons","melee_attack_power_versus":{"MobTypeDemon":33}}
 {"id":278937,"name":"Flickerstep Treads","melee_attack_power_versus":{"MobTypeElemental":33}}
+{"id":278944,"name":"Waistguard of the Inexorable","melee_attack_power_versus":{"MobTypeHumanoid":51}}
 {"id":278960,"name":"Crown of the Blackmaw","melee_attack_power_versus":{"MobTypeBeast":60}}
 {"id":278964,"name":"Darlissa's Embrace","spell_damage_versus":{"MobTypeDemon":35}}
 {"id":278976,"name":"Footpads of Final Judgment","spell_damage_versus":{"MobTypeHumanoid":30}}

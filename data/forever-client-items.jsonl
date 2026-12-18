@@ -839,6 +839,7 @@
 {"id":278941,"name":"Songwood Grasps","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"2":12,"3":12,"4":19,"5":19,"20":19,"30":131},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278942,"name":"Gravesilk Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":21,"3":15,"4":33,"5":11,"30":326,"34":4},"ilvl":68}}}
 {"id":278943,"name":"Bracers of Elsewhere","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":11,"3":8,"4":15,"5":15,"15":5,"30":195},"ilvl":70}}}
+{"id":278944,"name":"Waistguard of the Inexorable","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":19,"2":17,"30":458},"ilvl":72}}}
 {"id":278945,"name":"The Uncertain Circle","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"1":20,"2":12,"24":9},"ilvl":70}},"unique":true}
 {"id":278946,"name":"Deepburn Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"4":26,"5":26,"20":15,"21":14,"30":83},"ilvl":72}}}
 {"id":278947,"name":"Hands of the Ancestors","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":16,"4":53,"5":18,"16":16,"30":123},"ilvl":65}}}
