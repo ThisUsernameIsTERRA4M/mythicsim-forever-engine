@@ -23,6 +23,19 @@ fn invalid_input_returns_nonzero_and_does_not_write_a_report() {
 }
 
 #[test]
+fn capabilities_identify_target_rules_and_the_compiled_pin() {
+    let result = Command::new(env!("CARGO_BIN_EXE_forever-engine"))
+        .arg("capabilities")
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    let caps: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(caps["healing_targets"], 1);
+    assert_eq!(caps["reference_pin"], env!("FOREVER_REFERENCE_REVISION"));
+    assert_eq!(caps["client_build"], env!("FOREVER_CLIENT_BUILD"));
+}
+
+#[test]
 fn version_identifies_prototype_and_source_revision() {
     let result = Command::new(env!("CARGO_BIN_EXE_forever-engine"))
         .arg("version")

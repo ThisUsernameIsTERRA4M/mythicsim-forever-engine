@@ -92,6 +92,8 @@ pub(crate) struct PriestAgent {
     /// Renewed Hope, and who on the party has Weakened Soul.
     renewed_hope: Option<Rc<renewed_hope::RenewedHope>>,
     pub(crate) souls: renewed_hope::Souls,
+    /// Weakened Soul on explicitly selected allies, separate from the default party model.
+    friendly_weakened: Vec<i64>,
     /// Soul Warding's limit on Power Word: Shield: who in the party has no Weakened Soul.
     soul_warding: Option<Rc<soul_warding::SoulWarding>>,
     /// Litany of Light, and the spell the last heal cast was, as one of its families.
@@ -644,6 +646,18 @@ impl Agent for PriestAgent {
         behavior != PriestSpell::Chastise || fight.agent.humanoid_target
     }
 
+    fn friendly_blocked(fight: &Fight<Self>, spell: SpellId, player: u8) -> bool {
+        fight
+            .agent
+            .friendly_weakened
+            .get(usize::from(player))
+            .is_some_and(|&end| end > fight.now)
+            && fight.agent.heals.as_ref().is_some_and(|book| {
+                book.rank_of(spell)
+                    .is_some_and(|rank| book.heals[rank].shield_lockout_ns.is_some())
+            })
+    }
+
     fn no_target_left(fight: &Fight<Self>, spell: SpellId) -> bool {
         fight
             .agent
@@ -654,6 +668,7 @@ impl Agent for PriestAgent {
 
     fn reset(fight: &mut Fight<Self>) {
         fight.agent.mending = None;
+        fight.agent.friendly_weakened.clear();
         fight.agent.souls.clear();
         fight.agent.last_heal = None;
     }
@@ -690,13 +705,29 @@ impl Agent for PriestAgent {
                 if let Some(litany) = fight.agent.litany_of_light.clone() {
                     litany.on_cast(fight, spell);
                 }
-                let crit = match fight.agent.renewed_hope.clone() {
-                    Some(hope) => hope.on_cast(fight, spell),
-                    None => {
-                        if let Some(warding) = fight.agent.soul_warding.clone() {
-                            warding.on_cast(fight, spell);
-                        }
+                let crit = if let Some(player) = fight.friendly.current {
+                    let index = usize::from(player);
+                    let until = &mut fight.agent.friendly_weakened;
+                    if until.len() <= index {
+                        until.resize(index + 1, 0);
+                    }
+                    if let Some(duration) = book.heals[rank].shield_lockout_ns {
+                        until[index] = fight.now + duration;
                         0.0
+                    } else {
+                        fight.agent.renewed_hope.as_ref().map_or(0.0, |hope| {
+                            hope.on_friendly_cast(spell, &mut until[index], fight.now)
+                        })
+                    }
+                } else {
+                    match fight.agent.renewed_hope.clone() {
+                        Some(hope) => hope.on_cast(fight, spell),
+                        None => {
+                            if let Some(warding) = fight.agent.soul_warding.clone() {
+                                warding.on_cast(fight, spell);
+                            }
+                            0.0
+                        }
                     }
                 };
                 match book.mending(rank) {
@@ -749,7 +780,12 @@ impl Agent for PriestAgent {
                     .power_infusion
                     .clone()
                     .expect("Power Infusion is bound");
-                bound.apply(fight);
+                let duration = fight.aura(bound.aura).duration;
+                if !fight.buff_friendly_player(spell, duration) {
+                    bound.apply(fight);
+                } else if bound.also_on_caster {
+                    fight.activate_aura(bound.aura);
+                }
             }
             PriestSpell::Shadowfiend => {
                 let bound = fight

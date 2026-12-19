@@ -267,6 +267,9 @@ pub enum Value {
         pet: usize,
         id: ActionId,
     },
+    /// Read the first anonymous ally, the same recipient as a fixed friendly cast.
+    FriendlyAuraIsActive(ActionId),
+    FriendlyAuraRemainingTime(ActionId),
     AuraIsActive(ActionId),
     AuraNumStacks(ActionId),
     AuraRemainingTime(ActionId),
@@ -579,6 +582,7 @@ impl Value {
             | Value::AuraIsKnown(_)
             | Value::PetAuraIsKnown { .. }
             | Value::PetAuraIsActive { .. }
+            | Value::FriendlyAuraIsActive(_)
             | Value::AuraIsActive(_)
             | Value::AuraShouldRefresh { .. }
             | Value::ActionGroupUsed { .. }
@@ -614,6 +618,7 @@ impl Value {
             | Value::SpellNumCharges(_)
             | Value::CurrentComboPoints => ValueType::Int,
             Value::AuraRemainingTime(_)
+            | Value::FriendlyAuraRemainingTime(_)
             | Value::PetAuraRemainingTime { .. }
             | Value::DotRemainingTime(_)
             | Value::SpellCastTime(_)
@@ -698,6 +703,12 @@ impl Value {
     }
 }
 
+/// Friendly players are anonymous, with one slot reserved for the caster in a 40-player group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Upkeep {
+    pub refresh_ns: i64,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
     /// Go `APLActionCastSpell` on the unit its target names, the current target by default.
@@ -707,6 +718,12 @@ pub enum Action {
     },
     /// Go `APLActionCastFriendlySpell` at the player, the one player in scope.
     CastAtPlayer(ActionId),
+    /// Bit zero names the caster (direct casts only), bits 1..=39 name friendly players.
+    FriendlyCast {
+        spell: ActionId,
+        upkeep: Option<Upkeep>,
+        players: u64,
+    },
     AutocastOtherCooldowns,
     /// Go `APLActionStrictSequence`: casts that run in order once the first is ready.
     StrictSequence(Vec<Step>),
@@ -901,6 +918,7 @@ impl Action {
                 .collect(),
             Action::Schedule { inner, .. } => inner.action.spells(),
             Action::ChannelSpell { spell, .. }
+            | Action::FriendlyCast { spell, .. }
             | Action::Multidot { spell, .. }
             | Action::StrictMultidot { spell, .. } => vec![spell],
             Action::ActivateAura(_)
@@ -1560,6 +1578,23 @@ fn parse_action_object(action: &Map<String, Json>, position: usize) -> Result<It
         None => None,
     };
     let parsed = match single(action, &["condition", "uuid"]) {
+        Ok(("maintainBuff", config)) => parse_maintain_buff(config),
+        Ok(("castSpell" | "castFriendlySpell", config))
+            if config.pointer("/target/type").and_then(Json::as_str) == Some("FriendlyPlayer") =>
+        {
+            if config["target"] != serde_json::json!({"type":"FriendlyPlayer"})
+                || config.as_object().is_none_or(|o| o.len() != 2)
+            {
+                return Err(vec![
+                    "FriendlyPlayer needs one spell and no index or owner".into()
+                ]);
+            }
+            parse_action_id(&config["spellId"]).map(|spell| Action::FriendlyCast {
+                spell,
+                upkeep: None,
+                players: 1 << 1,
+            })
+        }
         Ok(("castSpell", config)) => parse_cast_spell_action(config),
         Ok(("castFriendlySpell", config)) => parse_cast_friendly_spell(config),
         Ok(("autocastOtherCooldowns", config)) if is_empty(config) => {
@@ -1897,7 +1932,7 @@ fn parse_cast_friendly_spell(config: &Json) -> Result<Action, String> {
         .as_object()
         .ok_or("castFriendlySpell must be an object")?;
     for key in object.keys() {
-        if key != "spellId" && key != "target" {
+        if !matches!(key.as_str(), "spellId" | "target" | "players") {
             return Err(format!("castFriendlySpell field {key} is unsupported"));
         }
     }
@@ -1906,6 +1941,16 @@ fn parse_cast_friendly_spell(config: &Json) -> Result<Action, String> {
             .get("spellId")
             .ok_or("castFriendlySpell has no spellId")?,
     )?;
+    if let Some(players) = object.get("players") {
+        if object.contains_key("target") {
+            return Err("castFriendlySpell cannot have both target and players".into());
+        }
+        return Ok(Action::FriendlyCast {
+            spell,
+            players: friendly_players(players, true)?,
+            upkeep: None,
+        });
+    }
     let target = parse_unit_ref(object.get("target"), UnitRef::CurrentTarget)
         .map_err(|()| unsupported_unit("castFriendlySpell", "target", object.get("target")))?;
     Ok(match target {
@@ -1985,6 +2030,64 @@ fn parse_aura_action(name: &str, config: &Json) -> Result<ActionId, String> {
             .get("auraId")
             .ok_or_else(|| format!("{name} has no auraId"))?,
     )
+}
+
+fn friendly_players(value: &Json, allow_self: bool) -> Result<u64, String> {
+    let list = value
+        .as_array()
+        .filter(|a| !a.is_empty())
+        .ok_or("Select at least one player")?;
+    let mut mask = 0;
+    for value in list {
+        let player = value
+            .as_u64()
+            .filter(|&n| n <= 39 && (allow_self || n > 0))
+            .ok_or("Invalid friendly player")?;
+        let bit = 1_u64 << player;
+        if mask & bit != 0 {
+            return Err("Duplicate friendly player".into());
+        }
+        mask |= bit;
+    }
+    Ok(mask)
+}
+
+fn parse_maintain_buff(config: &Json) -> Result<Action, String> {
+    let object = config.as_object().ok_or("maintainBuff must be an object")?;
+    for key in object.keys() {
+        if !matches!(
+            key.as_str(),
+            "spellId" | "maxTargets" | "refreshMs" | "players"
+        ) {
+            return Err(format!("maintainBuff field {key} is unsupported"));
+        }
+    }
+    let max_targets = config["maxTargets"]
+        .as_u64()
+        .filter(|n| (1..=39).contains(n))
+        .ok_or("maintainBuff needs 1 to 39 friendly players")? as u8;
+    let refresh_ms = match object.get("refreshMs") {
+        None => 0,
+        Some(value) => value
+            .as_i64()
+            .filter(|n| (0..=i64::from(i32::MAX)).contains(n))
+            .ok_or("maintainBuff needs a non-negative refresh time in milliseconds")?,
+    };
+    Ok(Action::FriendlyCast {
+        spell: parse_action_id(object.get("spellId").ok_or("maintainBuff has no spellId")?)?,
+        players: if let Some(list) = object.get("players") {
+            let mask = friendly_players(list, false)?;
+            if mask.count_ones() != u32::from(max_targets) {
+                return Err("maintainBuff needs one player per target".into());
+            }
+            mask
+        } else {
+            ((1_u64 << max_targets) - 1) << 1
+        },
+        upkeep: Some(Upkeep {
+            refresh_ns: refresh_ms * 1_000_000,
+        }),
+    })
 }
 
 /// Go `newActionMultidot`: its spell, dot count and overlap.
@@ -2914,6 +3017,21 @@ fn parse_value(value: &Json) -> Result<Value, Vec<String>> {
                 .ok_or_else(|| vec!["not has no val".to_string()])?;
             Ok(Value::Not(Box::new(parse_value(value)?)))
         }
+        "auraIsActive" | "auraIsInactive" | "auraRemainingTime"
+            if config.pointer("/sourceUnit/type").and_then(Json::as_str)
+                == Some("FriendlyPlayer") =>
+        {
+            only(&["auraId", "sourceUnit"])?;
+            if config["sourceUnit"] != serde_json::json!({"type":"FriendlyPlayer"}) {
+                return Err(vec!["FriendlyPlayer has no index or owner".to_string()]);
+            }
+            let id = parse_action_id(&config["auraId"]).map_err(|err| vec![err])?;
+            Ok(match name {
+                "auraRemainingTime" => Value::FriendlyAuraRemainingTime(id),
+                "auraIsActive" => Value::FriendlyAuraIsActive(id),
+                _ => Value::Not(Box::new(Value::FriendlyAuraIsActive(id))),
+            })
+        }
         "auraIsKnown" | "auraIsActive" | "auraIsInactive" | "auraRemainingTime"
             if config
                 .get("sourceUnit")
@@ -3460,6 +3578,8 @@ pub enum Compiled<R> {
     RemainingTime,
     CurrentTime,
     NumberTargets,
+    FriendlyAuraIsActive(usize),
+    FriendlyAuraRemainingTime(usize),
     AuraIsActive(R),
     /// Go `APLValueAuraIsActive` with `includeReactionTime`.
     AuraIsActiveAfterReaction(R),
@@ -3585,6 +3705,7 @@ impl<R> Compiled<R> {
             | Compiled::And(_)
             | Compiled::Or(_)
             | Compiled::Not(_)
+            | Compiled::FriendlyAuraIsActive(_)
             | Compiled::AuraIsActive(_)
             | Compiled::AuraIsActiveAfterReaction(_)
             | Compiled::AuraIsInactiveAfterReaction(_)
@@ -3604,6 +3725,7 @@ impl<R> Compiled<R> {
             | Compiled::SpellNumCharges(_)
             | Compiled::CurrentComboPoints => ValueType::Int,
             Compiled::AuraRemainingTime(_)
+            | Compiled::FriendlyAuraRemainingTime(_)
             | Compiled::AutoTimeToNext(_)
             | Compiled::AutoSwingTime(_)
             | Compiled::DotRemainingTime(_)
@@ -3985,6 +4107,14 @@ fn compile_value<R>(value: &Value, lookup: &Lookup<R>) -> Option<Compiled<R>> {
         },
         // Go `newValueAuraRemainingTime` on a pet: a constant zero for an aura the pet lacks or
         // for a pet never summoned, whose auras never go up.
+        Value::FriendlyAuraIsActive(id) => match (lookup.spell)(id) {
+            Some(spell) => Compiled::FriendlyAuraIsActive(spell),
+            None => bool_const(false),
+        },
+        Value::FriendlyAuraRemainingTime(id) => match (lookup.spell)(id) {
+            Some(spell) => Compiled::FriendlyAuraRemainingTime(spell),
+            None => Compiled::Const(parse_const("0ms").expect("duration constant")),
+        },
         Value::PetAuraRemainingTime { pet, id } => match (lookup.pet_aura)(*pet, id) {
             Some(found) => Compiled::AuraRemainingTime(found.aura),
             None => {

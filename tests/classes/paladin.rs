@@ -27,7 +27,7 @@ fn onyxia_uses_raid_overhealing_for_the_measured_paladin_ranks() {
             (19940, flash),
             (19941, flash),
             (19942, flash),
-            (19943, flash),
+            (19943, if boss == 10184 { 0.2773 } else { flash }),
             (10328, light),
             (10329, light),
             (25903, shock),
@@ -42,7 +42,13 @@ fn onyxia_uses_raid_overhealing_for_the_measured_paladin_ranks() {
                 .find(|r| r.spell_id == id)
                 .unwrap();
             assert_eq!(rule.fraction, expected, "boss {boss}, spell {id}");
-            assert!(rule.opening.is_none());
+            if (boss, id) == (10184, 19943) {
+                let opening = rule.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert_eq!(opening.fraction, 0.5912);
+            } else {
+                assert!(rule.opening.is_none(), "boss {boss}, spell {id}");
+            }
         }
     }
 }

@@ -857,6 +857,12 @@ impl<A: Agent> Fight<A> {
             pet.last_custom = now;
             if self.whelp.as_ref().is_some_and(|whelp| whelp.pet == side) {
                 self.whelp_rotation(side);
+            } else if self
+                .cannon
+                .as_ref()
+                .is_some_and(|cannon| cannon.pet == side)
+            {
+                self.cannon_rotation(side);
             } else {
                 A::pet_rotation(self, side);
             }

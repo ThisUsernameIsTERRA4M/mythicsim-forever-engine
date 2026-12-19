@@ -31,6 +31,7 @@ pub(crate) enum Act {
     /// A cast on the unit the action names: the current target, or the player for
     /// `castFriendlySpell` at the player.
     Cast(SpellId, Side),
+    FriendlyCast(SpellId, Option<crate::rotation::Upkeep>, u64),
     Autocast,
     /// Go `APLActionStrictSequence`: its casts, the units they are cast on, and the next one
     /// to run.
@@ -1245,6 +1246,11 @@ impl<A: Agent> Fight<A> {
             }
             // Go newActionCastFriendlySpell at the player: the same cast on the player.
             ParsedAction::CastAtPlayer(id) => Act::Cast(self.apl_cast_spell(id)?, Side::Player),
+            ParsedAction::FriendlyCast {
+                spell,
+                upkeep,
+                players,
+            } => Act::FriendlyCast(self.apl_cast_spell(spell)?, *upkeep, *players),
             ParsedAction::AutocastOtherCooldowns => Act::Autocast,
             // Go newActionStrictSequence runs every step or none: a step the character
             // lacks drops the whole action (ElliotWood/Forever#625).
@@ -1572,6 +1578,9 @@ impl<A: Agent> Fight<A> {
         match value {
             Compiled::Const(constant) => constant.boolean,
             Compiled::GroupUsed(used) => *used,
+            Compiled::FriendlyAuraIsActive(spell) => {
+                self.friendly.remaining(*spell, 0, self.now) > 0
+            }
             Compiled::AuraIsActive(aura) => self.aura_reads_up(*aura),
             // Go `APLValueAuraIsActive` with `includeReactionTime`: `Aura.TimeActive` is zero
             // while inactive and the time since the aura started otherwise.
@@ -1946,6 +1955,9 @@ impl<A: Agent> Fight<A> {
         match value {
             Compiled::Const(constant) => constant.duration_ns,
             // Go `APLValueAuraRemainingTime`: zero when inactive.
+            Compiled::FriendlyAuraRemainingTime(spell) => {
+                self.friendly.remaining(*spell, 0, self.now)
+            }
             Compiled::AuraRemainingTime(aura) => self.aura_remaining_time(*aura),
             Compiled::RemainingTime => self.duration - self.now,
             // Go `Spell.TimeToReady`.
@@ -2641,6 +2653,40 @@ impl<A: Agent> Fight<A> {
         match self.rotation[item].action {
             Act::Cast(spell, target) => {
                 self.cast_ready(spell).then_some(Ready::Cast(spell, target))
+            }
+            Act::FriendlyCast(spell, upkeep, players) => {
+                // A queued cast must not pick a second copy of a still-casting application.
+                if upkeep.is_some()
+                    && self.player.hardcast.spell == Some(spell)
+                    && self.player.hardcast.expires > self.now
+                {
+                    return None;
+                }
+                if !self.cast_ready(spell) {
+                    return None;
+                }
+                let eligible = |player| !A::friendly_blocked(self, spell, player);
+                let target = if let Some(rule) = upkeep {
+                    Side::Friendly(
+                        self.friendly
+                            .next(spell, rule, players, self.now, eligible)?,
+                    )
+                } else {
+                    // Rotate through selected recipients on successful casts, never on readiness checks.
+                    let count = players.count_ones() as usize;
+                    let offset = self.spells[spell].casts as usize % count;
+                    (0..40_u8)
+                        .filter(|&i| players & (1_u64 << i) != 0)
+                        .cycle()
+                        .skip(offset)
+                        .take(count)
+                        .find_map(|i| match i {
+                            0 => Some(Side::Player),
+                            i if eligible(i - 1) => Some(Side::Friendly(i - 1)),
+                            _ => None,
+                        })?
+                };
+                Some(Ready::Cast(spell, target))
             }
             Act::Autocast => self.autocast_ready().map(Ready::Autocast),
             Act::StrictSequence { .. } => {
@@ -3488,6 +3534,7 @@ impl<A: Agent> Fight<A> {
                 // Go: a different action that is fully ready would be cast first.
                 Act::Wait { .. }
                 | Act::WaitUntil(_)
+                | Act::FriendlyCast(..)
                 | Act::Schedule { .. }
                 | Act::StrictMultidot { .. }
                 | Act::CancelAura(_)

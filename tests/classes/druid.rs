@@ -23,28 +23,51 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
         "../../fixtures/healers/restoration-druid.request.json"
     ))
     .unwrap();
-    for (boss, rejuvenation, growth) in [(213336, 0.1776, 0.2458), (10184, 0.61, 0.63)] {
+    for (boss, rejuvenation, regrowth, growth) in
+        [(213336, 0.1776, 0.1115, 0.2458), (10184, 0.61, 0.52, 0.63)]
+    {
         request["encounter"]["targets"][0]["id"] = json!(boss);
         let prepared =
             forever_engine::prepare(&serde_json::to_vec(&request).unwrap(), "druid").unwrap();
         check_prepared(&prepared).unwrap();
+        let touch = if boss == 10184 { 0.51 } else { 0.0542 };
         for (id, expected) in [
-            (9841, rejuvenation),
-            (8910, rejuvenation),
+            (5185, 0.0542),
+            (5186, 0.0542),
+            (5187, 0.0542),
+            (5188, touch),
+            (5189, 0.0542),
+            (6778, touch),
+            (8903, touch),
+            (9758, touch),
+            (9888, 0.0542),
+            (9889, 0.0542),
+            (25297, 0.0542),
             (774, rejuvenation),
+            (1058, 0.1776),
+            (1430, rejuvenation),
+            (2090, rejuvenation),
+            (2091, rejuvenation),
+            (3627, rejuvenation),
+            (8910, rejuvenation),
             (9839, rejuvenation),
-            (3627, 0.1776),
-            (9840, 0.1776),
+            (9840, rejuvenation),
+            (9841, rejuvenation),
             (25299, 0.1776),
-            (9858, if boss == 10184 { 0.52 } else { 0.1115 }),
-            (9750, if boss == 10184 { 0.52 } else { 0.1115 }),
-            (9856, if boss == 10184 { 0.52 } else { 0.1115 }),
-            (8941, 0.1115),
-            (9857, 0.1115),
+            (8936, 0.1115),
+            (8938, 0.1115),
+            (8939, 0.1115),
+            (8940, regrowth),
+            (8941, regrowth),
+            (9750, regrowth),
+            (9856, regrowth),
+            (9857, regrowth),
+            (9858, regrowth),
             (18562, if boss == 10184 { 0.11 } else { 0.016 }),
             (1328622, if boss == 10184 { 0.80 } else { 0.0537 }),
-            (1238215, growth),
-            (1238214, 0.2458),
+            (408_120, growth),
+            (1_238_214, growth),
+            (1_238_215, growth),
         ] {
             let row = prepared
                 .player
@@ -57,7 +80,7 @@ fn onyxia_overhealing_is_specific_to_the_measured_druid_ranks() {
                 let opening = row.opening.unwrap();
                 assert_eq!(opening.until, 120_000_000_000);
                 assert_eq!(opening.fraction, 0.19);
-            } else if (boss, id) == (10184, 1_238_215) {
+            } else if boss == 10184 && matches!(id, 408_120 | 1_238_214 | 1_238_215) {
                 let opening = row.opening.unwrap();
                 assert_eq!(opening.until, 120_000_000_000);
                 assert!((opening.fraction - 0.87).abs() < 1e-12);
@@ -96,15 +119,33 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
         check_prepared(&prepared).unwrap();
         for (id, expected) in [
             (9841, 1.0 - 0.39 * load / (37.0 / 7.0)),
+            (9858, 1.0 - 0.48 * load / (37.0 / 7.0)),
             (18562, 0.11),
             (1328622, 1.0 - 0.20 * load / (37.0 / 7.0)),
             (1_238_215, 1.0 - 0.37 * load / (37.0 / 7.0)),
-            (8910, 0.61),
+            (5187, 0.0542),
+            (5188, 0.51),
+            (5189, 0.0542),
+            (6778, 0.51),
+            (8903, 0.51),
+            (9758, 0.51),
+            (9888, 0.0542),
+            (9889, 0.0542),
             (774, 0.61),
+            (1430, 0.61),
+            (2090, 0.61),
+            (2091, 0.61),
+            (3627, 0.61),
+            (8910, 0.61),
             (9839, 0.61),
+            (9840, 0.61),
+            (8940, 0.52),
+            (8941, 0.52),
             (9750, 0.52),
             (9856, 0.52),
-            (9840, 0.1776),
+            (9857, 0.52),
+            (408_120, 0.63),
+            (1_238_214, 0.63),
         ] {
             let row = prepared
                 .player
@@ -120,6 +161,12 @@ fn onyxia_raid_size_and_healer_count_change_only_the_measured_ranks() {
                 assert!((opening.fraction - expected_opening).abs() < 1e-12);
             } else if id == 18562 {
                 assert_eq!(row.opening.unwrap().fraction, 0.19);
+            } else if matches!(id, 408_120 | 1_238_214) {
+                let opening = row.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert!((opening.fraction - 0.87).abs() < 1e-12);
+            } else {
+                assert!(row.opening.is_none());
             }
             assert!(
                 (row.fraction - expected).abs() < 1e-12,
