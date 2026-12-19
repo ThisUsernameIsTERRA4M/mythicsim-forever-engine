@@ -34,6 +34,7 @@ pub(crate) mod proc_damage;
 pub(crate) mod raid;
 mod revelation;
 pub(crate) use on_use_damage::known as on_use_damage_known;
+mod cannon;
 mod heal_proc;
 pub(crate) mod healer_gear;
 pub(crate) mod healing;
@@ -545,6 +546,14 @@ pub(crate) enum SpellBehavior<S> {
     /// Go core/consumes.go Dragonbreath Chili's proc: on every target in unit index order, a
     /// magic hit on its own rolled base damage, dealt before the next target's.
     AreaRollDamage {
+        min: f64,
+        max: f64,
+    },
+    /// Cannonball Runner's use: summon the Scarlet Cannon.
+    ScarletCannonSummon,
+    /// The Scarlet Cannon's Cannon Fire: on every target, a rolled base damage that rolls no hit,
+    /// only the crit.
+    CannonFire {
         min: f64,
         max: f64,
     },
@@ -2058,6 +2067,8 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) crusader: Option<Crusader>,
     /// Dragon's Call and the Emerald Dragon Whelp it summons.
     pub(crate) whelp: Option<whelp::Whelp>,
+    /// Cannonball Runner's use and the Scarlet Cannon it summons.
+    pub(crate) cannon: Option<cannon::Cannon>,
     pub(crate) sulfuras: Option<sulfuras::Sulfuras>,
     pub(crate) blade_of_hanna: Option<blade_of_hanna::BladeOfHanna>,
     /// The slows of the attack speed category, by the position of their aura on the target.
@@ -2793,6 +2804,24 @@ impl<A: Agent> Fight<A> {
                 .is_pet()
                 .then(|| {
                     effects.iter().find_map(|effect| match effect {
+                        Effect::ScarletCannon {
+                            cannon_fire_spell_id,
+                            min_damage,
+                            max_damage,
+                            ..
+                        } if id.spell_id == *cannon_fire_spell_id && id.tag == 0 => {
+                            Some((*min_damage, *max_damage))
+                        }
+                        _ => None,
+                    })
+                })
+                .flatten()
+            {
+                SpellBehavior::CannonFire { min, max }
+            } else if let Some((min, max)) = caster
+                .is_pet()
+                .then(|| {
+                    effects.iter().find_map(|effect| match effect {
                         Effect::EmeraldDragonWhelp {
                             acid_spit_spell_id,
                             acid_spit_min,
@@ -3048,6 +3077,11 @@ impl<A: Agent> Fight<A> {
                         } if id.spell_id == *spell_id && id.item_id == *item_id && id.tag == 0 => {
                             activations.push((spells.len(), aura));
                             Some(SpellBehavior::None)
+                        }
+                        Effect::ScarletCannon { item_id, .. }
+                            if id.item_id == *item_id && id.tag == 0 =>
+                        {
+                            Some(SpellBehavior::ScarletCannonSummon)
                         }
                         Effect::SpeedOnUse { item_id, aura, .. }
                             if id.item_id == *item_id && id.tag == 0 =>
@@ -4453,6 +4487,7 @@ impl<A: Agent> Fight<A> {
             stat_aura_labels: stat_aura_labels.clone(),
             crusader: None,
             whelp: None,
+            cannon: None,
             sulfuras: None,
             blade_of_hanna: None,
             thunderfury: None,
@@ -5248,6 +5283,7 @@ impl<A: Agent> Fight<A> {
                     }
                 }
                 Effect::EmeraldDragonWhelp { .. } => fight.bind_whelp(effect)?,
+                Effect::ScarletCannon { .. } => fight.bind_cannon(effect)?,
                 Effect::Revelation { .. } => fight.bind_revelation(effect)?,
                 Effect::SulfurasHandOfRagnaros { .. } => fight.bind_sulfuras(effect)?,
                 Effect::BladeOfHanna { .. } => fight.bind_blade_of_hanna(effect)?,

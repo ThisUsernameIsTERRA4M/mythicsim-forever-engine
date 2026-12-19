@@ -102,6 +102,14 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             shared_on_use::apply(env, OnUseKind::SimpleStatActive, item);
             return Ok(true);
         }
+        if item == super::forever_effect_items::BLACKHANDS_BREADTH {
+            blackhands_breadth(env);
+            return Ok(true);
+        }
+        if item == super::forever_cannon::CANNONBALL_RUNNER {
+            super::forever_cannon::register_use(env);
+            return Ok(true);
+        }
         if let Some(cfg) = super::forever_effect_items::equip_damage_proc(item) {
             shared_items::apply(env, ProcKind::Damage, &cfg);
             // An equip proc whose hit deals more to some creature types (Soulrip Staff).
@@ -836,6 +844,65 @@ fn thrash_blade(env: &mut Environment) {
             )
         },
     );
+}
+
+/// Blackhand's Breadth (13965) under Forever's rules
+/// ([`super::forever_effect_items::BLACKHANDS_BREADTH`]): the use activates the mark's aura on the
+/// wearer for the row's 20 sec, a crit bonus on each of the wearer's spells that hits an enemy, on
+/// the item's 5 minute cooldown and 20 sec of the trinket category. The mark is not rolled on the
+/// hit table: it lands with the use. `export_items` hands the aura's changes to the fight.
+fn blackhands_breadth(env: &mut Environment) {
+    use super::forever_effect_items::{
+        blackhands_breadth_crit_percent, BLACKHANDS_BREADTH, BLACKHANDS_BREADTH_AURA,
+        BLACKHANDS_BREADTH_MARK,
+    };
+    use super::spell_mod::{SpellModConfig, SpellModType};
+    let unit = env.player;
+    let crit = blackhands_breadth_crit_percent(env);
+    let aura = env.sim.register_aura(
+        unit,
+        AuraConfig {
+            label: BLACKHANDS_BREADTH_AURA.to_string(),
+            action_id: Some(ActionId::item(BLACKHANDS_BREADTH)),
+            duration: must_find(BLACKHANDS_BREADTH_MARK).duration(),
+            ..AuraConfig::default()
+        },
+    );
+    env.sim.attach_spell_mod(
+        aura,
+        SpellModConfig {
+            kind: SpellModType::BonusCritPercent,
+            float_value: crit,
+            // A heal lands on a friend, never on the marked enemy.
+            spell_filter: Some(Rc::new(|sim: &Sim, spell: SpellId| {
+                !sim.spell(spell).proc_mask.matches(ProcMask::SPELL_HEALING)
+            })),
+            ..SpellModConfig::default()
+        },
+    );
+    for effect in shared_on_use::on_use_effects_for(BLACKHANDS_BREADTH, env.sim.rules) {
+        let cast = shared_on_use::on_use_cast(&mut env.sim, unit, &effect);
+        let spell = env.sim.register_spell(
+            unit,
+            SpellConfig {
+                action_id: ActionId::item(BLACKHANDS_BREADTH),
+                proc_mask: ProcMask::EMPTY,
+                flags: SpellFlag::NO_ON_CAST_COMPLETE,
+                cast,
+                ..SpellConfig::default()
+            },
+        );
+        env.sim.add_major_cooldown(
+            unit,
+            MajorCooldown {
+                spell,
+                priority: 0,
+                cooldown_type: cooldown_type::DPS,
+                allow_spell_queueing: false,
+                timings: Vec::new(),
+            },
+        );
+    }
 }
 
 /// items_weapons.go Bonereaver's Edge.

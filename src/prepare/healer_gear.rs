@@ -1289,7 +1289,7 @@ fn stacking_trigger(config: &StackingStatBonusCd) -> ProcTrigger {
 
 /// What an aura changes on each spell while it is up, by spellbook position, as the runtime's
 /// mods name the changes.
-fn aura_spell_changes(env: &Environment, label: &str) -> Option<Vec<Value>> {
+pub(crate) fn aura_spell_changes(env: &Environment, label: &str) -> Option<Vec<Value>> {
     let mut fresh = env.fresh();
     let unit = fresh.player;
     let aura = fresh.sim.get_aura(unit, label)?;
