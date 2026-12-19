@@ -284,3 +284,17 @@ fn destructive_bindings_add_hit_and_speed_over_an_empty_wrist() {
     assert!((melee(&worn) / melee(&empty) - 1.011).abs() < 1e-9);
     assert!((cast(&empty) / cast(&worn) - 1.011).abs() < 1e-9);
 }
+
+/// The level 60 tooltips for the two epic Bough stages changed in Forever build 71542.
+#[test]
+fn the_bough_gains_healing_and_spell_damage_when_purified() {
+    let beast = "MobTypeBeast";
+    for (id, healing, damage) in [(266_151, 176.0, 58.0), (266_152, 184.0, 61.0)] {
+        adds(
+            14,
+            id,
+            beast,
+            &[("HealingPower", healing), ("SpellDamage", damage)],
+        );
+    }
+}
