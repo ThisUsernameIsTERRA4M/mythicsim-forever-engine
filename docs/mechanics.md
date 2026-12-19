@@ -497,6 +497,75 @@ the Go goldens and exporter uses. The departures:
   over 70% of their gross healing with it.
   [Rank 8 Rejuvenation](https://forever.warcraftlogs.com/reports/DKtmBdFCxgzf6HqW?fight=6&type=healing&source=15&ability=9839&view=events)
   and [rank 7 Regrowth](https://forever.warcraftlogs.com/reports/Ng2X4vT9MFrPALk7?fight=4&type=healing&source=34&ability=9856&view=events).
+- Onyxia also uses 61% overhealing for Rejuvenation ranks 4, 5, 6 and 9 and 52%
+  for Regrowth ranks 5 and 8. Wild Growth ranks 1 and 2 use 87% before 120 seconds
+  and 63% thereafter, by tick time. All eight use fixed shares across rosters.
+  [Rejuvenation](https://forever.warcraftlogs.com/reports/3AqGnkJp82YF1wLT?fight=2&type=healing&source=32&ability=9840&view=events),
+  [Regrowth](https://forever.warcraftlogs.com/reports/d8jwy7fYL9Zzvcnt?fight=24&type=healing&source=128&ability=8941&view=events)
+  and [Wild Growth](https://forever.warcraftlogs.com/reports/YAz2MJpcaxbnyCrv?fight=10&type=healing&source=117&ability=1238214&view=events).
+
+  We checked two disjoint sets of Warcraft Logs reports retrospectively. For each
+  Druid, include a rank with at least five successful casts and positive gross
+  healing on the kill. Multiply logged gross healing by the effective share, sum
+  across qualifying ranks and divide by kill duration. The table compares mean
+  absolute error against logged effective HPS for those ranks only. The generic
+  overhealing estimates were 17.76%, 11.15% and 24.58% respectively.
+
+  | Eligible kills | Druid observations | Generic error | Onyxia error | Closer |
+  | ---: | ---: | ---: | ---: | ---: |
+  | 83 | 102 | 42.66 HPS | 7.46 HPS | 96 |
+  | 65 | 77 | 40.07 HPS | 7.05 HPS | 75 |
+
+  This checks how much of a known heal lands. Actual spell choice, cast count
+  and healing assignment remain separate sources of error. The opening sample
+  is small. Across both sets only 12 Druids cast rank 2 Wild Growth five times
+  over the fight and landed a tick in the first two minutes.
+- Onyxia also uses 61% overhealing for [Rejuvenation rank 3](https://forever.warcraftlogs.com/reports/zjW6rKMLXhvkfRm3?fight=1&type=healing&source=6&ability=1430&view=events)
+  and 52% for [Regrowth rank 4](https://forever.warcraftlogs.com/reports/hrPqjcFGWMmVg3BJ?fight=2&type=healing&source=28&ability=8940&view=events).
+  Both shares stay fixed across rosters. We screened 984 Druid observations on
+  436 kills retrospectively, including the two sets above. Only 23 Druids on
+  23 kills cast one of these ranks at least five times with positive gross
+  healing. Holding that gross healing fixed, the Onyxia share came closer to
+  logged effective HPS than the generic share in all 23 cases.
+
+  | Spell ID | Druids | Casts | Healing events | Generic mean absolute error | Onyxia mean absolute error |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | Rejuvenation 1430 | 11 | 578 | 2,659 | 6.17 HPS | 1.17 HPS |
+  | Regrowth 8940 | 12 | 224 | 1,993 | 14.27 HPS | 2.15 HPS |
+
+  These are errors for each rank alone, including the initial Regrowth heal
+  and its ticks. The sample is small and the usual Onyxia rotation casts
+  neither rank.
+- Onyxia uses 51% overhealing for Healing Touch ranks 4, 6, 7 and 8,
+  independent of raid size. The usual Onyxia rotation uses rank 10, which
+  keeps the generic 5.42% estimate.
+
+  We reviewed 1,201 Restoration Druid performances in 526 Warcraft Logs
+  reports. We counted a rank on a kill when the Druid completed at least
+  five casts of that rank and recorded positive gross healing. In the
+  first 472 performances, we pooled Healing Touch ranks 3, 4, 6, 7 and 8
+  within each qualifying report. The median of effective healing divided
+  by gross healing across 30 reports was 48.83%, rounded to 49%. Rank 3
+  retained the generic estimate because the change increased its error
+  in both initial groups. The other lower ranks had too few regular users.
+
+  For each Druid and rank, multiply logged gross healing by the effective
+  fraction, subtract logged effective healing, take the absolute value
+  and divide by fight length in seconds. The table shows the mean error
+  in HPS for that rank alone. Each rank links to an example kill.
+
+  | Healing Touch rank | Druid performances | Casts | Healing events | Generic error | Onyxia error |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | [4](https://forever.warcraftlogs.com/reports/BtrbKXywn3Hxq7z2?fight=8&type=healing&source=85&ability=5188&view=events) | 26 | 491 | 490 | 5.80 | 1.47 |
+  | [6](https://forever.warcraftlogs.com/reports/AkvB17wmJhV9cT8g?fight=3&type=healing&source=15&ability=6778&view=events) | 14 | 181 | 181 | 10.56 | 3.86 |
+  | [7](https://forever.warcraftlogs.com/reports/QbTNzKmqydAh1avD?fight=1&type=healing&source=9&ability=8903&view=events) | 17 | 171 | 170 | 12.10 | 4.28 |
+  | [8](https://forever.warcraftlogs.com/reports/hD2gf7YpZdQbMT9C?fight=1&type=healing&source=25&ability=9758&view=events) | 15 | 181 | 181 | 13.42 | 4.60 |
+
+  Across the remaining 729 performances, 43 Druid and rank combinations
+  qualified in 38 reports. Mean error fell from 10.84 to 3.70 HPS and
+  improved in 34 reports after averaging within each report. This
+  retrospective check isolates overhealing. It cannot predict which
+  ranks a healer will choose or how often they will cast.
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks

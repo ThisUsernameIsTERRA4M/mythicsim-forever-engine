@@ -259,10 +259,12 @@ pub(crate) fn export(
         // Raid medians on Onyxia. For spells with an opening, this is the
         // fraction to use once that window ends.
         let encounter_share: Option<f64> = match (boss, id) {
-            (10184, 774 | 8910 | 9839 | 9841) => Some(0.61),
-            (10184, 9750 | 9856 | 9858) => Some(0.52),
+            // Healing Touch ranks 4, 6, 7 and 8. Other ranks keep the generic estimate.
+            (10184, 5188 | 6778 | 8903 | 9758) => Some(0.51),
+            (10184, 774 | 1430 | 2090 | 2091 | 3627 | 8910 | 9839 | 9840 | 9841) => Some(0.61),
+            (10184, 8940 | 8941 | 9750 | 9856 | 9857 | 9858) => Some(0.52),
             (10184, 1_328_622) => Some(0.80),
-            (10184, 1_238_215) => Some(0.63),
+            (10184, 408_120 | 1_238_214 | 1_238_215) => Some(0.63),
             (10184, 19943) if player.has("holy_paladin") => Some(0.2773),
             (10184, 19940..=19943) => Some(0.3974),
             (10184, 10328 | 10329) => Some(0.3292),
@@ -272,7 +274,7 @@ pub(crate) fn export(
         let fraction = encounter_share
             .map(|overheal| match demand {
                 // Lower-rank validation measured whole-fight shares across mixed rosters.
-                Some(scale) if !matches!(id, 774 | 8910 | 9839 | 9750 | 9856) => {
+                Some(scale) if !lower_rank(id) => {
                     (1.0 - (1.0 - overheal) * scale).clamp(0.0, 1.0)
                 }
                 _ => overheal,
@@ -282,6 +284,8 @@ pub(crate) fn export(
             let mut entry = json!({"spell_id": id, "fraction": share});
             let opening = match (boss, id) {
                 (10184, 1_238_215) => Some(1.0 - 0.13 * demand.unwrap_or(1.0)),
+                // Lower Wild Growth ranks use the same opening across rosters.
+                (10184, 408_120 | 1_238_214) => Some(0.87),
                 // Rank 6 Flash of Light overheals more in the first two minutes.
                 (10184, 19943) if player.has("holy_paladin") => Some(0.5912),
                 // Rank 9 Renew. Only the opening tick share is calibrated here.
@@ -305,6 +309,32 @@ pub(crate) fn export(
         }
     }
     entries
+}
+
+/// Onyxia ranks whose shares were measured across mixed rosters, so the
+/// raid-wide demand factor does not scale them.
+fn lower_rank(id: i64) -> bool {
+    matches!(
+        id,
+        774 | 1430
+            | 2090
+            | 2091
+            | 3627
+            | 8910
+            | 9839
+            | 9840
+            | 8940
+            | 8941
+            | 9750
+            | 9856
+            | 9857
+            | 5188
+            | 6778
+            | 8903
+            | 9758
+            | 408_120
+            | 1_238_214
+    )
 }
 
 #[cfg(test)]
