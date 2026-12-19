@@ -3513,12 +3513,8 @@ Applied:
 
 Not applied:
 
-- Blackhand's Breadth (13965): its use (Spell 1318944, aura 306, 5% more chance to be critically
-  struck by the caster on the target for 20 sec) is not modelled at all; the runtime has no
-  per-target crit chance for the caster's attacks. The trinket is worn for its 1% crit alone.
-- Cannonball Runner (13382): the use summons a Scarlet Cannon (creature 11199, 10 sec) that casts
-  Cannon Fire (17501, 1 sec cast) at targets; how often the creature fires is its AI, which no row
-  states. The use is not modelled and the trinket is worn for its 0.5% hit.
+- Blackhand's Breadth (13965): applied since December 19, 2026 (below).
+- Cannonball Runner (13382): applied since December 19, 2026, from combat logs (below).
 - Chained Essence of Eranikus (10455): the use creates a cloud around the caster (area trigger
   43368) whose aura 1300240 deals 140 Nature every 2 sec to enemies inside; the radius is not in
   the readable rows and nothing states when a target is inside. Not modelled. The pinned row's
@@ -3567,3 +3563,65 @@ The supported timed effects are Rejuvenation, Regrowth, Renew, Riptide, Power
 Word: Shield, Innervate and Power Infusion. Shields use their duration and
 Weakened Soul. Anonymous allies have no simulated damage, mana or rotation of
 their own. Their buffs track uptime without adding another character's output.
+
+## December 19, 2026 Blackhand's Breadth
+
+Blackhand's Breadth (13965): "Use: Marks your target, increasing your Critical Strike chance
+against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)"
+(Wowhead's Forever tooltip, 19 December 2026). The client (wago.tools `product=wowf`, build
+1.60.1.71542) states the same: Spell 1318944's description reads "by $s1% for $d. This effect is
+doubled against Orcs and Ogres.", its aura description "Chance to be critically struck by the
+caster increased by $w1%.", and its one effect (SpellEffect 1352648) is aura 306 of 5 on the
+target, for 20000 ms. The item's use runs on 300000 ms and 20000 ms of the trinket category 1141.
+No row carries the doubling, so it is the description's literal, as Second Wind's is.
+
+Under Forever's rules the use activates an aura on the wearer for 20 sec (`spell_mod_aura_on_use`)
+that adds 5% crit chance, or 10% when every target is an Orc or an Ogre (`creatureFamilies`), to
+each of the wearer's spells that hits an enemy: melee and ranged attacks, spells and the item
+procs the wearer casts. Heals, pets and guardians take none. The mark lands with the use (no hit
+roll). The fight's crit chance does not tell its targets apart, so with several targets every one
+of them counts as marked. The reference's rules leave the use unregistered, as before.
+`tests/forever_blackhands_breadth_20261219.rs` pins it.
+
+## December 19, 2026 Cannonball Runner
+
+Cannonball Runner (13382): "Use: Summons a Scarlet Cannon that fires at targets, dealing 85 to 139
+Holy damage. This effect deals 2 times as much damage to Undead enemies." The client (wago.tools
+`product=wowf`, build 1.60.1.71542): Spell 6251 summons creature 11199 (SpellEffect 683398,
+SummonProperties 6792) for 10000 ms, and its second effect (SpellEffect 1351920, a dummy of 2) is
+the description's `$s2` against Undead. Cannon Fire (Spell 17501) is a 1000 ms cast of School
+Damage 112 with Variance 0.48 (85.12 to 138.88) Holy on every enemy within 5 yd of its destination
+(implicit target 16, radius 5), missile speed 25. The item's use runs on 300000 ms and 10000 ms of
+the trinket category 1141.
+
+No row states how often the cannon fires, whether it misses or how often it crits. Forever's
+combat logs do: 431 cannons in 379 forever.warcraftlogs.com reports (84 dungeon, 295 raid; zones
+3000 to 3003, read 19 December 2026, among them 8pLD9ycTkHjrBvGC, GjBDXTP8d4pHwr2Z,
+wZmfzJa2KAnvG9Hh and J9YqXkA4cvaTW31B), each cannon's summon, casts and damage events:
+
+- The first Cannon Fire begins 0.405 sec after the summon on average (1,203 summons, median 0.39,
+  quartiles 0.20 and 0.61). Each cast takes 1.0 sec (median 1.004 with the logger's delay), and
+  the next begins 0.614 sec after it ends (13,114 gaps, median 0.617). Of the summons that fired
+  at all, 994 of 1,257 fired 6 times, the most a 10 sec stay holds at that rate; the rest were cut
+  short by the pull ending or the target dying.
+- None of 28,088 hits missed (hitType 0) and none was partly resisted, Onyxia's 2,830 included;
+  23 hit an immune target.
+- Crits deal twice the hit (amount over unmitigated amount 2.00). The cannon crits 3.6% of the time
+  against bosses (168 of 4,684 hits, Onyxia 102 of 2,830) and 6.4% against other creatures (1,489
+  of 23,381).
+- An unmodified hit is 85 to 139 against most creatures (Onyxia 86 to 138) and 170 to 278 against
+  Undead (Plague Ghoul, Skeletal Guardian, Skeletal Berserker, Mindless Undead and six more,
+  714 hits), with no share of the owner's spell power.
+  Hits on targets under a 10% magic damage taken debuff read 1.10 times the unmitigated amount:
+  Forever's Curse of the Elements (1311680, SpellEffect 1342154 on school mask 126) takes Holy.
+- A shot lands on one target most of the time; 3,386 of 15,880 landing casts hit 2 to 6.
+
+Under Forever's rules the use (a DPS cooldown on the item's cooldowns) summons the cannon, a
+guardian of the wearer's level (`prepare/forever_cannon.rs`), for 10 sec. Its first cast begins
+0.4 sec later and each next one 0.615 sec after the last ends, a cast it begins only when it ends
+within the stay: 6 a use. Cannon Fire rolls 85.12 to 138.88 on every target, twice that when every
+target is Undead (`mobType`), rolls no hit, crits 3.6% of the time (a sim fights a boss) for twice
+the damage, and takes the target's modifiers but none of the owner's or its own damage bonuses
+(`scarlet_cannon`, `core/fight/cannon.rs`). It lands when its cast ends; the logs' damage follows
+the cast by 0.1 sec (median), which the fight leaves out. The reference's rules leave the use
+unregistered, as before. `tests/forever_cannonball_runner_20261219.rs` pins it.

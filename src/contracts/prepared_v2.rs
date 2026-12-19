@@ -5810,6 +5810,20 @@ pub enum Effect {
         acid_spit_max: f64,
         spit_chance: f64,
     },
+    /// Forever's rules: Cannonball Runner's use summons the Scarlet Cannon, a guardian that chain
+    /// casts Cannon Fire, a rolled Holy hit on every target that rolls no hit, for its stay.
+    ScarletCannon {
+        item_id: i32,
+        pet: String,
+        duration_ns: i64,
+        cannon_fire_spell_id: i32,
+        min_damage: f64,
+        max_damage: f64,
+        /// From the summon to the first cast's beginning.
+        first_cast_delay_ns: i64,
+        /// From a cast's end to the next one's beginning.
+        recast_delay_ns: i64,
+    },
     /// Go consumes.go newBasicExplosiveSpellConfig without the self hit: a rolled hit on every
     /// target scaled by the AoE cap, dealt after travel when the explosive flies.
     BasicExplosive {
@@ -6261,6 +6275,7 @@ impl Effect {
             Effect::Riposte { .. } => "riposte",
             Effect::BasicExplosive { .. } => "basic_explosive",
             Effect::EmeraldDragonWhelp { .. } => "emerald_dragon_whelp",
+            Effect::ScarletCannon { .. } => "scarlet_cannon",
             Effect::Thunderfury { .. } => "thunderfury",
             Effect::ForceReactiveDisk { .. } => "force_reactive_disk",
             Effect::StackingOnUse { .. } => "stacking_on_use",

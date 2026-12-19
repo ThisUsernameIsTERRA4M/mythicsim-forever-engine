@@ -1040,6 +1040,8 @@ impl<A: Agent> Fight<A> {
                     self.deal_damage(spell, result, false);
                 }
             }
+            SpellBehavior::ScarletCannonSummon => self.cannon_summon(),
+            SpellBehavior::CannonFire { min, max } => self.cannon_fire(spell, min, max),
             SpellBehavior::AreaRollDamage { min, max } => {
                 for position in 0..self.targets.len() {
                     let base = self.go_roll(min, max);
@@ -1608,6 +1610,7 @@ impl<A: Agent> Fight<A> {
             | SpellBehavior::GoblinSapper
             | SpellBehavior::BasicExplosive { .. }
             | SpellBehavior::OnUseDamage(_)
+            | SpellBehavior::ScarletCannonSummon
             | SpellBehavior::SelfHeal(_)
             | SpellBehavior::AbsorbOnUse(_) => true,
             // The flask's major cooldown never activates.
@@ -1620,6 +1623,7 @@ impl<A: Agent> Fight<A> {
             | SpellBehavior::ProcDamage(_)
             | SpellBehavior::ExtraAttack(_)
             | SpellBehavior::AreaRollDamage { .. }
+            | SpellBehavior::CannonFire { .. }
             | SpellBehavior::SulfurasFireball { .. }
             | SpellBehavior::AreaFixedDamage(_)
             | SpellBehavior::ThunderfuryStrike(_)
