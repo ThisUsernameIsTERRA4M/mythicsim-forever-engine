@@ -2,7 +2,7 @@
   "source": {
     "repository": "sage3648/mythicsim",
     "path": "api/data/forever_rotations.json",
-    "commit": "3be3734d38dcc7e4f7830ea0bda21b92fd3c6766"
+    "commit": "e8a6e747f8ccddd399cde97a9b239823825bec11"
   },
   "referencePin": "a667dce8492bd9fb94269a9f864289cb74006775",
   "specs": {
@@ -313,8 +313,13 @@
       }
     },
     "Discipline Priest": {
-      "default": "priest/healer/default",
+      "default": "priest/discipline/default",
       "choices": [
+        {
+          "id": "priest/discipline/default",
+          "label": "Power Word: Shield and Greater Heal",
+          "file": "priest/discipline/default.apl.json"
+        },
         {
           "id": "priest/healer/default",
           "label": "Penance, Binding Heal and Renew",
@@ -588,6 +593,11 @@
           "id": "paladin/holy/holy_light",
           "label": "Holy Light",
           "file": "paladin/holy/holy_light.apl.json"
+        },
+        {
+          "id": "paladin/holy/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "paladin/holy/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -609,6 +619,11 @@
           "id": "priest/healer/default",
           "label": "Penance, Binding Heal and Renew",
           "file": "priest/healer/default.apl.json"
+        },
+        {
+          "id": "priest/holy/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "priest/holy/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -846,6 +861,11 @@
           "id": "druid/restoration/default",
           "label": "Rejuvenation and Healing Touch",
           "file": "druid/restoration/default.apl.json"
+        },
+        {
+          "id": "druid/restoration/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "druid/restoration/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -867,6 +887,11 @@
           "id": "shaman/restoration/default",
           "label": "Chain Heal and Riptide",
           "file": "shaman/restoration/default.apl.json"
+        },
+        {
+          "id": "shaman/restoration/onyxia",
+          "label": "Onyxia raid healing",
+          "file": "shaman/restoration/onyxia.apl.json"
         }
       ],
       "statWeights": {
@@ -888,6 +913,11 @@
           "id": "paladin/retribution/default",
           "label": "Basic Ret",
           "file": "paladin/retribution/default.apl.json"
+        },
+        {
+          "id": "paladin/retribution/command",
+          "label": "Seal of Command (slow two-hander)",
+          "file": "paladin/retribution/command.apl.json"
         },
         {
           "id": "paladin/retribution/shockadin",
