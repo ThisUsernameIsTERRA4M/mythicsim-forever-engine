@@ -45,6 +45,8 @@ pub(crate) struct BoundHeal {
     tick_on_application: bool,
     pub(crate) dot: Option<DotId>,
     absorb: Option<f64>,
+    pub(crate) shield_lockout_ns: Option<i64>,
+    shield_duration_ns: Option<i64>,
     smart: Option<SmartHeal>,
     past_first_multiplier: f64,
     /// The heal over time rank, by position, that goes up with this heal at no cost.
@@ -155,6 +157,8 @@ impl HealBook {
                     tick_on_application: heal.tick_on_application,
                     dot: heal.tick.and(dot),
                     absorb: heal.absorb,
+                    shield_lockout_ns: heal.shield_lockout_ns,
+                    shield_duration_ns: heal.shield_duration_ns,
                     smart: heal.smart,
                     past_first_multiplier: heal.past_first_multiplier,
                     then_hot: None,
@@ -246,7 +250,15 @@ impl HealBook {
                     let dot = self.heals[hot]
                         .dot
                         .expect("a bonus's heal over time has a dot");
-                    fight.aura(fight.dots[dot].aura).active
+                    match fight.friendly.current {
+                        Some(player) => {
+                            fight
+                                .friendly
+                                .remaining(self.heals[hot].spell, player, fight.now)
+                                > 0
+                        }
+                        None => fight.aura(fight.dots[dot].aura).active,
+                    }
                 }) {
                     if *first_only {
                         first_bonus = *multiplier;
@@ -309,6 +321,9 @@ impl HealBook {
         }
         if let Some(absorb) = heal.absorb {
             let amount = self.shield_amount(fight, heal.spell, absorb, healing) * scale;
+            if let Some(duration) = heal.shield_duration_ns {
+                fight.buff_friendly_player(heal.spell, duration);
+            }
             fight.deal_shield(heal.spell, amount);
         }
     }
@@ -335,7 +350,11 @@ impl HealBook {
             let state = &fight.dots[dot];
             let players = self.tick_players(dot);
             let same_tank = players == 1 && fight.has_assigned_tank();
-            if fight.aura(state.aura).active && !state.channeled && !same_tank {
+            if fight.friendly.current.is_none()
+                && fight.aura(state.aura).active
+                && !state.channeled
+                && !same_tank
+            {
                 // A heal over time cast again while it runs goes on another player who needs it,
                 // so the one running keeps ticking on its own clock, each tick at its own size.
                 let done = state.tick_count();
@@ -370,6 +389,13 @@ impl HealBook {
                 tick
             };
             let snapshot = self.scale_tick(fight, heal.spell, dot, base, healing) * scale;
+            if let Some(player) = fight.friendly.current {
+                fight.apply_friendly_hot(player, dot, snapshot, healing, heal.tick_can_crit);
+                if heal.tick_on_application {
+                    fight.deal_heal_tick(heal.spell, snapshot, healing, heal.tick_can_crit);
+                }
+                return;
+            }
             let copied_bonus = heal.copied_tick_coefficient.map_or(0.0, |full| {
                 let extra = (full - coefficient) * healing.healing_power;
                 self.scale_tick(fight, heal.spell, dot, extra, healing) * scale
@@ -669,12 +695,14 @@ impl<A: Agent> Fight<A> {
                 metrics.noncrit_healing_ticks.record(gross);
             }
         });
-        let health = self.self_health_metrics_of(spell);
-        self.gain_health(amount, health);
+        if self.friendly.current.is_none() {
+            let health = self.self_health_metrics_of(spell);
+            self.gain_health(amount, health);
+        }
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
             let line = format!(
                 "[{}] {} tick {} for {amount:.3} healing{}. (Threat: {threat:.3})",
-                self.config.player_label,
+                self.heal_label(Side::Player),
                 action_string(&self.spells[spell].id),
                 if crit { "Crit" } else { "Hit" },
                 super::healing::overhealing_note(overhealing),
@@ -711,12 +739,14 @@ impl<A: Agent> Fight<A> {
         self.record_healing(spell, target, amount, overhealing, 0.0, |metrics| {
             metrics.direct_heal(amount, crit);
         });
-        let health = self.self_health_metrics_of(spell);
-        self.gain_health(amount, health);
+        if self.friendly.current.is_none() {
+            let health = self.self_health_metrics_of(spell);
+            self.gain_health(amount, health);
+        }
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
             let line = format!(
                 "[{}] {} {} for {amount:.3} healing{}. (Threat: 0.000)",
-                self.config.player_label,
+                self.heal_label(Side::Player),
                 action_string(&self.spells[spell].id),
                 if crit { "Crit" } else { "Hit" },
                 super::healing::overhealing_note(overhealing),
@@ -737,7 +767,7 @@ impl<A: Agent> Fight<A> {
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
             let line = format!(
                 "[{}] {} Shield for {amount:.3}.",
-                self.config.player_label,
+                self.heal_label(Side::Player),
                 action_string(&self.spells[spell].id),
             );
             self.player_log(&line);

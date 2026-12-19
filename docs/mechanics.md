@@ -3457,3 +3457,40 @@ Not applied:
   Lion Horn's 10% does: the description gives "$s1% chance" with `$s1` 2. Applying the doubling
   faithfully means 2% outside Wasteland and Haunted areas, which would change a request with no
   area, so it is left at 4% everywhere pending a decision.
+
+## Friendly healing targets in priority rules
+
+`Self` and an imported `Player` at index zero still mean the caster. An explicit
+`{"type":"FriendlyPlayer"}` in the target of `castSpell` or `castFriendlySpell`
+selects the first anonymous ally. The same source unit in `auraIsActive`,
+`auraIsInactive` and `auraRemainingTime` reads that ally's effect by spell ID.
+The log names each ally. Healing totals remain grouped in the healer's report.
+
+```json
+{
+  "action": {
+    "maintainBuff": {
+      "spellId": { "spellId": 9841 },
+      "maxTargets": 3,
+      "refreshMs": 1500
+    }
+  }
+}
+```
+
+This rule maintains Rejuvenation on up to three other players. It fills missing
+applications first, then refreshes the one with the least time left when it has
+1.5 seconds or less. Omit `refreshMs` or set it to zero to wait for expiry.
+The limit is 1 to 39 allies, independent of enemy count. Each cast takes the
+usual resources and time. When no cast is due, the next priority rule can run.
+
+For specific recipients, add `"players": [1, 3, 5]` to the rule above. Use
+distinct ally numbers from 1 to 39, one for each slot in `maxTargets`.
+A direct `castFriendlySpell` can use `players` in place of `target`. It rotates
+through the selected numbers in ascending order, with 0 representing the
+caster. For timed effects on the caster, keep a separate self rule.
+
+The supported timed effects are Rejuvenation, Regrowth, Renew, Riptide, Power
+Word: Shield, Innervate and Power Infusion. Shields use their duration and
+Weakened Soul. Anonymous allies have no simulated damage, mana or rotation of
+their own. Their buffs track uptime without adding another character's output.

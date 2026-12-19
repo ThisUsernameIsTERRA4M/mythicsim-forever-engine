@@ -119,6 +119,18 @@ const HEAL_TALENTS: &[(&str, i32, i32)] = &[
     ("twin_disciplines", 1225132, 5),
 ];
 
+/// Target restrictions that matter only when a rule explicitly picks an ally.
+pub(super) fn friendly_targets(heals: &mut serde_json::Value) {
+    for rank in heals["heals"].as_array_mut().expect("exported heals") {
+        let id = rank["spell_id"].as_i64().expect("heal rank") as i32;
+        if DESPERATE_PRAYER.contains(&id) {
+            rank["self_only"] = serde_json::json!(true);
+        } else if POWER_WORD_SHIELD.contains(&id) {
+            rank["shield_lockout_ns"] = serde_json::json!(must_find(WEAKENED_SOUL).duration());
+        }
+    }
+}
+
 impl Priest {
     /// Registers every heal rank the healer knows.
     pub(super) fn register_heals(&mut self, sim: &mut Sim, unit: UnitId) {

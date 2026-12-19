@@ -1038,6 +1038,283 @@ fn rotation_of(request: &mut Value) -> &mut Value {
     &mut request["raid"]["parties"][0]["players"][0]["rotation"]
 }
 
+mod friendly {
+    use super::*;
+
+    fn request(name: &str, duration: f64, actions: Value) -> Value {
+        let mut request = request_value(name);
+        request["simOptions"]["iterations"] = json!(1);
+        request["encounter"]["duration"] = json!(duration);
+        request["encounter"]["durationVariation"] = json!(0);
+        *rotation_of(&mut request) = json!({"type":"TypeAPL","priorityList":actions});
+        request
+    }
+
+    fn maintain(id: i32, count: i32, refresh_ms: i32) -> Value {
+        json!({"action":{"maintainBuff":{"spellId":{"spellId":id},"maxTargets":count,"refreshMs":refresh_ms}}})
+    }
+
+    #[test]
+    fn sparse_upkeep_only_ticks_on_selected_players() {
+        let mut rule = maintain(9841, 2, 0);
+        rule["action"]["maintainBuff"]["players"] = json!([2, 39]);
+        let result = run_value(&request("restoration-druid", 20.0, json!([rule])));
+        let log = result["logs"].as_str().unwrap();
+        for player in [2, 39] {
+            assert!(log.contains(&format!(
+                "[Friendly player {player}] {{SpellID: 9841}} tick"
+            )));
+        }
+        assert!(!log.contains("[Friendly player 1]"));
+    }
+
+    #[test]
+    fn rejects_invalid_recipient_lists() {
+        for players in [json!([0, 1]), json!([2, 2]), json!([1, 40]), json!([1])] {
+            let mut rule = maintain(9841, 2, 0);
+            rule["action"]["maintainBuff"]["players"] = players;
+            let input = request("restoration-druid", 5.0, json!([rule]));
+            if let Ok(prepared) = prepare(&serde_json::to_vec(&input).unwrap(), "rust") {
+                assert!(check_prepared(&prepared).is_err(), "{rule}");
+            }
+        }
+    }
+
+    #[test]
+    fn direct_heals_rotate_over_the_selected_recipients() {
+        let result = run_value(&request(
+            "holy-paladin",
+            14.0,
+            json!([{"action":{
+                "castFriendlySpell":{"spellId":{"spellId":19943},"players":[0,2,5]}
+            }}]),
+        ));
+        let log = result["logs"].as_str().unwrap();
+        for player in [2, 5] {
+            assert!(
+                log.contains(&format!("[Friendly player {player}]")),
+                "{log}"
+            );
+        }
+        assert!(!log.contains("[Friendly player 1]"));
+    }
+
+    #[test]
+    fn two_players_keep_independent_ticks_and_bloom_on_natural_expiry() {
+        let input = request("restoration-druid", 17.9, json!([maintain(9841, 2, 0)]));
+        let result = run_value(&input);
+        let log = result["logs"].as_str().unwrap();
+        assert_eq!(action_total(&result, 9841, "casts"), 4.0, "{log}");
+        for player in 1..=2 {
+            let label = format!("[Friendly player {player}]");
+            assert_eq!(
+                log.matches(&format!("{label} {{SpellID: 9841}} tick"))
+                    .count(),
+                5,
+                "{log}"
+            );
+            assert_eq!(
+                log.matches(&format!("{label} {{SpellID: 1328622}}"))
+                    .count(),
+                1
+            );
+        }
+        assert!(!log.contains("Friendly player 3"));
+    }
+
+    #[test]
+    fn refresh_clips_only_the_matching_player_and_prevents_early_bloom() {
+        let input = request("restoration-druid", 15.9, json!([maintain(9841, 2, 2000)]));
+        let result = run_value(&input);
+        let log = result["logs"].as_str().unwrap();
+        assert_eq!(action_total(&result, 9841, "casts"), 4.0, "{log}");
+        assert_eq!(log.matches("{SpellID: 9841} tick").count(), 8, "{log}");
+        assert!(!log.contains("{SpellID: 1328622}"));
+    }
+
+    #[test]
+    fn self_and_friendly_player_have_separate_timers_and_spare_casts() {
+        let input = request(
+            "holy-priest",
+            9.0,
+            json!([
+                {"action":{"castFriendlySpell":{"spellId":{"spellId":10929},"target":{"type":"FriendlyPlayer"}},
+                 "condition":{"cmp":{"op":"OpLt","lhs":{"currentTime":{}},"rhs":{"const":{"val":"1s"}}}}}},
+                maintain(10929,1,0),
+                {"action":{"castSpell":{"spellId":{"spellId":10929},"target":{"type":"Self"}},
+                 "condition":{"cmp":{"op":"OpLt","lhs":{"currentTime":{}},"rhs":{"const":{"val":"3s"}}}}}},
+                {"action":{"castSpell":{"spellId":{"spellId":10901},"target":{"type":"FriendlyPlayer"}}}}
+            ]),
+        );
+        let result = run_value(&input);
+        let log = result["logs"].as_str().unwrap();
+        assert_eq!(action_total(&result, 10929, "casts"), 2.0, "{log}");
+        assert!(
+            log.contains("[Friendly player 1] {SpellID: 10929} tick"),
+            "{log}"
+        );
+        assert!(
+            log.contains("[Friendly player 1] {SpellID: 10901} Shield"),
+            "{log}"
+        );
+        assert!(log
+            .lines()
+            .any(|s| s.contains("{SpellID: 10929} tick") && !s.contains("Friendly player")));
+    }
+
+    #[test]
+    fn shield_uses_the_client_duration_and_regular_cooldown() {
+        let input = request("holy-priest", 20.0, json!([maintain(10901, 2, 0)]));
+        let result = run_value(&input);
+        assert_eq!(
+            action_total(&result, 10901, "casts"),
+            2.0,
+            "{}",
+            result["logs"]
+        );
+    }
+
+    #[test]
+    fn cast_time_and_instant_tick_spells_respect_each_application() {
+        for (class, spell, seconds) in [
+            ("restoration-druid", 9858, 12.0),
+            ("restoration-shaman", 1239243, 12.0),
+        ] {
+            let input = request(class, seconds, json!([maintain(spell, 2, 0)]));
+            let result = run_value(&input);
+            let log = result["logs"].as_str().unwrap();
+            assert_eq!(
+                action_total(&result, i64::from(spell), "casts"),
+                2.0,
+                "{log}"
+            );
+            for player in 1..=2 {
+                assert!(
+                    log.contains(&format!(
+                        "[Friendly player {player}] {{SpellID: {spell}}} tick"
+                    )),
+                    "{log}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn innervate_goes_to_one_friend_and_respects_its_cooldown() {
+        let input = request("restoration-druid", 40.0, json!([maintain(29166, 2, 0)]));
+        let result = run_value(&input);
+        let log = result["logs"].as_str().unwrap();
+        assert_eq!(action_total(&result, 29166, "casts"), 1.0);
+        assert!(
+            log.contains("[Friendly player 1] Aura gained: {SpellID: 29166}"),
+            "{log}"
+        );
+        assert!(!log.contains("(#1)] Aura gained: {SpellID: 29166}"));
+    }
+
+    #[test]
+    fn aura_checks_read_the_friendly_player_independently() {
+        let ally = json!({"type":"FriendlyPlayer"});
+        let effect = json!({"sourceUnit":ally,"auraId":{"spellId":10929}});
+        let input = request(
+            "holy-priest",
+            9.0,
+            json!([
+                {"action":{"castSpell":{"spellId":{"spellId":10929},"target":ally},
+                    "condition":{"auraIsInactive":effect}}},
+                {"action":{"castSpell":{"spellId":{"spellId":10929},"target":{"type":"Self"}},
+                    "condition":{"and":{"vals":[
+                        {"auraIsActive":effect},
+                        {"cmp":{"op":"OpGt","lhs":{"auraRemainingTime":effect},"rhs":{"const":{"val":"10s"}}}},
+                        {"auraIsInactive":{"auraId":{"spellId":10929},"sourceUnit":{"type":"Self"}}}
+                    ]}}}}
+            ]),
+        );
+        let result = run_value(&input);
+        let log = result["logs"].as_str().unwrap();
+        assert_eq!(action_total(&result, 10929, "casts"), 2.0, "{log}");
+        assert_eq!(
+            log.matches("[Friendly player 1] {SpellID: 10929} tick")
+                .count(),
+            3
+        );
+        assert!(log
+            .lines()
+            .any(|s| s.contains("{SpellID: 10929} tick") && !s.contains("Friendly player")));
+    }
+
+    #[test]
+    fn weakened_soul_limits_recasts_on_the_same_friend() {
+        let input = request(
+            "holy-priest",
+            20.0,
+            json!([
+                {"action":{"castSpell":{"spellId":{"spellId":10901},"target":{"type":"FriendlyPlayer"}}}}
+            ]),
+        );
+        let result = run_value(&input);
+        assert_eq!(
+            action_total(&result, 10901, "casts"),
+            2.0,
+            "{}",
+            result["logs"]
+        );
+    }
+
+    #[test]
+    fn legacy_player_still_means_self_and_does_not_fill_ally_slots() {
+        let mut input = request(
+            "holy-priest",
+            7.0,
+            json!([
+                {"action":{"castSpell":{"spellId":{"spellId":10929},"target":{"type":"Player"}},
+                    "condition":{"cmp":{"op":"OpLt","lhs":{"currentTime":{}},"rhs":{"const":{"val":"1s"}}}}}},
+                maintain(10929,1,0)
+            ]),
+        );
+        let legacy = run_value(&input);
+        assert_eq!(action_total(&legacy, 10929, "casts"), 2.0);
+        rotation_of(&mut input)["priorityList"][0]["action"]["castSpell"]["target"]["type"] =
+            json!("Self");
+        let explicit = run_value(&input);
+        assert_eq!(legacy["logs"], explicit["logs"]);
+    }
+
+    #[test]
+    fn refuses_self_only_and_harmful_spells_on_an_ally() {
+        for spell in [19243, 10947] {
+            let input = request(
+                "holy-priest",
+                5.0,
+                json!([
+                    {"action":{"castSpell":{"spellId":{"spellId":spell},"target":{"type":"FriendlyPlayer"}}}}
+                ]),
+            );
+            if let Ok(prepared) = prepare(&serde_json::to_vec(&input).unwrap(), "rust") {
+                assert!(check_prepared(&prepared).is_err(), "{spell}");
+            }
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_maintenance() {
+        for rule in [
+            maintain(9841, 0, 0),
+            maintain(9841, 40, 0),
+            maintain(9841, 2, -1),
+            maintain(9841, 1, 15000),
+            maintain(25297, 1, 0),
+            maintain(1238215, 1, 0),
+            maintain(999999, 1, 0),
+        ] {
+            let input = request("restoration-druid", 9.0, json!([rule]));
+            if let Ok(prepared) = prepare(&serde_json::to_vec(&input).unwrap(), "rust") {
+                assert!(check_prepared(&prepared).is_err(), "{rule}");
+            }
+        }
+    }
+}
+
 /// One action's total of a result key, over its targets.
 fn action_total(result: &Value, spell: i64, key: &str) -> f64 {
     player(result)["actions"]

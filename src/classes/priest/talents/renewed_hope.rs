@@ -141,6 +141,15 @@ impl RenewedHope {
         self.read(fight, member)
     }
 
+    /// A heal explicitly addressed to one player reads and shortens only their debuff.
+    pub(crate) fn on_friendly_cast(&self, spell: SpellId, until: &mut i64, now: i64) -> f64 {
+        if *until <= now || !self.heals.get(spell).copied().unwrap_or(false) {
+            return 0.0;
+        }
+        *until = (*until - self.cut).max(now);
+        self.crit
+    }
+
     /// A bolt of a channelled heal: what it gains on the member the channel is on.
     pub(crate) fn on_tick(&self, fight: &mut Fight<PriestAgent>, spell: SpellId) -> f64 {
         if !self.heals.get(spell).copied().unwrap_or(false) {

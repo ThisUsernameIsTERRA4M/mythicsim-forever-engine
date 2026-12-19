@@ -45,7 +45,11 @@ impl Bloom {
 
     /// Whether the heal over time on `dot` is one Bloom follows.
     fn follows(&self, fight: &Fight<DruidAgent>, dot: DotId) -> bool {
-        let id = fight.spells[fight.dots[dot].spell].id.spell_id;
+        self.follows_spell(fight, fight.dots[dot].spell)
+    }
+
+    pub(crate) fn follows_spell(&self, fight: &Fight<DruidAgent>, spell: SpellId) -> bool {
+        let id = fight.spells[spell].id.spell_id;
         self.hots.contains(&id)
     }
 
