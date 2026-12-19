@@ -1,0 +1,1133 @@
+{
+  "type": "TypeAPL",
+  "priorityList": [
+    {
+      "action": {
+        "autocastOtherCooldowns": {}
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 408510
+          }
+        },
+        "condition": {
+          "not": {
+            "val": {
+              "auraIsActive": {
+                "auraId": {
+                  "spellId": 408510
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 1325256
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "currentManaPercent": {}
+            },
+            "op": "OpLe",
+            "rhs": {
+              "const": {
+                "val": "40%"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 1239243
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 1239243
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "1.9"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.17"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10623
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 10623
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "math": {
+                            "lhs": {
+                              "currentTime": {}
+                            },
+                            "op": "OpMul",
+                            "rhs": {
+                              "const": {
+                                "val": "2.61"
+                              }
+                            }
+                          }
+                        },
+                        "op": "OpSub",
+                        "rhs": {
+                          "math": {
+                            "lhs": {
+                              "min": {
+                                "vals": [
+                                  {
+                                    "currentTime": {}
+                                  },
+                                  {
+                                    "const": {
+                                      "val": "120s"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "op": "OpMul",
+                            "rhs": {
+                              "const": {
+                                "val": "1.67"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "max": {
+                            "vals": [
+                              {
+                                "const": {
+                                  "val": "0s"
+                                }
+                              },
+                              {
+                                "min": {
+                                  "vals": [
+                                    {
+                                      "math": {
+                                        "lhs": {
+                                          "currentTime": {}
+                                        },
+                                        "op": "OpSub",
+                                        "rhs": {
+                                          "const": {
+                                            "val": "120s"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "math": {
+                                        "lhs": {
+                                          "math": {
+                                            "lhs": {
+                                              "const": {
+                                                "val": "600s"
+                                              }
+                                            },
+                                            "op": "OpSub",
+                                            "rhs": {
+                                              "currentTime": {}
+                                            }
+                                          }
+                                        },
+                                        "op": "OpMul",
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0.6"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.69"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10622
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 10622
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "math": {
+                            "lhs": {
+                              "currentTime": {}
+                            },
+                            "op": "OpMul",
+                            "rhs": {
+                              "const": {
+                                "val": "1.57"
+                              }
+                            }
+                          }
+                        },
+                        "op": "OpSub",
+                        "rhs": {
+                          "math": {
+                            "lhs": {
+                              "min": {
+                                "vals": [
+                                  {
+                                    "currentTime": {}
+                                  },
+                                  {
+                                    "const": {
+                                      "val": "120s"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "op": "OpMul",
+                            "rhs": {
+                              "const": {
+                                "val": "0.88"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "max": {
+                            "vals": [
+                              {
+                                "const": {
+                                  "val": "0s"
+                                }
+                              },
+                              {
+                                "min": {
+                                  "vals": [
+                                    {
+                                      "math": {
+                                        "lhs": {
+                                          "currentTime": {}
+                                        },
+                                        "op": "OpSub",
+                                        "rhs": {
+                                          "const": {
+                                            "val": "120s"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "math": {
+                                        "lhs": {
+                                          "math": {
+                                            "lhs": {
+                                              "const": {
+                                                "val": "600s"
+                                              }
+                                            },
+                                            "op": "OpSub",
+                                            "rhs": {
+                                              "currentTime": {}
+                                            }
+                                          }
+                                        },
+                                        "op": "OpMul",
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0.6"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.34"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 1064
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 1064
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "math": {
+                            "lhs": {
+                              "currentTime": {}
+                            },
+                            "op": "OpMul",
+                            "rhs": {
+                              "const": {
+                                "val": "1.25"
+                              }
+                            }
+                          }
+                        },
+                        "op": "OpSub",
+                        "rhs": {
+                          "math": {
+                            "lhs": {
+                              "min": {
+                                "vals": [
+                                  {
+                                    "currentTime": {}
+                                  },
+                                  {
+                                    "const": {
+                                      "val": "120s"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "op": "OpMul",
+                            "rhs": {
+                              "const": {
+                                "val": "0.42"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "max": {
+                            "vals": [
+                              {
+                                "const": {
+                                  "val": "0s"
+                                }
+                              },
+                              {
+                                "min": {
+                                  "vals": [
+                                    {
+                                      "math": {
+                                        "lhs": {
+                                          "currentTime": {}
+                                        },
+                                        "op": "OpSub",
+                                        "rhs": {
+                                          "const": {
+                                            "val": "120s"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "math": {
+                                        "lhs": {
+                                          "math": {
+                                            "lhs": {
+                                              "const": {
+                                                "val": "600s"
+                                              }
+                                            },
+                                            "op": "OpSub",
+                                            "rhs": {
+                                              "currentTime": {}
+                                            }
+                                          }
+                                        },
+                                        "op": "OpMul",
+                                        "rhs": {
+                                          "const": {
+                                            "val": "0.6"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.15"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10468
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 10468
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "2.44"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpSub",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "1.33"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10466
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 10466
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.71"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.01"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10396
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 10396
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.57"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpSub",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.33"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10395
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 10395
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.3"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.2"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 8005
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 8005
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.34"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.08"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 959
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "math": {
+                "lhs": {
+                  "currentTime": {}
+                },
+                "op": "OpMul",
+                "rhs": {
+                  "spellCpm": {
+                    "spellId": {
+                      "spellId": 959
+                    }
+                  }
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "math": {
+                "lhs": {
+                  "math": {
+                    "lhs": {
+                      "math": {
+                        "lhs": {
+                          "currentTime": {}
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.25"
+                          }
+                        }
+                      }
+                    },
+                    "op": "OpAdd",
+                    "rhs": {
+                      "math": {
+                        "lhs": {
+                          "min": {
+                            "vals": [
+                              {
+                                "currentTime": {}
+                              },
+                              {
+                                "const": {
+                                  "val": "120s"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "op": "OpMul",
+                        "rhs": {
+                          "const": {
+                            "val": "0.23"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "op": "OpSub",
+                "rhs": {
+                  "const": {
+                    "val": "30s"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 16188
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 16188
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "0.09"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "wait": {
+          "duration": {
+            "const": {
+              "val": "250ms"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

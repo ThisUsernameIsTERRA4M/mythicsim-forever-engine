@@ -131,6 +131,29 @@
           }
         }
       }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "rank": 1,
+            "spellId": 26573
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "currentManaPercent": {}
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "20%"
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "type": "TypeAPL"
