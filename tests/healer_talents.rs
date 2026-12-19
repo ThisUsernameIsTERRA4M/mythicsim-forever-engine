@@ -130,7 +130,7 @@ fn riptide_raises_chain_heal_including_both_jumps() {
         let chain_rank = [1064, 10622, CHAIN_HEAL].contains(&heal["spell_id"].as_i64().unwrap());
         assert_eq!(heal.get("hot_bonus").is_some(), chain_rank, "{heal}");
         if chain_rank {
-            assert_eq!(heal["hot_bonus"]["multiplier"], 1.25);
+            assert_eq!(heal["hot_bonus"]["multiplier"], 1.50);
             assert_ne!(heal["hot_bonus"]["first_target_only"], true);
         }
     }
