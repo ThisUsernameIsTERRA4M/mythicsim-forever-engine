@@ -256,12 +256,14 @@ pub(crate) fn export(
         } else {
             class_spell.unwrap_or(&row.name)
         };
-        // Full-kill medians across Onyxia raids, restricted to the observed ranks.
+        // Raid medians on Onyxia. For spells with an opening, this is the
+        // fraction to use once that window ends.
         let encounter_share: Option<f64> = match (boss, id) {
             (10184, 774 | 8910 | 9839 | 9841) => Some(0.61),
             (10184, 9750 | 9856 | 9858) => Some(0.52),
             (10184, 1_328_622) => Some(0.80),
             (10184, 1_238_215) => Some(0.63),
+            (10184, 19943) if player.has("holy_paladin") => Some(0.2773),
             (10184, 19940..=19943) => Some(0.3974),
             (10184, 10328 | 10329) => Some(0.3292),
             (10184, 25903) => Some(0.1313),
@@ -280,6 +282,8 @@ pub(crate) fn export(
             let mut entry = json!({"spell_id": id, "fraction": share});
             let opening = match (boss, id) {
                 (10184, 1_238_215) => Some(1.0 - 0.13 * demand.unwrap_or(1.0)),
+                // Rank 6 Flash of Light overheals more in the first two minutes.
+                (10184, 19943) if player.has("holy_paladin") => Some(0.5912),
                 // Rank 9 Renew. Only the opening tick share is calibrated here.
                 (10184, 10929) if holy_priest(player) => Some(0.67),
                 _ => None,
