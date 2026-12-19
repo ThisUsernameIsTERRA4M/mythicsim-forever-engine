@@ -33,6 +33,7 @@ pub(crate) mod env;
 pub(crate) mod export;
 pub(crate) mod export_items;
 pub(crate) mod external_cooldowns;
+pub(crate) mod forever_cannon;
 pub(crate) mod forever_client_sets;
 pub(crate) mod forever_effect_items;
 pub(crate) mod forever_item_sets;

@@ -451,6 +451,17 @@ pub(crate) fn use_item_effect(
             "kind": "spell_mod_aura_on_use", "item_id": item, "aura": label, "changes": changes,
         })]);
     }
+    // Forever's rules: Cannonball Runner's use summons its cannon (`forever_cannon`).
+    if env.sim.rules == super::sim::Rules::Forever
+        && item == super::forever_cannon::CANNONBALL_RUNNER
+    {
+        let effect = super::forever_cannon::scarlet_cannon_effect(env, unrepresented);
+        return Some(if effect.is_null() {
+            Vec::new()
+        } else {
+            vec![effect]
+        });
+    }
     if let Some(effect) = survival_on_use(env, spell, item) {
         return Some(vec![effect]);
     }

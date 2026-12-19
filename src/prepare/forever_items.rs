@@ -106,6 +106,10 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             blackhands_breadth(env);
             return Ok(true);
         }
+        if item == super::forever_cannon::CANNONBALL_RUNNER {
+            super::forever_cannon::register_use(env);
+            return Ok(true);
+        }
         if let Some(cfg) = super::forever_effect_items::equip_damage_proc(item) {
             shared_items::apply(env, ProcKind::Damage, &cfg);
             // An equip proc whose hit deals more to some creature types (Soulrip Staff).

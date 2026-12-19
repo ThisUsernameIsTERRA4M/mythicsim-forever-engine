@@ -210,6 +210,7 @@ const COMMON_EFFECTS: &[&str] = &[
     "elemental_purging_potion",
     "energize_on_use",
     "emerald_dragon_whelp",
+    "scarlet_cannon",
     "thunderfury",
     "force_reactive_disk",
     "stacking_cd_on_use",
@@ -363,6 +364,9 @@ fn common_spell_capability(spell: &Spell, prepared: &PreparedV2) -> Option<&'sta
         Effect::SpellModAuraOnUse { item_id, .. } if *item_id == item && id.tag == 0 => {
             Some("spell_mod_aura_on_use")
         }
+        Effect::ScarletCannon { item_id, .. } if *item_id == item && id.tag == 0 => {
+            Some("scarlet_cannon")
+        }
         Effect::StackingCdOnUse { item_id, .. } if *item_id == item && id.tag == 0 => {
             Some("stacking_cd_on_use")
         }
@@ -503,6 +507,7 @@ fn common_claims(effect: &Effect) -> Vec<(&'static str, &str)> {
         Effect::EmeraldDragonWhelp {
             trigger_aura, pet, ..
         } => vec![("player", trigger_aura), ("pet unit", pet)],
+        Effect::ScarletCannon { pet, .. } => vec![("pet unit", pet)],
         Effect::ForceReactiveDisk { trigger_aura, .. } => vec![("player", trigger_aura)],
         Effect::Revelation {
             trigger_aura,

@@ -402,9 +402,10 @@ impl Environment {
 }
 
 /// Guardians a common effect summons during a fight, by pet name: common/classic
-/// emerald_dragon_whelp.go.
+/// emerald_dragon_whelp.go, and under Forever's rules Cannonball Runner's cannon
+/// (`forever_cannon`).
 fn summoned_pet_name(name: &str) -> bool {
-    name == "Emerald Dragon Whelp"
+    name == "Emerald Dragon Whelp" || name == super::forever_cannon::CANNON_NAME
 }
 
 /// Go `summonedPet`: a guardian an exported effect summons during a fight, or a pet a class
