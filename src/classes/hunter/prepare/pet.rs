@@ -128,7 +128,7 @@ pub(crate) const PET_SPELL_HIT_PER_RANGED_HIT: f64 = 17.0 / 8.0;
 /// The client's creature auto attack dps for the character level, 60 (`ExpectedStat`, content set
 /// 0, Lvl 60, CreatureAutoAttackDps, from wago.tools' wowf tables on 6 November 2026; the
 /// reference's `CreatureAutoAttackDpsMaxLevel`).
-const CREATURE_AUTO_ATTACK_DPS: f64 = 60.452_915_191_650_39;
+pub(super) const CREATURE_AUTO_ATTACK_DPS: f64 = 60.452_915_191_650_39;
 
 /// A tamed pet's own attack power is this share of the creature dps, 14 attack power a point of
 /// dps, with nothing from Strength: the pet sheets of a level 11, a level 17 and a level 30 pet

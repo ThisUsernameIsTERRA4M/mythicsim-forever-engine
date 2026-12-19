@@ -1,0 +1,324 @@
+{
+  "type": "TypeAPL",
+  "priorityList": [
+    {
+      "action": {
+        "autocastOtherCooldowns": {}
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 10310,
+            "rank": 3
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "currentManaPercent": {}
+            },
+            "op": "OpLe",
+            "rhs": {
+              "const": {
+                "val": "5%"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 1328548
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "or": {
+            "vals": [
+              {
+                "not": {
+                  "val": {
+                    "auraIsActive": {
+                      "auraId": {
+                        "spellId": 1328548
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "cmp": {
+                  "lhs": {
+                    "auraRemainingTime": {
+                      "auraId": {
+                        "spellId": 1328548
+                      }
+                    }
+                  },
+                  "op": "OpLe",
+                  "rhs": {
+                    "const": {
+                      "val": "5s"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
+            "spellId": 20216
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 25903
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "1.44"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 25903
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 10328
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "0.1"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 10328
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 10329
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "0.81"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 10329
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 19940
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "0.19"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 19940
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 19941
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "1.43"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 19941
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 19942
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "0.39"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 19942
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "condition": {
+          "cmp": {
+            "lhs": {
+              "spellCpm": {
+                "spellId": {
+                  "spellId": 19943
+                }
+              }
+            },
+            "op": "OpLt",
+            "rhs": {
+              "const": {
+                "val": "12.56"
+              }
+            }
+          }
+        },
+        "castSpell": {
+          "spellId": {
+            "spellId": 19943
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "wait": {
+          "duration": {
+            "const": {
+              "val": "250ms"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "prepullActions": [
+    {
+      "action": {
+        "castFriendlySpell": {
+          "spellId": {
+            "spellId": 1328548
+          },
+          "target": {
+            "type": "Self"
+          }
+        }
+      },
+      "doAtValue": {
+        "const": {
+          "val": "-3s"
+        }
+      }
+    }
+  ]
+}

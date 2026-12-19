@@ -16,39 +16,42 @@ use crate::prepare::sim::{Rules, Sim, SpellId, UnitId, UnitType, MILLISECOND, NE
 use crate::prepare::spell::{school, DefenseType, ProcMask};
 use crate::prepare::spelldata::{spell::TickOutcomeKind, Ladder, Spell as Row};
 
-use super::pet::{creature_auto_attack_dps, pet_crit_offset_now};
+use super::pet::{creature_auto_attack_dps, pet_crit_offset_now, CREATURE_AUTO_ATTACK_DPS};
 use super::spell_data::spell_data;
 use super::spells::{
     arcane_shot_rap_coefficient, serpent_sting_rap_per_tick, summon_hawk_rap_share,
-    volley_rap_per_tick, EXPLOSIVE_TRAP_RANGE, HAWK_CRIT_HOTFIX_20261125, HAWK_CRIT_SHARE,
-    HAWK_DAMAGE_PER_RANGED_ATTACK_POWER, HAWK_LOGGED_UNLEASHED_FURY_RANK,
-    HAWK_MELEE_HOTFIX_20261110, HAWK_SWING_SECONDS, HAWK_SWING_SHARE_OF_CREATURE_DPS,
-    HAWK_SWING_SPREAD, SUMMON_HAWK_SWING_SHARE, TRAP_ATTACK_POWER_SHARE, VOLLEY_TICK_DAMAGE,
+    volley_rap_per_tick, EXPLOSIVE_TRAP_RANGE, HAWK_CRIT_BONUS, HAWK_CRIT_SHARE,
+    HAWK_LOGGED_DAMAGE_PER_RANGED_ATTACK_POWER, HAWK_LOGGED_FOCUSED_FIRE_RANK,
+    HAWK_LOGGED_SWING_AVERAGE, HAWK_LOGGED_SWING_HALF_WIDTH, HAWK_LOGGED_UNLEASHED_FURY_RANK,
+    SUMMON_HAWK_SWING_SHARE, TRAP_ATTACK_POWER_SHARE, VOLLEY_TICK_DAMAGE,
 };
 use super::{masks, Hunter};
 
 /// Go `core.SpellBatchWindow`.
 const SPELL_BATCH_WINDOW: i64 = 10 * MILLISECOND;
 
-/// A hawk's swing under Forever's rules (`HawkGuardian`): the fixed part and the slope on the
-/// owner's ranged attack power are what four level 30 logs read, which all had Unleashed Fury
-/// 5/5, so both are stated before it and the owner's rank multiplies them back. The logs predate
-/// the hotfixes of 10 November 2026, whose 80% more hawk melee damage both take. The guardian is
-/// Forever's alone, so the reference never reads it.
+/// A hawk's swing under Forever's rules (`HawkGuardian`): the fixed part, its roll and the slope on
+/// the owner's ranged attack power that Forever's level 60 raid logs read, all with Unleashed Fury
+/// 5/5 and Focused Fire 2/2, so they are stated before both and the owner's ranks multiply them
+/// back. Below level 60 the fixed part follows the creature auto attack dps, as no log reads
+/// it there. The guardian is Forever's alone, so the reference never reads it.
 fn hawk_guardian(sim: &Sim, unit: UnitId) -> Value {
-    let logged = spell_data()
+    let data = spell_data();
+    let logged = data
         .unleashed_fury
         .multiplier_at(HAWK_LOGGED_UNLEASHED_FURY_RANK)
-        / HAWK_MELEE_HOTFIX_20261110;
+        * data
+            .focused_fire
+            .effect_at(1)
+            .multiplier_at(HAWK_LOGGED_FOCUSED_FIRE_RANK);
     json!({
-        "swing_average": HAWK_SWING_SHARE_OF_CREATURE_DPS
-            * creature_auto_attack_dps()
-            * HAWK_SWING_SECONDS
+        "swing_average": HAWK_LOGGED_SWING_AVERAGE * creature_auto_attack_dps()
+            / CREATURE_AUTO_ATTACK_DPS
             / logged,
-        "swing_spread": HAWK_SWING_SPREAD,
-        "attack_power_coefficient": HAWK_DAMAGE_PER_RANGED_ATTACK_POWER / logged,
+        "swing_spread": HAWK_LOGGED_SWING_HALF_WIDTH / HAWK_LOGGED_SWING_AVERAGE,
+        "attack_power_coefficient": HAWK_LOGGED_DAMAGE_PER_RANGED_ATTACK_POWER / logged,
         "crit_share": HAWK_CRIT_SHARE,
-        "crit_bonus": HAWK_CRIT_HOTFIX_20261125,
+        "crit_bonus": HAWK_CRIT_BONUS,
         "crit_offset": pet_crit_offset_now(sim, unit),
     })
 }
