@@ -274,9 +274,7 @@ pub(crate) fn export(
         let fraction = encounter_share
             .map(|overheal| match demand {
                 // Lower-rank validation measured whole-fight shares across mixed rosters.
-                Some(scale) if !lower_rank(id) => {
-                    (1.0 - (1.0 - overheal) * scale).clamp(0.0, 1.0)
-                }
+                Some(scale) if !lower_rank(id) => (1.0 - (1.0 - overheal) * scale).clamp(0.0, 1.0),
                 _ => overheal,
             })
             .or_else(|| share(name));
