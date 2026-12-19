@@ -127,6 +127,16 @@ impl Dot {
         (self.base_duration() as f64 / self.tick_period as f64).round_ties_even() as i32
     }
 
+    /// Both self and friendly applications snapshot the tick count at cast completion.
+    pub(super) fn application_ticks(&self, period: i64) -> i32 {
+        let length = if self.affected_by_haste && !self.haste_reduces_duration {
+            period
+        } else {
+            self.base_tick_length
+        };
+        (self.base_duration() as f64 / length as f64).round_ties_even() as i32
+    }
+
     /// Go `Dot.BaseDuration`.
     fn base_duration(&self) -> i64 {
         (f64::from(self.base_tick_count)
@@ -152,11 +162,7 @@ impl<A: Agent> Fight<A> {
         state.tick_rate = 1.0;
         state.retimed_at = None;
         state.ticks_done = 0;
-        let ticks = state.base_duration() as f64 / state.base_tick_length as f64;
-        state.remaining_ticks = ticks.round_ties_even() as i32;
-        if state.affected_by_haste && !state.haste_reduces_duration {
-            state.remaining_ticks = state.hasted_tick_count();
-        }
+        state.remaining_ticks = state.application_ticks(period);
         let duration = state.tick_period * i64::from(state.remaining_ticks);
         self.aura_mut(aura).duration = duration;
         self.activate_aura(aura);

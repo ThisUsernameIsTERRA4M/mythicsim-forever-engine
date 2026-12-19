@@ -426,6 +426,12 @@ fn fold(env: &Environment, value: &Message) -> Folds {
         if config.message("aura_id").is_none() {
             return one(Fold::Nil);
         }
+        if config
+            .message("source_unit")
+            .is_some_and(|unit| unit.enum_name("type") == "FriendlyPlayer")
+        {
+            return one(present);
+        }
         match aura_known(env, config) {
             Some(true) => one(present),
             Some(false) => one(missing),
@@ -676,7 +682,7 @@ impl Builder<'_> {
             ));
         };
         match kind {
-            "cast_spell" | "cast_friendly_spell" => {
+            "cast_spell" | "cast_friendly_spell" | "maintain_buff" => {
                 let Some(id) = action.message("spell_id") else {
                     return Ok(None);
                 };
@@ -689,7 +695,12 @@ impl Builder<'_> {
                 let Some(spell) = spell else {
                     return Ok(None);
                 };
-                if !target_resolves(self.env, action.message("target"))? {
+                if kind != "maintain_buff"
+                    && !action
+                        .message("target")
+                        .is_some_and(|unit| unit.enum_name("type") == "FriendlyPlayer")
+                    && !target_resolves(self.env, action.message("target"))?
+                {
                     return Ok(None);
                 }
                 Ok(Some(Built {
@@ -1089,7 +1100,9 @@ fn group_casts(
         Action::CastSpell { spell, target } if target.resolve(targets).is_some() => {
             casts.extend(apl_cast_spell(env, spell));
         }
-        Action::CastAtPlayer(spell) => casts.extend(apl_cast_spell(env, spell)),
+        Action::CastAtPlayer(spell) | Action::FriendlyCast { spell, .. } => {
+            casts.extend(apl_cast_spell(env, spell))
+        }
         Action::ChannelSpell {
             spell,
             target,

@@ -124,7 +124,7 @@ impl<A: Agent> Fight<A> {
         if self.log.is_some() {
             let line = format!(
                 "[{}] {} [DEBUG] HealingPower: {:.1}, BaseHealing:{:.1}, AfterCasterMods:{:.1}, AfterTargetMods:{:.1}, AfterOutcome:{:.1}, AfterPostOutcome:{:.1}",
-                self.label_of(target),
+                self.heal_label(target),
                 action_string(&self.spells[spell].id),
                 healing_power,
                 base,
@@ -157,7 +157,7 @@ impl<A: Agent> Fight<A> {
                 metrics.direct_heal(amount, outcome == OUTCOME_CRIT);
             },
         );
-        if target == Side::Player {
+        if target == Side::Player && self.friendly.current.is_none() {
             let health = match self.spells[spell].self_health_metrics {
                 Some(index) => index,
                 None => {
@@ -171,7 +171,7 @@ impl<A: Agent> Fight<A> {
         if self.log.is_some() && !self.spells[spell].flags.no_logs {
             let line = format!(
                 "[{}] {} {} for {amount:.3} healing{}. (Threat: {:.3})",
-                self.label_of(target),
+                self.heal_label(target),
                 action_string(&self.spells[spell].id),
                 if outcome == OUTCOME_CRIT {
                     "Crit"
@@ -448,7 +448,7 @@ impl<A: Agent> Fight<A> {
     /// Healing, threat, the health gained and the log line then read what heals.
     pub(crate) fn landed_healing(&mut self, spell: SpellId, amount: f64) -> (f64, f64) {
         // An assigned healer's heal on its tank heals the tank's missing health and no more.
-        if self.tank_role.is_some() {
+        if self.tank_role.is_some() && self.friendly.current.is_none() {
             if let Some((landed, overhealing)) = self.tank_heal(amount) {
                 return (landed, overhealing);
             }

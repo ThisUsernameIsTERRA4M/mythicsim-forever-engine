@@ -34,6 +34,7 @@ pub(crate) mod proc_damage;
 pub(crate) mod raid;
 mod revelation;
 pub(crate) use on_use_damage::known as on_use_damage_known;
+mod friendly;
 mod heal_proc;
 pub(crate) mod healer_gear;
 pub(crate) mod healing;
@@ -95,6 +96,9 @@ pub(crate) type TimerId = usize;
 /// `Pet(i)` is the pet at position `i` of the simulated pets, in unit index order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Side {
+    /// Only carried by a healing cast through the queue and cast time. These anonymous
+    /// recipients share the healing report bucket but have independent effect timers.
+    Friendly(u8),
     Target,
     Player,
     Pet(u8),
@@ -114,7 +118,7 @@ impl Side {
     pub(crate) fn index(self) -> usize {
         match self {
             Side::Target => 0,
-            Side::Player => 1,
+            Side::Player | Side::Friendly(_) => 1,
             Side::Extra(extra) => 2 + extra as usize,
             Side::Pet(pet) => DEFENDERS + pet as usize,
         }
@@ -179,6 +183,10 @@ pub(crate) trait Agent: Sized {
 
     fn extra_cast_condition(_fight: &Fight<Self>, _spell: SpellId, _behavior: Self::Spell) -> bool {
         true
+    }
+    /// A debuff can prevent a cast on one explicit ally while others remain eligible.
+    fn friendly_blocked(_fight: &Fight<Self>, _spell: SpellId, _player: u8) -> bool {
+        false
     }
     /// Whether a debuff on everyone `spell` could go to keeps it from being cast now, as
     /// Weakened Soul does a Priest's Power Word: Shield.
@@ -312,6 +320,8 @@ pub(crate) trait Agent: Sized {
     fn on_dot_tick(_fight: &mut Fight<Self>, _dot: DotId, _behavior: Self::Spell) {}
     /// The class part of a dot aura's OnGain, which Go runs before the dot's own.
     fn on_dot_gain(_fight: &mut Fight<Self>, _dot: DotId, _behavior: Self::Spell) {}
+    /// A timed heal on a friendly player completed its final tick.
+    fn friendly_hot_expired(_fight: &mut Fight<Self>, _spell: SpellId) {}
     /// The class part of a dot aura's OnExpire, which Go runs before the dot's own.
     fn on_dot_expire(_fight: &mut Fight<Self>, _dot: DotId, _behavior: Self::Spell) {}
     /// Go `RegisterMovementCallback`: a unit's movement starts, updates its position or ends.
@@ -1604,6 +1614,11 @@ pub(crate) enum Action {
         dot: Option<DotId>,
     },
     DotTick(DotId),
+    FriendlyTick {
+        slot: usize,
+        applied: i64,
+        number: i32,
+    },
     /// A previous application ticking on another recipient after the healer changed targets.
     OtherHealTick {
         spell: SpellId,
@@ -2091,6 +2106,7 @@ pub(crate) struct Fight<A: Agent> {
     /// A crit chance, as a fraction, the next heal rolls on top of its spell's: set by a class
     /// for the one heal it names (Renewed Hope) and put back to zero after it.
     pub(crate) heal_crit_bonus: f64,
+    pub(crate) friendly: friendly::FriendlyHealing,
     /// Dragonbreath Chili, when the character ate it.
     pub(crate) chili: Option<DragonbreathChili>,
     /// Enchant Weapon - Revelation, when a weapon carries it.
@@ -3645,6 +3661,7 @@ impl<A: Agent> Fight<A> {
         let mut jow_metrics: Option<usize> = None;
         for (side, auras) in unit_auras {
             let unit = match side {
+                Side::Friendly(_) => unreachable!("friendly effects have separate timers"),
                 Side::Player => "player",
                 Side::Target => "target",
                 Side::Pet(_) => "pet",
@@ -4467,6 +4484,7 @@ impl<A: Agent> Fight<A> {
             power_infusion: None,
             healing_dealt_factor: 1.0,
             heal_crit_bonus: 0.0,
+            friendly: friendly::FriendlyHealing::default(),
             chili: None,
             revelation: None,
             mob_type_spell_damage: None,
@@ -6143,6 +6161,7 @@ impl<A: Agent> Fight<A> {
     fn reset(&mut self) {
         self.in_prepull = true;
         self.healing_needed.begin();
+        self.friendly.reset();
         self.duration = self.config.base_duration;
         if self.config.duration_variation != 0 {
             let variation = self.config.duration_variation * 2;
@@ -6537,6 +6556,11 @@ impl<A: Agent> Fight<A> {
                 }
             }
             Action::DotTick(dot) => self.periodic_tick(dot, handle),
+            Action::FriendlyTick {
+                slot,
+                applied,
+                number,
+            } => self.friendly_tick(slot, applied, number),
             Action::OtherHealTick {
                 spell,
                 snapshot,

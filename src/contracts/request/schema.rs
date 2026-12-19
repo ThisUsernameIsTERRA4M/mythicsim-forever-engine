@@ -12,8 +12,9 @@ const SCHEMA: &str = include_str!("../../../data/proto-schema.json");
 
 /// Enum values Forever has that the pinned reference schema lacks, each added unless the schema
 /// already holds its name or number (docs/mechanics.md): Forever's Engineering ammo,
-/// Swiftfeather Arrow (274387) and Swiftstrike Shot (274388).
-const FOREVER_ENUM_VALUES: [(&str, &str, i32); 2] = [
+/// Swiftfeather Arrow (274387) and Swiftstrike Shot (274388), and an explicit ally for heals.
+const FOREVER_ENUM_VALUES: [(&str, &str, i32); 3] = [
+    ("proto.UnitReference.Type", "FriendlyPlayer", 1000),
     ("proto.HunterOptions.Ammo", "SwiftfeatherArrow", 13),
     ("proto.HunterOptions.Ammo", "SwiftstrikeShot", 14),
 ];
@@ -81,7 +82,21 @@ const FOREVER_ENUMS: [(&str, &[(&str, i32)]); 1] = [(
 /// boss, which is a Humanoid by `mob_type`. An item's bonus against a family holds when every
 /// target is of one it names (`src/prepare/forever_effect_items.rs`). A name the enum lacks is
 /// refused as an unknown `mob_type` is; a target with none is what it was before the field.
-const FOREVER_FIELDS: [ForeverField; 13] = [
+const FOREVER_FIELDS: [ForeverField; 15] = [
+    ForeverField {
+        message: "proto.APLActionCastFriendlySpell",
+        ..ForeverField::list("players", "players", 1000, FieldKind::Int32)
+    },
+    ForeverField {
+        type_name: Some("proto.APLActionMaintainBuff"),
+        ..ForeverField::scalar(
+            "proto.APLAction",
+            "maintain_buff",
+            "maintainBuff",
+            1013,
+            FieldKind::Message,
+        )
+    },
     ForeverField::scalar(
         "proto.ConsumesSpec",
         "oil_of_immolation",
@@ -191,48 +206,62 @@ const FOREVER_FIELDS: [ForeverField; 13] = [
 /// casting, weapon skill as main hand base and bonus, off hand, ranged, the helpful auras up
 /// when it was read, and the gear it was read in (the export's own, which a Best Gear or
 /// Droptimizer request's equipment replaces).
-const FOREVER_MESSAGES: [(&str, &[ForeverField]); 1] = [(
-    "proto.CharacterSheet",
-    &[
-        ForeverField::scalar("", "level", "level", 1, FieldKind::Int32),
-        ForeverField::list("base", "base", 2, FieldKind::Double),
-        ForeverField::list("attributes", "attributes", 3, FieldKind::Double),
-        ForeverField::list("attribute_buffs", "attributeBuffs", 4, FieldKind::Double),
-        ForeverField::list(
-            "attribute_debuffs",
-            "attributeDebuffs",
-            5,
-            FieldKind::Double,
-        ),
-        ForeverField::scalar("", "health", "health", 6, FieldKind::Double),
-        ForeverField::scalar("", "mana", "mana", 7, FieldKind::Double),
-        ForeverField::scalar("", "melee_crit", "meleeCrit", 8, FieldKind::Double),
-        ForeverField::scalar("", "ranged_crit", "rangedCrit", 9, FieldKind::Double),
-        ForeverField::list("spell_crit", "spellCrit", 10, FieldKind::Double),
-        ForeverField::list("spell_power", "spellPower", 11, FieldKind::Double),
-        ForeverField::scalar("", "healing_power", "healingPower", 12, FieldKind::Double),
-        ForeverField::scalar("", "melee_hit", "meleeHit", 13, FieldKind::Double),
-        ForeverField::scalar("", "spell_hit", "spellHit", 14, FieldKind::Double),
-        ForeverField::scalar("", "dodge", "dodge", 15, FieldKind::Double),
-        ForeverField::scalar("", "parry", "parry", 16, FieldKind::Double),
-        ForeverField::scalar("", "block", "block", 17, FieldKind::Double),
-        ForeverField::list("attack_power", "attackPower", 18, FieldKind::Double),
-        ForeverField::list(
-            "ranged_attack_power",
-            "rangedAttackPower",
-            19,
-            FieldKind::Double,
-        ),
-        ForeverField::list("armor", "armor", 20, FieldKind::Double),
-        ForeverField::list("mana_regen", "manaRegen", 21, FieldKind::Double),
-        ForeverField::list("weapon_skill", "weaponSkill", 22, FieldKind::Double),
-        ForeverField::list("auras", "auras", 23, FieldKind::Int32),
-        ForeverField {
-            type_name: Some("proto.EquipmentSpec"),
-            ..ForeverField::scalar("", "equipment", "equipment", 24, FieldKind::Message)
-        },
-    ],
-)];
+const FOREVER_MESSAGES: [(&str, &[ForeverField]); 2] = [
+    (
+        "proto.APLActionMaintainBuff",
+        &[
+            ForeverField {
+                type_name: Some("proto.ActionID"),
+                ..ForeverField::scalar("", "spell_id", "spellId", 1, FieldKind::Message)
+            },
+            ForeverField::scalar("", "max_targets", "maxTargets", 2, FieldKind::Int32),
+            ForeverField::scalar("", "refresh_ms", "refreshMs", 3, FieldKind::Int32),
+            ForeverField::list("players", "players", 4, FieldKind::Int32),
+        ],
+    ),
+    (
+        "proto.CharacterSheet",
+        &[
+            ForeverField::scalar("", "level", "level", 1, FieldKind::Int32),
+            ForeverField::list("base", "base", 2, FieldKind::Double),
+            ForeverField::list("attributes", "attributes", 3, FieldKind::Double),
+            ForeverField::list("attribute_buffs", "attributeBuffs", 4, FieldKind::Double),
+            ForeverField::list(
+                "attribute_debuffs",
+                "attributeDebuffs",
+                5,
+                FieldKind::Double,
+            ),
+            ForeverField::scalar("", "health", "health", 6, FieldKind::Double),
+            ForeverField::scalar("", "mana", "mana", 7, FieldKind::Double),
+            ForeverField::scalar("", "melee_crit", "meleeCrit", 8, FieldKind::Double),
+            ForeverField::scalar("", "ranged_crit", "rangedCrit", 9, FieldKind::Double),
+            ForeverField::list("spell_crit", "spellCrit", 10, FieldKind::Double),
+            ForeverField::list("spell_power", "spellPower", 11, FieldKind::Double),
+            ForeverField::scalar("", "healing_power", "healingPower", 12, FieldKind::Double),
+            ForeverField::scalar("", "melee_hit", "meleeHit", 13, FieldKind::Double),
+            ForeverField::scalar("", "spell_hit", "spellHit", 14, FieldKind::Double),
+            ForeverField::scalar("", "dodge", "dodge", 15, FieldKind::Double),
+            ForeverField::scalar("", "parry", "parry", 16, FieldKind::Double),
+            ForeverField::scalar("", "block", "block", 17, FieldKind::Double),
+            ForeverField::list("attack_power", "attackPower", 18, FieldKind::Double),
+            ForeverField::list(
+                "ranged_attack_power",
+                "rangedAttackPower",
+                19,
+                FieldKind::Double,
+            ),
+            ForeverField::list("armor", "armor", 20, FieldKind::Double),
+            ForeverField::list("mana_regen", "manaRegen", 21, FieldKind::Double),
+            ForeverField::list("weapon_skill", "weaponSkill", 22, FieldKind::Double),
+            ForeverField::list("auras", "auras", 23, FieldKind::Int32),
+            ForeverField {
+                type_name: Some("proto.EquipmentSpec"),
+                ..ForeverField::scalar("", "equipment", "equipment", 24, FieldKind::Message)
+            },
+        ],
+    ),
+];
 
 /// One field [`FOREVER_FIELDS`] or [`FOREVER_MESSAGES`] adds.
 struct ForeverField {
@@ -285,8 +314,8 @@ impl ForeverField {
             repeated: self.repeated,
             packed: self.repeated,
             optional: false,
-            oneof: None,
-            oneof_index: None,
+            oneof: (self.message == "proto.APLAction").then(|| "action".to_string()),
+            oneof_index: (self.message == "proto.APLAction").then_some(0),
             type_name: self.type_name.map(str::to_string),
             map_key: None,
             map_value: None,

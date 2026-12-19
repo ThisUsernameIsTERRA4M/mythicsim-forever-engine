@@ -333,6 +333,7 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
     // MythicSim's healer sims (Rust only): the healer's heals.
     if priest.healer {
         let mut heals = crate::prepare::heals::heals_effect(env, &priest.heals);
+        super::heals::friendly_targets(&mut heals);
         apply_onyxia_mending(env, &mut heals);
         effects.push(heals);
         effects.extend(priest.heal_talents(&env.sim, heals_a_raid(env)));
