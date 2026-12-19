@@ -164,6 +164,17 @@ fn run() -> Result<(), Failure> {
         );
         return Ok(());
     }
+    if args == ["capabilities"] {
+        println!(
+            "{}",
+            serde_json::json!({
+                "healing_targets": 1,
+                "reference_pin": env!("FOREVER_REFERENCE_REVISION"),
+                "client_build": env!("FOREVER_CLIENT_BUILD"),
+            })
+        );
+        return Ok(());
+    }
     if args == ["target-levels"] {
         let (lowest, levels_above) = forever_engine::target_level_range();
         println!(
@@ -173,7 +184,7 @@ fn run() -> Result<(), Failure> {
         return Ok(());
     }
     if args.is_empty() || args == ["--help"] {
-        println!("forever-engine sim --infile REQUEST.json|PREPARED_V2.json [--outfile RESULT.json] [--trace] [--gate] [--rotation-stats]\nforever-engine sim --request RAID_SIM_REQUEST.json [--scenario ID] [--outfile RESULT.json] [--gate] [--rotation-stats] [--go-rules]\nforever-engine prepare --request RAID_SIM_REQUEST.json [--scenario ID] [--outfile PREPARED_V2.json] [--go-rules]\nforever-engine bench --infile REQUEST.json|PREPARED_V2.json [--outfile RESULT.json] [--warmups 3] [--samples 7]\nforever-engine check --infile PREPARED_V2.json\nforever-engine target-levels\nforever-engine version");
+        println!("forever-engine sim --infile REQUEST.json|PREPARED_V2.json [--outfile RESULT.json] [--trace] [--gate] [--rotation-stats]\nforever-engine sim --request RAID_SIM_REQUEST.json [--scenario ID] [--outfile RESULT.json] [--gate] [--rotation-stats] [--go-rules]\nforever-engine prepare --request RAID_SIM_REQUEST.json [--scenario ID] [--outfile PREPARED_V2.json] [--go-rules]\nforever-engine bench --infile REQUEST.json|PREPARED_V2.json [--outfile RESULT.json] [--warmups 3] [--samples 7]\nforever-engine check --infile PREPARED_V2.json\nforever-engine target-levels\nforever-engine capabilities\nforever-engine version");
         return Ok(());
     }
     if args.len() == 3 && args[0] == "check" && args[1] == "--infile" {
@@ -189,7 +200,10 @@ fn run() -> Result<(), Failure> {
         return raid(&args[1..]);
     }
     if args[0] != "sim" && args[0] != "bench" && args[0] != "prepare" {
-        return Err("expected sim, raid, prepare, bench, check, target-levels or version".into());
+        return Err(
+            "expected sim, raid, prepare, bench, check, target-levels, capabilities or version"
+                .into(),
+        );
     }
     let mut infile = None;
     let mut request_file = None;

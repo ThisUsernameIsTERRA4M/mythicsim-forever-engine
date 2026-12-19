@@ -1700,6 +1700,15 @@ pub struct HealSpell {
     /// A shield's client absorb at the caster level, counted as shielding when it goes up.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub absorb: Option<f64>,
+    /// Spells such as Desperate Prayer can only heal the caster.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub self_only: bool,
+    /// Duration of a debuff preventing reapplication to the same ally.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shield_lockout_ns: Option<i64>,
+    /// Duration of the shield aura on an explicitly targeted friendly player.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shield_duration_ns: Option<i64>,
     /// Under Forever's rules, a heal whose reach depends on who the party's damage hits
     /// ([`PartyDamage`]); none heals `targets` players at once.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1752,8 +1761,7 @@ pub struct HotBonus {
     /// The heal over time ranks, by client spell ID.
     pub spell_ids: Vec<i32>,
     pub multiplier: f64,
-    /// Whether the bonus is the first player's alone, as Riptide's is on Chain Heal ("directly
-    /// on that target"), where the others jump on at their falloff of the unboosted heal.
+    /// Restrict the bonus to the first player. Older prepared Chain Heals set this flag.
     #[serde(default, skip_serializing_if = "is_false")]
     pub first_target_only: bool,
 }

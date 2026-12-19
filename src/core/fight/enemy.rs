@@ -508,6 +508,7 @@ impl<A: Agent> Fight<A> {
         let attack = match side {
             Side::Player => self.autos.attack(super::melee::Hand::Main),
             Side::Target | Side::Extra(_) => self.autos.enemy_attack(side),
+            Side::Friendly(_) => unreachable!("anonymous allies receive only healing spells"),
             Side::Pet(_) => unreachable!("the target never swings at a pet in scope"),
         };
         let remaining = attack.swing_at - now;

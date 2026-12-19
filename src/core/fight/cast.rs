@@ -824,7 +824,20 @@ impl<A: Agent> Fight<A> {
             self.on_apply_effects(spell, target);
         }
         match self.spells[spell].behavior.clone() {
-            SpellBehavior::Class(behavior) => A::apply_effects(self, spell, target, behavior),
+            SpellBehavior::Class(behavior) => {
+                let previous = self.friendly.current;
+                self.friendly.current = match target {
+                    Side::Friendly(index) => Some(index),
+                    _ => None,
+                };
+                let recipient = if self.friendly.current.is_some() {
+                    Side::Player
+                } else {
+                    target
+                };
+                A::apply_effects(self, spell, recipient, behavior);
+                self.friendly.current = previous;
+            }
             SpellBehavior::PotionMana {
                 label,
                 min,

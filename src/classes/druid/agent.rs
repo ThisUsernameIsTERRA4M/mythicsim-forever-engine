@@ -1188,7 +1188,9 @@ impl Agent for DruidAgent {
                     .expect("a heal is one of the bound ranks");
                 // A heal over time cast again leaves the one running to end on its player.
                 if let Some(bloom) = fight.agent.bloom.clone() {
-                    bloom.on_recast(fight, &book, rank);
+                    if fight.friendly.current.is_none() {
+                        bloom.on_recast(fight, &book, rank);
+                    }
                 }
                 book.cast(fight, rank);
                 if let Some(insight) = fight.agent.insight {
@@ -1216,7 +1218,9 @@ impl Agent for DruidAgent {
                 let aura = Self::innervate(fight).aura;
                 // A raid's assignment sends it to another member instead.
                 let duration = fight.aura(aura).duration;
-                if !fight.give(Gift::Innervate, duration) {
+                if !fight.buff_friendly_player(spell, duration)
+                    && !fight.give(Gift::Innervate, duration)
+                {
                     fight.activate_aura(aura);
                 }
             }
@@ -1492,6 +1496,14 @@ impl Agent for DruidAgent {
         if behavior == DruidSpell::InsectSwarm {
             let side = fight.dots[dot].side;
             insect_swarm::on_dot_gain(fight, fight.agent.insect_swarm_debuff, side);
+        }
+    }
+
+    fn friendly_hot_expired(fight: &mut Fight<Self>, spell: SpellId) {
+        if let Some(bloom) = fight.agent.bloom.clone() {
+            if bloom.follows_spell(fight, spell) {
+                bloom.bloom(fight);
+            }
         }
     }
 
