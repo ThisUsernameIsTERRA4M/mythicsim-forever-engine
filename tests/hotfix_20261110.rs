@@ -2,8 +2,8 @@
 //! release (engine #276) and the class tuning of 11 November left, under Forever's rules only:
 //!
 //! - Beast Mastery: "Melee damage dealt by the Hawk pet increased by about 80%." The hawk's swing
-//!   was read from level 30 logs taken before it, so its fixed part and its slope on the owner's
-//!   ranged attack power both take 1.8. No client row states the hawk's damage.
+//!   was read from level 30 logs taken before it and scaled by 1.8 until the level 60 raid logs
+//!   of 19 December 2026, which hold the hotfix and replace the scaled numbers.
 //! - Restoration: "Nature's Swiftness now also makes Wild Growth instant." The talent's row still
 //!   names Healing Touch and Regrowth alone; the reference keeps them.
 
@@ -11,10 +11,8 @@ use forever_engine::{check_prepared, prepare_json_with, simulate_prepared, Rules
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
-/// The client's level 60 creature auto attack dps (`tests/classes/hunter/pet_models.rs`).
-const CREATURE_DPS: f64 = 60.452_915_191_650_39;
-/// Unleashed Fury 5/5, which every hawk log had.
-const LOGGED_UNLEASHED_FURY: f64 = 1.15;
+/// Unleashed Fury 5/5 and Focused Fire 2/2, which every level 60 hawk log had.
+const LOGGED_TALENTS: f64 = 1.15 * 1.02;
 
 const NATURES_SWIFTNESS: i64 = 17116;
 const WILD_GROWTH: i64 = 1238215;
@@ -47,22 +45,21 @@ fn effect<'a>(prepared: &'a Value, kind: &str) -> Option<&'a Value> {
         .find(|effect| effect["kind"] == kind)
 }
 
-/// The hawk's swing under Forever's rules is 1.8 times what the pre-hotfix logs read, in its
-/// fixed part and in its slope on ranged attack power; the reference's hawk has no guardian.
+/// The hawk's swing under Forever's rules is what the level 60 logs, after the hotfix, read
+/// before the logged talents: 17.77 plus 0.0205 a point of ranged attack power, a roll 3.7
+/// either side, on the whole of its owner's crit. The 1.8 of the level 30 model is gone; the
+/// reference's hawk has no guardian.
 #[test]
-fn the_hawk_swings_80_percent_harder() {
+fn the_hawk_swings_at_its_level_60_logs() {
     let request = fixture("fixtures/prepull/hunter-turret-aimed-shot.request.json");
     let forever = prepared(&request, Rules::Forever);
     let guardian = &effect(&forever, "summon_hawk").unwrap()["guardian"];
     let average = guardian["swing_average"].as_f64().unwrap();
     let slope = guardian["attack_power_coefficient"].as_f64().unwrap();
-    let logged_average = CREATURE_DPS * 0.0815 * 2.5 / LOGGED_UNLEASHED_FURY;
-    let logged_slope = 0.0179 / LOGGED_UNLEASHED_FURY;
-    assert!((average / logged_average - 1.8).abs() < 1e-12, "{average}");
-    assert!((slope / logged_slope - 1.8).abs() < 1e-12, "{slope}");
-    // Spread and crit share are untouched.
-    assert!((guardian["swing_spread"].as_f64().unwrap() - 1.0 / 3.0).abs() < 1e-12);
-    assert_eq!(guardian["crit_share"], 0.5);
+    assert!((average * LOGGED_TALENTS - 17.77).abs() < 1e-9, "{average}");
+    assert!((slope * LOGGED_TALENTS - 0.0205).abs() < 1e-12, "{slope}");
+    assert!((guardian["swing_spread"].as_f64().unwrap() - 3.7 / 17.77).abs() < 1e-12);
+    assert_eq!(guardian["crit_share"], 1.0);
 
     let reference = prepared(&request, Rules::GoReference);
     assert!(effect(&reference, "summon_hawk")
