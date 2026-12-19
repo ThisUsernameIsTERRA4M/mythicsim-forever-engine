@@ -437,6 +437,20 @@ pub(crate) fn use_item_effect(
             },
         );
     }
+    // Forever's rules: Blackhand's Breadth's mark, an aura of a crit bonus on the wearer's spells
+    // that hit an enemy (`forever_effect_items::BLACKHANDS_BREADTH`).
+    if env.sim.rules == super::sim::Rules::Forever
+        && item == super::forever_effect_items::BLACKHANDS_BREADTH
+    {
+        let label = super::forever_effect_items::BLACKHANDS_BREADTH_AURA;
+        let Some(changes) = super::healer_gear::aura_spell_changes(env, label) else {
+            unrepresented.push(format!("item {item} has no {label} aura"));
+            return Some(Vec::new());
+        };
+        return Some(vec![json!({
+            "kind": "spell_mod_aura_on_use", "item_id": item, "aura": label, "changes": changes,
+        })]);
+    }
     if let Some(effect) = survival_on_use(env, spell, item) {
         return Some(vec![effect]);
     }

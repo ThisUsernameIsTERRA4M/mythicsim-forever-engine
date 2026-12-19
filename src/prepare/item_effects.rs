@@ -28,6 +28,7 @@ pub(crate) fn apply_item_effects(env: &mut Environment) -> Result<(), Refusal> {
                 && (super::forever_items::has_chance_on_hit_item(item.id)
                     || super::forever_effect_items::on_use_damage_item(item.id).is_some()
                     || super::forever_effect_items::on_use_stat_item(item.id)
+                    || item.id == super::forever_effect_items::BLACKHANDS_BREADTH
                     || super::forever_effect_items::equip_damage_proc(item.id).is_some()
                     || super::forever_tank_procs::has_item_effect(item.id)
                     || super::forever_mana_procs::has_item_effect(item.id)

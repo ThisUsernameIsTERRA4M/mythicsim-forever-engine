@@ -92,6 +92,8 @@
 //!   against Dinosaurs, and Everlook Pathcarver and Smokey's Lighter twice against Plants.
 //! - Hand of Justice's extra attack 3 times as likely against Dwarves
 //!   (`HAND_OF_JUSTICE_VERSUS`).
+//! - Blackhand's Breadth's use, a mark of 5% more crit chance against the target for 20 sec,
+//!   doubled against Orcs and Ogres (`BLACKHANDS_BREADTH`).
 //! - Counterattack Lodestone's 30 attack power against Mechanical targets, a creature type bonus
 //!   row (`data/forever-live-item-bonuses.jsonl`).
 //! - Area bonuses the pinned rows do not carry (`FOREVER_AREA_BONUSES`): Second Wind's and
@@ -666,6 +668,49 @@ pub(crate) fn on_use_stat_versus(env: &Environment, item: i32) -> f64 {
         .iter()
         .find(|(id, kinds, _)| *id == item && every_target_is(env, kinds))
         .map_or(1.0, |(_, _, multiplier)| *multiplier)
+}
+
+/// Blackhand's Breadth (13965): "Use: Marks your target, increasing your Critical Strike chance
+/// against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)"
+/// (Wowhead's Forever tooltip of the item and of Spell 1318944, 19 December 2026). The client
+/// (wago.tools `product=wowf`, build 1.60.1.71542): the item's use is Spell 1318944, "Marks your
+/// target, increasing your Critical Strike chance against them by $s1% for $d. This effect is
+/// doubled against Orcs and Ogres." with the aura description "Chance to be critically struck by
+/// the caster increased by $w1%.". Its one effect, SpellEffect 1352648, is aura 306 (crit chance
+/// for the caster) of 5 on the target (implicit target 6), and the row lasts 20000 ms. The live
+/// item row gives the use a 300000 ms cooldown and 20000 ms on category 1141, the reference's
+/// trinket category. No row carries the doubling: it is the description's literal, as Second
+/// Wind's is ([`FOREVER_AREA_BONUSES`]), so the mark is 10% when every target is an Orc or an
+/// Ogre (`creatureFamilies`).
+///
+/// The mark raises the wearer's own crit chance against the marked target, so under Forever's
+/// rules the use activates an aura of a crit bonus on each of the wearer's spells that hits an
+/// enemy: melee and ranged attacks, spells and the item procs they cast. Heals are left out (they
+/// land on friends), and so are pets and guardians, which are not the caster. The fight's crit
+/// chance does not tell its targets apart, so with several targets the bonus reaches each of them,
+/// not only the one the mark is on.
+pub(crate) const BLACKHANDS_BREADTH: i32 = 13965;
+
+/// The use spell of Blackhand's Breadth, whose name the aura carries.
+pub(crate) const BLACKHANDS_BREADTH_MARK: i32 = 1318944;
+
+/// The label of the mark's aura on the wearer.
+pub(crate) const BLACKHANDS_BREADTH_AURA: &str = "Blackhand's Breadth";
+
+/// The families the mark is doubled against, and the multiplier ([`BLACKHANDS_BREADTH`]).
+pub(crate) const BLACKHANDS_BREADTH_VERSUS: (&[&str], f64) =
+    (&["CreatureFamilyOrc", "CreatureFamilyOgre"], 2.0);
+
+/// The crit chance in percent the mark adds to the wearer's hits against the encounter's
+/// targets: the row's 5, doubled when every target is an Orc or an Ogre.
+pub(crate) fn blackhands_breadth_crit_percent(env: &Environment) -> f64 {
+    let base = must_find(BLACKHANDS_BREADTH_MARK).effect_n(1).base_points;
+    let (kinds, multiplier) = BLACKHANDS_BREADTH_VERSUS;
+    if every_target_is(env, kinds) {
+        base * multiplier
+    } else {
+        base
+    }
 }
 
 /// Area bonuses of spells whose pinned rows carry no `AreaBonusGroups`, under Forever's rules: the

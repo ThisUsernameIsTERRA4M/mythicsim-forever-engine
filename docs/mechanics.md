@@ -3410,12 +3410,12 @@ Applied:
 
 Not applied:
 
-- Blackhand's Breadth (13965): its use (Spell 1318944, aura 306, 5% more chance to be critically
-  struck by the caster on the target for 20 sec) is not modelled at all; the runtime has no
-  per-target crit chance for the caster's attacks. The trinket is worn for its 1% crit alone.
+- Blackhand's Breadth (13965): applied since December 19, 2026 (below).
 - Cannonball Runner (13382): the use summons a Scarlet Cannon (creature 11199, 10 sec) that casts
   Cannon Fire (17501, 1 sec cast) at targets; how often the creature fires is its AI, which no row
-  states. The use is not modelled and the trinket is worn for its 0.5% hit.
+  states. The use is not modelled and the trinket is worn for its 0.5% hit. Its bonus is stated:
+  "This effect deals $s2 times as much damage to Undead enemies." (Spell 6251, client
+  1.60.1.71542), `$s2` being SpellEffect 1351920 with base points 2.
 - Chained Essence of Eranikus (10455): the use creates a cloud around the caster (area trigger
   43368) whose aura 1300240 deals 140 Nature every 2 sec to enemies inside; the radius is not in
   the readable rows and nothing states when a target is inside. Not modelled. The pinned row's
@@ -3427,3 +3427,22 @@ Not applied:
   Lion Horn's 10% does: the description gives "$s1% chance" with `$s1` 2. Applying the doubling
   faithfully means 2% outside Wasteland and Haunted areas, which would change a request with no
   area, so it is left at 4% everywhere pending a decision.
+
+## December 19, 2026 Blackhand's Breadth
+
+Blackhand's Breadth (13965): "Use: Marks your target, increasing your Critical Strike chance
+against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)"
+(Wowhead's Forever tooltip, 19 December 2026). The client (wago.tools `product=wowf`, build
+1.60.1.71542) states the same: Spell 1318944's description reads "by $s1% for $d. This effect is
+doubled against Orcs and Ogres.", its aura description "Chance to be critically struck by the
+caster increased by $w1%.", and its one effect (SpellEffect 1352648) is aura 306 of 5 on the
+target, for 20000 ms. The item's use runs on 300000 ms and 20000 ms of the trinket category 1141.
+No row carries the doubling, so it is the description's literal, as Second Wind's is.
+
+Under Forever's rules the use activates an aura on the wearer for 20 sec (`spell_mod_aura_on_use`)
+that adds 5% crit chance, or 10% when every target is an Orc or an Ogre (`creatureFamilies`), to
+each of the wearer's spells that hits an enemy: melee and ranged attacks, spells and the item
+procs the wearer casts. Heals, pets and guardians take none. The mark lands with the use (no hit
+roll). The fight's crit chance does not tell its targets apart, so with several targets every one
+of them counts as marked. The reference's rules leave the use unregistered, as before.
+`tests/forever_blackhands_breadth_20261219.rs` pins it.
