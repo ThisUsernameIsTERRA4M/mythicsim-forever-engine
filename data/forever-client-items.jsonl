@@ -837,6 +837,7 @@
 {"id":278945,"name":"The Uncertain Circle","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"1":20,"2":12,"24":9},"ilvl":70}},"unique":true}
 {"id":278946,"name":"Deepburn Mantle","type":"ItemTypeShoulder","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":11,"4":26,"5":26,"20":15,"21":14,"30":83},"ilvl":72}}}
 {"id":278947,"name":"Hands of the Ancestors","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"3":16,"4":53,"5":18,"16":16,"30":123},"ilvl":65}}}
+{"id":278948,"name":"Destructive Bindings","type":"ItemTypeWrist","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":12,"1":11,"2":11,"20":11,"30":94},"ilvl":72}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1.1,1.1,1.1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278957,"name":"Buriza-Do Kyanon","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeCrossbow","weapon_speed":3.1,"scaling_options":{"0":{"weapon_damage_min":99,"weapon_damage_max":150,"stats":{"1":8},"ilvl":70}}}
 {"id":278958,"name":"Greatbear Legguards","type":"ItemTypeLegs","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":19,"1":14,"2":27,"24":10,"25":10,"30":173},"ilvl":65}}}
 {"id":278959,"name":"Skyhowl Spaulder","type":"ItemTypeShoulder","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":11,"4":28,"5":28,"15":5,"20":10,"30":312},"ilvl":65}}}
