@@ -68,25 +68,41 @@ the Go goldens and exporter uses. The departures:
   through the client's level 26 creature armor are 32.4 to 41.1 against a logged 32 to 41 on a
   level 26 caster. The engine's demon is the reference's at level 60 and under `Rules::GoReference`
   (`tests/levels_demons_20261109.rs`, `tests/levels_demon_logs_20261109.rs`).
-- A Summon Hawk hawk, a fitted model from Forever's level 30 combat logs (extrapolated to level
-  60). A swing is a roll a third either side of 0.0815 of the creature auto attack dps over its
-  2.5 seconds (10.7 at level 60, before Unleashed Fury) plus 0.0179 (before Unleashed Fury,
-  0.0156) a point of the owner's ranged attack power, taken through the target's armor, on the
-  melee special hit table with a crit roll at Ferocity's flat crit plus half the owner's crit (the
-  higher of melee and ranged, as the pet inherits it). Four logs of 2,862 swings at 407 to 1,023
-  owner ranged attack power read the swing before armor as 3.3 to 6.7 plus 0.0179 a point in every
-  log (the client's level 30 row gives 0.0815 x 24.69 x 2.5 = 3.35 to 6.71), all with Unleashed
-  Fury 5/5, which reaches the hawks as it does the pet; 4,340 swings with Ferocity 5/5 read 10
-  plus half the owner's crit against targets 2 levels below to 3 above, and two logs without
-  Ferocity half the pet's. The fixed part scaling with the creature dps (the hawk's own scaling
-  row is not in the client files) and the slope holding at level 60 are extrapolations. The
-  reference swings 0.35 of the dive bomb's base, 37.8 at level 60, whatever the ranged attack
-  power, without armor and without a crit roll (community #703). On the Summon Hawk request in the
-  fixtures (1,900 ranged attack power, 976 armor) the hawks' swings deal 5.5 thousand damage a
-  fight against 5.0 thousand. The dive bomb, the hawks' hit and expertise (the owner's, as the
-  pet's) and their uptime are unchanged. The prepared `summon_hawk` effect carries `guardian`.
-  The logged figures above predate the hotfixes of 10 November 2026; since then the fixed part
-  and the slope both take 1.8 (see that bullet below).
+- A Summon Hawk hawk, measured on Forever's level 60 raid logs of 19 December 2026 (Warcraft Logs
+  zones 3001 to 3003, 148 reports with a hawk, 701 boss pulls, 896 hunter pulls, 114,633 swings,
+  102,024 of them on level 63 bosses, 9,853 dives; reports such as 3X91CGPAf8dpF6NV,
+  WvVKdQBfCtFcXApR, c3WnzRmK4vZwTygN, mpKVFYtNAvWDQkb2). Every logged owner had Unleashed Fury 5/5
+  and Focused Fire 2/2; the guardian states the swing before the two (1.15 and 1.02), which reach
+  the hawks through the owner's multipliers.
+  - A swing's normal hit before armor is 17.77 on average, a roll 3.7 either side, plus 0.0205 a
+    point of the owner's ranged attack power (22,344 normal hits of 858 hunter pulls in 144
+    reports, the hawk's logged attack power 1,164 to 2,523, which is 0.800 of its owner's ranged
+    attack power on 75,844 of 79,034 swings). The level 30 model scaled by the 10 November 80%
+    read 19.28 plus 0.0280, about 25% too much. The fixed part scales with the creature auto
+    attack dps, as the pet's does.
+  - A hawk swings every 2.5 seconds over its owner's ranged haste (2.49 s normalised over 433
+    hunter pulls), first 1 second after the cast, about nine times at a 15% quiver; at most two
+    hawks are out (870 of 896 hunter pulls reach two). The engine's two dots of seven ticks plus
+    the one on arrival keep that.
+  - The swings take a white attack table of their own (`PhysicalOutcome::GuardianWhite`): the
+    logs on level 63 bosses read 0.60% missed, 4.83% dodged, 1.48% parried, 0.52% blocked, 39.64%
+    glancing at 0.655 of a hit, 34.56% crits at 2.01 times and 18.36% hits. The engine takes its
+    white table's boss numbers (no dual wield miss), its 40% glance and its glancing damage;
+    parries and blocks need the target facing the hawk, which the logs show sometimes is.
+  - A hawk's crit is Ferocity's 2% a rank plus 4 plus the whole of its owner's crit: hawk crit
+    less the owner's Auto Shot crit reads 13.97 +/- 0.26 with Ferocity 5/5 (146 hunters in their
+    reports, 86,931 swings, 41,024 Auto Shots), 10.5 +/- 1.8 with 4/5 and 6.2 +/- 1.9 with none (4
+    hunters), and a slope of 1.02 +/- 0.12 on the owner's crit across hunters.
+  - The dive bomb is 81 plus 0.04 of the owner's ranged attack power (the 4 December row; 6,316
+    normal rank 4 hits of 607 hunter pulls fit 80.8 at that slope), with none of the owner's
+    damage multipliers (Unleashed Fury, Focused Fire, Hunter's Mark) and without Ferocity's crit.
+    It never missed, was dodged or parried; it crit 19.3% with Ferocity 5/5 (6,607 dives) and
+    without (1,299), the owner's Auto Shot crit less 1.7 +/- 0.5, which the engine rounds to the
+    owner's crit.
+  - The reference swings 0.35 of the dive bomb's base, 37.8 at level 60, whatever the ranged
+    attack power, without armor and without a crit roll (community #703), and its dive takes the
+    owner's multipliers. The prepared `summon_hawk` effect carries `guardian` under Forever's rules
+    only.
 - Improved Mind Flay, from its Forever tooltip ("Each instance of damage of Mind Flay deals 20%
   more damage than its previous instance of damage"): each tick deals the step more than the tick
   before it, compounding (1, 1.2 and 1.44 times the tick at two points), where the reference adds
@@ -810,7 +826,8 @@ the Go goldens and exporter uses. The departures:
     ranged attack power both take 1.8 (`HAWK_MELEE_HOTFIX_20261110`, 19.3 and 0.0280 at level 60
     after Unleashed Fury 5/5). No client row states the hawk's damage, and Wowhead's Forever page
     of the summon (1293248) carries none, so the factor is the post's 80%. The reference's hawk
-    has no guardian.
+    has no guardian. The level 60 raid logs of 19 December 2026 replace the scaled model (see the
+    Summon Hawk bullet above).
   - Restoration: "Nature's Swiftness now also makes Wild Growth instant." The talent's cast time
     mod reaches Wild Growth beside Healing Touch and Regrowth; its row still names the two, which
     the reference keeps (`tests/hotfix_20261110.rs`).
@@ -2191,7 +2208,7 @@ the Go goldens and exporter uses. The departures:
     10.5%: one level 60 Hunter's 188 normal hits (30 before, 158 after) sit at 340 to 346 after.
   - Summon Hawk's dive bomb deals 24, 35, 64 and 81 by rank (were 32, 47, 85 and 108) plus 4% of
     ranged Attack Power (was 5%, the row's fourth effect). No row states the hawk's own swings,
-    so they keep the 10 November rate.
+    so they kept the 10 November rate until the logs of 19 December 2026.
   - Hunter's Mark grants 15, 35, 60 and 90 ranged Attack Power by rank (rank 4 was 143), and
     Trueshot Aura 15, 30, 45, 65 and 90 (rank 5 was 100).
   - Lone Wolf is 15% damage done with no pet out (was 20%).
@@ -2343,7 +2360,7 @@ the Go goldens and exporter uses. The departures:
     much." The same logs read the hawks' normal swings at 0.776 of the model's fixed part plus
     0.028 of the owner's attack power both before the push (241 hawks) and after it (85 hawks),
     so the fix moved no swing a log shows, and the hawk keeps its model. No client row of the
-    push touches Summon Hawk.
+    push touches Summon Hawk. The logs of 19 December 2026 replace that model.
   - "Hunter pets were gaining too much hit chance, and now they gain hit chance from the Hunter's
     Ranged Hit Chance." The pet already took its hunter's ranged hit chance (the owner's hit plus
     ranged only hit, from 20 October), so nothing changes.

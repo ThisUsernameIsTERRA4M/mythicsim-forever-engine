@@ -1,5 +1,6 @@
 //! The Hunter pet models of Forever's rules (docs/mechanics.md): the tamed pet's own
-//! attack power, weapon and inherited attack power, and a Summon Hawk hawk's swing and crit. The
+//! attack power, weapon and inherited attack power, and a Summon Hawk hawk's swing, attack table,
+//! crit and dive bomb. The
 //! reference rules keep Classic's pet and Go's hawk, which these tests pin beside them.
 
 use forever_engine::{
@@ -207,19 +208,23 @@ fn the_reference_hawk_swings_a_fixed_share_of_the_base() {
     }
 }
 
-/// Forever's hawk swing before armor is a roll of 19.3 a third either side plus 0.0280 a point of
-/// the owner's ranged attack power (the logged 3.35 to 6.71 plus 0.0179, before Unleashed Fury
-/// 5/5's 1.15, and 80% more since the hotfixes of 10 November 2026): every swing lies in that
-/// range at the ranged attack power its debug line shows, the rolls average the middle, and
-/// 1,000 more ranged attack power adds 28.0 to the average.
+/// Forever's hawk swing before armor, as its level 60 raid logs of 19 December 2026 read it with
+/// Unleashed Fury 5/5 and Focused Fire 2/2: 17.77 on average, a roll 3.7 either side, plus 0.0205
+/// a point of the owner's ranged attack power. The guardian states them before the two talents
+/// (1.15 and 1.02), every swing's base lies in the roll at the ranged attack power its debug line
+/// shows, 1,000 more ranged attack power adds 17.5 before the talents, and the swing after the
+/// owner's multipliers averages the logged line on this Beast Mastery owner, who has both.
 #[test]
 fn a_hawk_swing_is_a_roll_plus_a_share_of_ranged_attack_power() {
     let mut value = prepared(Rules::Forever, 1, true);
     let guardian = hawk_effect(&mut value)["guardian"].clone();
-    let average = CREATURE_DPS * 0.0815 * 2.5 * 1.8 / 1.15;
-    let coefficient = 0.0179 * 1.8 / 1.15;
+    let talents = 1.15 * 1.02;
+    let average = 17.77 / talents;
+    let coefficient = 0.0205 / talents;
+    let spread = 3.7 / 17.77;
     assert!((guardian["swing_average"].as_f64().unwrap() - average).abs() < 1e-9);
     assert!((guardian["attack_power_coefficient"].as_f64().unwrap() - coefficient).abs() < 1e-12);
+    assert!((guardian["swing_spread"].as_f64().unwrap() - spread).abs() < 1e-12);
 
     let mut means = Vec::new();
     for extra in [0.0, 1000.0] {
@@ -228,38 +233,100 @@ fn a_hawk_swing_is_a_roll_plus_a_share_of_ranged_attack_power() {
         let logs = run(&value)["logs"].as_str().unwrap().to_string();
         let lines = debug_lines(&logs, "[hunter-turret (#1)]", "{SpellID: 1293527, Tag:");
         assert!(lines.len() > 20, "{} swings", lines.len());
-        let mut rolls = Vec::new();
+        let (mut rolls, mut after) = (Vec::new(), Vec::new());
         for line in lines {
             let attack_power = field(line, "RAP:");
             let base = field(line, "BaseDamage:");
             let roll = base - coefficient * attack_power;
             assert!(
-                roll >= average * 2.0 / 3.0 - 0.06 && roll <= average * 4.0 / 3.0 + 0.06,
+                roll >= average * (1.0 - spread) - 0.06 && roll <= average * (1.0 + spread) + 0.06,
                 "{roll} outside {} to {} in {line}",
-                average * 2.0 / 3.0,
-                average * 4.0 / 3.0
+                average * (1.0 - spread),
+                average * (1.0 + spread)
             );
             rolls.push(base);
+            // What the logs read before armor: the multiplied swing less the logged line.
+            after.push(field(line, "AfterAttackerMods:") - 0.0205 * attack_power);
         }
         means.push(mean(&rolls));
         assert!(
             rolls.iter().any(|base| base != &rolls[0]),
             "a roll each swing"
         );
+        assert!((mean(&after) - 17.77).abs() < 1.5, "{}", mean(&after));
     }
-    // 28.0 more a swing for the 1,000 ranged attack power, within the rolls' noise.
+    // 17.5 more a swing for the 1,000 ranged attack power, within the rolls' noise.
     assert!(
         (means[1] - means[0] - coefficient * 1000.0).abs() < 1.5,
         "{means:?}"
     );
 }
 
-/// A hawk's crit chance is Ferocity's flat crit (10 at 5/5, on the spell) plus `crit_bonus` (the
-/// 5% the hotfixes of 25 November 2026 restored) plus `crit_share` of its owner's crit and
-/// offset, less the target's crit suppression, checked over every hawk swing of 300 fights with
-/// no share, half and the owner's whole crit. The reference's hawk never crits.
+/// A hawk swings on a white attack table of its own, as its logs read against level 63 bosses
+/// (102,024 swings): about 40% glancing blows at 0.65 of a hit, and its crit on the same roll. Over
+/// 300 fights behind a level 63 target the glancing share is the table's 40%, and no swing is
+/// parried or blocked from behind.
 #[test]
-fn a_hawk_crits_at_ferocity_plus_half_its_owners_crit() {
+fn a_hawk_swing_glances_on_a_white_table() {
+    let value = prepared(Rules::Forever, 300, false);
+    let result = run(&value);
+    let (mut swings, mut glances, mut parries, mut blocks) = (0.0, 0.0, 0.0, 0.0);
+    for action in result["raidMetrics"]["parties"][0]["players"][0]["actions"]
+        .as_array()
+        .unwrap()
+    {
+        let id = &action["id"];
+        if id["spellId"] == 1293527 && id.get("tag").is_some() {
+            let target = &action["targets"][0];
+            let count = |key: &str| target[key].as_f64().unwrap_or(0.0);
+            swings += [
+                "hits", "crits", "glances", "misses", "dodges", "parries", "blocks",
+            ]
+            .iter()
+            .map(|key| count(key))
+            .sum::<f64>();
+            glances += count("glances");
+            parries += count("parries");
+            blocks += count("blocks");
+        }
+    }
+    assert!(swings > 1500.0, "{swings} swings");
+    assert!(
+        (glances / swings - 0.40).abs() < 0.03,
+        "{}",
+        glances / swings
+    );
+    assert_eq!(parries + blocks, 0.0);
+}
+
+/// Forever's dive bomb, as 6,316 normal hits in the level 60 logs read it: 81 plus 0.04 a point of
+/// the owner's ranged attack power, with none of the owner's multipliers (this owner's Unleashed
+/// Fury and Focused Fire, Hunter's Mark) on it. Every dive's base is that line at the ranged
+/// attack power its debug line shows, and the multiplied damage is the base.
+#[test]
+fn a_dive_bomb_is_81_plus_a_share_of_ranged_attack_power_alone() {
+    let value = prepared(Rules::Forever, 1, true);
+    let logs = run(&value)["logs"].as_str().unwrap().to_string();
+    let lines = debug_lines(&logs, "[hunter-turret (#1)]", "{SpellID: 1293527}");
+    assert!(lines.len() > 5, "{} dives", lines.len());
+    for line in lines {
+        let base = 81.0 + 0.04 * field(line, "RAP:");
+        // The debug line prints one decimal.
+        assert!((field(line, "BaseDamage:") - base).abs() < 0.06, "{line}");
+        assert!(
+            (field(line, "AfterAttackerMods:") - base).abs() < 0.06,
+            "{line}"
+        );
+    }
+}
+
+/// A hawk's crit chance is Ferocity's flat crit (10 at 5/5, on the spell) plus `crit_bonus` (4,
+/// which with Ferocity 5/5 puts it 14 above its owner's Auto Shot crit, as the logs read) plus
+/// `crit_share` (the whole) of its owner's crit and offset, less the target's crit suppression,
+/// checked over every hawk swing of 300 fights with no share, half and the owner's whole crit, on
+/// the white table's one roll. The reference's hawk never crits.
+#[test]
+fn a_hawk_crits_at_ferocity_plus_its_owners_crit() {
     let base = prepared(Rules::Forever, 300, false);
     let hawk_spell = base["player"]["spells"]
         .as_array()
@@ -273,10 +340,10 @@ fn a_hawk_crits_at_ferocity_plus_half_its_owners_crit() {
         .as_f64()
         .unwrap();
     let suppression = base["melee"]["melee_crit_suppression"].as_f64().unwrap();
-    let bonus = hawk_effect(&mut base.clone())["guardian"]["crit_bonus"]
-        .as_f64()
-        .unwrap();
-    assert_eq!(bonus, 5.0);
+    let guardian = hawk_effect(&mut base.clone())["guardian"].clone();
+    let bonus = guardian["crit_bonus"].as_f64().unwrap();
+    assert_eq!(bonus, 4.0);
+    assert_eq!(guardian["crit_share"], 1.0);
 
     let rate = |share: f64| -> f64 {
         let mut value = base.clone();
@@ -285,17 +352,23 @@ fn a_hawk_crits_at_ferocity_plus_half_its_owners_crit() {
         let actions = result["raidMetrics"]["parties"][0]["players"][0]["actions"]
             .as_array()
             .unwrap();
-        let (mut hits, mut crits) = (0.0, 0.0);
+        let (mut swings, mut crits) = (0.0, 0.0);
         for action in actions {
             let id = &action["id"];
             if id["spellId"] == 1293527 && id.get("tag").is_some() {
                 let target = &action["targets"][0];
-                hits += target["hits"].as_f64().unwrap_or(0.0);
-                crits += target["crits"].as_f64().unwrap_or(0.0);
+                let count = |key: &str| target[key].as_f64().unwrap_or(0.0);
+                swings += [
+                    "hits", "crits", "glances", "misses", "dodges", "parries", "blocks",
+                ]
+                .iter()
+                .map(|key| count(key))
+                .sum::<f64>();
+                crits += count("crits");
             }
         }
-        assert!(hits + crits > 1500.0, "{} swings", hits + crits);
-        crits / (hits + crits)
+        assert!(swings > 1500.0, "{swings} swings");
+        crits / swings
     };
     for share in [0.0, 0.5, 1.0] {
         let expected = (ferocity + bonus + share * owner_crit) / 100.0 - suppression;

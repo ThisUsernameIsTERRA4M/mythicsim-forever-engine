@@ -1947,6 +1947,20 @@ impl<A: Agent> Fight<A> {
                         true
                     };
             }
+            PhysicalOutcome::GuardianWhite => {
+                // A guardian swings with one hand of its own, so no dual wield penalty.
+                let roll = self.random("White Hit Table");
+                let _ = self.table_miss(spell, result, roll, &mut chance, false)
+                    || self.table_dodge(spell, result, roll, &mut chance)
+                    || (front && self.table_parry(spell, result, roll, &mut chance))
+                    || self.table_glance(spell, result, roll, &mut chance)
+                    || (front && self.table_block(spell, result, roll, &mut chance))
+                    || self.table_crit(spell, result, roll, &mut chance, true)
+                    || {
+                        self.table_hit(spell, result, true);
+                        true
+                    };
+            }
             PhysicalOutcome::MeleeSpecialHit { count } => {
                 let roll = self.random("White Hit Table");
                 let _ = self.table_miss(spell, result, roll, &mut chance, false)
@@ -2061,6 +2075,10 @@ impl<A: Agent> Fight<A> {
 #[allow(clippy::enum_variant_names, dead_code)] // Shared with the class domains in progress.
 pub(crate) enum PhysicalOutcome {
     MeleeWhite,
+    /// A guardian's auto attack on one roll of its own (Forever's Summon Hawk): its owner's hit
+    /// with no dual wield penalty, a dodge, a parry and a block when in front, a glancing blow, a
+    /// crit, else a hit.
+    GuardianWhite,
     MeleeSpecialHit {
         count: bool,
     },
