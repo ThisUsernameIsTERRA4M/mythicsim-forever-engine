@@ -313,7 +313,7 @@ pub(crate) fn export(
 
 /// Onyxia ranks whose shares were measured across mixed rosters, so the
 /// raid-wide demand factor does not scale them.
-fn lower_rank(id: i64) -> bool {
+fn lower_rank(id: i32) -> bool {
     matches!(
         id,
         774 | 1430
