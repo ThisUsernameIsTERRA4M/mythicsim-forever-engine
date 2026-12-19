@@ -269,3 +269,18 @@ fn final_judgment_adds_spell_damage_only_against_humanoids() {
     assert_eq!(versus(FEET, 278_976, aura, "MobTypeHumanoid"), Some(30.0));
     assert_eq!(versus(FEET, 278_976, aura, "MobTypeDemon"), None);
 }
+
+/// The level 60 Forever tooltip for item 278948 gives 1.1% hit and 1.1% attack and cast speed.
+#[test]
+fn destructive_bindings_add_hit_and_speed_over_an_empty_wrist() {
+    let empty = prepare(5, 0, "MobTypeBeast");
+    let worn = prepare(5, 278_948, "MobTypeBeast");
+    for stat in ["MeleeHitRating", "SpellHitRating"] {
+        let rating = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap();
+        assert_eq!(rating(&worn) - rating(&empty), 11.0);
+    }
+    let melee = |p: &Value| p["melee"]["melee_speed_multiplier"].as_f64().unwrap();
+    let cast = |p: &Value| p["player"]["cast_speed"].as_f64().unwrap();
+    assert!((melee(&worn) / melee(&empty) - 1.011).abs() < 1e-9);
+    assert!((cast(&empty) / cast(&worn) - 1.011).abs() < 1e-9);
+}
