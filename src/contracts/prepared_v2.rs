@@ -1643,7 +1643,7 @@ pub struct Mp5Source {
 }
 
 /// What gives part of the player's mana regeneration, listed under the regeneration rows.
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ManaRegenSource {
     /// The item, buff, consumable or talent; empty for one `name` names.

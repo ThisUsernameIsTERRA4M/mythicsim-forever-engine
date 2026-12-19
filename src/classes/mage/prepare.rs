@@ -475,6 +475,10 @@ impl PrepAgent for Mage {
             cost,
             damage: cost | masks::ARCANE_MISSILES_TICK,
             tick: 0,
+            // Hotfix push 115188 (17 December 2026 notes: "Arcane Wrath now correctly benefits
+            // from the Gnome racial Eureka!") adds Arcane Wrath's class mask (SpellClassMask_1
+            // 32768) to the cost and damage effects of 1259817 (rows 1269077 and 1269078).
+            forever: masks::ARCANE_WRATH,
         })
     }
 

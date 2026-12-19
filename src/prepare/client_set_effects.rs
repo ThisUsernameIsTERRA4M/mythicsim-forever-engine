@@ -65,7 +65,10 @@ impl Sim {
     }
 
     /// The December 10 Tier 1 four-piece tooltips grant 24 flat power as well as melee attack power
-    /// against the named creature type.
+    /// against the named creature type. Hotfix push 115195 (client 1.60.1.71542, 18 December
+    /// 2026) gives each of the six rows (1301075, 1301078, 1301084, 1301088, 1301090, 1301095) a
+    /// second effect, ranged attack power against the same type (aura 131) of the same 36, so
+    /// ranged attacks read it too. Only Forever's rules prepare these bonuses.
     pub(crate) fn attach_tier1_attack_power(
         &mut self,
         aura: AuraId,
@@ -78,8 +81,8 @@ impl Sim {
         self.versus_bonuses.push(VersusBonus {
             aura,
             mob_type,
-            melee_attack_power: 36.0,
-            attack_power: 0.0,
+            melee_attack_power: 0.0,
+            attack_power: 36.0,
             spell_damage: 0.0,
         });
         aura

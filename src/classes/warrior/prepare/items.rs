@@ -46,6 +46,7 @@ pub(super) fn eureka_spells() -> EurekaSpells {
         cost: abilities,
         damage: abilities,
         tick: 0,
+        forever: 0,
     }
 }
 

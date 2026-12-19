@@ -502,15 +502,18 @@ fn the_four_piece_bonus_holds_against_its_creature_type_only() {
         let against = with_target_type(first(set, 4), set.versus);
         let matched = effects(&prepared(&against), "mob_type_bonus", &aura);
         assert_eq!(matched.len(), 1, "{} {matched:?}", set.name);
+        // Hotfix push 115195 (client 1.60.1.71542) gives the attack power rows a second effect,
+        // ranged attack power against the same type of the same 36, so the power is both.
         let (spell_damage, power) = if set.spells { (21.0, 0.0) } else { (0.0, 36.0) };
         assert_eq!(matched[0]["spell_damage"], spell_damage, "{}", set.name);
         assert_eq!(
             matched[0]["melee_attack_power"].as_f64().unwrap_or(0.0),
-            power,
+            0.0,
             "{}",
             set.name
         );
-        assert_eq!(matched[0]["ranged_attack_power"], 0.0, "{}", set.name);
+        assert_eq!(matched[0]["attack_power"], power, "{}", set.name);
+        assert_eq!(matched[0]["ranged_attack_power"], power, "{}", set.name);
 
         for other in [
             with_target_type(first(set, 4), "MobTypeDragonkin"),
