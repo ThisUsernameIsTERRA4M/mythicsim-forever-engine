@@ -2129,8 +2129,7 @@ pub enum Effect {
         damage_spells: Vec<usize>,
         tick_cancel_spells: Vec<usize>,
     },
-    /// The Undead racial Touch of the Grave: landed hits can drain the target.
-    /// items_70425.go Blade of Hanna: a landed main hand swing among `trigger_spells` stacks
+    /// Blade of Hanna: a main hand swing among `trigger_spells` stacks
     /// `stacks_aura`; at its most the stacks go, `strike_spell` deals `damage` to the target on the
     /// melee special table, and `buff_aura`, a stat aura, comes up.
     BladeOfHanna {
@@ -2140,7 +2139,11 @@ pub enum Effect {
         damage: f64,
         strike_spell: usize,
         trigger_spells: Vec<usize>,
+        /// Forever counts avoided swings too. Older inputs use the landed-hit rule.
+        #[serde(default, skip_serializing_if = "is_false")]
+        every_swing: bool,
     },
+    /// The Undead racial Touch of the Grave: landed hits can drain the target.
     TouchOfTheGrave {
         trigger_aura: String,
         drain_spell_id: i32,
