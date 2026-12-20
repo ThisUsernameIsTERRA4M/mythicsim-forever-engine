@@ -641,6 +641,10 @@ ENGINE_EFFECT = [
         # Totem of Sustaining 23200: a fourth Water Shield globe (the shaman package's
         # prepare/items.rs).
         "Equip: Increases the maximum number of charges on your Water Shield by 1.",
+        # Hexcalibur 278661: Hexcalibur (1308843), 50 spell damage and healing for 10 sec, a
+        # chance on hit (CHANCE_ON_HIT_ITEMS).
+        "Chance on hit: Increases damage and healing done by magical spells and effects by up to "
+        "50 for 10 sec.",
         # Bolt's Charged Eyeball 280032: Grounded Electroshocks (EQUIP_DAMAGE_PROC_ITEMS).
         "Equip: Dealing damage has a chance to deal 60 Nature damage to you or your current "
         "target. Deals 3 times as much damage to Dinosaurs. (Proc chance: 15%, 3s cooldown)",
@@ -723,9 +727,6 @@ UNSTATED_PROC = [
         # Undead applies.
         "Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage "
         "to Undead and Demons.",
-        # Hexcalibur 278661: Hexcalibur (1308843), 50 spell damage and healing for 10 sec.
-        "Chance on hit: Increases damage and healing done by magical spells and effects by up to "
-        "50 for 10 sec.",
         # Matron's Call 278551: its equip spell (1305732, SpellAuraOptions 247014: ProcChance 100
         # on healing, 45 sec recovery) summons an Onyxia Whelpling (1305718), and no client row
         # states what the whelpling deals.
