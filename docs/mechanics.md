@@ -928,8 +928,8 @@ the Go goldens and exporter uses. The departures:
     client names the talent Unsealed Wrath (1310735). The totem's extra main hand attack neither
     stores the active seal nor spends the other Echoes; every other landed auto still does. The
     talent exists only under Forever's rules.
-- Seal of Righteousness's and Seal of Fury's damage on hit trigger no weapon proc (a chance on hit
-  or a weapon enchant, the oils included) under Forever's rules: both carry Suppress Weapon Procs
+- Seal of Righteousness and Seal of Fury damage normally trigger no weapon procs. Split is an
+  exception, described below. Both seals carry Suppress Weapon Procs
   (`seal_damage_flags`). In public Forever combat logs (dungeon zone 3000, read 5 December 2026)
   Shadow Oil's Shadow Bolt followed 321 of 2,261 landed white swings (14.2%) for six Paladins in
   the fights where each had it on. Three of them also landed 573 Seal of Righteousness or Seal of
@@ -3159,6 +3159,15 @@ the Go goldens and exporter uses. The departures:
 - The other level 60 raid pieces the live client lists on 16 December 2026, in the same test file:
   266151, 266153, 278238, 278278, 278452, 278460, 278476, 278487, 278501, 278545, 280207, 280209 and
   280213.
+  - [Amalgamation Splitter](https://nether.wowhead.com/forever/tooltip/item/280207?lvl=60)
+    is an item level 70 one-hand axe with 72 to 134 damage, 2.0 speed, 14 Agility and 9 Stamina.
+    In client 1.60.1.71542, ItemEffect 236419 casts Split (1308463). Its Shadow damage ticks
+    five times at one second intervals for 14 each, tripled when applied from the front.
+    [EV-0299](https://github.com/wowsims/forever/blob/master/docs/evidence/EV-0299-proc-rate-of-amalgamation-splitter.md)
+    counts 6,885 procs on 92,478 eligible hits, or 2.234 per minute at the axe's speed.
+    The measured 2.25 rate gives 7.5% per landed hit of that hand. Seal of Righteousness and
+    Seal of Fury hits roll Split too. Of 567 swings with a seal hit, 74 triggered Split.
+    Other weapons and enchants keep their usual trigger rules.
   - Thornrot Treads (278238) take 1% off the mana cost of every magic spell (Efficiency - Mana 01,
     1306650: a power cost aura of -1 over school mask 126).
   - Bark of the Scale (278476) and Shard of the Scale (17064) are Scale of the Gods, the renamed Shard
@@ -3166,8 +3175,8 @@ the Go goldens and exporter uses. The departures:
     against Dragonkin; the reference's is +15.
   - Dawnbloom Bracers' (278545) healing and damage, "doubled during the Day", are worn at their base amounts.
   - Not modelled: Blackthorne Boots' (278501) crit below 25% health, Warplate of Burden's (278452)
-    Strength with full bags, Amalgamation Splitter's (280207) chance on hit, Taldramir's (266153)
-    wisp, and the idol's (278460) and libram's (278278) dummy auras.
+    Strength with full bags, Taldramir's (266153) wisp, and the idol's (278460) and libram's
+    (278278) dummy auras.
 - Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
   written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
   December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,

@@ -157,6 +157,9 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (2099, 3.8),
     (278217, 1.8),
     (17068, 1.9),
+    // Split, 6,885 applications in 92,478 eligible hits at 2.0 s. EV-0299 measured
+    // 2.234 PPM (2.168 to 2.291) across 44 wearers, rounded to the nearest 0.05.
+    (280207, 2.25),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured

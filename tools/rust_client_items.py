@@ -787,7 +787,7 @@ UNSTATED_PROC = [
         "sec. Against Beasts, this duration is extended by an additional 2 sec.",
         "Equip: Judgement casts against Beasts reduce the remaining cooldown on Holy Strike by 1.0 "
         "sec.",
-        # Amalgamation Splitter 280207 (Split 1308463): a chance on hit no row gives a rate.
+        # Amalgamation Splitter 280207 (Split 1308463), measured in EV-0299 (shared_items.rs).
         "Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 "
         "times as much damage if applied while in front of the target.",
         # Taldramir 266153 (1277872): a wisp off healing spells at a chance no row or tooltip states.

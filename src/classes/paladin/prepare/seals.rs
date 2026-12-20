@@ -84,8 +84,9 @@ pub(super) fn judgement_proc_mask(sim: &Sim) -> ProcMask {
 }
 
 /// The flags of the damage Seal of Righteousness and Seal of Fury deal on a melee hit. Under
-/// Forever's rules neither triggers a weapon proc (a chance on hit or a weapon enchant): in public
-/// Forever combat logs (dungeon zone 3000, 5 December 2026) Shadow Oil's Shadow Bolt followed
+/// Forever's rules both suppress weapon procs by default. Split has its own exception in
+/// extra_weapon_trigger. In public Forever combat logs (dungeon zone 3000, 5 December 2026),
+/// Shadow Oil's Shadow Bolt followed
 /// 321 of 2,261 landed white swings (14.2%, its 15% on swings) for six Paladins, three of them
 /// with 573 landed Seal of Righteousness or Seal of Fury hits in the same fights. Had those hits
 /// rolled the oil too, it would have fired on about 6.6% of all of them. Seal of Command's hit
@@ -228,7 +229,7 @@ impl Paladin {
                 defense_type: DefenseType::Melee,
                 proc_mask: ProcMask::MELEE_MH_SPECIAL,
                 // The damage spells are procs, so auras without Can Proc From Procs never
-                // hear them, and under Forever's rules weapon procs don't either.
+                // hear them. Split alone opts into these hits under Forever's rules.
                 flags: seal_damage_flags(sim.rules),
                 class_spell_mask: masks::SEAL_OF_RIGHTEOUSNESS_PROC,
                 damage_multiplier: 1.0,

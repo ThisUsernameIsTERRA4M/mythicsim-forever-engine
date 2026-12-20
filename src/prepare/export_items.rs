@@ -2551,8 +2551,9 @@ fn chance_on_hit_item_effects(env: &Environment, unrepresented: &mut Vec<String>
                 continue;
             };
             let chances = dpm_chances(env, dpm, |spell| {
-                !spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
-                    && !spell.flags.matches(SpellFlag::PROC)
+                (!spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
+                    && !spell.flags.matches(SpellFlag::PROC))
+                    || env.agent.extra_weapon_trigger(item, spell)
             });
             let (_, row) = cfg.rows();
             match kind {

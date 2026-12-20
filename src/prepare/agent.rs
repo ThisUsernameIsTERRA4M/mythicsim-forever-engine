@@ -204,6 +204,12 @@ pub(crate) trait PrepAgent: CloneAgent {
         self.effects(&env.sim, env.player)
     }
 
+    /// An extra landed strike that rolls this weapon's chance on hit despite being a proc.
+    /// The weapon's own hand and speed checks still apply.
+    fn extra_weapon_trigger(&self, _item: i32, _spell: &crate::prepare::spell::Spell) -> bool {
+        false
+    }
+
     /// Whether the party's Windfury Totem never hears this class spell, under Forever's rules,
     /// beyond what `windfury_trigger_spells` decides from the spell's row.
     fn windfury_totem_skips(

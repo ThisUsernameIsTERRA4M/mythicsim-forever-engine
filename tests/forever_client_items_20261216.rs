@@ -330,3 +330,111 @@ fn worldbreaker_belt_adds_physical_crit_and_both_spell_stats() {
         assert!((got - expected).abs() < 1e-9, "{stat}: {got}");
     }
 }
+
+/// The Paladin can roll Split again on a seal hit. The oil on the same weapon cannot.
+/// The two requests differ only in the Paladin's position relative to the target.
+#[test]
+fn split_rolls_on_seal_hits_and_triples_its_ticks_from_the_front() {
+    use forever_engine::{contracts::prepared_v2::PreparedV2, prepare_json, simulate_prepared};
+
+    for (front, multiplier) in [(false, 1.0), (true, 3.0)] {
+        let mut request: Value = serde_json::from_str(include_str!(
+            "../fixtures/forever-gaps/retribution-paladin-shadow-oil-20261205.request.json"
+        ))
+        .unwrap();
+        request["simOptions"]["iterations"] = json!(20);
+        request["simOptions"]["randomSeed"] = json!("42");
+        request["simOptions"]["debugFirstIteration"] = json!(false);
+        let player = &mut request["raid"]["parties"][0]["players"][0];
+        let weapon = player["equipment"]["items"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|item| item["id"] == 9449)
+            .unwrap();
+        *weapon = json!({"id": 280207});
+        player["inFrontOfTarget"] = json!(front);
+        let prepared = prepare_json(&serde_json::to_vec(&request).unwrap(), "split").unwrap();
+        let spells = prepared["player"]["spells"].as_array().unwrap();
+        let effect = |name: &str| {
+            prepared["effects"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["trigger_aura"] == name)
+                .unwrap()
+        };
+        let split = effect("Amalgamation Splitter");
+        let oil = effect("Shadow Oil (main hand)");
+        for seal in [25713, 20418] {
+            let index = spells
+                .iter()
+                .position(|s| s["action_id"]["spell_id"] == seal)
+                .unwrap();
+            assert!(split["trigger_spells"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(index)));
+            assert!(!oil["trigger_spells"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(index)));
+        }
+        for chance in split["chances"].as_array().unwrap() {
+            assert_eq!(chance["chance"], 2.25 * 2.0 / 60.0);
+        }
+        let spell = &spells[split["spell"].as_u64().unwrap() as usize];
+        assert_eq!(spell["action_id"]["spell_id"], 1308463);
+        assert_eq!(spell["damage_multiplier"], multiplier);
+        assert_eq!(spell["dot"]["base_tick_count"], 5);
+        assert_eq!(spell["dot"]["base_tick_length_ns"], 1_000_000_000);
+        assert_eq!(split["periodic"]["tick_base"], 14.0);
+        assert_eq!(split["periodic"]["application"], "magic_hit");
+
+        let typed: PreparedV2 = serde_json::from_value(prepared).unwrap();
+        let result = simulate_prepared(&typed).unwrap().result;
+        let actions = &result["raidMetrics"]["parties"][0]["players"][0]["actions"];
+        let split = actions
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["id"]["spellId"] == 1308463)
+            .unwrap();
+        let ticks = &split["targets"][0]["tickRange"];
+        // The fixture's target takes 10% more Shadow damage.
+        assert!(ticks["count"].as_f64().unwrap() > 0.0);
+        for bound in ["min", "max"] {
+            assert!((ticks[bound].as_f64().unwrap() - 14.0 * multiplier * 1.1).abs() < 1e-8);
+        }
+    }
+}
+
+#[test]
+fn split_in_the_off_hand_rolls_only_on_its_swing_and_its_half_of_whirlwind() {
+    let mut request: Value = serde_json::from_str(include_str!(
+        "../fixtures/forever-gaps/dps-warrior-rumination.request.json"
+    ))
+    .unwrap();
+    request["raid"]["parties"][0]["players"][0]["equipment"]["items"][15] = json!({ "id": 280207 });
+    let prepared =
+        forever_engine::prepare_json(&serde_json::to_vec(&request).unwrap(), "split-oh").unwrap();
+    let spells = &prepared["player"]["spells"];
+    let split = prepared["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["trigger_aura"] == "Amalgamation Splitter")
+        .unwrap();
+    let rolls: Vec<_> = split["chances"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|roll| {
+            assert_eq!(roll["chance"], 0.075);
+            spells[roll["spell"].as_u64().unwrap() as usize]["action_id"].clone()
+        })
+        .collect();
+    assert_eq!(rolls.len(), 2);
+    assert!(rolls.contains(&json!({"other_id": "OtherActionAttack", "tag": 2})));
+    assert!(rolls.contains(&json!({"spell_id": 1680, "tag": 2})));
+}
