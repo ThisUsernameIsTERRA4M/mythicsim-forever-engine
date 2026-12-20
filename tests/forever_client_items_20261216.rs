@@ -298,3 +298,35 @@ fn the_bough_gains_healing_and_spell_damage_when_purified() {
         );
     }
 }
+
+/// Worldbreaker Belt, Forever level 60 tooltip and planner on December 20.
+/// The half point of critical strike chance is seven melee crit rating.
+#[test]
+fn worldbreaker_belt_adds_physical_crit_and_both_spell_stats() {
+    let prepare_belt = |id: i32| {
+        let mut request: Value = serde_json::from_str(include_str!(
+            "../fixtures/forever-gaps/retribution-paladin-seal-of-justice.request.json"
+        ))
+        .unwrap();
+        let player = &mut request["raid"]["parties"][0]["players"][0];
+        player["equipment"]["items"][7] = json!({ "id": id });
+        player["buffs"] = json!({});
+        player["talentsString"] = json!("");
+        prepare_json_with(request.to_string().as_bytes(), "raid", Rules::Forever).unwrap()
+    };
+    let empty = prepare_belt(0);
+    let worn = prepare_belt(278_989);
+    for (stat, expected) in [
+        ("Strength", 27.0),
+        ("Stamina", 8.0),
+        ("Intellect", 8.0),
+        ("Armor", 458.0),
+        ("HealingPower", 13.0),
+        ("SpellDamage", 13.0),
+        ("MeleeCritRating", 7.0),
+    ] {
+        let value = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap_or(0.0);
+        let got = value(&worn) - value(&empty);
+        assert!((got - expected).abs() < 1e-9, "{stat}: {got}");
+    }
+}
