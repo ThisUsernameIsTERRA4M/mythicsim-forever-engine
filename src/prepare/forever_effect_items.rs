@@ -25,6 +25,10 @@
 //!   Rotcleaver, a Nature hit of 105 to 147 on the magic table on the target and its nearest
 //!   ally, tripled when every target is Undead or a Plant (`creatureFamilies`), at the rate
 //!   public logs measured for it (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`).
+//! - Hexcalibur (278661) is a chance on hit two-hand sword with no stated rate whose proc is a
+//!   buff on the wearer: Hexcalibur (1308843), 50 damage to the magic schools and 50 healing for
+//!   10 sec, which a proc while it is up starts again (no stacks), read from its row as the
+//!   reference's buff procs are (`NewSpellDataAuraProc`).
 //! - Sul'thraze the Lasher (9372) is a reference item whose chance on hit the reference's list
 //!   leaves out ("deals damage and debuffs the target", docs/forever-chance-on-hit.md), so it sat
 //!   in a fight with no effect. It is registered here at the same assumed rate: Rage of Sul'thraze,
@@ -269,6 +273,20 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
         &[ItemVariant {
             item_id: 278217,
             item_name: "Wyr'raendor, the Rotcleaver",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Aura,
+        SpellDataProc {
+            buff_spell_id: 1308843,
+            is_weapon_proc: true,
+            trigger_spell_id: 1308843,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278661,
+            item_name: "Hexcalibur",
         }],
     ),
     Registration::Proc(
@@ -866,6 +884,24 @@ pub(crate) fn off_hand_hit(item: i32) -> Option<(&'static str, f64)> {
         .iter()
         .find(|(id, _, _)| *id == item)
         .map(|(_, name, percent)| (*name, *percent))
+}
+
+/// Chance on hit items a Paladin's Seal of Righteousness hits roll as well as the weapon's own
+/// hits, though under Forever's rules a seal's hit triggers no weapon proc (`seal_damage_flags`,
+/// from Shadow Oil, which hears white swings alone). Each landed Seal of Righteousness hit rolls
+/// at the main hand's chance, one roll for each target the seal hits.
+///
+/// - Hexcalibur (278661): in its public raid logs (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`),
+///   841 landed white swings were followed within 60 ms by one to three Seal of Righteousness
+///   hits (1,038 in all) and no other hit. 97 procs were logged with the swing (within 5 ms), 0.115
+///   a swing, and 120 after it, up to the last seal hit: 0.116 a seal hit. Of 1,303 white swings
+///   with no hit near them, 145 procs were logged with the swing (0.111) and 13 in the 55 ms after
+///   it: 0.010 a swing there, against 0.143 after a swing the seal followed.
+pub(crate) const SEAL_HIT_CHANCE_ON_HIT_ITEMS: [i32; 1] = [278661];
+
+/// Whether a Paladin's Seal of Righteousness hits roll the item's chance on hit.
+pub(crate) fn seal_hits_roll(item: i32) -> bool {
+    SEAL_HIT_CHANCE_ON_HIT_ITEMS.contains(&item)
 }
 
 /// The live client items whose equip line takes a share off what spells cost: the item, its name and

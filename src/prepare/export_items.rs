@@ -2529,6 +2529,34 @@ fn value_versus_targets(
     (value != 0.0).then_some(value)
 }
 
+/// A Paladin's Seal of Righteousness hits, at the chance the manager gives the main hand's hits,
+/// for a chance on hit item whose logs show those hits roll it
+/// (`forever_effect_items::SEAL_HIT_CHANCE_ON_HIT_ITEMS`). Other weapon procs do not hear them
+/// here (`seals::seal_damage_flags`).
+fn seal_of_righteousness_chances(env: &Environment, dpm: &DynamicProcManager) -> Vec<Value> {
+    use crate::classes::paladin::prepare::masks::SEAL_OF_RIGHTEOUSNESS_PROC;
+    if env.sim.character(env.player).class != "ClassPaladin" {
+        return Vec::new();
+    }
+    let Some(chance) = dpm
+        .proc_masks
+        .iter()
+        .zip(&dpm.proc_chances)
+        .find(|(mask, _)| mask.matches(ProcMask::MELEE_MH_SPECIAL))
+        .map(|(_, chance)| *chance)
+    else {
+        return Vec::new();
+    };
+    env.sim
+        .unit(env.player)
+        .spellbook
+        .iter()
+        .enumerate()
+        .filter(|(_, spell)| env.sim.spell(**spell).matches(SEAL_OF_RIGHTEOUSNESS_PROC))
+        .map(|(position, _)| json!({"spell": position, "chance": chance}))
+        .collect()
+}
+
 /// Under Forever's rules: the chance on hit items `CHANCE_ON_HIT_ITEMS` registers
 /// (forever_items.rs), which the reference leaves unregistered. Each weapon or item proc rolls its
 /// manager's chance on the landed hits it hears, at the rate MythicSim assumes, and at once on the
@@ -2550,11 +2578,14 @@ fn chance_on_hit_item_effects(env: &Environment, unrepresented: &mut Vec<String>
                 unrepresented.push(format!("{}'s chance on hit has no proc manager", cfg.name));
                 continue;
             };
-            let chances = dpm_chances(env, dpm, |spell| {
+            let mut chances = dpm_chances(env, dpm, |spell| {
                 (!spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
                     && !spell.flags.matches(SpellFlag::PROC))
                     || env.agent.extra_weapon_trigger(item, spell)
             });
+            if super::forever_effect_items::seal_hits_roll(item) {
+                chances.extend(seal_of_righteousness_chances(env, dpm));
+            }
             let (_, row) = cfg.rows();
             match kind {
                 ProcKind::Damage => {

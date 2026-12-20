@@ -143,6 +143,21 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 /// - Deathbringer (17068), Shadow Bolt 1305398: 4,028 procs in 43,546 landed hits on 17 wearers in
 ///   16 reports, 1.9 (wearers 1.55 to 2.7, leaving out one with 23 procs), 9.3% of landed hits.
 ///   Its client row states no rate.
+///
+/// From the 455 public raid reports (Onyxia's Lair, Hyjal Summit and The Barrow Deeps) listed on
+/// foreverlogs.gg from 25 November to 20 December 2026, the nine whose combatant info shows a
+/// Paladin with the sword (all Retribution), in up to 25 of each report's longest fights over 30
+/// sec with the sword in the main hand. A proc is the buff (1308843) applied or refreshed on the
+/// wearer; each is paired with the hits logged with it or up to 60 ms before it:
+///
+/// - Hexcalibur (278661), Hexcalibur 1308843: 1,702 procs (774 applied, 928 refreshed) in 171
+///   fights, 484 min, on 14,052 landed white swings, Windfury Totem attacks, Holy Strikes, Seal
+///   of Command and Seal of Righteousness hits and Judgements of Command: 0.111 a hit, 1.96 at its
+///   3.4 s speed (1.81 to 2.08, 95% over fights). White swings with no other hit within 60 ms give
+///   the same, 145 procs in 1,303 (1.97). Reports 1.3 to 2.2; the six with over 150 procs 1.79 to
+///   2.17. Spells do not roll it: no proc with 14,682 landed hits of Consecration, Judgement of
+///   Righteousness, Hammer of Wrath, Exorcism, Holy Wrath and Holy Shock with no other hit within
+///   100 ms. The buff was up 52% of the 63 fights of 2 min or more. Its client row states no rate.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -160,6 +175,7 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     // Split, 6,885 applications in 92,478 eligible hits at 2.0 s. EV-0299 measured
     // 2.234 PPM (2.168 to 2.291) across 44 wearers, rounded to the nearest 0.05.
     (280207, 2.25),
+    (278661, 1.95),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured

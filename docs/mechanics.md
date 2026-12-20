@@ -2247,9 +2247,9 @@ the Go goldens and exporter uses. The departures:
   - Five weapons swing slower: Dreampiercer 3.2, Wyr'raendor 3.7, Temerabor 3.5, Hexcalibur 3.4
     and Blackmaw Chopper 3.3. Regent's Veil trades its 15 health per 5 sec for 1% hit. Quel'Serrar's
     Sanctuary also grants 13 Defense.
-  - Not carried: the pass's proc lines (Quel'Serrar's attack power against Dragonkin, Hexcalibur's
-    spell power proc, Abysswalker Greathammer's Holy damage) and 18 items of the pass the item
-    data does not hold.
+  - Not carried: the pass's proc lines (Quel'Serrar's attack power against Dragonkin, Abysswalker
+    Greathammer's Holy damage) and 18 items of the pass the item data does not hold. Hexcalibur's
+    proc is modelled since 21 December 2026 (below).
 - The item absorbs of Blizzard's WoW Forever hotfixes of 8 December 2026 ("to correct for the
   impact of the previously implemented increase in player stamina") hold 25% more under Forever's
   rules (`prepare::hotfix_113554::ITEM_ABSORBS_20261208`, `tests/forever_item_absorbs_20261208.rs`):
@@ -3122,9 +3122,19 @@ the Go goldens and exporter uses. The departures:
     1,067 procs in 10,462 landed physical hits, 1.86 on isolated white swings;
     `shared_items::MEASURED_CHANCE_ON_HIT_PPM`): a Nature hit of 105 to 147 on the magic table on
     the target and its nearest ally, tripled when every target is Undead.
-  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Abysswalker
-    Greathammer (Light in the Dark 1307940) and Hexcalibur (1308843), whose tooltips state no
-    chance and whose spells have no SpellAuraOptions row, and
+  - Hexcalibur's chance on hit (Hexcalibur 1308843, since 21 December 2026,
+    `tests/forever_hexcalibur_20261221.rs`): a buff on the wearer of 50 damage to the magic
+    schools and 50 healing for 10 sec, refreshed by a proc while it is up, at the 1.95 a minute of
+    its 3.4 s speed its public raid logs show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`: 1,702
+    procs on nine Retribution Paladins in 171 fights). It rolls on white swings, Windfury Totem
+    attacks, the melee strikes, Seal of Command and Judgement of Command, as the other
+    weapons do, and on each Seal of Righteousness hit, which the logs show rolling it though a
+    seal's hit triggers no other weapon proc here
+    (`forever_effect_items::SEAL_HIT_CHANCE_ON_HIT_ITEMS`). Spells do not roll it (Consecration,
+    Exorcism, Holy Wrath, Holy Shock, Hammer of Wrath, Judgement of Righteousness).
+  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765) and Abysswalker
+    Greathammer (Light in the Dark 1307940), whose tooltips state no chance and whose spells have
+    no SpellAuraOptions row, and
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
