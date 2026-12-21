@@ -330,6 +330,24 @@ fn doomwarden_spaulders_add_defense_and_expertise() {
     }
 }
 
+/// Armplates of Dominion, level 60 Forever tooltip and planner on December 22.
+/// The 1.1% reduction to dodge and parry is 11 expertise rating.
+#[test]
+fn armplates_of_dominion_add_strength_stamina_armor_and_expertise() {
+    let empty = unbuffed_piece(5, 0);
+    let worn = unbuffed_piece(5, 278_685);
+    for (stat, expected) in [
+        ("Strength", 23.0),
+        ("Stamina", 10.0),
+        ("Armor", 370.0),
+        ("ExpertiseRating", 11.0),
+    ] {
+        let value = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap_or(0.0);
+        let got = value(&worn) - value(&empty);
+        assert!((got - expected).abs() < 1e-9, "{stat}: {got}");
+    }
+}
+
 /// Worldbreaker Belt, Forever level 60 tooltip and planner on December 20.
 /// The half point of critical strike chance is seven melee crit rating.
 #[test]
