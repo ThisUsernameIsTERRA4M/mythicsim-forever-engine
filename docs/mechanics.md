@@ -3636,3 +3636,30 @@ the damage, and takes the target's modifiers but none of the owner's or its own 
 (`scarlet_cannon`, `core/fight/cannon.rs`). It lands when its cast ends; the logs' damage follows
 the cast by 0.1 sec (median), which the fight leaves out. The reference's rules leave the use
 unregistered, as before. `tests/forever_cannonball_runner_20261219.rs` pins it.
+
+## December 21, 2026 dungeon weapon procs
+
+Both main hands already have their stats. Forever rules now use the following effects from
+client build 1.60.1.71542. The client supplies the spells and amounts. The rates come from
+public combat log measurements. The reference rules are unchanged.
+
+- **Demonfork** (12621, Blackrock Spire). ItemEffect 99381 triggers 16603. SpellEffect
+  691801 is a Shadow leech for 10 each second for five seconds. A landed main-hand attack
+  rolls at 3.85 procs per minute on the weapon's 2.8 second base speed. The drain makes its
+  own magic hit roll. A new application refreshes the same target's drain. Each damaging tick
+  returns its damage to the wearer, with actual health gain limited by missing health.
+  [EV-0228](https://github.com/wowsims/forever/blob/d500f7ebbf2848242ab567c536bcdccb9748d1ee/docs/evidence/EV-0228-shieldsworn-spell-blocks-demonfork-and-lifestealing.md)
+  counts 31,772 applications and refreshes on 175,923 eligible hits across 125 wearers.
+  The heal events are separate from the activations.
+- **Galgann's Firehammer** (9419, Uldaman). ItemEffect 98539 equips 1293980.
+  SpellEffect 1315088 triggers Firebolt 18083 for 64 to 90 Fire damage. SpellAuraOptions
+  245973 gives a 100 ms cooldown. Each enemy hit by a harmful cast rolls, including a
+  debuff application. Misses, damage ticks and secondary hits without their own cast
+  are excluded. Use the cast duration at launch, after haste, with a minimum of 1.5 seconds.
+  [EV-0321](https://github.com/wowsims/forever/blob/d500f7ebbf2848242ab567c536bcdccb9748d1ee/docs/evidence/EV-0321-proc-rates-of-four-spell-procs-on-cast-time.md)
+  counts 1,820 procs on 34,682 eligible rolls across 53 casters from December 10 at
+  22:33 UTC. The fit is 1.998 procs per minute. We use 2, giving 5% for an instant
+  and 8.33% for a 2.5 second cast. A flat 5.25% also fits the sample. Controlled
+  casts of different lengths would distinguish the two.
+
+See `tests/dungeon_weapon_effects.rs` for preparation, trigger selection and combat results.

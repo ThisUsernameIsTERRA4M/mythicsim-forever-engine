@@ -7,13 +7,19 @@
 
 use crate::{
     contracts::prepared_v2::{ActionId, Aura as ExportedAura},
-    core::time::NEVER_EXPIRES,
+    core::time::{NEVER_EXPIRES, NS_PER_SECOND},
 };
 
 use super::{
     log::action_string, metrics::Aggregator, Agent, DotId, Fight, Side, SpellId, SpellResult,
     TimerId,
 };
+
+/// EV-0321 uses a 1.5 second floor for instant, channeled and short casts.
+fn cast_time_proc_chance(ppm: f64, cast_ns: i64) -> f64 {
+    let seconds = cast_ns as f64 / NS_PER_SECOND as f64;
+    (ppm * seconds.max(1.5) / 60.0).min(1.0)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) struct AuraRef {
@@ -1781,7 +1787,17 @@ impl<A: Agent> Fight<A> {
         if state.skips_full_blocks && spell.is_none() && self.player_hit_pre_armor.1 {
             return;
         }
-        let (chance, damage_spell) = (state.chance, state.spell);
+        let damage_spell = state.spell;
+        let chance = match (state.cast_time_ppm, spell) {
+            (Some(ppm), Some(id)) => cast_time_proc_chance(
+                ppm,
+                match self.landing_cast {
+                    Some((source, duration)) if source == id => duration,
+                    _ => self.spells[id].cur_cast.cast_time,
+                },
+            ),
+            _ => state.chance,
+        };
         // The target's swing is no spell of the player's; no proc manager in scope hears it.
         let manager = state
             .chances
@@ -2046,6 +2062,18 @@ impl<A: Agent> Fight<A> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn firehammer_scales_with_cast_time_above_the_floor() {
+        for ns in [0, NS_PER_SECOND, NS_PER_SECOND * 3 / 2] {
+            assert_eq!(cast_time_proc_chance(2.0, ns), 0.05);
+        }
+        assert_eq!(
+            cast_time_proc_chance(2.0, NS_PER_SECOND * 5 / 2),
+            5.0 / 60.0
+        );
+        assert_eq!(cast_time_proc_chance(2.0, NS_PER_SECOND * 40), 1.0);
+    }
 
     /// Go's append doubles a full array and copies it, so a range loop that began on the old
     /// array keeps reading the entries it held, while swaps made afterwards change the new one.

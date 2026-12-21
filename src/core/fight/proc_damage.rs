@@ -96,6 +96,7 @@ struct Direct {
 /// The damage over time: each tick's amount and outcome applier.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Periodic {
+    leech: bool,
     pub(crate) tick_base: f64,
     pub(crate) tick: TickTable,
 }
@@ -121,6 +122,10 @@ pub(crate) struct ProcDamage {
 }
 
 impl ProcDamage {
+    pub(crate) fn leeches(&self) -> bool {
+        self.periodic.is_some_and(|tick| tick.leech)
+    }
+
     /// The spell of an exported damage proc, or why the runtime cannot roll it.
     pub(crate) fn new(
         average: f64,
@@ -184,6 +189,7 @@ impl ProcDamage {
             .map(|periodic| {
                 Ok::<_, String>(Periodic {
                     tick_base: periodic.tick_base,
+                    leech: periodic.leech,
                     tick: TickTable::of(&periodic.tick_outcome)?,
                 })
             })
@@ -339,7 +345,14 @@ impl<A: Agent> Fight<A> {
     /// stats, on the outcome applier the row names.
     pub(crate) fn proc_damage_tick(&mut self, dot: super::DotId, params: ProcDamage) {
         if let Some(periodic) = params.periodic {
-            self.periodic_damage_tick_outcome(dot, periodic.tick_base, periodic.tick.outcome());
+            let damage =
+                self.periodic_damage_tick_outcome(dot, periodic.tick_base, periodic.tick.outcome());
+            if periodic.leech && damage > 0.0 {
+                let spell = self.dots[dot].spell;
+                if let Some(metrics) = self.spells[spell].health_metrics {
+                    self.gain_health(damage, metrics);
+                }
+            }
         }
     }
 }

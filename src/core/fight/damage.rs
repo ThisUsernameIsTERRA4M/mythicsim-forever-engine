@@ -1029,7 +1029,7 @@ impl<A: Agent> Fight<A> {
         dot: super::DotId,
         base: f64,
         outcome: Outcome,
-    ) {
+    ) -> f64 {
         let state = &self.dots[dot];
         let (spell, side) = (state.spell, state.side);
         let mut base = base;
@@ -1043,6 +1043,7 @@ impl<A: Agent> Fight<A> {
             self.attacker_multiplier(spell, true) * self.dots[dot].periodic_damage_multiplier;
         let result = self.calc_damage_internal(spell, side, base, attacker, outcome);
         self.deal_damage(spell, result, true);
+        result.damage
     }
 
     /// Go `Spell.CalcPeriodicDamage` for a dot's tick on a base amount against a target, not
@@ -1211,6 +1212,7 @@ impl<A: Agent> Fight<A> {
             PRIORITY_GCD,
             Action::Travel {
                 spell,
+                cast_time: self.spells[spell].cur_cast.cast_time,
                 result,
                 dot: None,
             },
@@ -1238,14 +1240,29 @@ impl<A: Agent> Fight<A> {
             }
         };
         self.travel_batches[batch].extend(results.iter().map(|&result| (spell, result)));
-        self.schedule(at, PRIORITY_GCD, Action::TravelBatch(batch));
+        self.schedule(
+            at,
+            PRIORITY_GCD,
+            Action::TravelBatch {
+                batch,
+                cast_time: self.spells[spell].cur_cast.cast_time,
+            },
+        );
     }
 
     /// Go `WaitTravelTime` with a class callback, run by [`Agent::on_travel`] on arrival.
     pub(crate) fn class_after_travel(&mut self, spell: SpellId, result: SpellResult) {
         let at = self.now + self.travel_time(spell);
         self.spells[spell].in_flight += 1;
-        self.schedule(at, PRIORITY_GCD, Action::ClassTravel { spell, result });
+        self.schedule(
+            at,
+            PRIORITY_GCD,
+            Action::ClassTravel {
+                spell,
+                cast_time: self.spells[spell].cur_cast.cast_time,
+                result,
+            },
+        );
     }
 
     /// The same, then `Dot.Apply` when the hit landed.
@@ -1262,6 +1279,7 @@ impl<A: Agent> Fight<A> {
             PRIORITY_GCD,
             Action::Travel {
                 spell,
+                cast_time: self.spells[spell].cur_cast.cast_time,
                 result,
                 dot: Some(dot),
             },

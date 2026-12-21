@@ -1934,6 +1934,9 @@ pub struct ProcArea {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProcPeriodic {
+    /// Restore health to the wearer for the damage actually dealt by each tick.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub leech: bool,
     pub tick_base: f64,
     pub tick_outcome: String,
     pub with_direct: bool,
@@ -3037,6 +3040,9 @@ pub enum Effect {
     /// manager's chance for each spell in `chances` in place of `proc_chance`.
     SpellDataDamageProc {
         trigger_aura: String,
+        /// A landed harmful cast rolls on its cast time, with a 1.5 second minimum.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cast_time_ppm: Option<f64>,
         trigger_spells: Vec<usize>,
         /// A "when struck" proc: it hears the melee and ranged hits the player takes, which
         /// carry no spellbook position, and answers the attacker.

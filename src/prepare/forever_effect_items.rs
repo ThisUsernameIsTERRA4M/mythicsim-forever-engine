@@ -166,6 +166,20 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
     Registration::Proc(
         ProcKind::Damage,
         SpellDataProc {
+            buff_spell_id: 16603,
+            is_weapon_proc: true,
+            trigger_spell_id: 16603,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 12621,
+            item_name: "Demonfork",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
             buff_spell_id: 1306816,
             is_weapon_proc: true,
             trigger_spell_id: 1306816,
@@ -882,6 +896,18 @@ pub(crate) fn spell_cost(item: i32) -> Option<(&'static str, f64)> {
 /// Gauntlets, Coldflame Saber): the equip aura's row is the trigger and the row it casts the
 /// damage.
 pub(crate) const EQUIP_DAMAGE_PROC_ITEMS: &[Registration] = &[
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            trigger_spell_id: 1293980,
+            buff_spell_id: 18083,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 9419,
+            item_name: "Galgann's Firehammer",
+        }],
+    ),
     Registration::Proc(
         ProcKind::Damage,
         SpellDataProc {

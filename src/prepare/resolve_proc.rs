@@ -10,7 +10,7 @@ use std::rc::Rc;
 use crate::contracts::prepared_v2::ActionId;
 use crate::data::spells::{ClassFlags, Spell};
 
-use super::aura_helpers::{CallbackMask, ProcTrigger};
+use super::aura_helpers::{CallbackMask, HitOutcome, ProcTrigger};
 use super::dbcenums;
 use super::proc_type_mask::{decode_proc_type_mask, ProcHint};
 use super::sim::{Sim, UnitId};
@@ -139,8 +139,16 @@ pub(crate) fn weapon_proc() -> ProcOpt {
 /// [`item_proc_rolls_the_column`] picks it for. A rate option that replaces the chance has to
 /// come after this one.
 pub(crate) fn item_proc_chance(s: &'static Spell) -> ProcOpt {
-    Rc::new(move |_, _, trigger| {
-        if item_proc_rolls_the_column(s) {
+    Rc::new(move |sim, _, trigger| {
+        if sim.rules == super::sim::Rules::Forever && s.id == 1293980 {
+            // Galgann's Firehammer. The 100 in SpellAuraOptions 245973 is a
+            // sentinel. EV-0321 measured 2 PPM on cast time after December 10.
+            // Roll on each enemy hit, including a landed debuff without damage.
+            trigger.callback = CallbackMask::ON_SPELL_HIT_DEALT;
+            trigger.outcome = HitOutcome::LANDED;
+            trigger.require_damage_dealt = false;
+            trigger.cast_time_ppm = Some(2.0);
+        } else if item_proc_rolls_the_column(s) {
             trigger.proc_chance = f64::from(s.proc_chance) / 100.0;
         }
     })
@@ -220,7 +228,7 @@ fn fill_proc_chance(s: &Spell, trigger: &mut ProcTrigger) {
 /// nor a manager fires on every qualifying hit, which is never what a row with no stated rate
 /// means.
 fn settle_proc_rate(sim: &Sim, character: Option<UnitId>, s: &Spell, trigger: &mut ProcTrigger) {
-    if trigger.proc_chance != 0.0 || trigger.dpm.is_some() {
+    if trigger.proc_chance != 0.0 || trigger.dpm.is_some() || trigger.cast_time_ppm.is_some() {
         return;
     }
     if s.rppm > 0.0 {

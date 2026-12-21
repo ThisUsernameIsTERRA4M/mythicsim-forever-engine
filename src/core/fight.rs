@@ -1227,6 +1227,7 @@ pub(crate) struct DamageProc {
     pub(crate) chance: f64,
     /// A weapon proc's manager: each spell's chance, rolled with Go `Proc`.
     pub(crate) chances: Option<Vec<Option<f64>>>,
+    pub(crate) cast_time_ppm: Option<f64>,
     pub(crate) spell: SpellId,
     /// The wait before the handler casts the hit, or none to cast it at once.
     pub(crate) delay: Option<i64>,
@@ -1618,6 +1619,7 @@ pub(crate) enum Action {
     QueuedCast(Side),
     Travel {
         spell: SpellId,
+        cast_time: i64,
         result: SpellResult,
         /// A dot the spell applies when it lands.
         dot: Option<DotId>,
@@ -1638,10 +1640,14 @@ pub(crate) enum Action {
     },
     /// Go `WaitTravelTime` around a loop of `DealDamage`: the results of one cast that reached
     /// several targets, by their place in `Fight::travel_batches`, dealt in order on arrival.
-    TravelBatch(usize),
+    TravelBatch {
+        batch: usize,
+        cast_time: i64,
+    },
     /// A class spell's travel callback: [`Agent::on_travel`].
     ClassTravel {
         spell: SpellId,
+        cast_time: i64,
         result: SpellResult,
     },
     DelayedProc {
@@ -1955,6 +1961,9 @@ pub(crate) struct Fight<A: Agent> {
     /// places free for reuse.
     pub(crate) travel_batches: Vec<Vec<(SpellId, SpellResult)>>,
     free_travel_batches: Vec<usize>,
+    /// Cast duration at launch while delivering a missile. The next cast of
+    /// the same spell may already have a different cast time.
+    landing_cast: Option<(SpellId, i64)>,
     /// The target's dynamic damage taken modifiers.
     pub(crate) damage_taken_modifiers: Vec<DamageTakenModifier>,
     /// Go `doneIteration` is deactivating the auras: an iteration is ending.
@@ -2283,6 +2292,7 @@ pub(crate) fn damage_proc_of(effect: &Effect, spells: usize) -> Option<DamagePro
     let mut rng_label = None;
     let mut taken_outcome = 0;
     let mut skips_full_blocks = false;
+    let mut cast_time_ppm = None;
     let mut ticks = false;
     let (trigger_spells, struck, casts, landed_only, require_damage, proc_chance, spell, chances) =
         match effect {
@@ -2300,10 +2310,12 @@ pub(crate) fn damage_proc_of(effect: &Effect, spells: usize) -> Option<DamagePro
                 taken_outcome: taken,
                 skips_full_blocks: skips,
                 ticks: hears_ticks,
+                cast_time_ppm: ppm,
                 ..
             } => {
                 skips_full_blocks = *skips;
                 ticks = *hears_ticks;
+                cast_time_ppm = *ppm;
                 delay = *delay_ns;
                 rng_label = label.clone();
                 taken_outcome = outcome_bits(taken);
@@ -2352,6 +2364,7 @@ pub(crate) fn damage_proc_of(effect: &Effect, spells: usize) -> Option<DamagePro
         landed_only,
         require_damage,
         chance: proc_chance,
+        cast_time_ppm,
         chances,
         spell,
         delay,
@@ -3320,6 +3333,9 @@ impl<A: Agent> Fight<A> {
                 additive_percent_modifier: cost.additive_percent_modifier,
             });
             let health_metrics = match &behavior {
+                SpellBehavior::ProcDamage(proc) if proc.leeches() => {
+                    Some(resource(caster, id.clone(), false, ResourceKind::Health))
+                }
                 SpellBehavior::Class(class) if A::health_metrics_before_cost(*class) => {
                     Some(resource(caster, id.clone(), false, ResourceKind::Health))
                 }
@@ -4432,6 +4448,7 @@ impl<A: Agent> Fight<A> {
             dot_siblings,
             travel_batches: Vec::new(),
             free_travel_batches: Vec::new(),
+            landing_cast: None,
             damage_taken_modifiers: Vec::new(),
             done_iteration: false,
             expiring_by_duration: None,
@@ -6584,12 +6601,19 @@ impl<A: Agent> Fight<A> {
                     }
                 }
             }
-            Action::Travel { spell, result, dot } => {
+            Action::Travel {
+                spell,
+                cast_time,
+                result,
+                dot,
+            } => {
+                self.landing_cast = Some((spell, cast_time));
                 self.spells[spell].in_flight -= 1;
                 self.deal_damage(spell, result, false);
                 if let (Some(dot), true) = (dot, result.landed()) {
                     self.apply_dot(dot);
                 }
+                self.landing_cast = None;
             }
             Action::DotTick(dot) => self.periodic_tick(dot, handle),
             Action::FriendlyTick {
@@ -6608,23 +6632,31 @@ impl<A: Agent> Fight<A> {
                     self.deal_heal_tick(spell, snapshot, healing, can_crit);
                 }
             }
-            Action::TravelBatch(batch) => {
+            Action::TravelBatch { batch, cast_time } => {
                 let results = std::mem::take(&mut self.travel_batches[batch]);
                 if let Some(&(spell, _)) = results.first() {
+                    self.landing_cast = Some((spell, cast_time));
                     self.spells[spell].in_flight -= 1;
                 }
                 for &(spell, result) in &results {
                     self.deal_damage(spell, result, false);
                 }
+                self.landing_cast = None;
                 self.travel_batches[batch] = results;
                 self.travel_batches[batch].clear();
                 self.free_travel_batches.push(batch);
             }
-            Action::ClassTravel { spell, result } => {
+            Action::ClassTravel {
+                spell,
+                cast_time,
+                result,
+            } => {
+                self.landing_cast = Some((spell, cast_time));
                 self.spells[spell].in_flight -= 1;
                 if let SpellBehavior::Class(behavior) = self.spells[spell].behavior {
                     A::on_travel(self, spell, result, behavior);
                 }
+                self.landing_cast = None;
             }
             Action::DelayedProc {
                 aura,

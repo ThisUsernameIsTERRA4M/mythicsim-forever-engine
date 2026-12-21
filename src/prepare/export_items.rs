@@ -1625,6 +1625,15 @@ fn spell_data_damage_proc_effects(
         if env.sim.rules == super::sim::Rules::Forever && DAMAGING_SPELLS_ONLY.contains(&label) {
             trigger_spells.retain(|&position| deals_damage(env, position));
         }
+        if listener.cast_time_ppm.is_some() {
+            // Each landed harmful cast rolls once per enemy. Ignore secondary
+            // hits that had no cast of their own, including overloads and procs.
+            trigger_spells.retain(|&index| {
+                let spell = env.sim.spell(spell_at(env, index));
+                matches!(spell.cast_kind, super::spell::CastKind::Full)
+                    && !spell.flags.matches(SpellFlag::PROC)
+            });
+        }
         let mut exported = json!({
             "kind": "spell_data_damage_proc", "trigger_aura": label, "trigger_spells": trigger_spells,
             "landed_only": listener.outcome == HitOutcome::LANDED && !casts,
@@ -1633,6 +1642,9 @@ fn spell_data_damage_proc_effects(
         });
         for (key, value) in shape {
             exported[key] = value;
+        }
+        if let Some(rate) = listener.cast_time_ppm {
+            exported["cast_time_ppm"] = json!(rate);
         }
         if casts {
             exported["casts"] = json!(true);
@@ -2336,6 +2348,9 @@ fn chance_on_hit_dot_shape(
     let mut periodic_shape = json!({
         "tick_base": periodic.average(level), "tick_outcome": tick, "with_direct": false,
     });
+    if damage.id == 16603 && periodic.aura == dbcenums::A_PERIODIC_LEECH {
+        periodic_shape["leech"] = json!(true);
+    }
     if magic {
         periodic_shape["application"] = json!("magic_hit");
     }
