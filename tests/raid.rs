@@ -841,9 +841,16 @@ fn an_assigned_innervate_and_power_infusion_land_when_their_casters_cast_them() 
         );
         assert!(!cast.is_empty(), "{caster} never casts {spell}");
         let gained = format!("Aura gained: {{SpellID: {id},");
-        // The target gains the aura exactly when the caster casts it, and the caster never.
+        // The target gains the aura exactly when the caster casts it. Power Infusion lands on the
+        // priest as well since the hotfixes of 15 December 2026; an Innervate given away does not.
         assert_eq!(log_times(&report, target, &gained), cast, "{spell}");
-        assert!(log_times(&report, caster, &gained).is_empty(), "{spell}");
+        let own = log_times(&report, caster, &format!("Aura gained: {{SpellID: {id}}}"));
+        if spell == "powerInfusion" {
+            assert_eq!(own, cast, "{spell}");
+        } else {
+            assert!(own.is_empty(), "{spell}");
+            assert!(log_times(&report, caster, &gained).is_empty(), "{spell}");
+        }
         let summary = assignment(&report, spell);
         assert_eq!(summary["cast"], json!(true));
         assert!(summary["casts"].as_u64().unwrap() >= 20, "{summary}");

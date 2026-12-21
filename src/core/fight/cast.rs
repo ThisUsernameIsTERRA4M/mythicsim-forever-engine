@@ -298,7 +298,7 @@ impl<A: Agent> Fight<A> {
         }
         let state = &self.spells[spell];
         let side = state.caster;
-        if state.flags.swapped {
+        if state.flags.swapped || A::no_target_left(self, spell) {
             return false;
         }
         // While moving only instant casts are possible.
@@ -331,7 +331,7 @@ impl<A: Agent> Fight<A> {
         }
         let state = &self.spells[spell];
         let unit = self.unit(state.caster);
-        if state.flags.swapped {
+        if state.flags.swapped || A::no_target_left(self, spell) {
             return false;
         }
         if state.flags.channeled && unit.hardcast.expires > self.now + MAX_SPELL_QUEUE_WINDOW {
@@ -824,7 +824,20 @@ impl<A: Agent> Fight<A> {
             self.on_apply_effects(spell, target);
         }
         match self.spells[spell].behavior.clone() {
-            SpellBehavior::Class(behavior) => A::apply_effects(self, spell, target, behavior),
+            SpellBehavior::Class(behavior) => {
+                let previous = self.friendly.current;
+                self.friendly.current = match target {
+                    Side::Friendly(index) => Some(index),
+                    _ => None,
+                };
+                let recipient = if self.friendly.current.is_some() {
+                    Side::Player
+                } else {
+                    target
+                };
+                A::apply_effects(self, spell, recipient, behavior);
+                self.friendly.current = previous;
+            }
             SpellBehavior::PotionMana {
                 label,
                 min,
@@ -1027,6 +1040,8 @@ impl<A: Agent> Fight<A> {
                     self.deal_damage(spell, result, false);
                 }
             }
+            SpellBehavior::ScarletCannonSummon => self.cannon_summon(),
+            SpellBehavior::CannonFire { min, max } => self.cannon_fire(spell, min, max),
             SpellBehavior::AreaRollDamage { min, max } => {
                 for position in 0..self.targets.len() {
                     let base = self.go_roll(min, max);
@@ -1329,6 +1344,7 @@ impl<A: Agent> Fight<A> {
         resource.events += 1;
         resource.gain += amount;
         resource.actual_gain += new - old;
+        self.credit_mana_trigger(side, metrics, amount, new - old);
         if self.log.is_some() {
             let line = format!(
                 "Gained {amount:.3} mana from {} ({old:.3} --> {new:.3}) of {max:.0} total.",
@@ -1422,7 +1438,16 @@ impl<A: Agent> Fight<A> {
             let moved = self.credit_casting_regen(regen, actual, metrics);
             left = (left.0 - moved.0, left.1 - moved.1);
         }
-        self.credit_mp5_sources(left.0, left.1, metrics);
+        let moved = self.credit_mp5_sources(left.0, left.1, metrics);
+        self.split_mana_tick(left.0 - moved.0, left.1 - moved.1, casting, metrics);
+    }
+
+    /// `add_mana` for mana a cast or crit of `trigger` gave, outside the hit listeners, so the
+    /// results can list the ability under the row.
+    pub(crate) fn add_mana_from(&mut self, trigger: SpellId, amount: f64, metrics: usize) {
+        let source = self.hit_source.replace(trigger);
+        self.add_mana(amount, metrics);
+        self.hit_source = source;
     }
 
     /// Go `StartSpiritRegenAttribution`, before the source applies its own effect.
@@ -1585,6 +1610,7 @@ impl<A: Agent> Fight<A> {
             | SpellBehavior::GoblinSapper
             | SpellBehavior::BasicExplosive { .. }
             | SpellBehavior::OnUseDamage(_)
+            | SpellBehavior::ScarletCannonSummon
             | SpellBehavior::SelfHeal(_)
             | SpellBehavior::AbsorbOnUse(_) => true,
             // The flask's major cooldown never activates.
@@ -1597,6 +1623,7 @@ impl<A: Agent> Fight<A> {
             | SpellBehavior::ProcDamage(_)
             | SpellBehavior::ExtraAttack(_)
             | SpellBehavior::AreaRollDamage { .. }
+            | SpellBehavior::CannonFire { .. }
             | SpellBehavior::SulfurasFireball { .. }
             | SpellBehavior::AreaFixedDamage(_)
             | SpellBehavior::ThunderfuryStrike(_)

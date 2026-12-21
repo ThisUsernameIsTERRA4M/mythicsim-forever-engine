@@ -1095,10 +1095,11 @@ impl Shaman {
         if points == 0 {
             return;
         }
-        sim.unit_mut(unit).pseudo_stats.spirit_regen_rate_casting += spell_data()
-            .mindfulness
+        let talent = &spell_data().mindfulness;
+        let share = talent
             .effect(dbcenums::A_MOD_MANA_REGEN_INTERRUPT, 0)
             .fraction_at(points);
+        sim.add_talent_casting_regen(unit, talent, share);
     }
 
     /// Tidal Focus is new in Forever: cheaper heals plus flat melee and spell hit. Go fuses

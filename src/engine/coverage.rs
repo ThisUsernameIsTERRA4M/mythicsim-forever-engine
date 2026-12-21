@@ -210,6 +210,7 @@ const COMMON_EFFECTS: &[&str] = &[
     "elemental_purging_potion",
     "energize_on_use",
     "emerald_dragon_whelp",
+    "scarlet_cannon",
     "thunderfury",
     "force_reactive_disk",
     "stacking_cd_on_use",
@@ -363,6 +364,9 @@ fn common_spell_capability(spell: &Spell, prepared: &PreparedV2) -> Option<&'sta
         Effect::SpellModAuraOnUse { item_id, .. } if *item_id == item && id.tag == 0 => {
             Some("spell_mod_aura_on_use")
         }
+        Effect::ScarletCannon { item_id, .. } if *item_id == item && id.tag == 0 => {
+            Some("scarlet_cannon")
+        }
         Effect::StackingCdOnUse { item_id, .. } if *item_id == item && id.tag == 0 => {
             Some("stacking_cd_on_use")
         }
@@ -503,6 +507,7 @@ fn common_claims(effect: &Effect) -> Vec<(&'static str, &str)> {
         Effect::EmeraldDragonWhelp {
             trigger_aura, pet, ..
         } => vec![("player", trigger_aura), ("pet unit", pet)],
+        Effect::ScarletCannon { pet, .. } => vec![("pet unit", pet)],
         Effect::ForceReactiveDisk { trigger_aura, .. } => vec![("player", trigger_aura)],
         Effect::Revelation {
             trigger_aura,
@@ -1278,6 +1283,10 @@ fn swap_change_limit(
     match parts.as_slice() {
         // The stats follow the stat auras, the swap's own among them.
         ["player", "stats", _] | ["player", "mana", _] => None,
+        // What gives the mana regeneration, for the results only: the mana breakdown counts the
+        // swap set's own sources while its aura is up and the reset's while it is down
+        // (`Fight::bind_mana_regen_sources`). Nothing simulated reads it.
+        ["player", "mana_regen_sources"] => None,
         // The player's movement speed after the reset, which the speed auras' gain and expiry
         // move: the swap changes it only through auras it switches.
         ["effects", index, "speed_multiplier"]
@@ -2671,6 +2680,14 @@ pub(crate) fn prepared_coverage(
             if unreachable.contains(&item.position) {
                 continue;
             }
+            if let Action::FriendlyCast { spell, upkeep, .. } = item.action.scheduled() {
+                if !friendly_cast_supported(prepared, spell, *upkeep) {
+                    reasons.push(Refusal::new("rotation_unsupported", format!(
+                        "rotation item {}: {spell} needs a trained single-target heal, shield or supported buff. Upkeep requires a timed effect and a refresh window shorter than its duration.",
+                        item.position
+                    )));
+                }
+            }
             match &item.action {
                 // Go registers every move: its range is read when it runs.
                 Action::Move(_) | Action::MoveDuration(_) => rotation_moves = true,
@@ -3051,6 +3068,55 @@ fn other_target_casts(
         }
     }
     reasons.into_iter().collect()
+}
+
+fn friendly_cast_supported(
+    prepared: &PreparedV2,
+    id: &ActionId,
+    upkeep: Option<crate::rotation::Upkeep>,
+) -> bool {
+    let Some(spell) = rotation_cast_spell(prepared, id) else {
+        return false;
+    };
+    let Some(actual) = &spell.action_id else {
+        return false;
+    };
+    if actual.tag != 0 || spell.has_flag("SpellFlagChanneled") || !spell.has_flag("SpellFlagAPL") {
+        return false;
+    }
+    prepared.effects.iter().any(|effect| match effect {
+        Effect::Heals { heals, .. } => heals.iter().any(|heal| {
+            if heal.spell_id != actual.spell_id
+                || heal.self_only
+                || heal.targets != 1
+                || heal.smart.is_some()
+            {
+                return false;
+            }
+            let Some(rule) = upkeep else { return true };
+            let duration = if let (Some(_), Some(dot)) = (heal.tick, &spell.dot) {
+                (f64::from(dot.base_tick_count)
+                    * dot.base_tick_length_ns as f64
+                    * dot.base_duration_multiplier) as i64
+                    + dot.base_duration_flat_ns
+            } else {
+                heal.shield_duration_ns.unwrap_or(0)
+            };
+            duration > rule.refresh_ns
+        }),
+        Effect::PowerInfusion { spell_id, aura, .. } | Effect::Innervate { spell_id, aura, .. } => {
+            *spell_id == actual.spell_id
+                && prepared
+                    .player
+                    .auras
+                    .iter()
+                    .any(|a| a.label == *aura && a.duration_ns > upkeep.map_or(0, |r| r.refresh_ns))
+        }
+        Effect::PaladinHeals { ranks, .. } => {
+            upkeep.is_none() && ranks.iter().any(|rank| rank.spell_id == actual.spell_id)
+        }
+        _ => false,
+    })
 }
 
 /// Whether a spell is harmful and keeps its own dot on the targets, which the runtime never

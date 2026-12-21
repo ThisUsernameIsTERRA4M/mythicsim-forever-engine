@@ -201,6 +201,10 @@ impl ActionId {
         }
     }
 
+    fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
     /// Go `SameActionIgnoreTag`.
     pub fn same_action_ignore_tag(&self, other: &ActionId) -> bool {
         self.spell_id == other.spell_id
@@ -1103,6 +1107,11 @@ pub struct Player {
     /// Empty is the Go reference, which reports all of it as regeneration.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mp5_sources: Vec<Mp5Source>,
+    /// MythicSim's Forever results: the items, buffs, oils and talents behind the player's own
+    /// mana regeneration, so the results can list them under the regeneration rows
+    /// (`prepare::mana_regen_sources`). Attribution only. Empty is the Go reference.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mana_regen_sources: Vec<ManaRegenSource>,
     /// MythicSim's healer sims under Forever's rules: the length of the window burst healing
     /// per second is measured over, in nanoseconds (`prepare::burst_hps`). None reports no burst,
     /// as Go does not.
@@ -1633,6 +1642,27 @@ pub struct Mp5Source {
     pub aura: Option<String>,
 }
 
+/// What gives part of the player's mana regeneration, listed under the regeneration rows.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManaRegenSource {
+    /// The item, buff, consumable or talent; empty for one `name` names.
+    #[serde(default, skip_serializing_if = "ActionId::is_empty")]
+    pub action_id: ActionId,
+    /// The aura's label where it has no ID of its own: a set bonus, "Soulforge Armor 3P".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The MP5 it adds.
+    #[serde(default, skip_serializing_if = "is_zero_f64")]
+    pub mp5: f64,
+    /// The share of Spirit regeneration it lets continue while casting.
+    #[serde(default, skip_serializing_if = "is_zero_f64")]
+    pub casting: f64,
+    /// The stat aura whose bit says it is up; none for what lasts the whole fight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aura: Option<String>,
+}
+
 /// One heal rank a healer casts on the player, in MythicSim's healer sims (Rust only, no Go
 /// counterpart): every heal lands on a player who needs it and counts in full. A rank can heal
 /// at once, over time, both (Regrowth) or shield; the spell carries its cost, cast, crit bonus,
@@ -1664,9 +1694,21 @@ pub struct HealSpell {
     /// states Periodic Can Crit. False is the Go reference, whose heal ticks never crit.
     #[serde(default, skip_serializing_if = "is_false")]
     pub tick_can_crit: bool,
+    /// An extra periodic tick when the aura lands, without advancing its normal clock.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub tick_on_application: bool,
     /// A shield's client absorb at the caster level, counted as shielding when it goes up.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub absorb: Option<f64>,
+    /// Spells such as Desperate Prayer can only heal the caster.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub self_only: bool,
+    /// Duration of a debuff preventing reapplication to the same ally.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shield_lockout_ns: Option<i64>,
+    /// Duration of the shield aura on an explicitly targeted friendly player.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shield_duration_ns: Option<i64>,
     /// Under Forever's rules, a heal whose reach depends on who the party's damage hits
     /// ([`PartyDamage`]); none heals `targets` players at once.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1719,8 +1761,7 @@ pub struct HotBonus {
     /// The heal over time ranks, by client spell ID.
     pub spell_ids: Vec<i32>,
     pub multiplier: f64,
-    /// Whether the bonus is the first player's alone, as Riptide's is on Chain Heal ("directly
-    /// on that target"), where the others jump on at their falloff of the unboosted heal.
+    /// Restrict the bonus to the first player. Older prepared Chain Heals set this flag.
     #[serde(default, skip_serializing_if = "is_false")]
     pub first_target_only: bool,
 }
@@ -1742,6 +1783,19 @@ pub struct RenewedHope {
     pub duration_ns: i64,
     /// Hits a second on each member of the party, the tank first: who needs the next heal.
     pub hit_rates: Vec<f64>,
+}
+
+/// Soul Warding (402000) takes the cooldown off Power Word: Shield, which leaves Weakened Soul
+/// on who it lands on: a shield waits for a member of the party without it.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SoulWarding {
+    /// The shield ranks that leave Weakened Soul, by client spell ID.
+    pub shield_spell_ids: Vec<i32>,
+    /// Weakened Soul's duration, in nanoseconds.
+    pub duration_ns: i64,
+    /// How many players there are to shield.
+    pub members: usize,
 }
 
 /// Litany of Light (1317006): casting a heal after a different heal restores a share of its
@@ -2804,6 +2858,9 @@ pub enum Effect {
         /// Forever Swiftmend reads the active periodic heal and leaves its timer running.
         #[serde(default, skip_serializing_if = "is_false")]
         swiftmend_preserves_hot: bool,
+        /// Forever Druid Insight rolls on Rejuvenation and Wild Growth application.
+        #[serde(default, skip_serializing_if = "is_false")]
+        insight_on_application: bool,
         /// Forever's rules: the party's damage, when a heal follows it ([`SmartHeal`]).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         party: Option<PartyDamage>,
@@ -2815,6 +2872,8 @@ pub enum Effect {
         renewed_hope: Option<RenewedHope>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         litany_of_light: Option<LitanyOfLight>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        soul_warding: Option<SoulWarding>,
     },
     /// Paladin lay_on_hands.go: each rank the rotation names drains the paladin's mana,
     /// restores mana to the paladin when it heals the paladin, and heals for the paladin's
@@ -3369,6 +3428,10 @@ pub enum Effect {
         damage_multiplier: f64,
         schools: Vec<usize>,
         healing_multiplier: f64,
+        /// Whether the priest's cast lands on the priest as well when a raid assigns it to
+        /// another member (Forever's rules, since 15 December 2026).
+        #[serde(default, skip_serializing_if = "is_false")]
+        also_on_caster: bool,
     },
     /// Starshards, the Night Elf priest's racial: a hit roll, then a snapshotting channel.
     Starshards {
@@ -4924,6 +4987,8 @@ pub enum Effect {
     MortalStrike {
         spell_id: i32,
         base_damage: f64,
+        #[serde(default = "one", skip_serializing_if = "is_one")]
+        weapon_share: f64,
     },
     /// Spearing Strike: a share of normalized main hand damage, raised against giants and
     /// dragonkin.
@@ -4931,6 +4996,8 @@ pub enum Effect {
         spell_id: i32,
         weapon_share: f64,
         mob_multiplier: f64,
+        #[serde(default, skip_serializing_if = "is_zero_f64")]
+        rage_gain: f64,
     },
     /// Slam: a base on main hand weapon damage after its cast.
     Slam {
@@ -5080,6 +5147,8 @@ pub enum Effect {
         aura: String,
         proc_chance: f64,
         physical_damage_done: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        crit_physical_damage_done: Option<f64>,
     },
     /// Improved Hamstring: a landed Hamstring activates the root on the target at a chance,
     /// after a delay.
@@ -5741,6 +5810,20 @@ pub enum Effect {
         acid_spit_max: f64,
         spit_chance: f64,
     },
+    /// Forever's rules: Cannonball Runner's use summons the Scarlet Cannon, a guardian that chain
+    /// casts Cannon Fire, a rolled Holy hit on every target that rolls no hit, for its stay.
+    ScarletCannon {
+        item_id: i32,
+        pet: String,
+        duration_ns: i64,
+        cannon_fire_spell_id: i32,
+        min_damage: f64,
+        max_damage: f64,
+        /// From the summon to the first cast's beginning.
+        first_cast_delay_ns: i64,
+        /// From a cast's end to the next one's beginning.
+        recast_delay_ns: i64,
+    },
     /// Go consumes.go newBasicExplosiveSpellConfig without the self hit: a rolled hit on every
     /// target scaled by the AoE cap, dealt after travel when the explosive flies.
     BasicExplosive {
@@ -6192,6 +6275,7 @@ impl Effect {
             Effect::Riposte { .. } => "riposte",
             Effect::BasicExplosive { .. } => "basic_explosive",
             Effect::EmeraldDragonWhelp { .. } => "emerald_dragon_whelp",
+            Effect::ScarletCannon { .. } => "scarlet_cannon",
             Effect::Thunderfury { .. } => "thunderfury",
             Effect::ForceReactiveDisk { .. } => "force_reactive_disk",
             Effect::StackingOnUse { .. } => "stacking_on_use",

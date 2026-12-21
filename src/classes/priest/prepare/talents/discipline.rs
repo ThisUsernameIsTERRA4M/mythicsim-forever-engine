@@ -265,8 +265,8 @@ impl Priest {
         if points == 0 {
             return;
         }
-        sim.unit_mut(unit).pseudo_stats.spirit_regen_rate_casting +=
-            spell_data().meditation.fraction_at(points);
+        let talent = &spell_data().meditation;
+        sim.add_talent_casting_regen(unit, talent, talent.fraction_at(points));
     }
 
     /// +3% Intellect per point in the Forever client, where TBC's raised total mana.

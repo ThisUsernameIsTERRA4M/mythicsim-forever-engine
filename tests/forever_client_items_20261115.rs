@@ -19,7 +19,8 @@
 //!   (1293518) with no rate and no cooldown: a School Damage of 63 with variance 0.42, Nature, on
 //!   the magic table (SpellEffect 1314222, SpellMisc 840948, SpellCategories 183662), and a Dummy
 //!   of 3 (SpellEffect 1314223), the tripling against Plants, which no creature type of the
-//!   client or of a request names. One Survival Hunter refusal.
+//!   client names (a request names it as a creature family since 17 December 2026). One Survival
+//!   Hunter refusal.
 //! - Claymore of Two Moons (280080), two-hand sword, item level 57, 121 to 182, speed 3.10, +17
 //!   Stamina: "Equip: Your attacks have a chance to Wax, dealing 189 Arcane damage or Wane,
 //!   granting 40 Strength for 10 sec." ItemEffect 236622 is an equip of Claymore of Two Moons
@@ -318,9 +319,10 @@ fn grass_killer_is_a_nature_hit_on_the_weapons_proc_rate() {
 }
 
 /// "Deals 3 times as much damage to Plants": no creature type a request names is a Plant, so the
-/// hit is the row's own against every one of them.
+/// hit is the row's own against every one of them. A Plant is a creature family
+/// (`tests/forever_conditional_trinkets_20261217.rs`).
 #[test]
-fn grass_killer_is_never_tripled() {
+fn grass_killer_is_never_tripled_by_a_creature_type() {
     let plain = prepared(&rogue(&[(MAIN_HAND, json!({ "id": DEADHEAD_BLADE }))]));
     for mob_type in [
         "MobTypeBeast",
@@ -409,11 +411,13 @@ fn the_shoulders_row_is_the_tooltips_mail() {
     assert!(stat(&with, "Stamina") - stat(&without, "Stamina") >= 16.0);
 }
 
-/// The Gladiator's bonuses are registered for no piece: with the five Classic pieces and the
-/// shoulders on, the prepared input names no aura of the set and holds the effects of the same
-/// character in the five pieces alone.
+/// The Gladiator is a set neither the reference nor a client set module owns, so a damage sim
+/// reads its client rows (`src/prepare/client_set_rows.rs`, since 18 December 2026): the plain
+/// 3 piece (20 attack power) and 5 piece (1% crit) apply, the 2 piece's fear resistance and the 4
+/// piece's Roar of the Crowd proc do not. The sixth piece reaches no further bonus: the prepared
+/// input holds the effects of the same character in the five pieces alone.
 #[test]
-fn the_gladiator_set_stays_unregistered_with_the_sixth_piece() {
+fn the_gladiator_set_applies_its_plain_rows_with_the_sixth_piece() {
     let five: Vec<(usize, Value)> = GLADIATOR_PIECES
         .iter()
         .map(|(slot, id)| (*slot, json!({ "id": id })))
@@ -425,7 +429,18 @@ fn the_gladiator_set_stays_unregistered_with_the_sixth_piece() {
     let with = prepared(&paladin(&six));
     let without = prepared(&paladin(&bare));
     simulate(&with);
-    assert!(!with.to_string().contains("The Gladiator"));
+    let auras = |prepared: &Value| -> Vec<String> {
+        prepared["player"]["auras"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|aura| aura["label"].as_str())
+            .filter(|label| label.starts_with("The Gladiator"))
+            .map(str::to_string)
+            .collect()
+    };
+    assert_eq!(auras(&with), ["The Gladiator 3P", "The Gladiator 5P"]);
+    assert_eq!(auras(&with), auras(&without));
     assert_eq!(effect_kinds(&with), effect_kinds(&without));
 }
 

@@ -163,10 +163,12 @@ impl Paladin {
             return;
         }
         // Two ranks of 15% since push 113554 under Forever's rules (was 10/20/30).
-        sim.unit_mut(unit).pseudo_stats.spirit_regen_rate_casting += match sim.rules {
+        let talent = &spell_data().reverence;
+        let share = match sim.rules {
             Rules::Forever => hotfix::at(&hotfix::REVERENCE, points) / 100.0,
-            Rules::GoReference => spell_data().reverence.fraction_at(points),
+            Rules::GoReference => talent.fraction_at(points),
         };
+        sim.add_talent_casting_regen(unit, talent, share);
     }
 
     /// Purifying Power: reduces the cooldown of your Exorcism and Holy Wrath spells by 17/33%.
@@ -190,7 +192,7 @@ impl Paladin {
     }
 
     /// Infusion of Light: your Holy Shock and Flash of Light critical hits reduce the cast
-    /// time of your next Holy Light cast within 15 sec.
+    /// time of Holy Light for 15 seconds. Only the frozen reference spends it on cast.
     fn apply_infusion_of_light(&mut self, sim: &mut Sim, unit: UnitId) {
         let points = self.talents.i32("infusion_of_light");
         if points == 0 {
@@ -217,15 +219,18 @@ impl Paladin {
                 ..SpellModConfig::default()
             },
         );
-        sim.attach_proc_trigger(
-            infusion,
-            &ProcTrigger {
-                callback: CallbackMask::ON_CAST_COMPLETE,
-                class_spell_mask: masks::HOLY_LIGHT,
-                trigger_immediately: true,
-                ..ProcTrigger::default()
-            },
-        );
+        // The exported callback list controls whether a Holy Light consumes the aura.
+        if sim.rules == Rules::GoReference {
+            sim.attach_proc_trigger(
+                infusion,
+                &ProcTrigger {
+                    callback: CallbackMask::ON_CAST_COMPLETE,
+                    class_spell_mask: masks::HOLY_LIGHT,
+                    trigger_immediately: true,
+                    ..ProcTrigger::default()
+                },
+            );
+        }
 
         sim.make_proc_trigger_aura(
             unit,

@@ -257,7 +257,12 @@ impl Warrior {
             return;
         }
         let rank = spell_data().spearing_strike.highest();
-        let cd = new_cooldown(sim, unit, cooldown_of(rank));
+        // The December 15 hotfix supersedes the 20 seconds in the reference row.
+        let duration = match sim.rules {
+            crate::prepare::sim::Rules::Forever => millis(15_000.0),
+            crate::prepare::sim::Rules::GoReference => cooldown_of(rank),
+        };
+        let cd = new_cooldown(sim, unit, duration);
         sim.register_spell(
             unit,
             SpellConfig {
@@ -268,7 +273,10 @@ impl Warrior {
                 flags: F::APL | F::MELEE_METRICS,
                 class_spell_mask: masks::SPEARING_STRIKE,
                 max_range: f64::from(rank.max_range),
-                cost: rage_cost_with_refund(rank),
+                cost: match sim.rules {
+                    crate::prepare::sim::Rules::Forever => Default::default(),
+                    crate::prepare::sim::Rules::GoReference => rage_cost_with_refund(rank),
+                },
                 cast: cast_config(rank.gcd(), true, cd),
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,

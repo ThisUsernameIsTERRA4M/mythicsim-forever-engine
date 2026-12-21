@@ -57,19 +57,21 @@ fn wielding(fixture: &str, off_hand: i64, iterations: u32) -> Value {
     request
 }
 
-/// The Fury Warrior, in Forever's talent trees.
+/// The Fury Warrior from the pinned Pummel fixture.
 fn warrior(iterations: u32) -> Value {
     wielding("forever-gaps/dps-warrior-pummel", 13368, iterations)
 }
 
-/// The Protection Warrior, whom the target attacks, with its talents read in Forever's trees.
+/// The Protection Warrior, whom the target attacks.
 fn tank() -> Value {
-    let mut request = wielding("forever-gaps/protection-warrior-thunder-clap", 18756, 20);
-    warrior_trees_20261104::forever_request(&mut request);
-    request
+    wielding("forever-gaps/protection-warrior-thunder-clap", 18756, 20)
 }
 
 fn prepared(request: &Value, rules: Rules) -> Value {
+    let mut request = request.clone();
+    if rules == Rules::Forever {
+        warrior_trees_20261104::forever_request(&mut request);
+    }
     prepare_json_with(request.to_string().as_bytes(), "rust", rules)
         .unwrap_or_else(|err| panic!("{err}"))
 }

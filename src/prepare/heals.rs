@@ -523,6 +523,9 @@ pub(crate) fn heals_effect(env: &Environment, ranks: &[HealRank]) -> Value {
             }
             if let Some(absorb) = rank.absorb {
                 heal["absorb"] = json!(absorb);
+                if rank.row.duration() > 0 {
+                    heal["shield_duration_ns"] = json!(rank.row.duration());
+                }
             }
             if let (Some(absorb), Rules::Forever) = (rank.crit_absorb, env.rules) {
                 heal["crit_absorb"] = json!(absorb);

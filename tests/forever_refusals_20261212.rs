@@ -151,17 +151,19 @@ fn sorrows_reflection_gives_crit_healing_and_damage() {
     let with = prepared(&request(AFFLICTION));
     let bare = prepared(&without(AFFLICTION, SORROWS_REFLECTION));
     assert_eq!(added(&with, &bare, "MeleeCritRating"), 7.0);
-    assert_eq!(added(&with, &bare, "HealingPower"), 22.0);
-    assert_eq!(added(&with, &bare, "SpellDamage"), 7.0);
+    // 24 and 8 at item level 70 since the item pass of 14 December 2026 (22 and 7 at 65).
+    assert_eq!(added(&with, &bare, "HealingPower"), 24.0);
+    assert_eq!(added(&with, &bare, "SpellDamage"), 8.0);
 }
 
-/// Rumination is a plain sword with 20 attack power: no strike again is prepared or dealt.
+/// Rumination is a plain sword with 24 attack power (20 until the item pass of 14 December
+/// 2026): no strike again is prepared or dealt.
 #[test]
 fn rumination_is_worn_without_its_strike_again() {
     let with = prepared(&request(WARRIOR));
     let bare = prepared(&without(WARRIOR, RUMINATION));
-    assert!(added(&with, &bare, "AttackPower") >= 20.0);
-    assert_eq!(added(&with, &bare, "RangedAttackPower"), 20.0);
+    assert!(added(&with, &bare, "AttackPower") >= 24.0);
+    assert_eq!(added(&with, &bare, "RangedAttackPower"), 24.0);
     let player = simulate(&with);
     for spell in LEFT_OUT_SPELLS {
         assert!(!names_spell(&with, spell), "{spell}");
@@ -204,7 +206,8 @@ fn soulrip_staff_casts_soulrip_on_harmful_spells() {
     }
     let plain = prepared(&plain);
     let bare = prepared(&without(SOULRIP, SOULRIP_STAFF));
-    assert_eq!(added(&plain, &bare, "HealingPower"), 94.0);
+    // 98 at item level 70 since the item pass of 14 December 2026 (94 at 65).
+    assert_eq!(added(&plain, &bare, "HealingPower"), 98.0);
     let with = prepared(&request(SOULRIP));
     assert!(names_spell(&with, SOULRIP_HIT));
     assert!(!names_spell(&bare, SOULRIP_HIT));
@@ -231,32 +234,36 @@ fn soulrip_triples_against_undead() {
     simulate(&undead);
 }
 
+/// 14 at item level 70 since the item pass of 14 December 2026 (13 at 65).
 #[test]
-fn wand_of_forgotten_wails_gives_thirteen_spell_damage_and_healing() {
+fn wand_of_forgotten_wails_gives_fourteen_spell_damage_and_healing() {
     let with = prepared(&request(PRIEST));
     let bare = prepared(&without(PRIEST, WAND_OF_FORGOTTEN_WAILS));
-    assert_eq!(added(&with, &bare, "HealingPower"), 13.0);
+    assert_eq!(added(&with, &bare, "HealingPower"), 14.0);
     let damage = added(&with, &bare, "SpellDamage");
-    assert!(damage >= 13.0, "{damage}");
+    assert!(damage >= 14.0, "{damage}");
 }
 
 #[test]
-fn greathelm_of_the_colossus_gives_bonus_armor_and_hit() {
+fn greathelm_of_the_colossus_gives_hit_and_no_bonus_armor() {
     let with = prepared(&request(GREATHELM));
     let bare = prepared(&without(GREATHELM, GREATHELM_OF_THE_COLOSSUS));
     assert_eq!(added(&with, &bare, "MeleeHitRating"), 10.0);
-    assert_eq!(added(&with, &bare, "BonusArmor"), 230.0);
+    // The item pass of 14 December 2026 traded its 230 bonus armor for 23 Stamina.
+    assert_eq!(added(&with, &bare, "BonusArmor"), 0.0);
+    assert!(added(&with, &bare, "Stamina") >= 23.0);
 }
 
-/// Against Undead the necklace adds 42 attack power, melee and ranged, and 23 spell damage;
+/// Against Undead the necklace adds 51 attack power, melee and ranged, and 30 spell damage (42
+/// and 23 until the item pass of 14 December 2026);
 /// against Demons, nothing.
 #[test]
 fn gharalis_nightmare_adds_power_against_undead_alone() {
     let undead = prepared(&against(request(PALADIN), "MobTypeUndead"));
     let effect = mob_type_bonus(&undead, "Gharalis' Nightmare").expect("the Undead bonus");
-    assert_eq!(effect["attack_power"], 42.0);
-    assert_eq!(effect["ranged_attack_power"], 42.0);
-    assert_eq!(effect["spell_damage"], 23.0);
+    assert_eq!(effect["attack_power"], 51.0);
+    assert_eq!(effect["ranged_attack_power"], 51.0);
+    assert_eq!(effect["spell_damage"], 30.0);
     simulate(&undead);
     let demons = prepared(&against(request(PALADIN), "MobTypeDemon"));
     assert!(mob_type_bonus(&demons, "Gharalis' Nightmare").is_none());

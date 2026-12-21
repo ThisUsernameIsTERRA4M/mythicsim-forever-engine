@@ -1086,10 +1086,42 @@
                 }
               },
               {
-                "auraIsActive": {
-                  "auraId": {
-                    "spellId": 1282733
-                  }
+                "or": {
+                  "vals": [
+                    {
+                      "auraIsActive": {
+                        "auraId": {
+                          "spellId": 1282733
+                        }
+                      }
+                    },
+                    {
+                      "and": {
+                        "vals": [
+                          {
+                            "spellIsReady": {
+                              "spellId": {
+                                "spellId": 1310222
+                              }
+                            }
+                          },
+                          {
+                            "cmp": {
+                              "lhs": {
+                                "currentRage": {}
+                              },
+                              "op": "OpLe",
+                              "rhs": {
+                                "const": {
+                                  "val": "15"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {

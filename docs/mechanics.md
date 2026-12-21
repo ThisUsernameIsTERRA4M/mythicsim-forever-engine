@@ -68,25 +68,41 @@ the Go goldens and exporter uses. The departures:
   through the client's level 26 creature armor are 32.4 to 41.1 against a logged 32 to 41 on a
   level 26 caster. The engine's demon is the reference's at level 60 and under `Rules::GoReference`
   (`tests/levels_demons_20261109.rs`, `tests/levels_demon_logs_20261109.rs`).
-- A Summon Hawk hawk, a fitted model from Forever's level 30 combat logs (extrapolated to level
-  60). A swing is a roll a third either side of 0.0815 of the creature auto attack dps over its
-  2.5 seconds (10.7 at level 60, before Unleashed Fury) plus 0.0179 (before Unleashed Fury,
-  0.0156) a point of the owner's ranged attack power, taken through the target's armor, on the
-  melee special hit table with a crit roll at Ferocity's flat crit plus half the owner's crit (the
-  higher of melee and ranged, as the pet inherits it). Four logs of 2,862 swings at 407 to 1,023
-  owner ranged attack power read the swing before armor as 3.3 to 6.7 plus 0.0179 a point in every
-  log (the client's level 30 row gives 0.0815 x 24.69 x 2.5 = 3.35 to 6.71), all with Unleashed
-  Fury 5/5, which reaches the hawks as it does the pet; 4,340 swings with Ferocity 5/5 read 10
-  plus half the owner's crit against targets 2 levels below to 3 above, and two logs without
-  Ferocity half the pet's. The fixed part scaling with the creature dps (the hawk's own scaling
-  row is not in the client files) and the slope holding at level 60 are extrapolations. The
-  reference swings 0.35 of the dive bomb's base, 37.8 at level 60, whatever the ranged attack
-  power, without armor and without a crit roll (community #703). On the Summon Hawk request in the
-  fixtures (1,900 ranged attack power, 976 armor) the hawks' swings deal 5.5 thousand damage a
-  fight against 5.0 thousand. The dive bomb, the hawks' hit and expertise (the owner's, as the
-  pet's) and their uptime are unchanged. The prepared `summon_hawk` effect carries `guardian`.
-  The logged figures above predate the hotfixes of 10 November 2026; since then the fixed part
-  and the slope both take 1.8 (see that bullet below).
+- A Summon Hawk hawk, measured on Forever's level 60 raid logs of 19 December 2026 (Warcraft Logs
+  zones 3001 to 3003, 148 reports with a hawk, 701 boss pulls, 896 hunter pulls, 114,633 swings,
+  102,024 of them on level 63 bosses, 9,853 dives; reports such as 3X91CGPAf8dpF6NV,
+  WvVKdQBfCtFcXApR, c3WnzRmK4vZwTygN, mpKVFYtNAvWDQkb2). Every logged owner had Unleashed Fury 5/5
+  and Focused Fire 2/2; the guardian states the swing before the two (1.15 and 1.02), which reach
+  the hawks through the owner's multipliers.
+  - A swing's normal hit before armor is 17.77 on average, a roll 3.7 either side, plus 0.0205 a
+    point of the owner's ranged attack power (22,344 normal hits of 858 hunter pulls in 144
+    reports, the hawk's logged attack power 1,164 to 2,523, which is 0.800 of its owner's ranged
+    attack power on 75,844 of 79,034 swings). The level 30 model scaled by the 10 November 80%
+    read 19.28 plus 0.0280, about 25% too much. The fixed part scales with the creature auto
+    attack dps, as the pet's does.
+  - A hawk swings every 2.5 seconds over its owner's ranged haste (2.49 s normalised over 433
+    hunter pulls), first 1 second after the cast, about nine times at a 15% quiver; at most two
+    hawks are out (870 of 896 hunter pulls reach two). The engine's two dots of seven ticks plus
+    the one on arrival keep that.
+  - The swings take a white attack table of their own (`PhysicalOutcome::GuardianWhite`): the
+    logs on level 63 bosses read 0.60% missed, 4.83% dodged, 1.48% parried, 0.52% blocked, 39.64%
+    glancing at 0.655 of a hit, 34.56% crits at 2.01 times and 18.36% hits. The engine takes its
+    white table's boss numbers (no dual wield miss), its 40% glance and its glancing damage;
+    parries and blocks need the target facing the hawk, which the logs show sometimes is.
+  - A hawk's crit is Ferocity's 2% a rank plus 4 plus the whole of its owner's crit: hawk crit
+    less the owner's Auto Shot crit reads 13.97 +/- 0.26 with Ferocity 5/5 (146 hunters in their
+    reports, 86,931 swings, 41,024 Auto Shots), 10.5 +/- 1.8 with 4/5 and 6.2 +/- 1.9 with none (4
+    hunters), and a slope of 1.02 +/- 0.12 on the owner's crit across hunters.
+  - The dive bomb is 81 plus 0.04 of the owner's ranged attack power (the 4 December row; 6,316
+    normal rank 4 hits of 607 hunter pulls fit 80.8 at that slope), with none of the owner's
+    damage multipliers (Unleashed Fury, Focused Fire, Hunter's Mark) and without Ferocity's crit.
+    It never missed, was dodged or parried; it crit 19.3% with Ferocity 5/5 (6,607 dives) and
+    without (1,299), the owner's Auto Shot crit less 1.7 +/- 0.5, which the engine rounds to the
+    owner's crit.
+  - The reference swings 0.35 of the dive bomb's base, 37.8 at level 60, whatever the ranged
+    attack power, without armor and without a crit roll (community #703), and its dive takes the
+    owner's multipliers. The prepared `summon_hawk` effect carries `guardian` under Forever's rules
+    only.
 - Improved Mind Flay, from its Forever tooltip ("Each instance of damage of Mind Flay deals 20%
   more damage than its previous instance of damage"): each tick deals the step more than the tick
   before it, compounding (1, 1.2 and 1.44 times the tick at two points), where the reference adds
@@ -229,6 +245,10 @@ the Go goldens and exporter uses. The departures:
   resource row of its own, named after the totem (`src/core/fight/mp5_sources.rs`). The mana
   gained is the same; as with Innervate, the rest of the regeneration fills the mana bar first.
   The prepared player carries `mp5_sources`.
+- What gives the mana, from MythicSim's Discord (December 2026): the results can also say which
+  abilities triggered a mana proc, and which items, buffs, consumables and talents the
+  regeneration rows come from (`src/core/fight/mana_breakdown.rs`). It is a list beside the
+  rows, which stay as they are. The prepared player carries `mana_regen_sources`.
 - A Shaman's Spirit regeneration, from the client's `GetManaRegen()` on a level 40 Shaman (client
   1.60.1.71037, 22 November 2026): out of casting a Shaman regenerates 6.25 mana a second and an
   eighth of its Spirit, as Priests and Mages do, where the reference gives every other class 7.5
@@ -264,6 +284,16 @@ the Go goldens and exporter uses. The departures:
   This accounts for the larger Swiftmend to tick ratios on low-rank Rejuvenation.
   [Rank 1 on Onyxia](https://forever.warcraftlogs.com/reports/NjBWafhZvCXQtbpD?fight=5&type=healing&source=5&view=events),
   [another Onyxia kill](https://forever.warcraftlogs.com/reports/ZqKWwpFN1RnVJ3LP?fight=2&type=healing&source=1&view=events).
+- A Restoration Druid with [Insight](https://www.wowhead.com/forever/spell=1248757/enchant-weapon-insight)
+  rolls once when Rejuvenation or Wild Growth goes up. Regrowth already rolls on the direct heal.
+  Swiftmend and Bloom give no extra roll. The existing 35% chance, 45 second cooldown and
+  10 second Spirit buff are unchanged. In [these Onyxia casts](https://forever.warcraftlogs.com/reports/BmQ2nqjb4NdVh3Dr?fight=8&type=casts&source=67&view=events),
+  Rejuvenation at 54.210 seconds and Wild Growth at 143.312 seconds match
+  [Insight gains](https://forever.warcraftlogs.com/reports/BmQ2nqjb4NdVh3Dr?fight=8&type=auras&source=67&view=events)
+  at 54.211 and 143.312. In the first five minutes of 39 Onyxia reports, 77 enchanted
+  Druids gained Insight within 50 ms of 209 of 707 Rejuvenations, 6 of 30 Wild Growths,
+  0 of 64 Swiftmends and 0 of 807 Blooms. Counted only events at least 45 seconds after
+  a previous gain, excluding another cast or a different direct heal within 50 ms.
 - Overhealing, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October 2026, 74
   public reports): a healer sim counts each heal less the share real Holy and Discipline
   Priests, Holy Paladins and Restoration Druids and Shamans overhealed of it, such as Flash Heal
@@ -467,6 +497,75 @@ the Go goldens and exporter uses. The departures:
   over 70% of their gross healing with it.
   [Rank 8 Rejuvenation](https://forever.warcraftlogs.com/reports/DKtmBdFCxgzf6HqW?fight=6&type=healing&source=15&ability=9839&view=events)
   and [rank 7 Regrowth](https://forever.warcraftlogs.com/reports/Ng2X4vT9MFrPALk7?fight=4&type=healing&source=34&ability=9856&view=events).
+- Onyxia also uses 61% overhealing for Rejuvenation ranks 4, 5, 6 and 9 and 52%
+  for Regrowth ranks 5 and 8. Wild Growth ranks 1 and 2 use 87% before 120 seconds
+  and 63% thereafter, by tick time. All eight use fixed shares across rosters.
+  [Rejuvenation](https://forever.warcraftlogs.com/reports/3AqGnkJp82YF1wLT?fight=2&type=healing&source=32&ability=9840&view=events),
+  [Regrowth](https://forever.warcraftlogs.com/reports/d8jwy7fYL9Zzvcnt?fight=24&type=healing&source=128&ability=8941&view=events)
+  and [Wild Growth](https://forever.warcraftlogs.com/reports/YAz2MJpcaxbnyCrv?fight=10&type=healing&source=117&ability=1238214&view=events).
+
+  We checked two disjoint sets of Warcraft Logs reports retrospectively. For each
+  Druid, include a rank with at least five successful casts and positive gross
+  healing on the kill. Multiply logged gross healing by the effective share, sum
+  across qualifying ranks and divide by kill duration. The table compares mean
+  absolute error against logged effective HPS for those ranks only. The generic
+  overhealing estimates were 17.76%, 11.15% and 24.58% respectively.
+
+  | Eligible kills | Druid observations | Generic error | Onyxia error | Closer |
+  | ---: | ---: | ---: | ---: | ---: |
+  | 83 | 102 | 42.66 HPS | 7.46 HPS | 96 |
+  | 65 | 77 | 40.07 HPS | 7.05 HPS | 75 |
+
+  This checks how much of a known heal lands. Actual spell choice, cast count
+  and healing assignment remain separate sources of error. The opening sample
+  is small. Across both sets only 12 Druids cast rank 2 Wild Growth five times
+  over the fight and landed a tick in the first two minutes.
+- Onyxia also uses 61% overhealing for [Rejuvenation rank 3](https://forever.warcraftlogs.com/reports/zjW6rKMLXhvkfRm3?fight=1&type=healing&source=6&ability=1430&view=events)
+  and 52% for [Regrowth rank 4](https://forever.warcraftlogs.com/reports/hrPqjcFGWMmVg3BJ?fight=2&type=healing&source=28&ability=8940&view=events).
+  Both shares stay fixed across rosters. We screened 984 Druid observations on
+  436 kills retrospectively, including the two sets above. Only 23 Druids on
+  23 kills cast one of these ranks at least five times with positive gross
+  healing. Holding that gross healing fixed, the Onyxia share came closer to
+  logged effective HPS than the generic share in all 23 cases.
+
+  | Spell ID | Druids | Casts | Healing events | Generic mean absolute error | Onyxia mean absolute error |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | Rejuvenation 1430 | 11 | 578 | 2,659 | 6.17 HPS | 1.17 HPS |
+  | Regrowth 8940 | 12 | 224 | 1,993 | 14.27 HPS | 2.15 HPS |
+
+  These are errors for each rank alone, including the initial Regrowth heal
+  and its ticks. The sample is small and the usual Onyxia rotation casts
+  neither rank.
+- Onyxia uses 51% overhealing for Healing Touch ranks 4, 6, 7 and 8,
+  independent of raid size. The usual Onyxia rotation uses rank 10, which
+  keeps the generic 5.42% estimate.
+
+  We reviewed 1,201 Restoration Druid performances in 526 Warcraft Logs
+  reports. We counted a rank on a kill when the Druid completed at least
+  five casts of that rank and recorded positive gross healing. In the
+  first 472 performances, we pooled Healing Touch ranks 3, 4, 6, 7 and 8
+  within each qualifying report. The median of effective healing divided
+  by gross healing across 30 reports was 48.83%, rounded to 49%. Rank 3
+  retained the generic estimate because the change increased its error
+  in both initial groups. The other lower ranks had too few regular users.
+
+  For each Druid and rank, multiply logged gross healing by the effective
+  fraction, subtract logged effective healing, take the absolute value
+  and divide by fight length in seconds. The table shows the mean error
+  in HPS for that rank alone. Each rank links to an example kill.
+
+  | Healing Touch rank | Druid performances | Casts | Healing events | Generic error | Onyxia error |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | [4](https://forever.warcraftlogs.com/reports/BtrbKXywn3Hxq7z2?fight=8&type=healing&source=85&ability=5188&view=events) | 26 | 491 | 490 | 5.80 | 1.47 |
+  | [6](https://forever.warcraftlogs.com/reports/AkvB17wmJhV9cT8g?fight=3&type=healing&source=15&ability=6778&view=events) | 14 | 181 | 181 | 10.56 | 3.86 |
+  | [7](https://forever.warcraftlogs.com/reports/QbTNzKmqydAh1avD?fight=1&type=healing&source=9&ability=8903&view=events) | 17 | 171 | 170 | 12.10 | 4.28 |
+  | [8](https://forever.warcraftlogs.com/reports/hD2gf7YpZdQbMT9C?fight=1&type=healing&source=25&ability=9758&view=events) | 15 | 181 | 181 | 13.42 | 4.60 |
+
+  Across the remaining 729 performances, 43 Druid and rank combinations
+  qualified in 38 reports. Mean error fell from 10.84 to 3.70 HPS and
+  improved in 34 reports after averaging within each report. This
+  retrospective check isolates overhealing. It cannot predict which
+  ranks a healer will choose or how often they will cast.
 - Heal over time crits, from Forever's level 30 beta logs on foreverlogs.gg (1 to 24 October
   2026) and the client rows: Renew, Rejuvenation, Regrowth and Healing Stream Totem ticks crit
   for 1.5 times the tick, between normal ticks on the same player (a Holy Priest's Renew ticks
@@ -787,7 +886,8 @@ the Go goldens and exporter uses. The departures:
 - Live item rows read from Wowhead's Forever tooltips on 12 November 2026
   (`data/forever-live-items.jsonl`): Counterattack Lodestone (18537) gives 30 attack power and
   no parry; Briarwood Reed (12930) 15 spell damage and healing (the tooltip doubles it in Marsh
-  and Swamp areas, which no fight assumes); the Warlock's and the Shaman's Royal Seal of
+  and Swamp areas, which the live row's area stats give a fight in a Swamp area since 17 December
+  2026, below); the Warlock's and the Shaman's Royal Seal of
   Eldre'Thalas (18467, 18471) 18 spell damage and healing, where the rows kept Classic's 23.
 - The rest of the hotfixes of 10 November 2026 (Forever preparation only):
   - Beast Mastery: "Melee damage dealt by the Hawk pet increased by about 80%." The hawk's swing
@@ -795,7 +895,8 @@ the Go goldens and exporter uses. The departures:
     ranged attack power both take 1.8 (`HAWK_MELEE_HOTFIX_20261110`, 19.3 and 0.0280 at level 60
     after Unleashed Fury 5/5). No client row states the hawk's damage, and Wowhead's Forever page
     of the summon (1293248) carries none, so the factor is the post's 80%. The reference's hawk
-    has no guardian.
+    has no guardian. The level 60 raid logs of 19 December 2026 replace the scaled model (see the
+    Summon Hawk bullet above).
   - Restoration: "Nature's Swiftness now also makes Wild Growth instant." The talent's cast time
     mod reaches Wild Growth beside Healing Touch and Regrowth; its row still names the two, which
     the reference keeps (`tests/hotfix_20261110.rs`).
@@ -827,18 +928,20 @@ the Go goldens and exporter uses. The departures:
     client names the talent Unsealed Wrath (1310735). The totem's extra main hand attack neither
     stores the active seal nor spends the other Echoes; every other landed auto still does. The
     talent exists only under Forever's rules.
-- Seal of Righteousness's and Seal of Fury's damage on hit trigger no weapon proc (a chance on hit
-  or a weapon enchant, the oils included) under Forever's rules: both carry Suppress Weapon Procs
-  (`seal_damage_flags`). In public Forever combat logs (dungeon zone 3000, read 5 December 2026)
-  Shadow Oil's Shadow Bolt followed 321 of 2,261 landed white swings (14.2%) for six Paladins in
-  the fights where each had it on. Three of them also landed 573 Seal of Righteousness or Seal of
-  Fury hits in those fights, and their rate per swing matched the others'. Counted after each of
-  the oil's 10 second cooldowns ends (below), swings and abilities take 6.93 landed hits a bolt,
-  the 6.67 a 15% chance gives, and seal hits counted as rolls take 7.75. The reference rolled
-  every weapon proc on each seal hit,
-  so a Retribution Paladin fired its oil about 2.5 times as often as the game (Shadow Oil was
-  worth +10% over Frost Oil). Seal of Command's hit (20424) carries Not a Proc and is untouched.
-  The Go reference lets weapon procs hear them (`tests/forever_seal_damage_weapon_procs_20261205.rs`).
+- Seal of Righteousness's and Seal of Fury's damage on hit roll every weapon proc (a weapon
+  enchant such as Crusader or Fiery Weapon, an oil, an item's chance on hit) as a swing does,
+  under both rules (`seal_damage_flags`, `tests/forever_seal_weapon_procs_20261221.rs`). The
+  hits stay procs, so auras without Can Proc From Procs never hear them, and Windfury Totem skips
+  them. From 5 to 20 December 2026 Forever's rules gave them Suppress Weapon Procs, read from
+  Shadow Oil in dungeon logs before the oil's 10 second cooldown was found. Public raid logs
+  (foreverlogs.gg, 476 reports from 25 November to 20 December 2026) show the seal hits rolling
+  each weapon proc Paladins wear: after a landed white swing with nothing else within a second,
+  a proc follows a swing with its seal hit at about the chance of two rolls, against one for a
+  lone swing (Crusader 277 against 148 or 289 expected, Fiery Weapon 1,308 against 742 or 1,311,
+  Frost Oil 389 against 221 or 421, Shadow Oil after its cooldown 161 against 112 or 208). Over
+  whole fights seal hits take 1.05 times a swing's chance for Crusader (0.74 to 1.37) and 1.12
+  for Fiery Weapon (0.97 to 1.28). A Windfury Totem attack follows 14.1% of swings with a seal
+  hit and 13.4% without. Seal of Command's hit (20424) carries Not a Proc.
 - The hotfixes of 13 November 2026 (Blizzard's hotfix post; Forever preparation only, the
   reference keeps its own; `tests/hotfix_20261113.rs`):
   - Shaman: "Windfury Totem is now correctly activated by all melee abilities even if it doesn't
@@ -1286,9 +1389,10 @@ the Go goldens and exporter uses. The departures:
   stands for the tank; while it holds, each Holy Light heal that reaches the tank heals 400 more,
   each Flash of Light 115 and each Holy Shock 229 (the rows' 6.67, 1.92 and 3.83 a level at
   level 60), added to the heal's base amount before healing power. The sim heals "a player who
-  needs it", so a heal reaches the tank with the tank's share of the party's hits under
+  needs it". By default a heal reaches the tank with the tank's share of the party's hits under
   `prepare::party_damage` (5 in 9, `party_damage::tank_share`, carried as the effect's
-  `holder_share`); the rest reach players without the Oath, get no bonus and, for Holy Shock,
+  `holder_share`). Level 60 Holy Paladins on Onyxia use the raid estimate below.
+  The rest reach players without the Oath, get no bonus and, for Holy Shock,
   keep Boundless Light's crit, which the aura takes off the tank's. A rotation casts it on the
   player (`castFriendlySpell` before the pull, `castSpell` in the list) and again before it ends.
   Bloom heals the target of a Rejuvenation or Regrowth that ends by its duration for 100% of the
@@ -1391,7 +1495,25 @@ the Go goldens and exporter uses. The departures:
   spells 20% more cost. A stacking trinket whose stacks only melee or ranged hits move, as Badge
   of the Swarmguard, is worn without effect. The prepared effects are `mana_on_cast`,
   `spell_mod_aura_on_use`, `stacking_cd_on_use`, `shield_on_heal` and the heals' shapes; a sim
-  that is not a healer's keeps the reference's gear (`tests/healer_gear.rs`).
+  that is not a healer's keeps the reference's gear (`tests/healer_gear.rs`), except for the set
+  rows below.
+- Damage and tank sims read the same client bonus rows of the sets that neither the reference
+  nor a client set module owns (`src/prepare/client_set_rows.rs`, since 18 December 2026). Before
+  then they counted for nothing outside a healer's sim. They include 43 of the 60 Premier PvP
+  sets of 16 December 2026: the Threads, Regalia, Raiment and Vestments variants and most
+  Sanctuary, Aegis, Refuge, Investiture, Wildhide, Vindication, Earthshaker, Wartide and
+  Thunderfist variants. A bonus is applied whole or
+  not at all. A plain stat row (stats, spell damage and healing, attack power, ratings,
+  resistances, mana per 5, hit and crit) goes through the client parser. A few rows have their own
+  handler, because their spell mods name the client's class masks and the engine registers those
+  spells with its own: Immolate Cast Time Reduction (23047, 0.2 seconds off Immolate's cast and
+  its global cooldown), Shaman Shock Crit Bonus (22804, 2% crit on Earth, Flame and Frost Shock)
+  and Feral Move Speed Increase (23218, 15% passive movement speed in Bear Form; Cat Form's own
+  25% stays the best). Blink, Gouge, Psychic Scream and Hammer of Justice cooldown and duration
+  rows name spells the engine does not register and change nothing. Any other row (procs, dummies,
+  class scripts) is not applied, and the app marks it "Not simulated" from the same rule. Every
+  bonus of the 43 Premier sets is modelled (`client_set_rows` tests,
+  `tests/forever_premier_set_bonuses_20261218.rs`).
 - Lesser Heal, Heal, Greater Heal, Flash Heal and Renew keep their full healing power
   coefficient through 17 levels above the rank's spell level. Each further level takes off
   5% of the original coefficient, down to 10%. The base roll or tick stays the same.
@@ -1463,14 +1585,32 @@ the Go goldens and exporter uses. The departures:
   different spell, not another rank of the same one. Desperate Prayer (19243) is a self heal at
   no cost on a 10 minute cooldown that a rotation casts when it names it. The prepared effect is
   `priest_heal_talents`, and a heal's `crit_absorb` (`tests/healer_spells.rs`).
+- The Priest part of Blizzard's hotfixes of 15 December 2026, from the live rows (push 115007,
+  client 1.60.1.71427): Penance's heal bolts have twice their base points at every rank (850 at
+  rank 4, was 425; the 19% coefficient and the damage bolts are unchanged), and Soul Warding
+  takes 60% (was 15%) off Power Word: Shield's mana, added to Mental Agility's 10% as cost
+  percents are. With the shield that cheap and without its cooldown, Weakened Soul is what limits
+  it: a member of the party of five with the debuff takes no shield, so with Soul Warding the
+  spell cannot be cast while all five have it, until one runs out or Renewed Hope cuts it away.
+  Without Soul Warding the 4 second cooldown leaves at most four members with it. An Onyxia fight
+  and a request with more than five players heal a raid, where one priest always finds a player
+  without it. The prepared field is `priest_heal_talents.soul_warding`. "Power Word: Shield: This ability now benefits from Power Infusion": a shield
+  already took every healing done multiplier here, Power Infusion's 20% included, so nothing
+  changes. Power Infusion lands on the priest as well when a raid assigns it to another member
+  ([raid.md](raid.md)); cast on the priest, as every single player sim does, it is the one aura
+  it was. (`tests/healer_spells.rs`, `tests/raid.rs`.)
 - Healer talents past the heals, from the client rows and Forever's tooltips: Riptide's third
-  effect makes a Chain Heal cast directly on its target heal 25% more. The sim has no
-  per-player auras (a heal lands on a player who needs it), so a Chain Heal's first player is
-  read as the Riptide holder while a Riptide of the shaman's is up, a healer swinging Chain Heal
-  at the player it Riptided and the party model's Chain Heal starting on the tank; the jumps
-  keep their falloff of the unboosted heal, and Riptide is not spent (its row states no
-  consumption). The prepared effect is the heal's `hot_bonus` with `first_target_only`
-  (`tests/healer_talents.rs`). Genesis (1223081) gives 2% a rank to the periodic healing
+  effect makes a Chain Heal cast directly on its target heal 25% more. Both jumps fall off
+  from that boosted amount. In one [Onyxia cast sequence](https://forever.warcraftlogs.com/reports/QbfpWYMJrR69Ny7P?fight=2&type=casts&source=34&view=events),
+  the shaman cast rank 3 on the same player at 172.458 and 176.821 seconds, applying
+  Riptide at 172.829. The [gross heals](https://forever.warcraftlogs.com/reports/QbfpWYMJrR69Ny7P?fight=2&type=healing&source=34&view=events)
+  were 1015, 506, 244 before and 1251, 621, 321 after, including 641 overhealing on
+  the boosted first player. Across 339 three-player noncritical casts in 66 Onyxia reports
+  with the shaman's recent Riptide on the first player alone, median jump amounts were
+  49.9% and 24.9% of the first heal. See `tests/healers.rs` and `tests/healer_talents.rs`.
+  The sim still assumes Chain Heal starts on the holder while the shaman's Riptide is up.
+  This can overstate healing when switching targets. Casting Chain Heal leaves Riptide active.
+  The prepared effect is the heal's `hot_bonus`. Genesis (1223081) gives 2% a rank to the periodic healing
   of Rejuvenation, Regrowth and Wild Growth. Swiftmend inherits Genesis through its
   copied periodic snapshot.
 - Mana Tide Totem and Light's Vigil, the last two healer talents, from the client rows.
@@ -1696,6 +1836,37 @@ the Go goldens and exporter uses. The departures:
   cooldown does (it binds when picked up, so it is farmed rather than bought). A Druid registers
   nothing: it fights in a form, where the item cannot be used (`tests/classes/juju_flurry.rs`).
   Nothing changes without the field.
+- More than one school elixir, from a player report (Discord, 9 and 12 December 2026: Greater
+  Arcane, Shadow Power and Fire Power all stack in game, as in Era) and the live client's rows
+  (1.60.1.71346 on wago.tools, product wowf). Elixir of Fire Power 6373 (spell 7844, fire, +10),
+  Frost Power 17708 (21920, frost, +15), Shadow Power 9264 (11474, shadow, +40), Holy Power 21546
+  (1310077, holy, +40) and Nature Power 250343 (1250972, nature, +40) each apply their own Mod
+  Damage Done aura (aura 13) of one school. None has a SpellAuraOptions row, their only shared
+  SpellCategories value is category 99 "Instant Spell" (also on Flask of Supreme Power, Greater
+  Arcane Elixir, Slice and Dice and Thorns), and their items share category 2593 "Item - Elixir /
+  Flask" for the 3 second use cooldown alone. Nothing marks them exclusive, so they stack.
+  `consumables.schoolElixirIds`, a repeated Rust-only int32 of the consumables message
+  (`FOREVER_FIELDS`, field 1008; the Go reference refuses it), lists the school elixirs drunk
+  beside `schoolElixirId`. Each adds its client stats once (one named again, or the slot's own,
+  adds nothing), and an item that is not a school elixir is refused (`src/prepare/consumes.rs`).
+  Nothing changes without the field.
+- The Hyjal flasks, asked for by a player (Discord, 15 December 2026): Flask of Natural Accuracy
+  274273, Aggression 274274, Precision 274275 and Swiftness 274276 (use spells 1293740 to
+  1293743). The live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026)
+  and the Wowhead Forever tooltips of the same day agree: "Increases your Stamina by 30. While in
+  Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance" (Aggression "2%
+  Critical Strike Chance", Precision "2% reduced chance to be dodged or parried", Swiftness "2%
+  Haste"). Each spell has a Mod Stat row of 30 Stamina (aura 29, misc 2), a dummy row of 2 (aura
+  4) and its zone effect's rows at zero base points, which the game fills in those zones: Mod Hit
+  Chance and Mod Spell Hit Chance (auras 54 and 55) on Accuracy, Mod Crit Pct (aura 290) on
+  Aggression, Mod Expertise (aura 240) on Precision, and melee and ranged haste with casting
+  speed (auras 342 and 65) on Swiftness. The pinned rows (1.60.1.70425) are 60 Stamina with a
+  dummy of 5, 4, 5 and 5, which the reference reads as 60 Stamina alone and keeps.
+  `encounter.inHyjal`, a Rust-only bool of the encounter message (`FOREVER_FIELDS`, field 1010;
+  the Go reference refuses it), puts the fight in one of the three zones. Under Forever's rules a
+  flask is then 30 Stamina and 2% of its stat (melee, ranged and spell alike for hit, crit and
+  haste), and 30 Stamina alone without the field (`forever_natural_flask_stats` in
+  `src/prepare/consumes.rs`). Nothing changes for a request that drinks none of the four.
 - The Zul'Gurub crafted sets, from the client 1.60.1.70425 ItemSet and ItemSetSpell rows: Blood
   Tiger Harness needs Leatherworking and The Darksoul Blacksmithing (RequiredSkill 165 and 164
   at 300), as Bloodvine Garb needs Tailoring, and Bloodsoul Embrace and The Darksoul give their
@@ -2063,6 +2234,46 @@ the Go goldens and exporter uses. The departures:
     healing potions are, see Hellfire's health floor above), enemy damage in dungeons (the
     request sets the target's damage), item class lists and unique categories (the application
     picks the gear) and the Plated Armorfish food, which the consumable table lacks.
+- Blizzard's level 60 item pass of 14 December 2026 ("WoW Forever Raid Items Update Incoming";
+  the hotfix notes of that day: raid loot "modestly improved"), live hotfix push 114977, which no
+  client build carries (the items' ItemSparse rows ship encrypted): 342 rows of
+  `data/forever-client-items.jsonl` and `data/forever-live-items.jsonl` and 34 creature type
+  bonuses hold the new values. Most raid and tier pieces rise from item level 65 to 68, 70 or 72
+  with the stats, armor and weapon damage of the new level; others keep their level with other
+  stats.
+  - 56 rows are the level 60 Wowhead Forever tooltips of 15 December
+    (`tests/forever_raid_items_20261214.rs`). The other 286 are Wowhead's Forever planner of the
+    same day (`https://nether.wowhead.com/forever/data/gear-planner?dv=100`), whose values the 56
+    tooltip rows match on every field; a tooltip that still shows item level 65 already shows the
+    new stat lines (`tests/forever_raid_items_20261214_rest.rs`).
+  - Five weapons swing slower: Dreampiercer 3.2, Wyr'raendor 3.7, Temerabor 3.5, Hexcalibur 3.4
+    and Blackmaw Chopper 3.3. Regent's Veil trades its 15 health per 5 sec for 1% hit. Quel'Serrar's
+    Sanctuary also grants 13 Defense.
+  - Not carried: the pass's proc lines (Quel'Serrar's attack power against Dragonkin, Abysswalker
+    Greathammer's Holy damage) and 18 items of the pass the item data does not hold. Hexcalibur's
+    proc is modelled since 21 December 2026 (below).
+- The item absorbs of Blizzard's WoW Forever hotfixes of 8 December 2026 ("to correct for the
+  impact of the previously implemented increase in player stamina") hold 25% more under Forever's
+  rules (`prepare::hotfix_113554::ITEM_ABSORBS_20261208`, `tests/forever_item_absorbs_20261208.rs`):
+  Arena Grand Master 1350 (was 1080), Mark of the Red Flight 713 Fire (was 570), Gnomish Harm
+  Prevention Belt 625 (was 500) and the Talisman of Arathor and Defiler's Talisman 770, 630, 490
+  and 385 by version (were 616, 504, 392 and 308). The values are client 1.60.1.71427's rows, the
+  first build to carry them. The reference keeps the frozen rows.
+  - Not modelled: Blazing Emblem's and Jang'thraze the Protector's absorbs, Ankh of Life, the
+    Recombobulators, the two Orbs, the lower Healthstone ranks and the food and drink of the same
+    post, none of which a sim uses.
+- Blizzard's WoW Forever hotfixes of 11 December 2026, live hotfix push 114997: lower ranks
+  absorb and drain more "to improve leveling gameplay without increasing player power at level
+  60" (`prepare::hotfix_113554::LOWER_RANKS_114997`, `tests/forever_drift_20261213.rs`). The
+  reference keeps the frozen rows.
+  - Power Word: Shield ranks 1 to 6 absorb 30% more, rank 7 20%, rank 8 15% and rank 9 7%; rank
+    10 is unchanged. A level 38 priest's rank 6 holds 484 (was 373).
+  - Ice Barrier ranks 1 and 2 absorb 20% more and rank 3 10%; Mana Shield ranks 1 to 4 20% and
+    rank 5 8%; Fire Ward and Frost Ward ranks 1 to 3 30% and rank 4 15%. Mana Shield and the
+    wards are not cast in a sim.
+  - Drain Life ranks 1 to 4 drain 20% more a tick and rank 5 9%; rank 6 is unchanged. A level 30
+    warlock's rank 3 drains 26 a tick (was 22).
+  - Not modelled: elixir and Firewater durations (60 and 30 min) outlast every fight already.
 - Blizzard's WoW Forever Hunter tuning of 4 December 2026 ("Class Tuning Incoming - December 4,
   7"), live hotfix push 114597 on client 1.60.1.71139, whose rows wago.tools carries for product
   wowf (`prepare::hotfix_113554`, `tests/forever_hunter_tuning_20261204.rs`). The reference keeps
@@ -2072,7 +2283,7 @@ the Go goldens and exporter uses. The departures:
     10.5%: one level 60 Hunter's 188 normal hits (30 before, 158 after) sit at 340 to 346 after.
   - Summon Hawk's dive bomb deals 24, 35, 64 and 81 by rank (were 32, 47, 85 and 108) plus 4% of
     ranged Attack Power (was 5%, the row's fourth effect). No row states the hawk's own swings,
-    so they keep the 10 November rate.
+    so they kept the 10 November rate until the logs of 19 December 2026.
   - Hunter's Mark grants 15, 35, 60 and 90 ranged Attack Power by rank (rank 4 was 143), and
     Trueshot Aura 15, 30, 45, 65 and 90 (rank 5 was 100).
   - Lone Wolf is 15% damage done with no pet out (was 20%).
@@ -2224,7 +2435,7 @@ the Go goldens and exporter uses. The departures:
     much." The same logs read the hawks' normal swings at 0.776 of the model's fixed part plus
     0.028 of the owner's attack power both before the push (241 hawks) and after it (85 hawks),
     so the fix moved no swing a log shows, and the hawk keeps its model. No client row of the
-    push touches Summon Hawk.
+    push touches Summon Hawk. The logs of 19 December 2026 replace that model.
   - "Hunter pets were gaining too much hit chance, and now they gain hit chance from the Hunter's
     Ranged Hit Chance." The pet already took its hunter's ranged hit chance (the owner's hit plus
     ranged only hit, from 20 October), so nothing changes.
@@ -2527,7 +2738,12 @@ the Go goldens and exporter uses. The departures:
     1324684) runs at 1 proc per minute on landed melee hits of either hand, priced on the hitting
     weapon: four five piece wearers on forever.warcraftlogs.com (22 November 2026) gained it 548
     times in about 111 minutes of melee, up 35 to 55% of the time. From 13 to 22 November every
-    landed main hand hit refreshed it (the row's ProcChance 100 read as the rate).
+    landed main hand hit refreshed it (the row's ProcChance 100 read as the rate). Since 11
+    December 2026 a proc starts a 10 sec cooldown: the live Wowhead Forever tooltip of 1324684
+    reads "(10s cooldown)" (the client's SpellAuraOptions row 248691 still states none), and in
+    the public Forever dungeon reports listed on 10 December (2,492 reports, 8 wearers after the
+    server hotfix of 8 December) 2 of 293 gaps between one wearer's procs were under 10 sec (0.53
+    sec on an unnamed unit, and 9.99 sec), against 72 of 224 for a wearer on 6 December.
   - Heart of the Primeval (274615), a trinket of item level 40: +18 Frost Resistance and "Use:
     Increases damage and healing done by magical spells and effects by up to 19 for 30 sec. (6
     Min Cooldown)". ItemEffect 234049 uses Heart of the Primeval (1295233) with no cooldowns of
@@ -2766,8 +2982,8 @@ the Go goldens and exporter uses. The departures:
   `spell_data_damage_proc` effect). Each landed hit or tick rolls 15% while the 3 sec recovery is
   off, and the shock rolls the magic hit and crit on the unit the damage landed on. No row holds
   a hit on the wearer or a chance of one, so "to you or your current target" is read as the row
-  states it and the wearer is never hit. No creature type is a Dinosaur, so the tripling never
-  applies. Under the reference's rules the trinket is still refused as unknown.
+  states it and the wearer is never hit. No creature type is a Dinosaur, so the tripling applies
+  only against a target of the Dinosaur creature family (since 17 December 2026, below). Under the reference's rules the trinket is still refused as unknown.
 - Four items that refused players' sims on 13 November 2026 ("no item with id N") and two more
   rows a run of `tools/rust_client_items.py build` over every candidate found
   (`tests/forever_client_items_20261114b.rs`), from Wowhead's Forever tooltips and the client
@@ -2790,9 +3006,9 @@ the Go goldens and exporter uses. The departures:
     is the same aura of 33 a second time, with the same target and no condition: the spell has no
     SpellAuraRestrictions or SpellTargetRestrictions row, and the aura's description adds the two
     (`$w1+$w2`), so the server decides when "an elemental nearby" holds. No row says whether that
-    is the target, any enemy or a friendly elemental, or how near. The use therefore grants the
-    first 33 alone, against an Elemental target as against any other; the second 33 is not
-    modelled.
+    is the target, any enemy or a friendly elemental, or how near. The use therefore granted the
+    first 33 alone; since 17 December 2026 it grants the second 33 too when every target is an
+    Elemental (below).
   - Tunnelweb Pincer (280085), one-hand dagger, item level 57: 42 to 78, speed 1.60, +7 Agility,
     +8 Stamina and "Equip: Improves your chance to get a critical strike by 0.4%." At 14 rating a
     percent that is 5.6 crit rating, no whole number, which the tool reads for this item alone
@@ -2902,12 +3118,61 @@ the Go goldens and exporter uses. The departures:
   - Stillwater Striders' 1% crit "doubled while in or on Water" and Moonwoven Leggings' 22
     healing and 7 damage "doubled at Night" are worn at their base amounts: a fight here states
     no water and no time of day.
-  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765), Wyr'raendor
-    (Rotcleaver 1306622), Abysswalker Greathammer (Light in the Dark 1307940) and Hexcalibur
-    (1308843), whose tooltips state no chance and whose spells have no SpellAuraOptions row, and
+  - Wyr'raendor, the Rotcleaver's chance on hit (Rotcleaver 1306622) procs at 1.8 a minute of
+    its speed (3.7 s since the item pass of 14 December 2026; the count was taken at 3.4 s, so
+    it is worth a recount at the new speed), the rate public logs measured on Enhancement Shamans (13 December 2026:
+    1,067 procs in 10,462 landed physical hits, 1.86 on isolated white swings;
+    `shared_items::MEASURED_CHANCE_ON_HIT_PPM`): a Nature hit of 105 to 147 on the magic table on
+    the target and its nearest ally, tripled when every target is Undead.
+  - Hexcalibur's chance on hit (Hexcalibur 1308843, since 21 December 2026,
+    `tests/forever_hexcalibur_20261221.rs`): a buff on the wearer of 50 damage to the magic
+    schools and 50 healing for 10 sec, refreshed by a proc while it is up, at the 1.95 a minute of
+    its 3.4 s speed its public raid logs show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`: 1,702
+    procs on nine Retribution Paladins in 171 fights). It rolls on white swings, Windfury Totem
+    attacks, the melee strikes, Seal of Command, Judgement of Command and each Seal of
+    Righteousness or Seal of Fury hit, as every weapon proc does (`seal_damage_flags`). Spells do
+    not roll it (Consecration,
+    Exorcism, Holy Wrath, Holy Shock, Hammer of Wrath, Judgement of Righteousness).
+  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765) and Abysswalker
+    Greathammer (Light in the Dark 1307940), whose tooltips state no chance and whose spells have
+    no SpellAuraOptions row, and
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
+- The Barrow Deeps' last drops, listed since 16 December 2026 (`tests/forever_client_items_20261216.rs`):
+  twenty rows written by `tools/rust_client_items.py add` from the Wowhead Forever tooltips of that
+  day and the Item rows of client 1.60.1.71427 (269027, 278665, 278670, 278671, 278937, 278941,
+  278943, 278945, 278957, 278964, 278966, 278969, 278971, 278975, 278978, 278980, 278981, 279498,
+  279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
+  included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
+  which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
+- The 30 faction pairs of Premier wrist and waist armor have item level 68 in the December 16
+  Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
+  original class restrictions. The corresponding Alliance and Horde items give identical stats.
+  See `tests/forever_live_items_20261216.rs` for the Luminous pieces.
+- The other 224 Premier pieces buffed on 16 December 2026 (weapons, shields and the rest of the
+  armor sets, item level 65 to 68 or 70) and the four Watcher's Signets (275981 to 275984, item
+  level 65 to 70) have live rows written by `tools/rust_live_items.py refresh` from their level 60
+  Forever tooltips. The eight Premier Emboldened Seals moved to item level 68 too; they are upgrade
+  tokens, not gear. Same test file.
+- Fourteen more level 60 items appeared in the WoW Forever planner on 16 December 2026.
+  The Forever tooltips and the Item rows of client 1.60.1.71427 supplied the data for
+  `tools/rust_client_items.py add` (278556, 278678, 278913, 278916, 278925, 278940, 278946,
+  278967, 278968, 278976, 278977, 278979, 278988, 280212). Against demons, Drazhuul adds
+  75 attack power and Skullforged Pauldrons add 33. Footpads of Final Judgment add 30 spell
+  damage against humanoids. The client item tests above check the conditional spell bonus.
+- The other level 60 raid pieces the live client lists on 16 December 2026, in the same test file:
+  266151, 266153, 278238, 278278, 278452, 278460, 278476, 278487, 278501, 278545, 280207, 280209 and
+  280213.
+  - Thornrot Treads (278238) take 1% off the mana cost of every magic spell (Efficiency - Mana 01,
+    1306650: a power cost aura of -1 over school mask 126).
+  - Bark of the Scale (278476) and Shard of the Scale (17064) are Scale of the Gods, the renamed Shard
+    of the Gods (ItemSet 241). Forever's two-piece is +10 All Resistances and 53 spell damage
+    against Dragonkin; the reference's is +15.
+  - Dawnbloom Bracers' (278545) healing and damage, "doubled during the Day", are worn at their base amounts.
+  - Not modelled: Blackthorne Boots' (278501) crit below 25% health, Warplate of Burden's (278452)
+    Strength with full bags, Amalgamation Splitter's (280207) chance on hit, Taldramir's (266153)
+    wisp, and the idol's (278460) and libram's (278278) dummy auras.
 - Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
   written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
   December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,
@@ -3079,3 +3344,295 @@ the Go goldens and exporter uses. The departures:
       three Frostfire Bolt chances, now gone.
     - Shadow Priest, Raiments of Conviction: Shadow Word: Death's cooldown falls from 18 to 15 sec.
 
+
+## December 15, 2026 class tuning
+
+[Blizzard's class changes, posts 1 and 2](https://us.forums.blizzard.com/en/wow/t/2447984)
+supersede the November values above under Forever rules. The Go reference retains its frozen data.
+
+### Restoration Shaman
+
+Riptide keeps November's mana costs and takes 8 seconds to recharge. It ticks on
+application and five times at 3 second intervals, each tick using 20% healing power.
+The application uses the same periodic snapshot and critical roll as a later tick.
+It does not restore the old direct heal. The first Chain Heal target with Riptide
+gets 50% more healing, with unchanged jumps. Purification removes 100 ms per point
+from Healing Wave and Chain Heal, stacking with Improved Healing Wave. Tidal Focus
+saves 2% mana per point on healing spells and retains the same hit chance.
+Mana Tide Totem restores 25% more at each rank for both the caster and the party.
+The existing MP5 model converts the increased amount without intermediate rounding.
+
+### Holy Paladin
+
+The [December 15 announcement](https://us.forums.blizzard.com/en/wow/t/2447984/1)
+doubles the four base Holy Shock heals before healing power, keeping their
+percentage variance. It leaves damaging Holy Shock unchanged. Oath of Light
+costs no mana. Its level 60 bonuses are 600 for Holy Light, 350 for Flash of
+Light and 600 for Holy Shock. Below 60 the bonuses follow the existing linear
+level scaling. Infusion of Light retains its two ranks, taking half a second or
+one second off every Holy Light for 15 seconds. Only the reference and Libram
+of Holy Alacrity consume their haste effects on a Holy Light cast.
+
+#### Oath of Light on Onyxia
+
+For level 60 Holy Paladins with Onyxia (10184) as the first target, the
+model sends two in five eligible heals to the Oath holder while the aura
+is active. This assignment estimate applies to Flash of Light, Holy Light
+and Holy Shock. Other encounters keep the party damage estimate of five
+in nine. The spell bonuses and Boundless Light rules are unchanged.
+
+In the opening 300 seconds of nine December 16 Warcraft Logs kills, 12
+Paladins had at least five noncritical rank 6 Flash of Light heals (19943)
+with a spread of at least 280 health before overheal. Splitting each
+player's amounts halfway between the extremes put 264 of 685 in the
+upper group (38.5%, or 42.1% averaging players within each raid and then
+raids). We rounded to 40%. Where an application or refresh identified the
+holder, all 217 classifications agreed with the recipient. See the
+[Oath events](https://forever.warcraftlogs.com/reports/cMXQAbB6yRFLpGdP?fight=1&type=auras&ability=1328548&view=events)
+and [healing events](https://forever.warcraftlogs.com/reports/cMXQAbB6yRFLpGdP?fight=1&type=healing&source=15&view=events).
+A missing application leaves the recipient unknown.
+
+Across two further groups of 13 kills each, 35 of 36 supported builds had
+at least five noncritical rank 6 Flash heals. Mean absolute error in the
+per-player mean gross heal fell from 95.87 to 79.52 health. Repeating
+the same comparison after the item and mana updates in `024d2497` gave
+96.22 to 79.91 health. Assignment varies by raid. The share is a
+population estimate and individual HPS remains uncertain.
+
+#### Flash of Light on Onyxia
+
+For level 60 Holy Paladins on Onyxia, rank 6 (19943) overheals 59.12%
+before 120 seconds and 27.73% from 120 seconds onward. Use the time
+the heal lands. Ranks 3 through 5 keep the full-fight estimate of 39.74%.
+These raid medians do not change spell power,
+crit chance, the Oath bonus or the amount before overhealing.
+
+On December 16, 34 of 35 sampled kills had rank 6 heals in each window.
+Within a raid, sum overhealing and divide by effective healing plus
+overhealing for this rank across its Holy Paladins. Take the median
+across raids with observations in that window. There were 1,387 heals
+before 120 seconds and 2,135 between 120 and 300 seconds. See the
+[calibration events](https://forever.warcraftlogs.com/reports/cMXQAbB6yRFLpGdP?fight=1&source=15&type=healing&view=events).
+An initial check on 13 new kills showed that changing only the opening
+worsened five-minute error. We used both measured fractions for the
+subsequent check and kept those 13 kills out of it.
+
+On December 19, 47 Holy Paladins on 36 further public kills supplied
+gear, talents and observed effective class healing. Predictions used
+500 iterations and seed 42. Mean absolute error fell from 84.19 to 70.70
+HPS at two minutes, rose from 65.62 to 65.88 at five minutes, and fell
+from 63.32 to 62.38 through the kill or 600 seconds, whichever came first.
+The later fraction extrapolates beyond the first five minutes. The
+raid median from 300 seconds to the cutoff was 24.12% on 35 kills
+with observations. The evidence supports a better opening estimate.
+Longer windows remain uncertain. Compare
+[early and late heals](https://forever.warcraftlogs.com/reports/VFRztxZQ8BDgTd7K?fight=1&source=6&type=healing&view=events)
+with [another raid](https://forever.warcraftlogs.com/reports/MCGT3nXtPBHm4J6Y?fight=1&source=5&type=healing&view=events).
+
+#### Light's Vigil
+
+Light's Vigil costs 585, 800 or 1070 mana. Illumination retains its proc chance
+per talent rank and refunds 70% of the base cost. The rank's party heal has
+no mana cost itself, so it uses the originating Vigil cast for its refund.
+The announcement and talent text name Vigil but do not specify a proc cap.
+The model treats each critical party heal as eligible independently. Check
+this against post-maintenance mana events before relying on refund counts.
+
+### Warrior
+
+[Blizzard's Warrior post](https://us.forums.blizzard.com/en/wow/t/2447984/2)
+raises Mortal Strike to 150% weapon damage. The percent scales the rank's flat
+damage too (160 becomes 240 at rank 4): the live row (SpellEffect 1378988, push
+114967 on client 1.60.1.71427) is the same weapon percent effect as Holy Strike's.
+The [December 15 hotfix log](https://us.forums.blizzard.com/en/wow/t/2403040)
+confirms a 15 second Spearing Strike cooldown, down from 20 seconds.
+Spearing Strike keeps its Battle Stance requirement, 75% weapon
+share and existing doubled damage against giants and dragonkin. It now
+generates 15 Rage on cast, including avoided casts unless live data shows
+otherwise. An active physical absorb on the target grants the doubled
+damage once. Current PvE encounters do not supply enemy absorb shields.
+Shields on the player do not count.
+
+The regular Enrage still rolls 30% on a damaging hit taken and grants 2%
+physical damage per point. A damaging critical hit guarantees 5% per point
+instead. Both use the same 12 second aura. The weaker proc may replace
+the stronger one only below three seconds remaining, checked at application.
+Iron Will has three points, reducing fear and stun duration by 5% each.
+The model records these modifiers but current encounters do not apply fear
+or stun to the warrior. Reference rules keep five ranks and the former curves.
+
+## December 16, 2026 Shadowburn ranks
+
+Every Shadowburn rank is registered, so a custom rotation that names a lower
+rank casts that rank. All ranks share one cooldown. Before
+this, only the highest rank existed and a rotation naming rank 5 never cast
+Shadowburn at all. A rotation that names no rank, or the highest, is
+unchanged. Reference rules keep the highest rank alone.
+
+## December 17, 2026 conditional trinkets
+
+Twenty-two Forever trinkets carry a bonus that holds only against some enemies or in some areas.
+Under Forever's rules each now applies when the request's encounter says it holds, so a board can
+show the gain where the bonus holds. A request that names no creature family, the creature type
+it already named and no area prepares exactly as before. The evidence is the Forever client
+1.60.1.71427 (Spell descriptions and ItemEffect rows from wago.tools), the pinned rows'
+SpellEffect base points and Wowhead's Forever tooltips of 17 December 2026; each number is cited
+beside the code that applies it (`src/prepare/forever_effect_items.rs`), and
+`tests/forever_conditional_trinkets_20261217.rs` pins them. A bonus against a kind of enemy holds
+when every target is of a kind it names, as a fight's targets are copies of one.
+
+The client's creature types have no Orcs, Ogres, Trolls, Dwarves, Naga, Satyrs, Aquatic enemies,
+Dinosaurs or Plants, so a target names them with `creatureFamilies`, a repeated Rust-only enum of
+the target message (`proto.CreatureFamily`, `FOREVER_FIELDS` field 1011; the reference rules
+refuse it): `"targets": [{"mobType": "MobTypeHumanoid", "creatureFamilies": ["CreatureFamilyOrc"]}]`.
+The values are `CreatureFamilyOrc`, `CreatureFamilyOgre`, `CreatureFamilyTroll`,
+`CreatureFamilyDwarf`, `CreatureFamilyNaga`, `CreatureFamilySatyr`, `CreatureFamilyAquatic`,
+`CreatureFamilyDinosaur` and `CreatureFamilyPlant`; a name the enum lacks is refused as an unknown
+`mobType` is. It is not the client's CreatureFamily table of tameable beasts.
+
+Applied:
+
+- Heart of Wyrmthalak (22321): Flame Lash 3 times against Orcs (Spell 27656 `$s2`, SpellEffect
+  1351927 of 3). Darkmoon Card: Maelstrom (19289): Lightning Strike twice against Aquatic enemies
+  (the tooltip's 2; the pinned row of 23686 lacks the `$s2` effect). Highborne Research Tablet
+  (260205): Ancient Power twice against Naga and Satyrs (Spell 1318159 `$s1`, SpellEffect 1351486
+  of 2). Bolt's Charged Eyeball (280032): Grounded Electroshock 3 times against Dinosaurs
+  (SpellEffect 1351835 of 3). Each multiplies the proc spell's damage.
+- Everlook Pathcarver (274759) and Smokey's Lighter (13171): the use's damage twice against Plants
+  (SpellEffects 1317763 and 1351940 of 2), as Serpentbane Crown's against Beasts is. Grass Killer
+  (Deadhead Blade, Brush Cutter, Weed Whacker) and Wyr'raendor's Rotcleaver triple against Plants
+  as well, by the dummies of 3 their rows already restated.
+- Hand of Justice (11815): the extra attack 3 times as likely against Dwarves, 3% where it is 1%
+  ("${$h/3}% chance", the row's chance of 3, and SpellEffect 1325832 of 3).
+- Counterattack Lodestone (18537): 30 more attack power, melee and ranged, against Mechanical
+  targets: Spell 1318938 carries auras 102 and 131 of 30 on creature type mask 256, a creature type
+  bonus row now (`data/forever-live-item-bonuses.jsonl`).
+- Flamebreak Talisman (280071): the second 33 Agility (SpellEffect 1348471) when every target is
+  an Elemental, the one reading of "an elemental nearby" a fight here allows (its only enemies are
+  its targets).
+- Second Wind (11819, 15604, Mountainous), Sanctified Orb (20512, 24865, Wasteland and Haunted)
+  and Mark of Tyranny (13966, Bastion of Tyranny 1287842, Strongholds and Cities): the client
+  descriptions double the effect in those areas and the pinned rows carry no area bonus, so
+  `FOREVER_AREA_BONUSES` gives it under Forever's rules. Second Wind's automatic use then waits for
+  as much missing mana as it restores.
+- Briarwood Reed (12930): the live row's area stats add 15 spell damage and healing in a Swamp
+  area, as Jewel of the Guard Captain's do in Forest and Grassland: the client's second equip spell
+  (1318327) is the same 15 and requires area group 9162.
+- Molten Heart of the Mountain (249470), Frozen Heart of the Mountain (249469) and The Lion Horn of
+  Stormwind (14557) already applied theirs (the rows' AreaBonusGroups, and the Lion Horn's chance
+  halved outside Strongholds and Cities); the tests pin them.
+
+Not applied:
+
+- Blackhand's Breadth (13965): applied since December 19, 2026 (below).
+- Cannonball Runner (13382): applied since December 19, 2026, from combat logs (below).
+- Chained Essence of Eranikus (10455): the use creates a cloud around the caster (area trigger
+  43368) whose aura 1300240 deals 140 Nature every 2 sec to enemies inside; the radius is not in
+  the readable rows and nothing states when a target is inside. Not modelled. The pinned row's
+  multiplier against Trolls is 2 (SpellEffect 1352467), not 3.
+- Toy Soldier (274386) and Defender's Grip Stabilizer (272440): their uses (3% dodge, 8% block)
+  are not registered, as their item rows carry no stats for the use, so there is nothing to double.
+  The rows already carry the Strongholds and Cities bonus (AreaBonusGroups 9326) for when they are.
+- Uther's Strength (11302): its row's chance, 4% (ProcChance 4), reads as the doubled one, as The
+  Lion Horn's 10% does: the description gives "$s1% chance" with `$s1` 2. Applying the doubling
+  faithfully means 2% outside Wasteland and Haunted areas, which would change a request with no
+  area, so it is left at 4% everywhere pending a decision.
+
+## Friendly healing targets in priority rules
+
+`Self` and an imported `Player` at index zero still mean the caster. An explicit
+`{"type":"FriendlyPlayer"}` in the target of `castSpell` or `castFriendlySpell`
+selects the first anonymous ally. The same source unit in `auraIsActive`,
+`auraIsInactive` and `auraRemainingTime` reads that ally's effect by spell ID.
+The log names each ally. Healing totals remain grouped in the healer's report.
+
+```json
+{
+  "action": {
+    "maintainBuff": {
+      "spellId": { "spellId": 9841 },
+      "maxTargets": 3,
+      "refreshMs": 1500
+    }
+  }
+}
+```
+
+This rule maintains Rejuvenation on up to three other players. It fills missing
+applications first, then refreshes the one with the least time left when it has
+1.5 seconds or less. Omit `refreshMs` or set it to zero to wait for expiry.
+The limit is 1 to 39 allies, independent of enemy count. Each cast takes the
+usual resources and time. When no cast is due, the next priority rule can run.
+
+For specific recipients, add `"players": [1, 3, 5]` to the rule above. Use
+distinct ally numbers from 1 to 39, one for each slot in `maxTargets`.
+A direct `castFriendlySpell` can use `players` in place of `target`. It rotates
+through the selected numbers in ascending order, with 0 representing the
+caster. For timed effects on the caster, keep a separate self rule.
+
+The supported timed effects are Rejuvenation, Regrowth, Renew, Riptide, Power
+Word: Shield, Innervate and Power Infusion. Shields use their duration and
+Weakened Soul. Anonymous allies have no simulated damage, mana or rotation of
+their own. Their buffs track uptime without adding another character's output.
+
+## December 19, 2026 Blackhand's Breadth
+
+Blackhand's Breadth (13965): "Use: Marks your target, increasing your Critical Strike chance
+against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)"
+(Wowhead's Forever tooltip, 19 December 2026). The client (wago.tools `product=wowf`, build
+1.60.1.71542) states the same: Spell 1318944's description reads "by $s1% for $d. This effect is
+doubled against Orcs and Ogres.", its aura description "Chance to be critically struck by the
+caster increased by $w1%.", and its one effect (SpellEffect 1352648) is aura 306 of 5 on the
+target, for 20000 ms. The item's use runs on 300000 ms and 20000 ms of the trinket category 1141.
+No row carries the doubling, so it is the description's literal, as Second Wind's is.
+
+Under Forever's rules the use activates an aura on the wearer for 20 sec (`spell_mod_aura_on_use`)
+that adds 5% crit chance, or 10% when every target is an Orc or an Ogre (`creatureFamilies`), to
+each of the wearer's spells that hits an enemy: melee and ranged attacks, spells and the item
+procs the wearer casts. Heals, pets and guardians take none. The mark lands with the use (no hit
+roll). The fight's crit chance does not tell its targets apart, so with several targets every one
+of them counts as marked. The reference's rules leave the use unregistered, as before.
+`tests/forever_blackhands_breadth_20261219.rs` pins it.
+
+## December 19, 2026 Cannonball Runner
+
+Cannonball Runner (13382): "Use: Summons a Scarlet Cannon that fires at targets, dealing 85 to 139
+Holy damage. This effect deals 2 times as much damage to Undead enemies." The client (wago.tools
+`product=wowf`, build 1.60.1.71542): Spell 6251 summons creature 11199 (SpellEffect 683398,
+SummonProperties 6792) for 10000 ms, and its second effect (SpellEffect 1351920, a dummy of 2) is
+the description's `$s2` against Undead. Cannon Fire (Spell 17501) is a 1000 ms cast of School
+Damage 112 with Variance 0.48 (85.12 to 138.88) Holy on every enemy within 5 yd of its destination
+(implicit target 16, radius 5), missile speed 25. The item's use runs on 300000 ms and 10000 ms of
+the trinket category 1141.
+
+No row states how often the cannon fires, whether it misses or how often it crits. Forever's
+combat logs do: 431 cannons in 379 forever.warcraftlogs.com reports (84 dungeon, 295 raid; zones
+3000 to 3003, read 19 December 2026, among them 8pLD9ycTkHjrBvGC, GjBDXTP8d4pHwr2Z,
+wZmfzJa2KAnvG9Hh and J9YqXkA4cvaTW31B), each cannon's summon, casts and damage events:
+
+- The first Cannon Fire begins 0.405 sec after the summon on average (1,203 summons, median 0.39,
+  quartiles 0.20 and 0.61). Each cast takes 1.0 sec (median 1.004 with the logger's delay), and
+  the next begins 0.614 sec after it ends (13,114 gaps, median 0.617). Of the summons that fired
+  at all, 994 of 1,257 fired 6 times, the most a 10 sec stay holds at that rate; the rest were cut
+  short by the pull ending or the target dying.
+- None of 28,088 hits missed (hitType 0) and none was partly resisted, Onyxia's 2,830 included;
+  23 hit an immune target.
+- Crits deal twice the hit (amount over unmitigated amount 2.00). The cannon crits 3.6% of the time
+  against bosses (168 of 4,684 hits, Onyxia 102 of 2,830) and 6.4% against other creatures (1,489
+  of 23,381).
+- An unmodified hit is 85 to 139 against most creatures (Onyxia 86 to 138) and 170 to 278 against
+  Undead (Plague Ghoul, Skeletal Guardian, Skeletal Berserker, Mindless Undead and six more,
+  714 hits), with no share of the owner's spell power.
+  Hits on targets under a 10% magic damage taken debuff read 1.10 times the unmitigated amount:
+  Forever's Curse of the Elements (1311680, SpellEffect 1342154 on school mask 126) takes Holy.
+- A shot lands on one target most of the time; 3,386 of 15,880 landing casts hit 2 to 6.
+
+Under Forever's rules the use (a DPS cooldown on the item's cooldowns) summons the cannon, a
+guardian of the wearer's level (`prepare/forever_cannon.rs`), for 10 sec. Its first cast begins
+0.4 sec later and each next one 0.615 sec after the last ends, a cast it begins only when it ends
+within the stay: 6 a use. Cannon Fire rolls 85.12 to 138.88 on every target, twice that when every
+target is Undead (`mobType`), rolls no hit, crits 3.6% of the time (a sim fights a boss) for twice
+the damage, and takes the target's modifiers but none of the owner's or its own damage bonuses
+(`scarlet_cannon`, `core/fight/cannon.rs`). It lands when its cast ends; the logs' damage follows
+the cast by 0.1 sec (median), which the fight leaves out. The reference's rules leave the use
+unregistered, as before. `tests/forever_cannonball_runner_20261219.rs` pins it.

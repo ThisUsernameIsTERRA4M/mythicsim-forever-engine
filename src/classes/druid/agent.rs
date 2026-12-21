@@ -16,7 +16,7 @@ use crate::{
 
 use super::{
     forms::{self, Forms},
-    items::{self, NaturesBounty, UnendingLifeRefund},
+    items::{self, Insight, NaturesBounty, UnendingLifeRefund},
     spells::{
         bear::{self, Barkskin, Enrage, FrenziedRegeneration, Lacerate, Maul},
         bear_form::{self, BearForm},
@@ -146,6 +146,7 @@ impl FormWeapons {
 pub(crate) struct DruidAgent {
     /// The Restoration druid's heals and the ranks Swiftmend checks, Rejuvenation first.
     heals: Option<Rc<HealBook>>,
+    insight: Option<Insight>,
     swiftmend_hots: Vec<usize>,
     pub(super) swiftmend_preserves_hot: bool,
     /// Bloom (hotfix push 113531, Forever's rules): the heal a heal over time's end makes.
@@ -209,6 +210,7 @@ impl Default for DruidAgent {
     fn default() -> Self {
         DruidAgent {
             heals: None,
+            insight: None,
             swiftmend_hots: Vec::new(),
             swiftmend_preserves_hot: false,
             bloom: None,
@@ -483,7 +485,11 @@ impl DruidAgent {
                     bonus_healing_taken,
                     party,
                     swiftmend_preserves_hot,
+                    insight_on_application,
                 } => {
+                    if *insight_on_application {
+                        fight.agent.insight = Some(Insight::bind(&mut fight)?);
+                    }
                     let book = HealBook::bind(
                         &fight,
                         heals,
@@ -1182,9 +1188,14 @@ impl Agent for DruidAgent {
                     .expect("a heal is one of the bound ranks");
                 // A heal over time cast again leaves the one running to end on its player.
                 if let Some(bloom) = fight.agent.bloom.clone() {
-                    bloom.on_recast(fight, &book, rank);
+                    if fight.friendly.current.is_none() {
+                        bloom.on_recast(fight, &book, rank);
+                    }
                 }
                 book.cast(fight, rank);
+                if let Some(insight) = fight.agent.insight {
+                    insight.on_application(fight, spell);
+                }
             }
             DruidSpell::Swiftmend => {
                 let book = fight.agent.heals.clone().expect("the heals are bound");
@@ -1207,7 +1218,9 @@ impl Agent for DruidAgent {
                 let aura = Self::innervate(fight).aura;
                 // A raid's assignment sends it to another member instead.
                 let duration = fight.aura(aura).duration;
-                if !fight.give(Gift::Innervate, duration) {
+                if !fight.buff_friendly_player(spell, duration)
+                    && !fight.give(Gift::Innervate, duration)
+                {
                     fight.activate_aura(aura);
                 }
             }
@@ -1483,6 +1496,14 @@ impl Agent for DruidAgent {
         if behavior == DruidSpell::InsectSwarm {
             let side = fight.dots[dot].side;
             insect_swarm::on_dot_gain(fight, fight.agent.insect_swarm_debuff, side);
+        }
+    }
+
+    fn friendly_hot_expired(fight: &mut Fight<Self>, spell: SpellId) {
+        if let Some(bloom) = fight.agent.bloom.clone() {
+            if bloom.follows_spell(fight, spell) {
+                bloom.bloom(fight);
+            }
         }
     }
 

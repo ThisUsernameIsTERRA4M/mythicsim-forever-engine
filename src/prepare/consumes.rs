@@ -312,17 +312,97 @@ fn add_mob_type_bonus_stats(env: &mut Environment, mob_type: &'static str, bonus
 /// applies once, however many are taken.
 const CONSUMABLE_CRIT_RIDER_ITEMS: [i32; 5] = [13452, 250337, 250338, 250348, 250351];
 
+/// Forever's Hyjal flasks: Flask of Natural Accuracy, Aggression, Precision and Swiftness.
+pub(crate) const FLASK_OF_NATURAL_ACCURACY: i32 = 274273;
+pub(crate) const FLASK_OF_NATURAL_AGGRESSION: i32 = 274274;
+pub(crate) const FLASK_OF_NATURAL_PRECISION: i32 = 274275;
+pub(crate) const FLASK_OF_NATURAL_SWIFTNESS: i32 = 274276;
+
+/// The percent a Flask of Natural Accuracy, Aggression, Precision or Swiftness adds in Mount
+/// Hyjal, Hyjal Summit and the Barrow Deeps.
+const NATURAL_FLASK_HYJAL_PERCENT: f64 = 2.0;
+
+/// Forever rules: what a Flask of Natural Accuracy, Aggression, Precision or Swiftness gives,
+/// in place of its pinned row (60 Stamina alone, client 1.60.1.70425). `None` for any other
+/// consumable and outside Forever's rules.
+///
+/// From the live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026) and
+/// the Wowhead Forever tooltips of the same day, which agree: "Increases your Stamina by 30.
+/// While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance"
+/// (Aggression: "2% Critical Strike Chance"; Precision: "2% reduced chance to be dodged or
+/// parried"; Swiftness: "2% Haste"). Each use spell (1293740 to 1293743) has a Mod Stat row of 30
+/// Stamina (aura 29, misc 2), a dummy row of 2 (aura 4) and its zone effect's rows at zero base
+/// points, which the game fills in those zones:
+/// - Accuracy 1293740: Mod Hit Chance (aura 54) and Mod Spell Hit Chance (aura 55), so melee,
+///   ranged and spell hit.
+/// - Aggression 1293741: Mod Crit Pct (aura 290), every kind of crit.
+/// - Precision 1293742: Mod Expertise (aura 240).
+/// - Swiftness 1293743: melee and ranged haste (aura 342) and casting speed (aura 65).
+///
+/// `in_hyjal` is the encounter's `in_hyjal`; elsewhere the flask is its Stamina alone.
+fn forever_natural_flask_stats(rules: Rules, id: i32, in_hyjal: bool) -> Option<Stats> {
+    use super::character::constants::{
+        EXPERTISE_RATING_PER_EXPERTISE_PERCENT, PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT,
+        PHYSICAL_HIT_RATING_PER_HIT_PERCENT, SPELL_CRIT_RATING_PER_CRIT_PERCENT,
+        SPELL_HIT_RATING_PER_HIT_PERCENT,
+    };
+    use super::sim::{
+        PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT, SPELL_HASTE_RATING_PER_HASTE_PERCENT,
+    };
+
+    if rules != Rules::Forever {
+        return None;
+    }
+    let percent = NATURAL_FLASK_HYJAL_PERCENT;
+    let zone: &[(Stat, f64)] = match id {
+        FLASK_OF_NATURAL_ACCURACY => &[
+            (Stat::MeleeHitRating, PHYSICAL_HIT_RATING_PER_HIT_PERCENT),
+            (Stat::SpellHitRating, SPELL_HIT_RATING_PER_HIT_PERCENT),
+        ],
+        FLASK_OF_NATURAL_AGGRESSION => &[
+            (Stat::MeleeCritRating, PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT),
+            (Stat::SpellCritRating, SPELL_CRIT_RATING_PER_CRIT_PERCENT),
+        ],
+        FLASK_OF_NATURAL_PRECISION => &[(
+            Stat::ExpertiseRating,
+            EXPERTISE_RATING_PER_EXPERTISE_PERCENT,
+        )],
+        FLASK_OF_NATURAL_SWIFTNESS => &[
+            (
+                Stat::MeleeHasteRating,
+                PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT,
+            ),
+            (Stat::SpellHasteRating, SPELL_HASTE_RATING_PER_HASTE_PERCENT),
+        ],
+        _ => return None,
+    };
+    let mut stats = Stats::from_pairs(&[(Stat::Stamina, 30.0)]);
+    if in_hyjal {
+        for &(stat, rating_per_percent) in zone {
+            stats[stat] = percent * rating_per_percent;
+        }
+    }
+    Some(stats)
+}
+
 /// `proto.ConsumableType` names of the battle and guardian elixirs.
 const CONSUMABLE_TYPE_BATTLE_ELIXIR: &str = "ConsumableTypeBattleElixir";
 const CONSUMABLE_TYPE_GUARDIAN_ELIXIR: &str = "ConsumableTypeGuardianElixir";
 
+/// The stats of a battle or guardian elixir that bid in the shared stat category under Forever
+/// rules: Intellect beside Arcane Intellect and Arcane Brilliance, Spirit beside Divine Spirit
+/// and Prayer of Spirit.
+const FOREVER_EXCLUSIVE_ELIXIR_STATS: [Stat; 2] = [Stat::Intellect, Stat::Spirit];
+
 /// Forever rules: a battle or guardian elixir's Intellect does not stack with Arcane Intellect,
-/// Arcane Brilliance, a Scroll of Intellect or another elixir's Intellect; only the strongest
-/// applies. The elixir's other stats still count, so Elixir of Cunning keeps its Agility.
+/// Arcane Brilliance, a Scroll of Intellect or another elixir's Intellect, and its Spirit does
+/// not stack with Divine Spirit, Prayer of Spirit, a Scroll of Spirit or another elixir's
+/// Spirit; only the strongest of each applies. The elixir's other stats still count, so Elixir
+/// of Cunning keeps its Agility and Elixir of Sages its crit.
 ///
-/// Seen in Forever combat logs (forever.warcraftlogs.com, 456 Hyjal Summit reports, December
-/// 2026): a player's maximum mana just before a death, which strips every buff at once,
-/// compared between deaths of the same player in the same gear that differ by one buff.
+/// Intellect, seen in Forever combat logs (forever.warcraftlogs.com, 456 Hyjal Summit reports,
+/// December 2026): a player's maximum mana just before a death, which strips every buff at
+/// once, compared between deaths of the same player in the same gear that differ by one buff.
 /// - Elixir of the Owl: +465 without Arcane Brilliance, +0 with it on both sides. Owl and
 ///   Brilliance together against neither: +540 to +587, the same as Brilliance alone.
 /// - Elixir of Cunning: +375 without Brilliance, +0 with it.
@@ -330,34 +410,54 @@ const CONSUMABLE_TYPE_GUARDIAN_ELIXIR: &str = "ConsumableTypeGuardianElixir";
 /// - The classic Elixir of the Sages (18 Intellect): +330 without Brilliance, +0 with it.
 /// - Cerebral Cortex Compound is not an elixir and does stack: +450 with Brilliance.
 ///
-/// Returns the Intellect to bid with, or `None` when the elixir's Intellect is added as it is.
-fn forever_exclusive_elixir_intellect(rules: Rules, consumable: &Consumable) -> Option<f64> {
-    let intellect = consumable.stats[Stat::Intellect];
+/// Spirit, raised by a player's in-game test (Discord, 15 December 2026) and checked against
+/// the same site's logs (799 Hyjal Summit, Barrow Deeps and Onyxia reports, 418 with a Spirit
+/// elixir): the Spirit in a player's pull snapshot (`combatantinfo`), paired with the buffs a
+/// death later in that pull strips, compared between pulls of the same player in the same
+/// gear and own buffs that differ by one buff.
+/// - Elixir of the Whale: +0 with Prayer of Spirit on both sides in 940 of 984 pairs (170
+///   players); +25 to +34 without it.
+/// - Elixir of Sages: +0 with Prayer of Spirit in 410 of 463 pairs (82 players); +27 to +31
+///   without it.
+/// - Prayer of Spirit adds +44 to +53 to a player with no elixir and +16 to +19 on top of
+///   Elixir of the Whale: the difference between the two, so the stronger one applies alone.
+///
+/// Returns the stats to bid with, each with its amount; empty when the elixir's stats are all
+/// added as they are.
+fn forever_exclusive_elixir_stats(rules: Rules, consumable: &Consumable) -> Vec<(Stat, f64)> {
     let elixir = consumable.kind == CONSUMABLE_TYPE_BATTLE_ELIXIR
         || consumable.kind == CONSUMABLE_TYPE_GUARDIAN_ELIXIR;
-    (rules == Rules::Forever && elixir && intellect > 0.0).then_some(intellect)
+    if rules != Rules::Forever || !elixir {
+        return Vec::new();
+    }
+    FOREVER_EXCLUSIVE_ELIXIR_STATS
+        .into_iter()
+        .map(|stat| (stat, consumable.stats[stat]))
+        .filter(|&(_, amount)| amount > 0.0)
+        .collect()
 }
 
 impl Sim {
-    /// The permanent aura holding an elixir's Intellect in the shared stat category (Forever
-    /// rules, see [`forever_exclusive_elixir_intellect`]).
-    fn register_elixir_intellect_aura(
+    /// The permanent aura holding one stat of an elixir in the shared stat category (Forever
+    /// rules, see [`forever_exclusive_elixir_stats`]).
+    fn register_elixir_stat_aura(
         &mut self,
         unit: UnitId,
         consumable: &Consumable,
-        intellect: f64,
+        stat: Stat,
+        amount: f64,
     ) -> AuraId {
         let aura = self.get_or_register_aura(
             unit,
             AuraConfig {
-                label: format!("{} Intellect", consumable.name),
+                label: format!("{} {}", consumable.name, stat.name()),
                 action_id: Some(ActionId::item(consumable.id)),
                 duration: NEVER_EXPIRES,
                 build_phase: BuildPhase::CONSUMES,
                 ..AuraConfig::default()
             },
         );
-        self.make_exclusive_flat_stat_buff(aura, Stat::Intellect, intellect, STAT_BUFF_CATEGORY);
+        self.make_exclusive_flat_stat_buff(aura, stat, amount, STAT_BUFF_CATEGORY);
         self.make_permanent(aura)
     }
 }
@@ -394,18 +494,22 @@ pub(crate) fn apply_consume_effects(
     let mut add_consumable_stats = |env: &mut Environment, id: i32| {
         let consumable = consumable_by_id(id);
         let mut stats = consumable.stats;
+        if let Some(live) = forever_natural_flask_stats(env.sim.rules, id, env.encounter.in_hyjal) {
+            stats = live;
+        }
         if CONSUMABLE_CRIT_RIDER_ITEMS.contains(&id) {
             if riders > 0 {
                 stats[Stat::MeleeCritRating] = 0.0;
             }
             riders += 1;
         }
-        if let Some(intellect) = forever_exclusive_elixir_intellect(env.sim.rules, &consumable) {
-            stats[Stat::Intellect] = 0.0;
+        for (stat, amount) in forever_exclusive_elixir_stats(env.sim.rules, &consumable) {
+            stats[stat] = 0.0;
             env.sim
-                .register_elixir_intellect_aura(unit, &consumable, intellect);
+                .register_elixir_stat_aura(unit, &consumable, stat, amount);
         }
         env.sim.add_stats(unit, &consumable_stats(stats));
+        env.sim.note_item_mp5(unit, id, stats[Stat::MP5]);
     };
 
     let flask = consumables.i32("flask_id");
@@ -456,6 +560,25 @@ pub(crate) fn apply_consume_effects(
     ] {
         let id = consumables.i32(field);
         if id != 0 {
+            add_consumable_stats(env, id);
+        }
+    }
+    // MythicSim Rust-only, beyond the Go reference pin: the school elixirs drunk beside
+    // `school_elixir_id`. Each is its own Mod Damage Done aura of one school (client
+    // 1.60.1.71346: Fire Power 7844, Frost Power 21920, Shadow Power 11474, Holy Power 1310077,
+    // Nature Power 1250972), with no aura or category that excludes another, so they stack as in
+    // Era. One already drunk adds nothing again; an item that is no school elixir is refused.
+    let mut school_elixirs = vec![consumables.i32("school_elixir_id")];
+    for id in consumables.ints("school_elixir_ids") {
+        let id = i32::try_from(id).unwrap_or(0);
+        if consumable_by_id(id).kind != "ConsumableTypeSchoolElixir" {
+            return Err(Refusal::new(
+                "consumable",
+                format!("school elixir {id}: schoolElixirIds lists school elixirs only"),
+            ));
+        }
+        if !school_elixirs.contains(&id) {
+            school_elixirs.push(id);
             add_consumable_stats(env, id);
         }
     }
@@ -755,6 +878,7 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
             },
         );
     }
+    let mp5 = env.sim.unit(unit).stats[Stat::MP5];
     match imbue_id {
         // Mana Oil.
         25123 => {
@@ -808,6 +932,8 @@ fn register_static_imbue(env: &mut Environment, imbue_id: i32, hand: Hand) {
         ),
         _ => {}
     }
+    let mp5 = env.sim.unit(unit).stats[Stat::MP5] - mp5;
+    env.sim.note_item_mp5(unit, imbue_id, mp5);
 
     let flat = imbue_flat_weapon_damage(imbue_id);
     if flat != 0.0 {

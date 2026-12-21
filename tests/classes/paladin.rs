@@ -27,7 +27,7 @@ fn onyxia_uses_raid_overhealing_for_the_measured_paladin_ranks() {
             (19940, flash),
             (19941, flash),
             (19942, flash),
-            (19943, flash),
+            (19943, if boss == 10184 { 0.2773 } else { flash }),
             (10328, light),
             (10329, light),
             (25903, shock),
@@ -42,7 +42,13 @@ fn onyxia_uses_raid_overhealing_for_the_measured_paladin_ranks() {
                 .find(|r| r.spell_id == id)
                 .unwrap();
             assert_eq!(rule.fraction, expected, "boss {boss}, spell {id}");
-            assert!(rule.opening.is_none());
+            if (boss, id) == (10184, 19943) {
+                let opening = rule.opening.unwrap();
+                assert_eq!(opening.until, 120_000_000_000);
+                assert_eq!(opening.fraction, 0.5912);
+            } else {
+                assert!(rule.opening.is_none(), "boss {boss}, spell {id}");
+            }
         }
     }
 }
@@ -203,6 +209,46 @@ fn holy_shock_and_divine_favor_need_their_effects() {
 fn production_retribution_request_is_supported() {
     let prepared: PreparedV2 = serde_json::from_value(retribution_json()).unwrap();
     assert_eq!(prepared_coverage(&prepared), Vec::<String>::new());
+}
+
+#[test]
+fn rotations_cannot_cast_a_seals_judgement_effect_directly() {
+    let mut value = retribution_json();
+    for id in [
+        20425, 20962, 20961, 20967, 20968, // Command
+        20187, 20280, 20281, 20282, 20283, 20284, 20285, 20286, // Righteousness
+        20185, 20344, 20345, 20346, // Light
+        20186, 20354, 20355, // Wisdom
+        20184, // Justice
+        21183, 20188, 20300, 20301, 20302, 20303, // Crusader
+        1311650, 1311655, 20183, 20411, 20412, 20413, 20414, // Fury
+    ] {
+        value["player"]["rotation"]["priorityList"] = json!([
+            {"action": {"castSpell": {"spellId": {"spellId": id}}}}
+        ]);
+        let refusals = crate::refusal_codes(value.clone());
+        assert!(
+            refusals.iter().any(|(code, reason)| {
+                *code == "class_limit"
+                    && reason.contains(&format!("spell {id} "))
+                    && reason.contains("Judgement (20271)")
+            }),
+            "spell {id}: {refusals:?}"
+        );
+    }
+}
+
+#[test]
+fn a_condition_can_reference_a_judgement_effect_without_casting_it() {
+    let mut value = retribution_json();
+    value["player"]["rotation"]["priorityList"] = json!([
+        {"action": {
+            "condition": {"spellCanCast": {"spellId": {"spellId": 20968}}},
+            "castSpell": {"spellId": {"spellId": 20271}}
+        }}
+    ]);
+    let prepared: PreparedV2 = serde_json::from_value(value).unwrap();
+    check_prepared(&prepared).unwrap();
 }
 
 /// Leader of the Pack and Moonkin Aura no longer share a category since the 16 October 2026 beta

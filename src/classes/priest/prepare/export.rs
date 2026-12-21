@@ -152,7 +152,15 @@ fn mod_spells(
 /// client-parsed Power Infusions aura, which the shared `power_infusion_effect` describes.
 fn power_infusion_effect(env: &Environment, notes: &mut Vec<String>) -> Option<Value> {
     let rank = spell_data().power_infusion.highest();
-    crate::prepare::power_infusion::power_infusion_effect(env, &ActionId::spell(rank.id), notes)
+    let mut effect = crate::prepare::power_infusion::power_infusion_effect(
+        env,
+        &ActionId::spell(rank.id),
+        notes,
+    )?;
+    if env.rules == Rules::Forever {
+        effect["also_on_caster"] = json!(true);
+    }
+    Some(effect)
 }
 
 /// `priestShadowfiendEffect`: the summon enables the pet for its timeline aura's duration, and
@@ -325,9 +333,10 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
     // MythicSim's healer sims (Rust only): the healer's heals.
     if priest.healer {
         let mut heals = crate::prepare::heals::heals_effect(env, &priest.heals);
+        super::heals::friendly_targets(&mut heals);
         apply_onyxia_mending(env, &mut heals);
         effects.push(heals);
-        effects.extend(priest.heal_talents(&env.sim));
+        effects.extend(priest.heal_talents(&env.sim, heals_a_raid(env)));
     }
 
     // mind_blast.go: a direct hit on the rank's own row.
@@ -589,18 +598,34 @@ pub(super) fn effects(priest: &Priest, env: &Environment, notes: &mut Vec<String
     effects
 }
 
+/// The encounter's first target is Onyxia, whose fights model a raid's healing.
+fn onyxia(env: &Environment) -> bool {
+    env.request.message("encounter").and_then(|encounter| {
+        encounter
+            .messages("targets")
+            .first()
+            .map(|target| target.i32("id"))
+    }) == Some(10184)
+}
+
+/// Whether the priest heals a raid rather than a party of five: an Onyxia fight, or a request
+/// with more players than a party holds.
+fn heals_a_raid(env: &Environment) -> bool {
+    let players: usize = env.request.message("raid").map_or(0, |raid| {
+        raid.messages("parties")
+            .iter()
+            .map(|party| party.messages("players").len())
+            .sum()
+    });
+    onyxia(env) || players > 5
+}
+
 /// The observed Onyxia wait times apply to the level 60 Prayer of Mending rank.
 fn apply_onyxia_mending(env: &Environment, heals: &mut Value) {
     if env.rules != Rules::Forever || env.sim.unit(env.player).level != 60 {
         return;
     }
-    let boss = env.request.message("encounter").and_then(|encounter| {
-        encounter
-            .messages("targets")
-            .first()
-            .map(|target| target.i32("id"))
-    });
-    if boss == Some(10184) {
+    if onyxia(env) {
         if let Some(rank) = heals["heals"]
             .as_array_mut()
             .and_then(|ranks| ranks.iter_mut().find(|rank| rank["spell_id"] == 1_240_827))

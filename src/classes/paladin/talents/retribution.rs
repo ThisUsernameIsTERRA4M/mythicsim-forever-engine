@@ -130,7 +130,7 @@ impl SanctifiedJudgement {
         if let Some(seal) = seals::active_seal(fight) {
             let seal_spell = fight.agent.seals.seals[seal].spell;
             let amount = fight.spells[seal_spell].cur_cast.cost * self.refund;
-            fight.add_mana(amount, self.metrics);
+            fight.add_mana_from(spell, amount, self.metrics);
         }
     }
 }

@@ -54,6 +54,7 @@ fn tank_warrior(items: &[(usize, i64)]) -> Value {
 /// The DPS Warrior of the Pummel request, whom no target attacks.
 fn dps_warrior(items: &[(usize, i64)]) -> Value {
     let mut request = read("fixtures/forever-gaps/dps-warrior-pummel.request.json");
+    warrior_trees_20261104::forever_request(&mut request);
     request["raid"]["buffs"] = json!({});
     request["raid"]["parties"][0]["buffs"] = json!({});
     request["raid"]["parties"][0]["players"][0]["buffs"] = json!({});

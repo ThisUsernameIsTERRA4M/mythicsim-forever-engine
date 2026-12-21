@@ -7,3 +7,4 @@ pub(crate) mod power_infusion;
 pub(crate) mod renewed_hope;
 pub(crate) mod searing_light;
 pub(crate) mod shadow_weaving;
+pub(crate) mod soul_warding;

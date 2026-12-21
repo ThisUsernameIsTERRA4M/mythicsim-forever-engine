@@ -214,8 +214,9 @@ fn mob_type_bonuses(prepared: &Value) -> Vec<Value> {
 }
 
 /// The Justice Battlegear 4-piece bonus, +36 Attack Power against Undead (spell 1301084, a melee
-/// attack power versus a creature type aura), holds against an Undead target and is inert against
-/// any other: prepared and run, not refused.
+/// attack power versus a creature type aura, and since hotfix push 115195 a ranged one of the same
+/// 36), holds against an Undead target and is inert against any other: prepared and run, not
+/// refused.
 #[test]
 fn the_justice_battlegear_four_piece_is_attack_power_against_undead() {
     let prepare = |mob_type: Option<&str>| {
@@ -236,8 +237,9 @@ fn the_justice_battlegear_four_piece_is_attack_power_against_undead() {
     };
     let undead = mob_type_bonuses(&prepare(Some("MobTypeUndead")));
     assert_eq!(undead.len(), 1, "{undead:?}");
-    assert_eq!(undead[0]["melee_attack_power"], 36.0);
-    assert_eq!(undead[0]["ranged_attack_power"], 0.0);
+    assert_eq!(undead[0]["melee_attack_power"], 0.0);
+    assert_eq!(undead[0]["attack_power"], 36.0);
+    assert_eq!(undead[0]["ranged_attack_power"], 36.0);
     for other in [Some("MobTypeDemon"), None] {
         assert!(mob_type_bonuses(&prepare(other)).is_empty());
     }

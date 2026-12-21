@@ -225,16 +225,22 @@ impl Illumination {
         spell: SpellId,
         result: &SpellResult,
     ) {
-        if fight.spells[spell].flags.proc
-            || !is_heal(fight, spell)
-            || result.outcome & OUTCOME_CRIT == 0
-        {
+        if result.outcome & OUTCOME_CRIT == 0 {
             return;
         }
+        // The party heal is a separate, free spell. Attribute each critical
+        // healing event to the paid Vigil of the same rank, even after it fades.
+        let paid = if let Some(vigil) = fight.agent.vigil_allies.iter().find(|v| v.heal == spell) {
+            vigil.cast
+        } else if !fight.spells[spell].flags.proc && is_heal(fight, spell) {
+            spell
+        } else {
+            return;
+        };
         if self.chance != 1.0 && fight.random_for_aura(trigger) > self.chance {
             return;
         }
-        fight.schedule_delayed_proc(trigger, spell, *result);
+        fight.schedule_delayed_proc(trigger, paid, *result);
     }
 
     /// The handler: the share of the heal's base cost.
@@ -245,7 +251,7 @@ impl Illumination {
 }
 
 /// Infusion of Light's or Holy Alacrity's aura: Holy Light's cast time mod while it holds,
-/// spent by a Holy Light cast.
+/// spent by a Holy Light cast only when the aura subscribes to cast completion.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct HolyLightHaste {
     pub(crate) aura: AuraRef,
@@ -283,7 +289,7 @@ impl HolyLightHaste {
         }
     }
 
-    /// The aura's own trigger, at once: a Holy Light cast spends it.
+    /// Only the Libram and the reference's Infusion register this trigger.
     pub(crate) fn on_cast_complete(self, fight: &mut Fight<PaladinAgent>, spell: SpellId) {
         if fight.spells[spell].class_spell.as_deref() == Some("holy_light") {
             fight.deactivate_aura(self.aura);

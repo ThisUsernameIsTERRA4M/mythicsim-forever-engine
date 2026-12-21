@@ -78,8 +78,8 @@ const STAT_CASES: [StatCase; 11] = [
         &[40.0, 40.0, 17.0, 6.0],
         &[54.0, 54.0, 23.0, 9.0],
     ),
-    // Premier Grand Marshal's Barricade: 44 block value (was 58).
-    (278468, &["BlockValue"], &[44.0], &[58.0]),
+    // Premier Grand Marshal's Barricade: 47 block value since the 16 December hotfix (44 before it, 58 in the reference row).
+    (278468, &["BlockValue"], &[47.0], &[58.0]),
     // Wormscale Blocker: 57 Block, no Block Value stat (was 75).
     (21610, &["BlockValue"], &[57.0], &[75.0]),
     // Ironbark Shield: 1803 Armor, which the reference row lacks.

@@ -21,6 +21,14 @@
 //! - Lightcrest Hammer (276419) is one more chance on hit weapon with no stated rate: Smite, a
 //!   Holy hit of 105 on the magic table, doubled when every target is Undead
 //!   (`CREATURE_TYPE_DAMAGE_ITEMS`).
+//! - Wyr'raendor, the Rotcleaver (278217) is a chance on hit two-hand axe with no stated rate:
+//!   Rotcleaver, a Nature hit of 105 to 147 on the magic table on the target and its nearest
+//!   ally, tripled when every target is Undead or a Plant (`creatureFamilies`), at the rate
+//!   public logs measured for it (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`).
+//! - Hexcalibur (278661) is a chance on hit two-hand sword with no stated rate whose proc is a
+//!   buff on the wearer: Hexcalibur (1308843), 50 damage to the magic schools and 50 healing for
+//!   10 sec, which a proc while it is up starts again (no stacks), read from its row as the
+//!   reference's buff procs are (`NewSpellDataAuraProc`).
 //! - Sul'thraze the Lasher (9372) is a reference item whose chance on hit the reference's list
 //!   leaves out ("deals damage and debuffs the target", docs/forever-chance-on-hit.md), so it sat
 //!   in a fight with no effect. It is registered here at the same assumed rate: Rage of Sul'thraze,
@@ -30,8 +38,9 @@
 //! - Jom-jom's Gabbar (274952) and Deadhead Blade (274271) are chance on hit daggers with no
 //!   stated rate, registered the same way: Bolder'ok Boulder, a Physical hit of 98 on the ranged
 //!   table, and Grass Killer, a Nature hit of 50 to 76 on the magic table. Grass Killer's "Deals 3
-//!   times as much damage to Plants" is never applied: the client has no Plant creature type and a
-//!   request can name none. Brush Cutter (274265), a one-hand axe, carries the same Grass Killer
+//!   times as much damage to Plants" applies when every target is a Plant: the client has no
+//!   Plant creature type, so a request names it as a creature family (`creatureFamilies`,
+//!   `CreatureFamilyPlant`). Brush Cutter (274265), a one-hand axe, carries the same Grass Killer
 //!   (ItemEffect 233726) and is registered beside the blade.
 //!   Weed Whacker (274270), a two-hand axe, carries a Grass Killer row of its own (1293568,
 //!   ItemEffect 233728) of 100 to 152, registered the same way.
@@ -57,8 +66,9 @@
 //!   Grounded Electroshock (1315996), a Nature hit of 60 on the magic table, on the unit the
 //!   damage landed on. The tooltip's "to you or your current target" has no row of its own: the
 //!   hit's one effect aims at the unit the proc names, and no row states a hit on the wearer or a
-//!   chance of one, so the wearer is never hit. "Deals 3 times as much damage to Dinosaurs" never
-//!   applies: no creature type is a Dinosaur.
+//!   chance of one, so the wearer is never hit. "Deals 3 times as much damage to Dinosaurs" applies
+//!   when every target is a Dinosaur, a creature family (`CreatureFamilyDinosaur`): no creature
+//!   type is one.
 //! - Soulrip Staff (278229) is one too, in the shape of Farraki Kris's: its equip aura (1307315,
 //!   ProcChance 100, a 1 sec proc recovery) hears the harmful spells the wearer casts and casts
 //!   Soulrip (1307288), a Shadow hit of 82 to 114 on the magic table, on the target. The hit is
@@ -71,7 +81,28 @@
 //! - Lucky Shovelnose Tuft (280060) and Flamebreak Talisman (280071) are stat on-use trinkets the
 //!   same way: 5% Dodge (60 Dodge rating) for 15 sec, a survival cooldown, and 33 Agility for 30
 //!   sec, each on a 5 minute cooldown. The talisman's "If there is an elemental nearby, gain an
-//!   additional 33" is not granted: no client row states when it applies.
+//!   additional 33" is granted when every target is an Elemental (`ON_USE_STAT_VERSUS_ITEMS`).
+//!
+//! Some items' bonuses hold only against some enemies or in some areas, which the request's
+//! encounter states: its targets' creature type (`mobType`) and creature families
+//! (`creatureFamilies`, a Rust-only field for the kinds of enemy the client's creature types lack:
+//! Orc, Ogre, Troll, Dwarf, Naga, Satyr, Aquatic, Dinosaur and Plant), and its `areaTypes`. Each
+//! holds when every target is of a kind it names, as a fight's targets are copies of one, or when
+//! the fight is in an area it names. A request that names neither prepares exactly as before:
+//!
+//! - Damage against a kind (`CREATURE_TYPE_DAMAGE_ITEMS`, `ON_USE_VERSUS_ITEMS`): Heart of
+//!   Wyrmthalak 3 times against Orcs, Darkmoon Card: Maelstrom twice against Aquatic enemies,
+//!   Highborne Research Tablet twice against Naga and Satyrs, Bolt's Charged Eyeball 3 times
+//!   against Dinosaurs, and Everlook Pathcarver and Smokey's Lighter twice against Plants.
+//! - Hand of Justice's extra attack 3 times as likely against Dwarves
+//!   (`HAND_OF_JUSTICE_VERSUS`).
+//! - Blackhand's Breadth's use, a mark of 5% more crit chance against the target for 20 sec,
+//!   doubled against Orcs and Ogres (`BLACKHANDS_BREADTH`).
+//! - Counterattack Lodestone's 30 attack power against Mechanical targets, a creature type bonus
+//!   row (`data/forever-live-item-bonuses.jsonl`).
+//! - Area bonuses the pinned rows do not carry (`FOREVER_AREA_BONUSES`): Second Wind's and
+//!   Sanctified Orb's mana and Mark of Tyranny's health. Briarwood Reed's Swamp bonus is the live
+//!   row's area stats, as Jewel of the Guard Captain's Forest one is.
 //!
 //! Two more items carry an equip effect that acts only when the wearer is struck or blocks, which
 //! `forever_tank_procs` models with the Krol'dok Battlegear bonuses that act the same way: Zealot
@@ -214,6 +245,34 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
         &[ItemVariant {
             item_id: 276419,
             item_name: "Lightcrest Hammer",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            buff_spell_id: 1306622,
+            is_weapon_proc: true,
+            trigger_spell_id: 1306622,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278217,
+            item_name: "Wyr'raendor, the Rotcleaver",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Aura,
+        SpellDataProc {
+            buff_spell_id: 1308843,
+            is_weapon_proc: true,
+            trigger_spell_id: 1308843,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278661,
+            item_name: "Hexcalibur",
         }],
     ),
     Registration::Proc(
@@ -388,19 +447,38 @@ pub(crate) fn apply_facing_damage(env: &mut Environment, item: i32) {
     env.sim.spell_mut(spell).damage_multiplier *= facing.multiplier;
 }
 
-/// A chance on hit whose hit deals `multiplier` times its damage to some creature types, as the
-/// tooltip states it.
+/// A chance on hit whose hit deals `multiplier` times its damage to some creature types or
+/// families, as the tooltip states it.
 pub(crate) struct CreatureTypeDamageItem {
     pub(crate) item_id: i32,
     /// The spell the chance on hit casts.
     pub(crate) spell_id: i32,
-    /// The creature types, by the request's name.
+    /// The creature types and families, by the request's names (`MobType` and `CreatureFamily`).
     pub(crate) creature_types: &'static [&'static str],
     pub(crate) multiplier: f64,
 }
 
-/// The chance on hit items that deal more to some creature types.
-pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 6] = [
+/// Whether the target is of one of these kinds: its creature type (`mobType`) or one of its
+/// creature families (`creatureFamilies`), by the request's names.
+pub(crate) fn target_is(unit: &super::sim::Unit, kinds: &[&str]) -> bool {
+    kinds.contains(&unit.mob_type.as_str())
+        || unit
+            .creature_families
+            .iter()
+            .any(|family| kinds.contains(&family.as_str()))
+}
+
+/// Whether every target of the encounter is of one of these kinds ([`target_is`]): a fight's
+/// targets are copies of one, so a bonus against a kind holds on all of them or none.
+pub(crate) fn every_target_is(env: &Environment, kinds: &[&str]) -> bool {
+    env.encounter
+        .targets
+        .iter()
+        .all(|&target| target_is(env.sim.unit(target), kinds))
+}
+
+/// The procs and chance on hit items that deal more to some creature types or families.
+pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 14] = [
     CreatureTypeDamageItem {
         // Lightcrest Hammer's Smite (1299631): "Deals 2 times as much damage to Undead." The 2 is
         // the row's second effect (SpellEffect 1323966, a dummy with base points 2), which the
@@ -460,7 +538,235 @@ pub(crate) const CREATURE_TYPE_DAMAGE_ITEMS: [CreatureTypeDamageItem; 6] = [
         creature_types: &["MobTypeDragonkin"],
         multiplier: 3.0,
     },
+    CreatureTypeDamageItem {
+        // Wyr'raendor, the Rotcleaver's Rotcleaver (1306622): "Deals 3 times as much damage to
+        // Plants and Undead." The 3 is the row's second effect (SpellEffect 1334090, a dummy with
+        // base points 3, client 1.60.1.71346). The client has no Plant creature type, so a Plant
+        // is a creature family.
+        item_id: 278217,
+        spell_id: 1306622,
+        creature_types: &["MobTypeUndead", "CreatureFamilyPlant"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Deadhead Blade's Grass Killer (1293518): "Deals 3 times as much damage to Plants." The 3
+        // is the row's second effect (SpellEffect 1314223, a dummy with base points 3, client
+        // 1.60.1.70938, `src/data/forever_client_spells.rs`).
+        item_id: 274271,
+        spell_id: 1293518,
+        creature_types: &["CreatureFamilyPlant"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Brush Cutter carries the blade's Grass Killer (ItemEffect 233726).
+        item_id: 274265,
+        spell_id: 1293518,
+        creature_types: &["CreatureFamilyPlant"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Weed Whacker's Grass Killer (1293568): the same dummy of 3 (SpellEffect 1314321).
+        item_id: 274270,
+        spell_id: 1293568,
+        creature_types: &["CreatureFamilyPlant"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Heart of Wyrmthalak's Flame Lash (27655): "Melee and Ranged attacks have a chance to
+        // deal 112 to 168 Fire damage. Deals 3 times as much damage to Orcs." (Wowhead's Forever
+        // tooltip, 17 December 2026). The client's description reads "Deals $s2 times as much
+        // damage to Orcs" (Spell 27656, client 1.60.1.71427), and $s2 is the equip spell's second
+        // effect, SpellEffect 1351927 with base points 3. The hand-written proc
+        // (`classic_items::heart_of_wyrmthalak`) casts 27655.
+        item_id: 22321,
+        spell_id: 27655,
+        creature_types: &["CreatureFamilyOrc"],
+        multiplier: 3.0,
+    },
+    CreatureTypeDamageItem {
+        // Darkmoon Card: Maelstrom's Lightning Strike (23687): "Chance to strike your melee target
+        // with lightning for 200 to 300 Nature damage. Deals 2 times as much damage to Aquatic
+        // enemies." (Wowhead's Forever tooltip, 17 December 2026). The client's description reads
+        // "Deals $s2 times" (Spell 23686, client 1.60.1.71427); the pinned row of 23686 has one
+        // effect, so the 2 is the tooltip's rendering of the live row's $s2.
+        item_id: 19289,
+        spell_id: 23687,
+        creature_types: &["CreatureFamilyAquatic"],
+        multiplier: 2.0,
+    },
+    CreatureTypeDamageItem {
+        // Highborne Research Tablet's Ancient Power (1265634): "Chance on hit to deal 69 to 81
+        // Arcane damage. Deals 2 times as much damage to Naga and Satyrs." (Wowhead's Forever
+        // tooltip, 17 December 2026). The client's description reads "Deals $s1 times" (Spell
+        // 1318159, client 1.60.1.71427), the equip spell's first effect, SpellEffect 1351486 with
+        // base points 2.
+        item_id: 260205,
+        spell_id: 1265634,
+        creature_types: &["CreatureFamilyNaga", "CreatureFamilySatyr"],
+        multiplier: 2.0,
+    },
+    CreatureTypeDamageItem {
+        // Bolt's Charged Eyeball's Grounded Electroshock (1315996): "Deals 3 times as much damage
+        // to Dinosaurs." The 3 is its equip spell's second effect (SpellEffect 1351835, a dummy
+        // with base points 3, `src/data/forever_client_spells.rs`). The equip aura casts it
+        // (`EQUIP_DAMAGE_PROC_ITEMS`).
+        item_id: 280032,
+        spell_id: 1315996,
+        creature_types: &["CreatureFamilyDinosaur"],
+        multiplier: 3.0,
+    },
 ];
+
+/// The reference's damage on-use items that deal more to some creature families, with the
+/// families and the multiplier, under Forever's rules (Serpentbane Crown's own is on its
+/// [`OnUseDamageItem`]).
+///
+/// - Smokey's Lighter (13171): "Flick the lighter, dealing 210 Fire damage to all enemies in a
+///   cone in front of you. Deals 2 times as much damage to Plants." (Wowhead's Forever tooltip, 17
+///   December 2026). The 2 is the use spell's second effect (Spell 17283, SpellEffect 1351940 with
+///   base points 2), the client description's `$s2`.
+/// - Everlook Pathcarver (274759): "Deal 607 Physical damage split between up to 4 nearby enemies.
+///   Deals 2 times as much damage to Plants." The 2 is the use spell's second effect (Spell
+///   1295270, SpellEffect 1317763 with base points 2), the client description's `$s2`.
+pub(crate) const ON_USE_VERSUS_ITEMS: [(i32, &[&str], f64); 2] = [
+    (13171, &["CreatureFamilyPlant"], 2.0),
+    (274759, &["CreatureFamilyPlant"], 2.0),
+];
+
+/// The kinds of target a damage on-use item deals more to and the multiplier, under Forever's
+/// rules: a live client item's own ([`ON_USE_DAMAGE_ITEMS`]) or a reference item's
+/// ([`ON_USE_VERSUS_ITEMS`]).
+pub(crate) fn on_use_versus(item: i32) -> Option<(&'static [&'static str], f64)> {
+    on_use_damage_item(item)
+        .map(|use_| (use_.creature_types, use_.multiplier))
+        .or_else(|| {
+            ON_USE_VERSUS_ITEMS
+                .iter()
+                .find(|(id, _, _)| *id == item)
+                .map(|(_, kinds, multiplier)| (*kinds, *multiplier))
+        })
+}
+
+/// Hand of Justice (11815): "1% chance on Melee hit to gain 1 extra attack. Attacks against
+/// Dwarves are 3 times as likely to activate this effect. (Proc chance: 3%, 2s cooldown)"
+/// (Wowhead's Forever tooltip, 17 December 2026). The client's description reads "${$h/3}% chance
+/// ... Attacks against Dwarves are $s2 times as likely" (Spell 15600, client 1.60.1.71427): the
+/// row's chance, 3, holds the chance against Dwarves and a third of it the chance against any
+/// other target, and $s2 is SpellEffect 1325832, a dummy with base points 3. Under Forever's rules
+/// the extra attack is 3 times as likely when every target is a Dwarf.
+pub(crate) const HAND_OF_JUSTICE_VERSUS: (&[&str], f64) = (&["CreatureFamilyDwarf"], 3.0);
+
+/// Hand of Justice's chance of an extra attack: the reference's 1%, 3 times that against Dwarves
+/// under Forever's rules ([`HAND_OF_JUSTICE_VERSUS`]).
+pub(crate) fn hand_of_justice_chance(env: &Environment) -> f64 {
+    let (kinds, multiplier) = HAND_OF_JUSTICE_VERSUS;
+    if env.sim.rules == super::sim::Rules::Forever && every_target_is(env, kinds) {
+        0.01 * multiplier
+    } else {
+        0.01
+    }
+}
+
+/// The stat on-use items whose buff is larger against some creature types, by item, with the types
+/// and the multiplier of the whole buff. Flamebreak Talisman (280071): "If there is an elemental
+/// nearby, gain an additional 33." is SpellEffect 1348471, a second Agility aura of 33 beside the
+/// first (1348442), which the server grants when an elemental is near ([`ON_USE_STAT_ITEMS`]). The
+/// only enemies of a fight here are its targets, so it is granted when every target is an
+/// Elemental: 66 Agility in all.
+pub(crate) const ON_USE_STAT_VERSUS_ITEMS: [(i32, &[&str], f64); 1] =
+    [(280071, &["MobTypeElemental"], 2.0)];
+
+/// The multiplier of a stat on-use item's buff against the encounter's targets under Forever's
+/// rules ([`ON_USE_STAT_VERSUS_ITEMS`]), 1 for any other item or target.
+pub(crate) fn on_use_stat_versus(env: &Environment, item: i32) -> f64 {
+    if env.sim.rules != super::sim::Rules::Forever {
+        return 1.0;
+    }
+    ON_USE_STAT_VERSUS_ITEMS
+        .iter()
+        .find(|(id, kinds, _)| *id == item && every_target_is(env, kinds))
+        .map_or(1.0, |(_, _, multiplier)| *multiplier)
+}
+
+/// Blackhand's Breadth (13965): "Use: Marks your target, increasing your Critical Strike chance
+/// against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)"
+/// (Wowhead's Forever tooltip of the item and of Spell 1318944, 19 December 2026). The client
+/// (wago.tools `product=wowf`, build 1.60.1.71542): the item's use is Spell 1318944, "Marks your
+/// target, increasing your Critical Strike chance against them by $s1% for $d. This effect is
+/// doubled against Orcs and Ogres." with the aura description "Chance to be critically struck by
+/// the caster increased by $w1%.". Its one effect, SpellEffect 1352648, is aura 306 (crit chance
+/// for the caster) of 5 on the target (implicit target 6), and the row lasts 20000 ms. The live
+/// item row gives the use a 300000 ms cooldown and 20000 ms on category 1141, the reference's
+/// trinket category. No row carries the doubling: it is the description's literal, as Second
+/// Wind's is ([`FOREVER_AREA_BONUSES`]), so the mark is 10% when every target is an Orc or an
+/// Ogre (`creatureFamilies`).
+///
+/// The mark raises the wearer's own crit chance against the marked target, so under Forever's
+/// rules the use activates an aura of a crit bonus on each of the wearer's spells that hits an
+/// enemy: melee and ranged attacks, spells and the item procs they cast. Heals are left out (they
+/// land on friends), and so are pets and guardians, which are not the caster. The fight's crit
+/// chance does not tell its targets apart, so with several targets the bonus reaches each of them,
+/// not only the one the mark is on.
+pub(crate) const BLACKHANDS_BREADTH: i32 = 13965;
+
+/// The use spell of Blackhand's Breadth, whose name the aura carries.
+pub(crate) const BLACKHANDS_BREADTH_MARK: i32 = 1318944;
+
+/// The label of the mark's aura on the wearer.
+pub(crate) const BLACKHANDS_BREADTH_AURA: &str = "Blackhand's Breadth";
+
+/// The families the mark is doubled against, and the multiplier ([`BLACKHANDS_BREADTH`]).
+pub(crate) const BLACKHANDS_BREADTH_VERSUS: (&[&str], f64) =
+    (&["CreatureFamilyOrc", "CreatureFamilyOgre"], 2.0);
+
+/// The crit chance in percent the mark adds to the wearer's hits against the encounter's
+/// targets: the row's 5, doubled when every target is an Orc or an Ogre.
+pub(crate) fn blackhands_breadth_crit_percent(env: &Environment) -> f64 {
+    let base = must_find(BLACKHANDS_BREADTH_MARK).effect_n(1).base_points;
+    let (kinds, multiplier) = BLACKHANDS_BREADTH_VERSUS;
+    if every_target_is(env, kinds) {
+        base * multiplier
+    } else {
+        base
+    }
+}
+
+/// Area bonuses of spells whose pinned rows carry no `AreaBonusGroups`, under Forever's rules: the
+/// spell, the area groups (`spelldata::area`) and the multiplier of its amount there. Each client
+/// description says the effect "is doubled" in those areas (Spell, client 1.60.1.71427), and no row
+/// carries the doubling itself, as with Golden Banana's (`tests/forever_area_type_request_20261207.rs`):
+///
+/// - Second Wind (11819, use spell 15604): "Restores $s1 Mana every $t1 sec for $d. This effect is
+///   doubled in Mountainous areas." (group 9165).
+/// - Sanctified Orb (20512, use spell 24865): "Restores $s1 Mana. This effect is doubled in
+///   Wasteland and Haunted areas." (groups 9163 and 9202).
+/// - Mark of Tyranny (13966, use spell 1287842, Bastion of Tyranny): "Increases maximum health by
+///   $s1 for $d. This effect is doubled in Strongholds and Cities." (group 9326).
+pub(crate) const FOREVER_AREA_BONUSES: [(i32, &[i32], f64); 3] = [
+    (15604, &[9165], 2.0),
+    (24865, &[9163, 9202], 2.0),
+    (1287842, &[9326], 2.0),
+];
+
+/// The multiplier of a spell's amount in the encounter's areas from [`FOREVER_AREA_BONUSES`] under
+/// Forever's rules; 1 elsewhere, for any other spell and under the reference's rules.
+pub(crate) fn forever_area_amount(env: &Environment, spell_id: i32) -> f64 {
+    if env.sim.rules != super::sim::Rules::Forever {
+        return 1.0;
+    }
+    FOREVER_AREA_BONUSES
+        .iter()
+        .find(|(id, groups, _)| {
+            *id == spell_id
+                && groups.iter().any(|&group| {
+                    super::shared_auras::in_area(
+                        env,
+                        super::spelldata::area::area_type_of_group(group),
+                    )
+                })
+        })
+        .map_or(1.0, |(_, _, multiplier)| *multiplier)
+}
 
 /// Items whose only effect acts on a kind of creature no request can name, so under Forever's
 /// rules they register nothing. Swine Fists (10760): "Equip: Spells and attacks against Swine deal
@@ -496,9 +802,10 @@ pub(crate) fn seated_drink_item(item: i32) -> bool {
     SEATED_DRINK_ITEMS.contains(&item)
 }
 
-/// After a chance on hit item registered its spell: a hit that deals more to some creature types
-/// takes its multiplier as the spell's damage multiplier when every target is of one, as a
-/// fight's targets are of one type (Serpentbane Crown's use reads its Beasts the same way).
+/// After a chance on hit item or proc registered its spell: a hit that deals more to some creature
+/// types or families takes its multiplier as the spell's damage multiplier when every target is of
+/// one, as a fight's targets are of one type (Serpentbane Crown's use reads its Beasts the same
+/// way).
 pub(crate) fn apply_creature_type_damage(env: &mut Environment, item: i32) {
     let Some(versus) = CREATURE_TYPE_DAMAGE_ITEMS
         .iter()
@@ -506,12 +813,7 @@ pub(crate) fn apply_creature_type_damage(env: &mut Environment, item: i32) {
     else {
         return;
     };
-    let every = env.encounter.targets.iter().all(|&target| {
-        versus
-            .creature_types
-            .contains(&env.sim.unit(target).mob_type.as_str())
-    });
-    if !every {
+    if !every_target_is(env, versus.creature_types) {
         return;
     }
     let unit = env.player;
@@ -557,6 +859,20 @@ pub(crate) const OFF_HAND_HIT_ITEMS: [(i32, &str, f64); 1] =
 /// The item's name and its off hand hit percent, if it is one of these.
 pub(crate) fn off_hand_hit(item: i32) -> Option<(&'static str, f64)> {
     OFF_HAND_HIT_ITEMS
+        .iter()
+        .find(|(id, _, _)| *id == item)
+        .map(|(_, name, percent)| (*name, *percent))
+}
+
+/// The live client items whose equip line takes a share off what spells cost: the item, its name and
+/// the percent. "Reduces the Mana cost of spells by 1%." is Efficiency - Mana 01 (1306650), a power
+/// cost aura (72) of -1 on mana over school mask 126, every school but Physical (SpellEffect
+/// 1334130, client 1.60.1.71427), held by the item's permanent aura.
+pub(crate) const SPELL_COST_ITEMS: [(i32, &str, f64); 1] = [(278238, "Thornrot Treads", -1.0)];
+
+/// The item's name and the percent it adds to spells' mana costs, if it is one of these.
+pub(crate) fn spell_cost(item: i32) -> Option<(&'static str, f64)> {
+    SPELL_COST_ITEMS
         .iter()
         .find(|(id, _, _)| *id == item)
         .map(|(_, name, percent)| (*name, *percent))
@@ -733,8 +1049,9 @@ pub(crate) fn apply_on_use_damage(env: &mut Environment, use_: &OnUseDamageItem)
 /// sec. SpellEffect 1348471 is the same aura of 33 a second time, with the same target and no
 /// condition in any row (no SpellAuraRestrictions or SpellTargetRestrictions row; the aura's
 /// description adds the two, `$w1+$w2`): the server decides when "an elemental nearby" holds, and
-/// nothing says whether that is the target, any enemy or a friendly elemental, or how near. So
-/// the use grants the first 33 alone, on every target, a fight against an Elemental included.
+/// nothing says whether that is the target, any enemy or a friendly elemental, or how near. A
+/// fight here holds no enemy but its targets, so the second 33 is granted when every target is an
+/// Elemental (`ON_USE_STAT_VERSUS_ITEMS`) and the use is the first 33 alone against any other.
 pub(crate) const ON_USE_STAT_ITEMS: &[i32] = &[274615, 280060, 280071];
 
 /// Whether the item is one of the stat on-use items.

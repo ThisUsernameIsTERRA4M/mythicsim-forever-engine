@@ -6,7 +6,8 @@
 //! The party is the one in `prepare::party_damage`: a heal goes to a member at random, in
 //! proportion to how often that member is hit, as the heal goes to who needs it. A shield goes
 //! to the first member in the party's order, the tank first, who has no Weakened Soul, or to
-//! the one whose debuff ends first when all have it. Penance's channel stays on the member its
+//! the one whose debuff ends first when all have it, which only a raid's priest casts
+//! (`talents::soul_warding`). Penance's channel stays on the member its
 //! cast chose, and each of its bolts reads the debuff again.
 
 use crate::contracts::prepared_v2::RenewedHope as Spec;
@@ -42,9 +43,21 @@ impl Souls {
         self.channel = None;
     }
 
+    /// Seats a party of `members`, when no talent has yet.
+    pub(crate) fn seat(&mut self, members: usize) {
+        if self.until.is_empty() {
+            self.until = vec![0; members];
+        }
+    }
+
+    /// Whether every member has Weakened Soul at `now`.
+    pub(crate) fn all_weakened(&self, now: i64) -> bool {
+        self.until.iter().all(|&until| until > now)
+    }
+
     /// A shield at `now` on the first member without Weakened Soul, else the one whose debuff
     /// ends first: the debuff is up for `duration` from now.
-    fn shield(&mut self, now: i64, duration: i64) -> usize {
+    pub(crate) fn shield(&mut self, now: i64, duration: i64) -> usize {
         let member = self
             .until
             .iter()
@@ -126,6 +139,15 @@ impl RenewedHope {
         let member = self.needy_member(fight);
         fight.agent.souls.channel = Some(member);
         self.read(fight, member)
+    }
+
+    /// A heal explicitly addressed to one player reads and shortens only their debuff.
+    pub(crate) fn on_friendly_cast(&self, spell: SpellId, until: &mut i64, now: i64) -> f64 {
+        if *until <= now || !self.heals.get(spell).copied().unwrap_or(false) {
+            return 0.0;
+        }
+        *until = (*until - self.cut).max(now);
+        self.crit
     }
 
     /// A bolt of a channelled heal: what it gains on the member the channel is on.

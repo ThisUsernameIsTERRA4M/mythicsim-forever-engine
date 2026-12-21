@@ -269,6 +269,9 @@ pub(crate) struct Unit {
     pub label: String,
     pub level: i32,
     pub mob_type: String,
+    /// The creature families an enemy is (`Target.creature_families`, a Rust-only field), by the
+    /// request's names: the kinds of enemy Forever's items name that no creature type is.
+    pub creature_families: Vec<String>,
     pub reaction_time: Duration,
     pub channel_clip_delay: Duration,
     pub start_distance_from_target: f64,
@@ -347,6 +350,7 @@ impl Unit {
             label,
             level: 0,
             mob_type: "MobTypeUnknown".to_string(),
+            creature_families: Vec::new(),
             reaction_time: 0,
             channel_clip_delay: 0,
             start_distance_from_target: 0.0,
@@ -445,6 +449,8 @@ pub(crate) struct Sim {
     pub speed_auras: Vec<(AuraId, [f64; 3])>,
     /// The set bonuses that add attack power or spell damage against a creature type.
     pub versus_bonuses: Vec<super::client_set_effects::VersusBonus>,
+    /// What gives the units' mana regeneration, for the results only (`mana_regen_sources`).
+    pub regen_notes: super::mana_regen_sources::RegenNotes,
 }
 
 /// Which rules preparation follows where Rust departs from the Go reference on purpose: Forever's
@@ -490,6 +496,7 @@ impl Sim {
             rules: Rules::Forever,
             speed_auras: Vec::new(),
             versus_bonuses: Vec::new(),
+            regen_notes: Default::default(),
         }
     }
 
@@ -998,6 +1005,7 @@ impl Sim {
             return;
         }
         assert!(self.aura(id).duration != 0, "Aura with 0 duration");
+        let before = self.regen_before(id);
         let effects = self.aura(id).exclusive_effects.clone();
         for (i, effect) in effects.iter().enumerate() {
             if !self.activate_effect(*effect) {
@@ -1015,6 +1023,7 @@ impl Sim {
         if let Some(on_gain) = self.aura(id).on_gain.clone() {
             on_gain(self, id);
         }
+        self.note_aura_regen(id, before);
     }
 
     /// Go `aura.Refresh`.

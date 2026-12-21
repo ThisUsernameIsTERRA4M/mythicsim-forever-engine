@@ -150,12 +150,11 @@ impl Hunter {
         }
         // The pet's focus regen is handled where the focus bar is enabled. This half is the
         // hunter's own mana regen while casting.
-        sim.unit_mut(self.unit)
-            .pseudo_stats
-            .spirit_regen_rate_casting += spell_data()
-            .bestial_discipline
+        let talent = &spell_data().bestial_discipline;
+        let share = talent
             .effect(dbcenums::A_MOD_MANA_REGEN_INTERRUPT, 0)
             .fraction_at(rank);
+        sim.add_talent_casting_regen(self.unit, talent, share);
     }
 
     fn register_frenzy(&mut self, sim: &mut Sim) {

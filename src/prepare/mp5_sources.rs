@@ -14,7 +14,7 @@ use super::stats::Stat;
 use crate::contracts::prepared_v2::{ActionId, Mp5Source};
 
 /// The party buff's label, the raid's Mana Spring Totem.
-const PARTY_MANA_SPRING: &str = "Mana Spring Totem (External)";
+pub(crate) const PARTY_MANA_SPRING: &str = "Mana Spring Totem (External)";
 /// The Restoration or Elemental shaman's own Mana Spring Totem, which shares the party buff's
 /// exclusive category.
 const SELF_MANA_SPRING: &str = "Mana Spring Totem (Self)";
@@ -29,7 +29,7 @@ const MANA_SPRING_TOTEM_RANKS: [(i32, i32); 4] =
     [(5677, 5675), (10491, 10495), (10493, 10496), (10494, 10497)];
 
 /// The player's MP5 with `aura` up and with it down, from a reset simulation of each.
-fn mp5_of(env: &Environment, label: &str) -> Option<f64> {
+pub(crate) fn mp5_of(env: &Environment, label: &str) -> Option<f64> {
     let read = |up: bool| -> Option<f64> {
         let mut fresh = env.fresh();
         let player = fresh.player;

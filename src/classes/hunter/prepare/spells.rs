@@ -142,35 +142,33 @@ pub(super) fn summon_hawk_rap_share(rules: Rules, rank: &Row) -> f64 {
 }
 /// Summon Hawk's swing damage as a share of the rank's dive bomb base (`swingDamage`).
 pub(super) const SUMMON_HAWK_SWING_SHARE: f64 = 0.35;
-/// A hawk's fixed swing under Forever's rules, as a share of the creature auto attack dps over
-/// the swing's 2.5 seconds: 0.0815 of the level 30 row's 24.69 is the 3.35 to 6.71 that four
-/// level 30 logs read (2,862 swings at 407 to 1,023 owner ranged attack power). Taking it as a
-/// share of the creature dps at level 60 is an extrapolation, as the hawk's own scaling row is
-/// not in the client files.
-pub(super) const HAWK_SWING_SHARE_OF_CREATURE_DPS: f64 = 0.0815;
-/// Blizzard's hotfixes of 10 November 2026: "Melee damage dealt by the Hawk pet increased by
-/// about 80%". The swing above and its slope below are read from logs taken before it, so both
-/// take this factor. No client row or Wowhead Forever spell states the hawk's damage (the
-/// summon, 1293248, carries none), so it is the post's 80%.
-pub(super) const HAWK_MELEE_HOTFIX_20261110: f64 = 1.8;
-/// A hawk's swing time in seconds, before the owner's ranged haste.
-pub(super) const HAWK_SWING_SECONDS: f64 = 2.5;
-/// A hawk's swing spans a third either side of its average.
-pub(super) const HAWK_SWING_SPREAD: f64 = 1.0 / 3.0;
-/// Damage a hawk's swing gains for each point of its owner's ranged attack power, the slope the
-/// same four logs read in every one of them.
-pub(super) const HAWK_DAMAGE_PER_RANGED_ATTACK_POWER: f64 = 0.0179;
-/// The share of its owner's crit a hawk has: Ferocity 5/5 read 10 plus half the owner's crit over
-/// 4,340 swings against targets 2 levels below to 3 above, and two logs without Ferocity read
-/// half the tamed pet's.
-pub(super) const HAWK_CRIT_SHARE: f64 = 0.5;
-/// Crit a hawk gains beside that share since Blizzard's hotfixes of 25 November 2026: "Fixed an
-/// issue where Summoned Hawks had ~5% less critical strike chance than intended." The share above
-/// was read from logs taken before it, so the post's 5% goes on top.
-pub(super) const HAWK_CRIT_HOTFIX_20261125: f64 = 5.0;
-/// The Unleashed Fury rank every one of those logs had. It reaches the hawks as it does the pet,
-/// so the swing above is stated before it.
+/// A hawk's average swing before armor under Forever's rules, at level 60 and before its owner's
+/// ranged attack power, read off Forever's raid logs on Warcraft Logs of 19 December 2026: 22,344
+/// normal hits of 858 owner pulls in 144 reports against level 63 bosses, owner ranged attack power
+/// 1,455 to 3,154, the hawks' own logged attack power (0.8 of their owner's ranged attack power,
+/// read on every swing) put through the owner's. Every one of those owners had Unleashed Fury 5/5
+/// and Focused Fire 2/2, which are in it. The logs postdate the hotfixes of 10 November 2026 ("about
+/// 80%" more hawk melee damage) and 8 December 2026, so both are in it too.
+pub(super) const HAWK_LOGGED_SWING_AVERAGE: f64 = 17.77;
+/// Half the width of a hawk's swing roll in the same logs, about 3.7 either side of the average
+/// at every attack power (a uniform roll's spread, from the hits' 2.16 deviation).
+pub(super) const HAWK_LOGGED_SWING_HALF_WIDTH: f64 = 3.7;
+/// Damage a hawk's swing gains for each point of its owner's ranged attack power in the same logs
+/// (0.02563 a point of the hawk's own attack power, which is 0.8 of its owner's).
+pub(super) const HAWK_LOGGED_DAMAGE_PER_RANGED_ATTACK_POWER: f64 = 0.0205;
+/// The Unleashed Fury and Focused Fire ranks every logged owner had. Both reach the hawks (owners
+/// with Unleashed Fury 3/5 and 4/5 read 0.952 and 0.978 of 5/5's swing), so the swing is stated
+/// before them and the owner's ranks multiply it back.
 pub(super) const HAWK_LOGGED_UNLEASHED_FURY_RANK: i32 = 5;
+pub(super) const HAWK_LOGGED_FOCUSED_FIRE_RANK: i32 = 2;
+/// The share of its owner's crit a hawk has: the same logs read a hawk's crit as its owner's
+/// Auto Shot crit against the same boss plus a constant (slope 1.02 once the Auto Shots' own
+/// noise is taken out), so the whole of it.
+pub(super) const HAWK_CRIT_SHARE: f64 = 1.0;
+/// Crit a hawk has beside Ferocity and its owner's: the same logs read 13.97% (+/- 0.26) more than
+/// the owner's Auto Shot crit with Ferocity 5/5 (146 owners, 86,931 swings) and 6.2% (+/- 1.9)
+/// with none, so 4% beside Ferocity's 2% a rank.
+pub(super) const HAWK_CRIT_BONUS: f64 = 4.0;
 /// Go `volleyTickDamage`.
 pub(super) const VOLLEY_TICK_DAMAGE: [f64; 4] = [0.0, 70.0, 91.0, 112.0];
 /// Volley's share of ranged attack power on each tick under Forever's rules. The tick spells
@@ -366,6 +364,9 @@ impl Hunter {
         let unit = self.unit;
         let rank = spell_data().summon_hawk.highest();
         let hawk_duration = spell_data().summon_hawk_triggered.by_id(1293248).duration();
+        // Forever's raid logs of 19 December 2026 swing every 2.49 seconds over the owner's ranged
+        // haste (433 owner pulls, read against each bow's speed), on arrival and then for the
+        // summon's 18 seconds: nine swings at a 15% quiver, as the dot's hasted ticks give.
         let swing_interval = 2500 * MILLISECOND;
         let label = sim.unit(unit).label.clone();
 

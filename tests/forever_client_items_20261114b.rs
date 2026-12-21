@@ -12,8 +12,8 @@
 //!   your agility by 33 for 30 sec. If there is an elemental nearby, gain an additional 33. (5 Min
 //!   Cooldown)". ItemEffect 236650 is a use of Flamebreak Talisman (1315878) on 300000 ms and
 //!   30000 ms of category 1141; SpellEffect 1348442 and 1348471 are two Agility auras (29) of 33
-//!   on the wearer with no condition in any row, and SpellMisc 862061 lasts 30 sec. The use
-//!   grants the first 33 alone: no row states when the second applies.
+//!   on the wearer with no condition in any row, and SpellMisc 862061 lasts 30 sec. No row
+//!   states when the second applies: the use grants it when every target is an Elemental.
 //! - Tunnelweb Pincer (280085), one-hand dagger, item level 57: 42 to 78, speed 1.60, +7 Agility,
 //!   +8 Stamina and "Equip: Improves your chance to get a critical strike by 0.4%." (5.6 crit
 //!   rating, 14 a percent).
@@ -323,11 +323,11 @@ fn the_talismans_use_is_thirty_three_agility() {
 }
 
 /// "If there is an elemental nearby, gain an additional 33": no client row states when that
-/// holds, so the use grants the same 33 against an Elemental target.
+/// holds. Since 17 December 2026 the use grants the second 33 when every target is an Elemental,
+/// the one reading a fight allows (`tests/forever_conditional_trinkets_20261217.rs`).
 #[test]
-fn the_talisman_grants_no_second_half_against_an_elemental() {
+fn the_talisman_grants_the_second_half_against_an_elemental() {
     let mut request = rogue(&[(TRINKET_1, json!({ "id": FLAMEBREAK_TALISMAN }))]);
-    let plain = temporary_stats(&prepared(&request), FLAMEBREAK_TALISMAN);
     for target in request["encounter"]["targets"].as_array_mut().unwrap() {
         target["mobType"] = json!("MobTypeElemental");
     }
@@ -335,7 +335,7 @@ fn the_talisman_grants_no_second_half_against_an_elemental() {
     assert_eq!(elemental["target"]["mob_type"], "MobTypeElemental");
     assert_eq!(
         temporary_stats(&elemental, FLAMEBREAK_TALISMAN)["gain_log"],
-        plain["gain_log"]
+        "Gained {\"Agility\": 66.000,} from {ItemID: 280071}."
     );
 }
 

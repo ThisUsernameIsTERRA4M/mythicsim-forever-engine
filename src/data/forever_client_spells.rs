@@ -58,6 +58,16 @@
 //! wago.tools `product=wowf` on 13 December 2026 (SpellEffect and SpellMisc of build
 //! 1.60.1.71309, the rest of 1.60.1.71346).
 //!
+//! Nor is Wyr'raendor, the Rotcleaver's Rotcleaver (1306622): every field of it is the client's,
+//! read from wago.tools `product=wowf` on 13 December 2026 (SpellMisc 853311, SpellEffect 1334089
+//! to 1334091, SpellLevels 152978 and SpellCategories 186690; it has no SpellAuraOptions or
+//! SpellCooldowns row).
+//!
+//! Nor is Hexcalibur's chance on hit (1308843): every field of it is the client's, read from
+//! wago.tools `product=wowf` on 21 December 2026 (build 1.60.1.71542: SpellMisc 855558,
+//! SpellEffect 1337606 and 1337607, SpellLevels 153149 and SpellCategories 187129; it has no
+//! SpellAuraOptions or SpellCooldowns row).
+//!
 //! A field the client hides and no tooltip states is left at zero: no range check, no missile
 //! travel, no spell power or attack power share. The one exception is `PERIODIC_CAN_CRIT`, which
 //! every Forever-added physical and Fire periodic damage row in the pinned store carries (19 of
@@ -143,6 +153,7 @@ pub(crate) fn rows() -> Vec<Spell> {
         blood_sacrifice_trigger(),
         blood_sacrifice(),
         smite(),
+        rotcleaver(),
         bolderok_boulder(),
         grass_killer(),
         weed_whacker_grass_killer(),
@@ -155,6 +166,7 @@ pub(crate) fn rows() -> Vec<Spell> {
         soulrip(),
         yjnraathma(),
         skyshatter(),
+        hexcalibur(),
     ]
 }
 
@@ -248,8 +260,9 @@ fn grass_killer_row(id: i32, effect_ids: [i32; 2], damage: f64) -> Spell {
                 ..Effect::default()
             },
             // A Dummy (3) with base points 3 on the target (6): the "3 times as much damage" to
-            // Plants, which the server applies. The client's creature types (CreatureType) have
-            // no Plant and a request names none, so nothing reads it.
+            // Plants, which the server applies and preparation restates against a target of the
+            // Plant creature family (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`): the
+            // client's creature types (CreatureType) have no Plant.
             Effect {
                 id: effect_ids[1],
                 spell_id: id,
@@ -305,9 +318,10 @@ fn grounded_electroshocks() -> Spell {
                 ..Effect::default()
             },
             // SpellEffect 1351835: Apply Aura (6) of Dummy (4) on the caster, base points 3: the
-            // "3 times as much damage" to Dinosaurs, which the server applies. The client's
-            // creature types (CreatureType) have no Dinosaur and a request names none, so nothing
-            // reads it.
+            // "3 times as much damage" to Dinosaurs, which the server applies and preparation
+            // restates against a target of the Dinosaur creature family
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`): the client's creature types
+            // (CreatureType) have no Dinosaur.
             Effect {
                 id: 1_351_835,
                 spell_id: 1_311_505,
@@ -356,6 +370,120 @@ fn grounded_electroshock() -> Spell {
             target: [25, 0],
             ..Effect::default()
         }],
+        ..Spell::default()
+    }
+}
+
+/// Wyr'raendor, the Rotcleaver's chance on hit (trigger type 2, no rate and no cooldown stated):
+/// "Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much
+/// damage to Plants and Undead." The row is its own trigger, a Nature hit on the magic table that
+/// chains to a second target.
+fn rotcleaver() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 853311: Attributes_0 262144, Attributes_2 4096 and Attributes_15 8192.
+    attr[0] = 262_144;
+    attr[2] = 4_096;
+    attr[15] = ATTR_15_BIT_13;
+    let dummy = |id: i32, index: u8, base_points: f64| Effect {
+        id,
+        spell_id: 1_306_622,
+        index,
+        effect_type: 3,
+        base_points,
+        spell_level: 60,
+        pvp_mult: 1.0,
+        chain_amp: 1.0,
+        target: [6, 0],
+        ..Effect::default()
+    };
+    Spell {
+        id: 1_306_622,
+        name: "Rotcleaver".to_string(),
+        // SpellMisc 853311: SchoolMask 8, Nature.
+        school: 8,
+        attr,
+        // SpellLevels 152978: SpellLevel 60.
+        spell_level: 60,
+        // SpellMisc 853311: RangeIndex 6, SpellRange's 100 yards.
+        max_range: 100.0,
+        // SpellCategories 186690: magic.
+        defense_type: 1,
+        effects: vec![
+            // SpellEffect 1334089: School Damage (2) of 126 to the target (6), variance 0.33
+            // (105.2 to 146.8, the tooltip's 105 to 147), on 2 chain targets: the target and its
+            // nearest ally. No spell power or attack power coefficient.
+            Effect {
+                id: 1_334_089,
+                spell_id: 1_306_622,
+                index: 0,
+                effect_type: 2,
+                base_points: 126.0,
+                spell_level: 60,
+                variance: 0.330_000_013_11,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                chain_targets: 2,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            // SpellEffect 1334090: a Dummy (3) with base points 3, the "3 times as much damage"
+            // to Plants and Undead, which the server applies and preparation restates
+            // (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`).
+            dummy(1_334_090, 1, 3.0),
+            // SpellEffect 1334091: a Dummy (3) with base points 1, which the tooltip does not
+            // name.
+            dummy(1_334_091, 2, 1.0),
+        ],
+        ..Spell::default()
+    }
+}
+
+/// Hexcalibur's chance on hit (ItemEffect 236446, trigger type 2, no rate and no cooldown
+/// stated): "Increases damage and healing done by magical spells and effects by up to 50 for 10
+/// sec." The row is its own trigger and the buff it puts on the wearer. With no SpellAuraOptions
+/// row it neither stacks nor holds charges, so a proc while it is up starts the 10 sec again.
+fn hexcalibur() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 855558: Attributes_15 8192 and nothing else.
+    attr[15] = ATTR_15_BIT_13;
+    let aura = |id: i32, index: u8, aura: i32| Effect {
+        id,
+        spell_id: 1_308_843,
+        index,
+        // Apply Aura (6) on the caster (1), base points 50 of every magic school (misc 126),
+        // bonus coefficient 1.
+        effect_type: 6,
+        aura,
+        base_points: 50.0,
+        spell_level: 60,
+        sp_coef: 1.0,
+        misc: 126,
+        pvp_mult: 1.0,
+        chain_amp: 1.0,
+        target: [1, 0],
+        ..Effect::default()
+    };
+    Spell {
+        id: 1_308_843,
+        name: "Hexcalibur".to_string(),
+        // SpellMisc 855558: SchoolMask 32, Shadow.
+        school: 32,
+        attr,
+        // SpellLevels 153149: SpellLevel 60.
+        spell_level: 60,
+        // SpellMisc 855558: DurationIndex 1, SpellDuration's 10 sec.
+        duration_ms: 10_000,
+        // SpellMisc 855558: RangeIndex 6, SpellRange's 100 yards.
+        max_range: 100.0,
+        // SpellCategories 187129: magic, dispelled as Magic.
+        defense_type: 1,
+        dispel_type: 1,
+        effects: vec![
+            // SpellEffect 1337606: Mod Damage Done (13), 50 to the magic schools.
+            aura(1_337_606, 0, 13),
+            // SpellEffect 1337607: Mod Healing Done (135), 50.
+            aura(1_337_607, 1, 135),
+        ],
         ..Spell::default()
     }
 }

@@ -52,6 +52,11 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         22321 => heart_of_wyrmthalak(env),
         _ => return Ok(false),
     }
+    if env.sim.rules == super::sim::Rules::Forever {
+        // Heart of Wyrmthalak's hit against Orcs and Darkmoon Card: Maelstrom's against Aquatic
+        // enemies (`forever_effect_items::CREATURE_TYPE_DAMAGE_ITEMS`).
+        super::forever_effect_items::apply_creature_type_damage(env, item);
+    }
     Ok(true)
 }
 
@@ -65,7 +70,7 @@ pub(crate) const ITEMS: [i32; 15] = [
 /// Go `newDamageShieldEffect`: a damage shield: "When struck in combat inflicts damage to the
 /// attacker", off every melee hit the wearer takes. The damage neither crits nor partially
 /// resists.
-fn damage_shield(
+pub(super) fn damage_shield(
     env: &mut Environment,
     name: &str,
     item_id: i32,

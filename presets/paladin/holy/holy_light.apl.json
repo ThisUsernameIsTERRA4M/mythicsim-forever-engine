@@ -91,6 +91,29 @@
       "action": {
         "castSpell": {
           "spellId": {
+            "spellId": 1311595
+          },
+          "target": {
+            "type": "Self"
+          }
+        },
+        "condition": {
+          "not": {
+            "val": {
+              "auraIsActive": {
+                "auraId": {
+                  "spellId": 1311597
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
             "spellId": 25903,
             "rank": 4
           },

@@ -1,56 +1,56 @@
 {
   "actions": {
     "{\"spellId\":10396}": {
-      "casts": 1200.0,
+      "casts": 1800.0,
       "crit_ticks": 0.0,
-      "crits": 260.0,
-      "healing": 2851719.2659036806,
-      "hits": 940.0,
-      "overhealing": 164058.29956129476,
+      "crits": 404.0,
+      "healing": 4289173.04921135,
+      "hits": 1396.0,
+      "overhealing": 246754.45629980706,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":10463}": {
       "casts": 300.0,
-      "crit_ticks": 23639.0,
+      "crit_ticks": 23608.0,
       "crits": 0.0,
-      "healing": 1465261.0326202703,
+      "healing": 1465105.903877603,
       "hits": 0.0,
-      "overhealing": 2544758.2137406124,
+      "overhealing": 2544488.7974841916,
       "shielding": 0.0,
-      "ticks": 110946.0
+      "ticks": 110977.0
     },
     "{\"spellId\":10468}": {
-      "casts": 5076.0,
+      "casts": 4758.0,
       "crit_ticks": 0.0,
-      "crits": 1150.0,
-      "healing": 5614408.737106979,
-      "hits": 3926.0,
-      "overhealing": 363454.0579387818,
+      "crits": 1055.0,
+      "healing": 5253373.102800693,
+      "hits": 3703.0,
+      "overhealing": 340082.0747980004,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":10623}": {
-      "casts": 6000.0,
+      "casts": 5400.0,
       "crit_ticks": 0.0,
-      "crits": 3697.0,
-      "healing": 7893333.327845978,
-      "hits": 12631.0,
-      "overhealing": 2572502.4290434113,
+      "crits": 3429.0,
+      "healing": 9288540.407468522,
+      "hits": 11254.0,
+      "overhealing": 3027211.9227734865,
       "shielding": 0.0,
       "ticks": 0.0
     },
     "{\"spellId\":1239243}": {
-      "casts": 3790.0,
-      "crit_ticks": 4053.0,
+      "casts": 5662.0,
+      "crit_ticks": 7329.0,
       "crits": 0.0,
-      "healing": 3567347.9396722713,
+      "healing": 7536498.773374994,
       "hits": 0.0,
-      "overhealing": 715696.7711841004,
+      "overhealing": 1512004.9766249992,
       "shielding": 0.0,
-      "ticks": 13991.0
+      "ticks": 25244.0
     }
   },
-  "hps": 395.5857264354411,
-  "seconds_oom": 83.53016987574337
+  "hps": 514.730960955849,
+  "seconds_oom": 93.89529755036656
 }

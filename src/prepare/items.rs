@@ -222,6 +222,10 @@ fn item_from_row(row: std::rc::Rc<Message>) -> Item {
 /// Retribution Paladin holding it read 36% above its reference weapon (18 November 2026).
 const TORCH_OF_RETRIBUTION: i32 = 10515;
 
+/// The Wowhead Forever tooltip for item 281060 lists a one-hour conjured item with a
+/// minigame use and no combat stats (16 December 2026).
+const REPLICA_IRONFORGE_AIR_RIFLE: i32 = 281060;
+
 /// Go `NewItem` for one `ItemSpec`.
 pub(crate) fn new_item(spec: &Message, rules: Rules) -> Result<Item, Refusal> {
     let id = spec.i32("id");
@@ -230,6 +234,14 @@ pub(crate) fn new_item(spec: &Message, rules: Rules) -> Result<Item, Refusal> {
             "not_a_weapon",
             "Torch of Retribution is a quest item, not a weapon: it has no damage or speed to \
              sim. Equip your weapon and export again"
+                .to_string(),
+        ));
+    }
+    if rules == Rules::Forever && id == REPLICA_IRONFORGE_AIR_RIFLE {
+        return Err(Refusal::new(
+            "not_a_weapon",
+            "Replica Ironforge Air Rifle is a temporary minigame item with no combat stats. \
+             Remove it from your ranged slot and export again"
                 .to_string(),
         ));
     }
@@ -287,9 +299,9 @@ const DEFLECTION: i32 = 925;
 
 /// The Defense Deflection grants since Blizzard's WoW Forever hotfixes of 9 December 2026
 /// (Professions, Enchanting): "Enchant Bracer - Lesser Deflection and Enchant Necklace -
-/// Deflection now grant their stated +5 Defense (was incorrectly +2)." The client still carries
-/// the old value (spell 13930's SpellEffect, aura 30 on skill 95 Defense, base points 2 at build
-/// 1.60.1.71346), so the fix is the server's and the post is the source.
+/// Deflection now grant their stated +5 Defense (was incorrectly +2)." Client 1.60.1.71427
+/// carries it (spell 13930's SpellEffect, aura 30 on skill 95 Defense, base points 5; build
+/// 1.60.1.71346 still had 2).
 const DEFLECTION_DEFENSE_20261209: f64 = 5.0;
 
 /// Lesser Arcanum of Constitution: SpellItemEnchantment 1503 ("HP +100", effect type 3, arg
@@ -298,9 +310,9 @@ const LESSER_ARCANUM_OF_CONSTITUTION: i32 = 1503;
 
 /// The Health Lesser Arcanum of Constitution grants since Blizzard's WoW Forever hotfixes of 8
 /// December 2026 (Items and Spells): "Lesser Arcanum of Constitution Health increased by 50%.
-/// Tooltip will be updated at a later date." 100 to 150. The client still carries 100 (spell
-/// 15388's SpellEffect, aura 34 mod increase health, base points 100 at build 1.60.1.71346), so
-/// the fix is the server's and the post is the source.
+/// Tooltip will be updated at a later date." 100 to 150. Client 1.60.1.71427 carries it (spell
+/// 15388's SpellEffect, aura 34 mod increase health, base points 150; build 1.60.1.71346 still
+/// had 100).
 const LESSER_ARCANUM_OF_CONSTITUTION_HEALTH_20261208: f64 = 150.0;
 
 /// Forever's rules: enchants whose live value differs from the reference row. The reference
@@ -485,6 +497,11 @@ fn item_enchant_stats(item: &Item) -> Stats {
     Stats::default()
         .add(&item.enchant.stats)
         .add(&stats_from_pseudo_stats(&item.enchant.pseudo_stats))
+}
+
+/// The MP5 an item gives: its own, its random suffix's and its enchant's.
+pub(crate) fn item_mp5(item: &Item) -> f64 {
+    item_base_stats(item)[Stat::MP5] + item_enchant_stats(item)[Stat::MP5]
 }
 
 /// Go forever_rules.go `unifyGearHitAndCrit`.

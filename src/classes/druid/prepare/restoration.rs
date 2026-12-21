@@ -131,11 +131,10 @@ impl Druid {
         if self.tal.reflection == 0 {
             return;
         }
-        let fraction = Ladder::talent(17106, 3)
+        let talent = Ladder::talent(17106, 3);
+        let fraction = talent
             .effect(A_MOD_MANA_REGEN_INTERRUPT, 0)
             .fraction_at(self.tal.reflection);
-        sim.unit_mut(self.unit)
-            .pseudo_stats
-            .spirit_regen_rate_casting += fraction;
+        sim.add_talent_casting_regen(self.unit, &talent, fraction);
     }
 }

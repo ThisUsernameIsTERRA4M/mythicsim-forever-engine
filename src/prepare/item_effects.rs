@@ -28,12 +28,15 @@ pub(crate) fn apply_item_effects(env: &mut Environment) -> Result<(), Refusal> {
                 && (super::forever_items::has_chance_on_hit_item(item.id)
                     || super::forever_effect_items::on_use_damage_item(item.id).is_some()
                     || super::forever_effect_items::on_use_stat_item(item.id)
+                    || item.id == super::forever_effect_items::BLACKHANDS_BREADTH
+                    || item.id == super::forever_cannon::CANNONBALL_RUNNER
                     || super::forever_effect_items::equip_damage_proc(item.id).is_some()
                     || super::forever_tank_procs::has_item_effect(item.id)
                     || super::forever_mana_procs::has_item_effect(item.id)
                     || super::forever_items::is_raid_equip_effect(item.id)
                     || super::forever_items::item_bonuses(item.id).is_some()
                     || super::forever_effect_items::off_hand_hit(item.id).is_some()
+                    || super::forever_effect_items::spell_cost(item.id).is_some()
                     || crate::classes::forever_item_effect(&env.sim, unit, item.id)));
         if has_effect && !seen_items.contains(&item.id) && usable {
             seen_items.push(item.id);

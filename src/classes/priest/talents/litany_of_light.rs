@@ -55,7 +55,7 @@ impl LitanyOfLight {
         if let Some(cost) = &fight.spells[spell].cost {
             let mana = self.share * f64::from(cost.base);
             if mana > 0.0 {
-                fight.add_mana(mana, self.metrics);
+                fight.add_mana_from(spell, mana, self.metrics);
             }
         }
     }

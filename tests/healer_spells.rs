@@ -126,6 +126,44 @@ fn penance_heals_for_a_discipline_priest() {
     assert!(sum(&result, 1316995, "healing") > 0.0);
 }
 
+/// Blizzard's hotfixes of 15 December 2026 (push 115007): Penance's base healing doubles at every
+/// rank with its coefficient as it was, and Soul Warding takes 60% (was 15%) off Power Word:
+/// Shield's 500 mana. The reference keeps the frozen rows.
+#[test]
+fn penance_and_soul_warding_follow_the_december_15_hotfixes() {
+    const PENANCE_RANKS: [(i64, f64, f64); 4] = [
+        (402174, 126.0, 0.87 * 9.0),
+        (1240720, 200.0, 0.98 * 9.0),
+        (1240721, 268.0, 1.27 * 9.0),
+        (1316995, 425.0, 0.0),
+    ];
+    let casts: Vec<(i64, Option<Value>)> = [1316995, 10901].map(|id| (id, None)).to_vec();
+    let request = request("holy-priest", DISCIPLINE, &casts);
+    let live = prepared(&request);
+    let spell = |prepared: &Value, id: i64| -> Value {
+        prepared["player"]["spells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|spell| spell["action_id"]["spell_id"] == id)
+            .unwrap_or_else(|| panic!("no spell {id}"))
+            .clone()
+    };
+    for (id, before, levels) in PENANCE_RANKS {
+        let average = heal(&live, id)["direct"]["average"].as_f64().unwrap();
+        assert_eq!(average, (2.0 * before + levels).floor(), "{id}");
+        assert_eq!(heal(&live, id)["tick"].as_f64().unwrap(), average, "{id}");
+        let coefficient = spell(&live, id)["bonus_coefficient"].as_f64().unwrap();
+        assert!((coefficient - 0.19).abs() < 1e-6, "{id}: {coefficient}");
+    }
+    let result = simulate(&live);
+    assert!(sum(&result, 10901, "casts") > 0.0);
+    // 500 less Soul Warding's 60% and Mental Agility's 10%; Penance takes neither.
+    let cost = |id: i64| spell(&live, id)["default_cast"]["cost"].as_f64().unwrap();
+    assert!((cost(10901) - 150.0).abs() < 1e-6, "{}", cost(10901));
+    assert_eq!(cost(1316995), 385.0);
+}
+
 /// Tranquility (9863) heals the party of five each 2 sec over its 10 sec channel, which a
 /// 5 minute cooldown follows.
 #[test]
@@ -437,4 +475,39 @@ fn the_reference_rules_leave_the_healer_priest_alone() {
     for spell in [DIVINE_AEGIS_ABSORB, DESPERATE_PRAYER] {
         assert!(!text.contains(&format!("\"spell_id\":{spell}")), "{spell}");
     }
+}
+
+/// Soul Warding (402000) removes Power Word: Shield's cooldown, and Weakened Soul (6788, 15 sec)
+/// then limits it: a priest that only shields casts one on each of the party of five, waits for
+/// the first debuff to run out and casts five every 15 seconds. Without the talent the 4 second
+/// cooldown is the limit, and an Onyxia fight heals a raid, where the shield never waits.
+#[test]
+fn weakened_soul_limits_soul_wardings_shields_to_the_party() {
+    let built = |talents: &str, onyxia: bool| -> Value {
+        let mut built = request("holy-priest", talents, &[(POWER_WORD_SHIELD, None)]);
+        built["encounter"]["duration"] = json!(43);
+        built["encounter"]["durationVariation"] = json!(0);
+        if onyxia {
+            built["encounter"]["targets"][0]["id"] = json!(10184);
+        }
+        prepared(&built)
+    };
+    let casts = |prepared: &Value| -> f64 {
+        let result = simulate(prepared);
+        sum(&result, POWER_WORD_SHIELD, "casts") / result["iterationsDone"].as_f64().unwrap()
+    };
+    for renewed_hope in [true, false] {
+        let party = built(&discipline_without(false, !renewed_hope, false), false);
+        let limit = &effects(&party, "priest_heal_talents")[0]["soul_warding"];
+        assert_eq!(limit["members"], 5);
+        assert_eq!(limit["duration_ns"], 15_000_000_000_i64);
+        assert_eq!(limit["shield_spell_ids"].as_array().unwrap().len(), 10);
+        assert_eq!(casts(&party), 15.0, "Renewed Hope {renewed_hope}");
+    }
+    let cooldown = built(&discipline_without(true, false, false), false);
+    assert!(effects(&cooldown, "priest_heal_talents")[0]["soul_warding"].is_null());
+    assert_eq!(casts(&cooldown), 11.0);
+    let raid = built(DISCIPLINE, true);
+    assert!(effects(&raid, "priest_heal_talents")[0]["soul_warding"].is_null());
+    assert!(casts(&raid) > 25.0);
 }

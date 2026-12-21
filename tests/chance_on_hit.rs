@@ -4,6 +4,9 @@
 //! the item on one of fixtures/forever-gaps' requests, checks what the export carries, and that
 //! the request passes the gate and the effect acts. None of it reaches the Go reference's rules.
 
+#[path = "support/warrior_trees_20261104.rs"]
+mod warrior_trees_20261104;
+
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
 };
@@ -88,6 +91,7 @@ fn prepared(request: &Value, rules: Rules) -> Result<Value, String> {
     let mut request = request.clone();
     if rules == Rules::Forever {
         rogue_113483::forever_request(&mut request);
+        warrior_trees_20261104::forever_request(&mut request);
     }
     prepare_json_with(request.to_string().as_bytes(), "rust", rules).map_err(|e| e.to_string())
 }
@@ -278,7 +282,7 @@ fn seeping_willow_ticks_on_every_target() {
 }
 
 /// Deathbringer (17068): a Shadow Bolt (1305398) of 140 Shadow damage at once on the hit, at
-/// 1.8% a second of the weapon's 2.9 sec speed.
+/// the 1.9 procs a minute public raid logs show, priced on the weapon's 2.9 sec speed.
 #[test]
 fn deathbringer_casts_its_shadow_bolt() {
     let (prepared, player) = run(&fight(17068, 300, 1));
@@ -288,7 +292,7 @@ fn deathbringer_casts_its_shadow_bolt() {
     let speed = item_rows()[&17068]["weapon_speed"].as_f64().unwrap();
     for chance in chances(proc[0]) {
         assert!(
-            (chance - speed * 1.8 / 100.0).abs() < 1e-9,
+            (chance - speed * 1.9 / 60.0).abs() < 1e-9,
             "chance {chance}"
         );
     }

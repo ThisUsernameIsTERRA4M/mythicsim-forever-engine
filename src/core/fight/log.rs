@@ -57,6 +57,7 @@ impl<A: Agent> Fight<A> {
     /// Go `Unit.Label`.
     pub(crate) fn label_of(&self, side: Side) -> String {
         match side {
+            Side::Friendly(index) => format!("Friendly player {}", index + 1),
             Side::Player => self.config.player_label.clone(),
             Side::Target => self.config.target_label.clone(),
             Side::Pet(_) => self.active_pet(side).label.clone(),

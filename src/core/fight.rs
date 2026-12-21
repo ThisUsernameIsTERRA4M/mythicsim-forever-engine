@@ -34,6 +34,8 @@ pub(crate) mod proc_damage;
 pub(crate) mod raid;
 mod revelation;
 pub(crate) use on_use_damage::known as on_use_damage_known;
+mod cannon;
+mod friendly;
 mod heal_proc;
 pub(crate) mod healer_gear;
 pub(crate) mod healing;
@@ -41,6 +43,7 @@ pub(crate) mod healing_needed;
 pub(crate) mod heals;
 pub(crate) mod health_regen;
 mod log;
+pub(crate) mod mana_breakdown;
 pub(crate) mod melee;
 pub(crate) mod metrics;
 pub(crate) mod movement;
@@ -94,6 +97,9 @@ pub(crate) type TimerId = usize;
 /// `Pet(i)` is the pet at position `i` of the simulated pets, in unit index order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Side {
+    /// Only carried by a healing cast through the queue and cast time. These anonymous
+    /// recipients share the healing report bucket but have independent effect timers.
+    Friendly(u8),
     Target,
     Player,
     Pet(u8),
@@ -113,7 +119,7 @@ impl Side {
     pub(crate) fn index(self) -> usize {
         match self {
             Side::Target => 0,
-            Side::Player => 1,
+            Side::Player | Side::Friendly(_) => 1,
             Side::Extra(extra) => 2 + extra as usize,
             Side::Pet(pet) => DEFENDERS + pet as usize,
         }
@@ -178,6 +184,15 @@ pub(crate) trait Agent: Sized {
 
     fn extra_cast_condition(_fight: &Fight<Self>, _spell: SpellId, _behavior: Self::Spell) -> bool {
         true
+    }
+    /// A debuff can prevent a cast on one explicit ally while others remain eligible.
+    fn friendly_blocked(_fight: &Fight<Self>, _spell: SpellId, _player: u8) -> bool {
+        false
+    }
+    /// Whether a debuff on everyone `spell` could go to keeps it from being cast now, as
+    /// Weakened Soul does a Priest's Power Word: Shield.
+    fn no_target_left(_fight: &Fight<Self>, _spell: SpellId) -> bool {
+        false
     }
     /// Go `ExtraCastCondition` where a class wrapper may log a failure, as the druid's form
     /// check does. Every cast and cast check runs this one.
@@ -306,6 +321,8 @@ pub(crate) trait Agent: Sized {
     fn on_dot_tick(_fight: &mut Fight<Self>, _dot: DotId, _behavior: Self::Spell) {}
     /// The class part of a dot aura's OnGain, which Go runs before the dot's own.
     fn on_dot_gain(_fight: &mut Fight<Self>, _dot: DotId, _behavior: Self::Spell) {}
+    /// A timed heal on a friendly player completed its final tick.
+    fn friendly_hot_expired(_fight: &mut Fight<Self>, _spell: SpellId) {}
     /// The class part of a dot aura's OnExpire, which Go runs before the dot's own.
     fn on_dot_expire(_fight: &mut Fight<Self>, _dot: DotId, _behavior: Self::Spell) {}
     /// Go `RegisterMovementCallback`: a unit's movement starts, updates its position or ends.
@@ -539,6 +556,14 @@ pub(crate) enum SpellBehavior<S> {
     /// Go core/consumes.go Dragonbreath Chili's proc: on every target in unit index order, a
     /// magic hit on its own rolled base damage, dealt before the next target's.
     AreaRollDamage {
+        min: f64,
+        max: f64,
+    },
+    /// Cannonball Runner's use: summon the Scarlet Cannon.
+    ScarletCannonSummon,
+    /// The Scarlet Cannon's Cannon Fire: on every target, a rolled base damage that rolls no hit,
+    /// only the crit.
+    CannonFire {
         min: f64,
         max: f64,
     },
@@ -1598,6 +1623,11 @@ pub(crate) enum Action {
         dot: Option<DotId>,
     },
     DotTick(DotId),
+    FriendlyTick {
+        slot: usize,
+        applied: i64,
+        number: i32,
+    },
     /// A previous application ticking on another recipient after the healer changed targets.
     OtherHealTick {
         spell: SpellId,
@@ -2052,6 +2082,8 @@ pub(crate) struct Fight<A: Agent> {
     pub(crate) crusader: Option<Crusader>,
     /// Dragon's Call and the Emerald Dragon Whelp it summons.
     pub(crate) whelp: Option<whelp::Whelp>,
+    /// Cannonball Runner's use and the Scarlet Cannon it summons.
+    pub(crate) cannon: Option<cannon::Cannon>,
     pub(crate) sulfuras: Option<sulfuras::Sulfuras>,
     pub(crate) blade_of_hanna: Option<blade_of_hanna::BladeOfHanna>,
     /// The slows of the attack speed category, by the position of their aura on the target.
@@ -2085,6 +2117,7 @@ pub(crate) struct Fight<A: Agent> {
     /// A crit chance, as a fraction, the next heal rolls on top of its spell's: set by a class
     /// for the one heal it names (Renewed Hope) and put back to zero after it.
     pub(crate) heal_crit_bonus: f64,
+    pub(crate) friendly: friendly::FriendlyHealing,
     /// Dragonbreath Chili, when the character ate it.
     pub(crate) chili: Option<DragonbreathChili>,
     /// Enchant Weapon - Revelation, when a weapon carries it.
@@ -2172,6 +2205,8 @@ pub(crate) struct Fight<A: Agent> {
     /// The party's mana totems whose share of each mana tick the results name (see
     /// [`mp5_sources`]).
     pub(crate) mp5_sources: Vec<mp5_sources::Mp5Source>,
+    /// What gave the mana in each of the player's mana rows, for the results only.
+    pub(crate) mana_breakdown: mana_breakdown::ManaBreakdown,
     /// Forever's rule that a rotation's move waits for a queued spell to fire.
     pub(crate) move_waits_for_queued_cast: bool,
     /// Forever's rule that a melee swing leaves the Auto Shot timer alone.
@@ -2785,6 +2820,24 @@ impl<A: Agent> Fight<A> {
                 .is_pet()
                 .then(|| {
                     effects.iter().find_map(|effect| match effect {
+                        Effect::ScarletCannon {
+                            cannon_fire_spell_id,
+                            min_damage,
+                            max_damage,
+                            ..
+                        } if id.spell_id == *cannon_fire_spell_id && id.tag == 0 => {
+                            Some((*min_damage, *max_damage))
+                        }
+                        _ => None,
+                    })
+                })
+                .flatten()
+            {
+                SpellBehavior::CannonFire { min, max }
+            } else if let Some((min, max)) = caster
+                .is_pet()
+                .then(|| {
+                    effects.iter().find_map(|effect| match effect {
                         Effect::EmeraldDragonWhelp {
                             acid_spit_spell_id,
                             acid_spit_min,
@@ -3040,6 +3093,11 @@ impl<A: Agent> Fight<A> {
                         } if id.spell_id == *spell_id && id.item_id == *item_id && id.tag == 0 => {
                             activations.push((spells.len(), aura));
                             Some(SpellBehavior::None)
+                        }
+                        Effect::ScarletCannon { item_id, .. }
+                            if id.item_id == *item_id && id.tag == 0 =>
+                        {
+                            Some(SpellBehavior::ScarletCannonSummon)
                         }
                         Effect::SpeedOnUse { item_id, aura, .. }
                             if id.item_id == *item_id && id.tag == 0 =>
@@ -3637,6 +3695,7 @@ impl<A: Agent> Fight<A> {
         let mut jow_metrics: Option<usize> = None;
         for (side, auras) in unit_auras {
             let unit = match side {
+                Side::Friendly(_) => unreachable!("friendly effects have separate timers"),
                 Side::Player => "player",
                 Side::Target => "target",
                 Side::Pet(_) => "pet",
@@ -4445,6 +4504,7 @@ impl<A: Agent> Fight<A> {
             stat_aura_labels: stat_aura_labels.clone(),
             crusader: None,
             whelp: None,
+            cannon: None,
             sulfuras: None,
             blade_of_hanna: None,
             thunderfury: None,
@@ -4459,6 +4519,7 @@ impl<A: Agent> Fight<A> {
             power_infusion: None,
             healing_dealt_factor: 1.0,
             heal_crit_bonus: 0.0,
+            friendly: friendly::FriendlyHealing::default(),
             chili: None,
             revelation: None,
             mob_type_spell_damage: None,
@@ -4520,6 +4581,7 @@ impl<A: Agent> Fight<A> {
             hp_percent_for_defensives: player.hp_percent_for_defensives,
             casting_regen_at_once: player.casting_regen_at_once,
             mp5_sources: Vec::new(),
+            mana_breakdown: Default::default(),
             move_waits_for_queued_cast: player.move_waits_for_queued_cast,
             melee_keeps_auto_shot_timer: player.melee_keeps_auto_shot_timer,
             move_arrives_at_destination: player.move_arrives_at_destination,
@@ -4559,6 +4621,11 @@ impl<A: Agent> Fight<A> {
             fight.enable_energy_bar(energy);
         }
         fight.bind_mp5_sources(&player.mp5_sources, &stat_places)?;
+        fight.bind_mana_regen_sources(
+            &player.mana_regen_sources,
+            mana_breakdown::swapped_regen_sources(effects)?,
+            &stat_places,
+        )?;
         for effect in effects {
             let mut struck = energy::StruckEnergize::default();
             let (rng_label, chances, resource, amount, metrics_action_id, delay_ns) = match effect {
@@ -5234,6 +5301,7 @@ impl<A: Agent> Fight<A> {
                     }
                 }
                 Effect::EmeraldDragonWhelp { .. } => fight.bind_whelp(effect)?,
+                Effect::ScarletCannon { .. } => fight.bind_cannon(effect)?,
                 Effect::Revelation { .. } => fight.bind_revelation(effect)?,
                 Effect::SulfurasHandOfRagnaros { .. } => fight.bind_sulfuras(effect)?,
                 Effect::BladeOfHanna { .. } => fight.bind_blade_of_hanna(effect)?,
@@ -6129,6 +6197,7 @@ impl<A: Agent> Fight<A> {
     fn reset(&mut self) {
         self.in_prepull = true;
         self.healing_needed.begin();
+        self.friendly.reset();
         self.duration = self.config.base_duration;
         if self.config.duration_variation != 0 {
             let variation = self.config.duration_variation * 2;
@@ -6523,6 +6592,11 @@ impl<A: Agent> Fight<A> {
                 }
             }
             Action::DotTick(dot) => self.periodic_tick(dot, handle),
+            Action::FriendlyTick {
+                slot,
+                applied,
+                number,
+            } => self.friendly_tick(slot, applied, number),
             Action::OtherHealTick {
                 spell,
                 snapshot,

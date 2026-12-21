@@ -102,6 +102,14 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
             shared_on_use::apply(env, OnUseKind::SimpleStatActive, item);
             return Ok(true);
         }
+        if item == super::forever_effect_items::BLACKHANDS_BREADTH {
+            blackhands_breadth(env);
+            return Ok(true);
+        }
+        if item == super::forever_cannon::CANNONBALL_RUNNER {
+            super::forever_cannon::register_use(env);
+            return Ok(true);
+        }
         if let Some(cfg) = super::forever_effect_items::equip_damage_proc(item) {
             shared_items::apply(env, ProcKind::Damage, &cfg);
             // An equip proc whose hit deals more to some creature types (Soulrip Staff).
@@ -120,6 +128,12 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         }
         let off_hand_hit = super::forever_effect_items::off_hand_hit(item);
         if let Some(bonus) = item_bonuses(item) {
+            // A weapon with a chance on hit beside its bonuses (Wyr'raendor, the Rotcleaver's
+            // attack power against Elementals and its Rotcleaver): the chance on hit's aura, which
+            // has the item's name and is up while the item is worn, carries the bonuses too.
+            if off_hand_hit.is_none() && apply_chance_on_hit_item(env, item) {
+                return Ok(true);
+            }
             let aura = register_item_bonus_aura(env, item, &bonus.name);
             if let Some((_, percent)) = off_hand_hit {
                 attach_off_hand_hit(env, aura, percent);
@@ -129,6 +143,11 @@ pub(crate) fn apply_item_effect(env: &mut Environment, item: i32) -> Result<bool
         if let Some((name, percent)) = off_hand_hit {
             let aura = register_item_bonus_aura(env, item, name);
             attach_off_hand_hit(env, aura, percent);
+            return Ok(true);
+        }
+        if let Some((name, percent)) = super::forever_effect_items::spell_cost(item) {
+            let aura = register_item_bonus_aura(env, item, name);
+            attach_spell_cost(env, aura, percent);
             return Ok(true);
         }
         if item == THRASH_BLADE {
@@ -192,9 +211,12 @@ fn chance_on_hit_defense(env: &mut Environment, cfg: &SpellDataProc) {
     }
 }
 
-/// Movement and threat bonuses from the Forever raid items' equip spells.
+/// Movement, threat and damage shields from the Forever raid items' equip spells.
 pub(crate) fn is_raid_equip_effect(item: i32) -> bool {
-    matches!(item, 278211 | 278316 | 278299 | 278929 | 279493 | 278540)
+    matches!(
+        item,
+        278211 | 278316 | 278299 | 278929 | 279493 | 278540 | 278506
+    )
 }
 
 fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
@@ -210,6 +232,27 @@ fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
         278929 => ("Moonmist Mask", 1298502, 0.0, 0.98),
         279493 => ("Chillhowl's Dominion", 1292684, 0.0, 1.02),
         278540 => ("Starlight Throwing Knives", 1292683, 0.0, 1.01),
+        // Ring of Root and Star has two distinct damage shields in build 1.60.1.71346.
+        // Keep both spell IDs so each school takes its own modifiers and reports its hits.
+        278506 => {
+            super::classic_items::damage_shield(
+                env,
+                "Bramble Root",
+                item,
+                1307508,
+                school::NATURE,
+                3.0,
+            );
+            super::classic_items::damage_shield(
+                env,
+                "Blazing Star",
+                item,
+                1307509,
+                school::ARCANE,
+                3.0,
+            );
+            return;
+        }
         _ => return,
     };
     let aura = env.sim.register_aura(
@@ -326,6 +369,22 @@ fn attach_off_hand_hit(env: &mut Environment, aura: AuraId, percent: f64) {
             proc_mask: ProcMask::MELEE_OH,
             kind: SpellModType::BonusHitPercent,
             float_value: percent,
+            ..SpellModConfig::default()
+        },
+    );
+}
+
+/// An equip line's spell cost share (`forever_effect_items::SPELL_COST_ITEMS`): a percent on every
+/// spell of a magic school that costs mana, while the item's aura is up.
+fn attach_spell_cost(env: &mut Environment, aura: AuraId, percent: f64) {
+    use super::spell_mod::{SpellModConfig, SpellModType};
+    env.sim.attach_spell_mod(
+        aura,
+        SpellModConfig {
+            kind: SpellModType::PowerCostPct,
+            school: !super::spell::school::PHYSICAL & 0x7f,
+            resource_type: Some(super::spell::Resource::Mana),
+            float_value: percent / 100.0,
             ..SpellModConfig::default()
         },
     );
@@ -787,6 +846,65 @@ fn thrash_blade(env: &mut Environment) {
     );
 }
 
+/// Blackhand's Breadth (13965) under Forever's rules
+/// ([`super::forever_effect_items::BLACKHANDS_BREADTH`]): the use activates the mark's aura on the
+/// wearer for the row's 20 sec, a crit bonus on each of the wearer's spells that hits an enemy, on
+/// the item's 5 minute cooldown and 20 sec of the trinket category. The mark is not rolled on the
+/// hit table: it lands with the use. `export_items` hands the aura's changes to the fight.
+fn blackhands_breadth(env: &mut Environment) {
+    use super::forever_effect_items::{
+        blackhands_breadth_crit_percent, BLACKHANDS_BREADTH, BLACKHANDS_BREADTH_AURA,
+        BLACKHANDS_BREADTH_MARK,
+    };
+    use super::spell_mod::{SpellModConfig, SpellModType};
+    let unit = env.player;
+    let crit = blackhands_breadth_crit_percent(env);
+    let aura = env.sim.register_aura(
+        unit,
+        AuraConfig {
+            label: BLACKHANDS_BREADTH_AURA.to_string(),
+            action_id: Some(ActionId::item(BLACKHANDS_BREADTH)),
+            duration: must_find(BLACKHANDS_BREADTH_MARK).duration(),
+            ..AuraConfig::default()
+        },
+    );
+    env.sim.attach_spell_mod(
+        aura,
+        SpellModConfig {
+            kind: SpellModType::BonusCritPercent,
+            float_value: crit,
+            // A heal lands on a friend, never on the marked enemy.
+            spell_filter: Some(Rc::new(|sim: &Sim, spell: SpellId| {
+                !sim.spell(spell).proc_mask.matches(ProcMask::SPELL_HEALING)
+            })),
+            ..SpellModConfig::default()
+        },
+    );
+    for effect in shared_on_use::on_use_effects_for(BLACKHANDS_BREADTH, env.sim.rules) {
+        let cast = shared_on_use::on_use_cast(&mut env.sim, unit, &effect);
+        let spell = env.sim.register_spell(
+            unit,
+            SpellConfig {
+                action_id: ActionId::item(BLACKHANDS_BREADTH),
+                proc_mask: ProcMask::EMPTY,
+                flags: SpellFlag::NO_ON_CAST_COMPLETE,
+                cast,
+                ..SpellConfig::default()
+            },
+        );
+        env.sim.add_major_cooldown(
+            unit,
+            MajorCooldown {
+                spell,
+                priority: 0,
+                cooldown_type: cooldown_type::DPS,
+                allow_spell_queueing: false,
+                timings: Vec::new(),
+            },
+        );
+    }
+}
+
 /// items_weapons.go Bonereaver's Edge.
 fn bonereavers_edge(env: &mut Environment) {
     create_weapon_proc_trigger(env, 17076, "Bonereaver's Edge", 2.0, false, |env| {
@@ -866,6 +984,8 @@ fn weapon_proc_aura(
 /// items_trinkets.go Hand of Justice.
 fn hand_of_justice(env: &mut Environment) {
     let unit = env.player;
+    // 3 times as likely against Dwarves under Forever's rules.
+    let proc_chance = super::forever_effect_items::hand_of_justice_chance(env);
     env.sim.make_proc_trigger_aura(
         unit,
         &ProcTrigger {
@@ -874,7 +994,7 @@ fn hand_of_justice(env: &mut Environment) {
             callback: CallbackMask::ON_SPELL_HIT_DEALT,
             proc_mask: ProcMask::MELEE,
             outcome: HitOutcome::LANDED,
-            proc_chance: 0.01,
+            proc_chance,
             icd: 2 * SECOND,
             trigger_immediately: true,
             ..ProcTrigger::default()

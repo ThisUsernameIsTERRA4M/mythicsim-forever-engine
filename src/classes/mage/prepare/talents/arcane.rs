@@ -227,8 +227,8 @@ impl Mage {
         if rank == 0 {
             return;
         }
-        sim.unit_mut(unit).pseudo_stats.spirit_regen_rate_casting +=
-            spell_data().arcane_meditation.fraction_at(rank);
+        let talent = &spell_data().arcane_meditation;
+        sim.add_talent_casting_regen(unit, talent, talent.fraction_at(rank));
     }
 
     /// Arcane Blast landing (20/40% at 1/2 points), an Arcane Missiles missile hitting (a quarter

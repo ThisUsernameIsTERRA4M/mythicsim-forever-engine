@@ -5,14 +5,17 @@
 //! hunter's real ranged haste, which swings once on arrival and then on every tick for a share
 //! of the rank's base, on the melee special hit table without a crit roll (community #703).
 //!
-//! Under Forever's rules (the effect's `guardian`) a hawk swing is a guardian's, from Forever's
-//! combat logs (docs/mechanics.md): a roll on a fixed average plus a share of the
-//! owner's ranged attack power, taken through the target's armor, on the melee special table with
-//! a crit roll at Ferocity's crit plus half the owner's.
-
+//! Under Forever's rules (the effect's `guardian`) a hawk swing is a guardian's auto attack, from
+//! Forever's level 60 raid logs (docs/mechanics.md): a roll plus a share of the owner's ranged
+//! attack power, taken through the target's armor, on a white attack table of its own (glancing
+//! blows, one roll for the crit) with a crit chance of Ferocity's plus its owner's whole crit. The
+//! dive bomb there takes none of its owner's damage multipliers or its spell's crit and reads the
+//! owner's ranged attack power without Hunter's Mark: the same logs read the bare row on it.
 use crate::{
     contracts::prepared_v2::HawkGuardian,
-    core::fight::{melee::PhysicalOutcome, Agent, DotId, Fight, Outcome, Side, SpellId},
+    core::fight::{
+        melee::PhysicalOutcome, Agent, DotId, Fight, Outcome, Side, SpellId, SpellResult,
+    },
 };
 
 /// The bound Summon Hawk.
@@ -59,16 +62,20 @@ impl SummonHawk {
 
     /// The cast's `ApplyEffects`.
     pub(crate) fn apply<A: Agent>(&self, fight: &mut Fight<A>, spell: SpellId, target: Side) {
-        // Go fuses this multiply and add on the reference arm64 build.
-        let damage = self
-            .attack_power_share
-            .mul_add(fight.ranged_attack_power(), self.base_damage);
         let outcome = if self.always_hits {
             PhysicalOutcome::MeleeSpecialCritOnly { count: true }
         } else {
             PhysicalOutcome::MeleeSpecialHitAndCrit { count: true }
         };
-        let result = fight.calc_physical_damage(spell, target, damage, outcome);
+        let result = if self.guardian.is_some() {
+            Self::forever_dive_bomb(fight, spell, target, self, outcome)
+        } else {
+            // Go fuses this multiply and add on the reference arm64 build.
+            let damage = self
+                .attack_power_share
+                .mul_add(fight.ranged_attack_power(), self.base_damage);
+            fight.calc_physical_damage(spell, target, damage, outcome)
+        };
         fight.deal_damage(spell, result, false);
         if !result.landed() {
             return;
@@ -90,6 +97,35 @@ impl SummonHawk {
         fight.tick_once(hawk);
     }
 
+    /// The dive bomb under Forever's rules: the row's base plus its share of the owner's ranged
+    /// attack power stat (no Hunter's Mark), with none of the owner's damage multipliers and only
+    /// the owner's crit. Forever's raid logs of 19 December 2026 read 81 plus 4% of the owner's
+    /// ranged attack power (80.8 at that slope, 6,316 rank 4 hits of 607 owner pulls, every owner
+    /// with Unleashed Fury 5/5 and Focused Fire 2/2), and its crit at the owner's Auto Shot crit
+    /// less 1.7 with Ferocity 5/5 or none alike (19.3% of 6,607 and 1,299 dives).
+    fn forever_dive_bomb<A: Agent>(
+        fight: &mut Fight<A>,
+        spell: SpellId,
+        target: Side,
+        hawk: &SummonHawk,
+        outcome: PhysicalOutcome,
+    ) -> SpellResult {
+        let attack_power = fight.unit(Side::Player).powers.ranged_attack_power;
+        let damage = hawk
+            .attack_power_share
+            .mul_add(attack_power, hawk.base_damage);
+        let (spell_crit, ignores) = (
+            fight.spells[spell].bonus_crit_percent,
+            fight.spells[spell].flags.ignore_attacker_modifiers,
+        );
+        fight.spells[spell].bonus_crit_percent = 0.0;
+        fight.spells[spell].flags.ignore_attacker_modifiers = true;
+        let result = fight.calc_physical_damage(spell, target, damage, outcome);
+        fight.spells[spell].bonus_crit_percent = spell_crit;
+        fight.spells[spell].flags.ignore_attacker_modifiers = ignores;
+        result
+    }
+
     /// A hawk's swing. Under Forever's rules a guardian's, [`Self::guardian_swing`]; otherwise
     /// Go `CalcAndDealPeriodicSnapshotDamage` with `OutcomeMeleeSpecialHit`, the melee special
     /// table of beta reports 2695 and 2701 without a crit roll: a hawk's attacks can miss, be
@@ -103,10 +139,12 @@ impl SummonHawk {
 
     /// A guardian hawk's swing, read off Forever's combat logs: the roll's average plus
     /// `attack_power_coefficient` for each point of the owner's ranged attack power, before the
-    /// target's armor and the owner's damage multipliers, and a crit roll at the spell's flat crit
-    /// (Ferocity's) plus `crit_share` of the owner's crit and offset. The owner's crit is read
-    /// when the hawk swings; its ranged attack power is the stat's, not Hunter's Mark's, which is
-    /// the target's.
+    /// target's armor and the owner's damage multipliers, on a white attack table of its own
+    /// (miss, dodge, parry and block in front, a glancing blow, a crit, else a hit, on one roll),
+    /// with a crit chance of the spell's flat crit (Ferocity's) plus `crit_share` of the owner's
+    /// crit and offset and `crit_bonus`. The owner's crit and ranged attack power are read when
+    /// the hawk swings (the hawk's own logged attack power follows its owner's); the attack
+    /// power is the stat's, not Hunter's Mark's, which is the target's.
     fn guardian_swing<A: Agent>(fight: &mut Fight<A>, dot: DotId, guardian: &HawkGuardian) {
         let (spell, side) = (fight.dots[dot].spell, fight.dots[dot].side);
         let (low, high) = guardian.swing_bounds();
@@ -120,12 +158,7 @@ impl SummonHawk {
         let spell_crit = fight.spells[spell].bonus_crit_percent;
         fight.spells[spell].bonus_crit_percent =
             spell_crit + guardian.crit_adjustment(powers.physical_crit_percent);
-        let result = fight.calc_physical_damage(
-            spell,
-            side,
-            base,
-            PhysicalOutcome::MeleeSpecialHitAndCrit { count: true },
-        );
+        let result = fight.calc_physical_damage(spell, side, base, PhysicalOutcome::GuardianWhite);
         fight.spells[spell].bonus_crit_percent = spell_crit;
         fight.deal_damage(spell, result, true);
     }
@@ -169,39 +202,40 @@ mod tests {
 
     fn guardian() -> HawkGuardian {
         HawkGuardian {
-            swing_average: 12.0,
-            swing_spread: 1.0 / 3.0,
-            attack_power_coefficient: 0.015,
-            crit_share: 0.5,
+            swing_average: 15.0,
+            swing_spread: 0.2,
+            attack_power_coefficient: 0.0175,
+            crit_share: 1.0,
             crit_offset: 2.0,
-            crit_bonus: 0.0,
+            crit_bonus: 4.0,
         }
     }
 
     #[test]
-    fn a_swing_rolls_a_third_either_side_of_its_average() {
+    fn a_swing_rolls_its_spread_either_side_of_its_average() {
         let (low, high) = guardian().swing_bounds();
-        assert!((low - 8.0).abs() < 1e-12 && (high - 16.0).abs() < 1e-12);
+        assert!((low - 12.0).abs() < 1e-12 && (high - 18.0).abs() < 1e-12);
     }
 
-    /// The hawk reads half of what its owner's crit and offset make, less the owner's crit the
-    /// spell reads: 0.5 * (20 + 2) - 20 = -9, so the spell's 20 plus -9 is 11.
+    /// The hawk reads its owner's whole crit and offset plus its 4, less the owner's crit the
+    /// spell reads: 1.0 * (20 + 2) + 4 - 20 = 6, so the spell's 20 plus 6 is 26.
     #[test]
-    fn a_hawks_crit_is_half_its_owners() {
+    fn a_hawks_crit_is_its_owners_plus_its_bonus() {
         let adjustment = guardian().crit_adjustment(20.0);
-        assert!((adjustment - -9.0).abs() < 1e-12);
-        assert!((20.0 + adjustment - 0.5 * (20.0 + 2.0)).abs() < 1e-12);
-        // Without an owner crit it keeps half the offset.
-        assert!((guardian().crit_adjustment(0.0) - 1.0).abs() < 1e-12);
+        assert!((adjustment - 6.0).abs() < 1e-12);
+        assert!((20.0 + adjustment - 26.0).abs() < 1e-12);
+        // Without an owner crit it keeps the offset and its bonus.
+        assert!((guardian().crit_adjustment(0.0) - 6.0).abs() < 1e-12);
     }
 
-    /// The hotfixes of 25 November 2026 give a hawk 5% more crit beside its share: 11 becomes 16.
+    /// A share below the whole takes that part of the owner's crit and offset: half of 22 is 11,
+    /// plus 4 is 15.
     #[test]
-    fn a_hawks_crit_bonus_adds_to_its_share() {
+    fn a_hawks_crit_share_scales_its_owners_crit() {
         let hawk = HawkGuardian {
-            crit_bonus: 5.0,
+            crit_share: 0.5,
             ..guardian()
         };
-        assert!((20.0 + hawk.crit_adjustment(20.0) - 16.0).abs() < 1e-12);
+        assert!((20.0 + hawk.crit_adjustment(20.0) - 15.0).abs() < 1e-12);
     }
 }

@@ -10,6 +10,9 @@
 //!   proc at the assumed 1.08 a minute granting one main hand attack, as Flurry Axe's. Before, the
 //!   blade did nothing.
 
+#[path = "support/warrior_trees_20261104.rs"]
+mod warrior_trees_20261104;
+
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
 };
@@ -55,6 +58,10 @@ fn swapping(fixture: &str, old: i64, new: i64) -> Value {
 }
 
 fn prepare(request: &Value, rules: Rules) -> Value {
+    let mut request = request.clone();
+    if rules == Rules::Forever {
+        warrior_trees_20261104::forever_request(&mut request);
+    }
     prepare_json_with(request.to_string().as_bytes(), "rust", rules)
         .unwrap_or_else(|err| panic!("{err}"))
 }

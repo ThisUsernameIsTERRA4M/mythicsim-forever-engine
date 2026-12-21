@@ -117,7 +117,7 @@ JUNK_NAME = re.compile(
 # Testament of Hope 13315 reads as a test row to `\btest` (five refused sims, 29 November 2026).
 # Old Greatsword 1513, a grey two-hand sword, reads as one to `^old` (a refused Retribution Paladin
 # Quick Sim, 5 December 2026).
-REAL_ITEMS = {280505, 13315, 1513}
+REAL_ITEMS = {278419, 280505, 13315, 1513}
 
 # Items of the client's quest class (Item.ClassID 12) with an equipment slot that characters wear
 # into a fight. Gahz'ridian Detector 9978 is a head piece with no armor and no stats (two refused
@@ -165,7 +165,12 @@ REFERENCE_SETS = {
     "Grovekeeper Rage": 2113,
     "Grovekeeper Eclipse": 2114,
     "Grovekeeper Ferocity": 2115,
+    # Bark of the Scale 278476 and Shard of the Scale 17064.
+    "Scale of the Gods": 241,
 }
+# The name a set's reference rows carry where the client has renamed it: preparation finds a reference
+# set by name.
+REFERENCE_SET_NAMES = {"Scale of the Gods": "Shard of the Gods"}
 # Soulforge Armor (ItemSet 1673) is the reissued Tier 0.5 Paladin set: its reference rows are
 # 226969 to 226992, and the client adds Soulforge Boots 226999 of the same set. The pieces count
 # together by set_id; preparation gives them Soulforge Armor's bonuses by name
@@ -457,6 +462,9 @@ RESISTANCES = [35, 36, 37, 38, 39]
 # travel, mount and swim speed, a zone the fight is never in, falling, stealth detection, a
 # gathering or crafting profession, quest text, and uses and procs that only control or dispel
 # an enemy, or only raise the damage the wearer takes. Each names the items it was written for.
+# A unique-equipped group that allows one piece ("Unique-Equipped: Gift of the Wild Gods (1)", Wild
+# God's Blessing 291869, the only item of its group): for one item it is the unique flag.
+UNIQUE_GROUP = re.compile(r"Unique-Equipped: [^()]+ \(1\)")
 NO_FIGHT_EFFECT = [
     re.compile(pattern)
     for pattern in [
@@ -484,6 +492,27 @@ NO_FIGHT_EFFECT = [
         # Filcher's Cowl 219343: its equip spell (443632) raises the stealth level and the range
         # of Disarm Trap, Pick Pocket and Distract, none of which a fight reads.
         r"Equip: Increases your effective stealth level by \d+\.",
+        # Raid drops revealed by 16 December 2026: Foreststalker Treads 278480 (stealth in forests), Old
+        # Gloomlurker Eye 278419 (stealth detection), Mask of the Dreadmother 278936 (poison duration),
+        # Rootbinder's Boots 278456 (roots the first enemy to strike the wearer) and Skywarden Pendant
+        # 278298 (ranged damage taken, which no encounter deals).
+        r"Equip: Increases your effective stealth level by \d+ in [A-Za-z ]+ areas\.",
+        r"Use: Increases your effective stealth detection level by \d+ for \d+ sec\. .*",
+        r"Equip: Reduces the duration of all poison effects applied to you by \d+%\.",
+        r"Use: Call upon nature's protection for \d+ sec\. The first enemy to strike you with a melee "
+        r"attack becomes Rooted for \d+ sec\. .*",
+        r"Equip: Reduces ranged damage taken by \d+\.",
+        # Darkened Apotheosis Signet 280213, Gloves of Stolen Divinity 280209 and the quest use of
+        # Twisted Bough of the World Tree 266151.
+        r"Equip: Reduces the hit chance of Fear effects against you by \d+%\.",
+        r"Equip: Increases the chance your Pick Pocket and Distract abilities are successful by \d+%\.",
+        r"Use: Use: Commune with slumbering druids within the Stormrage Barrow Dens\. .*",
+        # The second line of Taldramir 266153's wisp (UNSTATED_PROC).
+        r"If brought below 20% health, it flourishes to instantly heal for its remaining potential\. .*",
+        # Bark of the Scale 278476: no fight here kills a target for experience.
+        r"Equip: Restores \d+ Health when you kill a Dragonkin that gives experience\. .*",
+        # Inverted Stopwatch 278975: the use is movement speed while walking backwards.
+        r"Use: Increases movement speed while walking backwards by \d+% for \d+ sec\. .*",
         # Wicked Ritualist's Kris 273832; Razza's Heart, Skarr's Broken Gauntlet, Mushgog's Crown
         # of Thorns 277556 to 277558.
         r"Quest Item",
@@ -594,6 +623,11 @@ ENGINE_EFFECT = [
         # Lightcrest Hammer 276419.
         "Chance on hit: Smites a target for 105 Holy damage. Deals 2 times as much damage to "
         "Undead.",
+        # Wyr'raendor, the Rotcleaver 278217: Rotcleaver (1306622) at the rate logs measured
+        # (shared_items.rs, MEASURED_CHANCE_ON_HIT_PPM). Its 30 attack power against Elementals is
+        # a creature type bonus and applies.
+        "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals "
+        "3 times as much damage to Plants and Undead.",
         # Fingerbreaker Stamp 276743: Strength while the wearer bleeds, which nothing in a fight
         # here causes, so the item is worn with its other lines (forever_effect_items.rs).
         "Equip: Increases Strength by 38 while affected by a Bleed.",
@@ -607,11 +641,17 @@ ENGINE_EFFECT = [
         # Totem of Sustaining 23200: a fourth Water Shield globe (the shaman package's
         # prepare/items.rs).
         "Equip: Increases the maximum number of charges on your Water Shield by 1.",
+        # Hexcalibur 278661: Hexcalibur (1308843), 50 spell damage and healing for 10 sec, a
+        # chance on hit (CHANCE_ON_HIT_ITEMS).
+        "Chance on hit: Increases damage and healing done by magical spells and effects by up to "
+        "50 for 10 sec.",
         # Bolt's Charged Eyeball 280032: Grounded Electroshocks (EQUIP_DAMAGE_PROC_ITEMS).
         "Equip: Dealing damage has a chance to deal 60 Nature damage to you or your current "
         "target. Deals 3 times as much damage to Dinosaurs. (Proc chance: 15%, 3s cooldown)",
         # Vaelorian's Clutches 278264: off hand hit (OFF_HAND_HIT_ITEMS).
         "Equip: Improves your chance to hit with Off Hand attacks by 2.0%.",
+        # Thornrot Treads 278238: a share off mana costs (forever_effect_items::SPELL_COST_ITEMS).
+        "Equip: Reduces the Mana cost of spells by 1%.",
         # Soulrip Staff 278229: Soulrip (EQUIP_DAMAGE_PROC_ITEMS), read as Farraki Kris's is.
         "Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and "
         "drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)",
@@ -683,17 +723,10 @@ UNSTATED_PROC = [
         # The items are worn without the proc. Featherstorm Longbow 278219: Storm Shot (1306765,
         # SpellEffect 1334310: 105 Nature, variance 0.39).
         "Chance on hit: Strike your ranged target with a Storm Shot for 85 to 125 Nature damage.",
-        # Wyr'raendor, the Rotcleaver 278217: Rotcleaver (1306622). Its 30 attack power against
-        # Elementals is a creature type bonus and applies.
-        "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals "
-        "3 times as much damage to Plants and Undead.",
         # Abysswalker Greathammer 280206: Light in the Dark (1307940). Its 33 attack power against
         # Undead applies.
         "Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage "
         "to Undead and Demons.",
-        # Hexcalibur 278661: Hexcalibur (1308843), 50 spell damage and healing for 10 sec.
-        "Chance on hit: Increases damage and healing done by magical spells and effects by up to "
-        "50 for 10 sec.",
         # Matron's Call 278551: its equip spell (1305732, SpellAuraOptions 247014: ProcChance 100
         # on healing, 45 sec recovery) summons an Onyxia Whelpling (1305718), and no client row
         # states what the whelpling deals.
@@ -730,6 +763,37 @@ UNSTATED_PROC = [
         # names the Shocks that wake it or the Stormstrike it shortens, and it acts on Undead only.
         "Equip: Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 "
         "sec.",
+        # The Barrow Deeps' last drops, listed since 16 December 2026 (client 1.60.1.71427).
+        # Riftbite 278665 (1309191: 70 Arcane, variance 0.33) and Buriza-Do Kyanon 278957 (1309005:
+        # 54 Frost, variance 0.23, up to 3 targets) are chances on hit (ItemEffect trigger type 2)
+        # with no SpellAuraOptions row and no chance in the tooltip, so no row states a rate.
+        "Chance on hit: Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage "
+        "if the target is casting.",
+        "Chance on hit: Deal 48 to 60 Frost damage and slow movement speed by 40% for 5 sec. "
+        "Strikes up to 2 additional nearby enemies, may strike the original target multiple times.",
+        # Idol of Primal Attraction 278969: its aura (1309062) is a dummy of 1000 and 2000 ms, as
+        # Totem of Elders' is, and no row states how a Rake extended by part of a tick period ticks.
+        "Equip: Shred damage extends the duration of your Rake on the target by 1 sec. Against "
+        "Demons, this duration is extended by an additional 2 sec.",
+        # The other raid pieces of level 60 that Wowhead lists by 16 December 2026. Blackthorne Boots
+        # 278501 (1306900): a crit aura for targets below 25% health, and a healer's targets have no
+        # simulated health here.
+        "Equip: Improves your chance to get a critical strike or heal by 6.0% against targets below "
+        "25% Health.",
+        # Warplate of Burden 278452 (1307760): a dummy aura for a full inventory, which no request states.
+        "Equip: Increases Strength by 10 while carrying a full inventory.",
+        # Idol of the Wild Court 278460 (1307400) and Libram of the Wild Sky 278278 (1306786): dummy
+        # auras, as Totem of Elders' and Totem of The Undergrove's are. No row names the spells.
+        "Equip: Wrath critical strikes extend the duration of your Insect Swarm on the target by 1 "
+        "sec. Against Beasts, this duration is extended by an additional 2 sec.",
+        "Equip: Judgement casts against Beasts reduce the remaining cooldown on Holy Strike by 1.0 "
+        "sec.",
+        # Amalgamation Splitter 280207 (Split 1308463): a chance on hit no row gives a rate.
+        "Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 "
+        "times as much damage if applied while in front of the target.",
+        # Taldramir 266153 (1277872): a wisp off healing spells at a chance no row or tooltip states.
+        "Equip: Your healing spells have a chance to bestow a wisp onto your target which heals them "
+        "for 720 health over 18 sec.",
     ]
 ]
 # A use that is a stat buff, by item: the exact use line of the tooltip and the item effect the row
@@ -801,10 +865,10 @@ FRACTIONAL_RATING_LINES = {
 FRACTIONAL_RATING_ITEMS = {line: item_id for item_id, (line, _) in FRACTIONAL_RATING_LINES.items()}
 # A clause that doubles an equip line in a city or stronghold, where no fight is (Black Horn
 # Necklace 279863): the line reads as its base amount. So does a line doubled in or on water
-# (Stillwater Striders 278930) or at night (Moonwoven Leggings 278203): a fight here states no
+# (Stillwater Striders 278930), at night (Moonwoven Leggings 278203) or by day (Dawnbloom Bracers 278545): a fight here states no
 # water and no time of day, so the item is worn at its base amount everywhere.
 CITY_CLAUSE = re.compile(
-    r" This effect is doubled (?:in Strongholds and Cities|while in or on Water|at Night)\.$"
+    r" This effect is doubled (?:in Strongholds and Cities|while in or on Water|at Night|during the Day)\.$"
 )
 
 
@@ -944,7 +1008,7 @@ def parse_tooltip(response):
             pass
         elif re.fullmatch(r'"[^"]*"', line):
             pass
-        elif line in ("Unique", "Unique-Equipped"):
+        elif line in ("Unique", "Unique-Equipped") or UNIQUE_GROUP.fullmatch(line):
             # Both are the row's unique flag (Emergency Field Cloak is Unique-Equipped).
             out["unique"] = True
         elif match := re.fullmatch(r"Classes: (.+)", line):
@@ -1107,7 +1171,7 @@ def row_for(item_id, sparse, item, response):
     set_fields = {}
     if parsed.get("set"):
         set_id = {**CLIENT_SETS, **REFERENCE_SETS}[parsed["set"]]
-        set_fields = {"set_name": parsed["set"], "set_id": set_id}
+        set_fields = {"set_name": REFERENCE_SET_NAMES.get(parsed["set"], parsed["set"]), "set_id": set_id}
     if item_class == ARMOR_CLASS and subclass == 6:
         if inventory != 14:
             raise Unreadable(f"shield in slot {inventory}")

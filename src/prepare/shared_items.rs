@@ -119,6 +119,45 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 /// - Dwarven Hand Cannon (2099), Flaming Cannonball 29639: 8,015 procs in 43,585 landed shots on 55
 ///   hunters in 51 reports, 3.8 (3.73 to 3.88), 18.4% of landed shots; wearers 3.4 to 4.75 (10th
 ///   to 90th percentile). Its client row states no rate.
+///
+/// From the 1,847 newest public Onyxia, Hyjal Summit and Barrow Deeps reports listed on
+/// forever.warcraftlogs.com (zones 3001 to 3006, 13 December 2026, client 1.60.1.71346), every
+/// landed physical hit that is not a periodic tick (white swings, Windfury Weapon and Windfury
+/// Totem attacks, Stormstrike) of the Enhancement Shamans who wore it, in the fights whose
+/// combatant info shows the axe, priced on its 3.4 s speed. Duplicate logs of one raid are
+/// counted once, and a second hit within 50 ms (the nearest ally) is the same proc. Paladins are
+/// left out: which of their Holy strikes and seals roll it cannot be told from the log.
+///
+/// - Wyr'raendor, the Rotcleaver (278217), Rotcleaver 1306622: 1,067 procs in 10,462 landed hits
+///   on 15 shamans in 106 fights of 15 reports, 1.8 (1.70 to 1.90), 10.2% of landed hits;
+///   wearers 1.47 to 2.14 (10th to 90th percentile). 5 of its 1,498 hits missed and 269 crit. Its
+///   client row states no rate.
+///
+/// From about 1,200 of the newest public Onyxia, Hyjal Summit and Barrow Deeps reports listed on
+/// forever.warcraftlogs.com (zones 3001 to 3003, 16 December 2026), every landed hit that rolls
+/// the axe's proc on the rogues and warriors who wore it in the main hand: melee abilities,
+/// Windfury Totem attacks, and the main hand's part of the auto attacks (the log does not tell the
+/// hands apart, so they are split by the two weapon speeds). Priced on its 2.9 s speed. Duplicate
+/// logs of one raid are counted once. Paladins are left out, as for the Rotcleaver:
+///
+/// - Deathbringer (17068), Shadow Bolt 1305398: 4,028 procs in 43,546 landed hits on 17 wearers in
+///   16 reports, 1.9 (wearers 1.55 to 2.7, leaving out one with 23 procs), 9.3% of landed hits.
+///   Its client row states no rate.
+///
+/// From the 455 public raid reports (Onyxia's Lair, Hyjal Summit and The Barrow Deeps) listed on
+/// foreverlogs.gg from 25 November to 20 December 2026, the nine whose combatant info shows a
+/// Paladin with the sword (all Retribution), in up to 25 of each report's longest fights over 30
+/// sec with the sword in the main hand. A proc is the buff (1308843) applied or refreshed on the
+/// wearer; each is paired with the hits logged with it or up to 60 ms before it:
+///
+/// - Hexcalibur (278661), Hexcalibur 1308843: 1,702 procs (774 applied, 928 refreshed) in 171
+///   fights, 484 min, on 14,052 landed white swings, Windfury Totem attacks, Holy Strikes, Seal
+///   of Command and Seal of Righteousness hits and Judgements of Command: 0.111 a hit, 1.96 at its
+///   3.4 s speed (1.81 to 2.08, 95% over fights). White swings with no other hit within 60 ms give
+///   the same, 145 procs in 1,303 (1.97). Reports 1.3 to 2.2; the six with over 150 procs 1.79 to
+///   2.17. Spells do not roll it: no proc with 14,682 landed hits of Consecration, Judgement of
+///   Righteousness, Hammer of Wrath, Exorcism, Holy Wrath and Holy Shock with no other hit within
+///   100 ms. The buff was up 52% of the 63 fights of 2 min or more. Its client row states no rate.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -131,6 +170,9 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (18324, 1.95),
     (260205, 2.75),
     (2099, 3.8),
+    (278217, 1.8),
+    (17068, 1.9),
+    (278661, 1.95),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured

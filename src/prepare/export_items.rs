@@ -328,7 +328,7 @@ pub(crate) fn simple_stat_active(env: &Environment, spell: SpellId) -> Option<St
         return None;
     }
     items::scaling_option(&on_use)?;
-    let (amount, _) = find(on_use.i32("buff_id")).area_bonus(|area| in_area(env, area));
+    let (amount, _) = super::shared_on_use::on_use_stat_factors(env, item, &on_use);
     Some(effect_stats(&on_use).multiply(amount))
 }
 
@@ -337,7 +337,15 @@ pub(crate) fn simple_stat_active(env: &Environment, spell: SpellId) -> Option<St
 /// the effect rolls, or heals it directly, a share of maximum health or a rolled amount.
 fn survival_on_use(env: &Environment, spell: SpellId, item: i32) -> Option<Value> {
     let effect = only_on_use_effect(item)?;
-    let row = find(effect.i32("buff_id"));
+    let buff = effect.i32("buff_id");
+    // Forever's rules read the hotfixed row where one exists (the item absorbs of Blizzard's
+    // hotfixes of 8 December 2026).
+    let row = match env.sim.rules {
+        super::sim::Rules::Forever => {
+            super::hotfix_113554::hotfixed(buff).unwrap_or_else(|| find(buff))
+        }
+        super::sim::Rules::GoReference => find(buff),
+    };
     if row.is_nil() {
         return None;
     }
@@ -429,15 +437,43 @@ pub(crate) fn use_item_effect(
             },
         );
     }
+    // Forever's rules: Blackhand's Breadth's mark, an aura of a crit bonus on the wearer's spells
+    // that hit an enemy (`forever_effect_items::BLACKHANDS_BREADTH`).
+    if env.sim.rules == super::sim::Rules::Forever
+        && item == super::forever_effect_items::BLACKHANDS_BREADTH
+    {
+        let label = super::forever_effect_items::BLACKHANDS_BREADTH_AURA;
+        let Some(changes) = super::healer_gear::aura_spell_changes(env, label) else {
+            unrepresented.push(format!("item {item} has no {label} aura"));
+            return Some(Vec::new());
+        };
+        return Some(vec![json!({
+            "kind": "spell_mod_aura_on_use", "item_id": item, "aura": label, "changes": changes,
+        })]);
+    }
+    // Forever's rules: Cannonball Runner's use summons its cannon (`forever_cannon`).
+    if env.sim.rules == super::sim::Rules::Forever
+        && item == super::forever_cannon::CANNONBALL_RUNNER
+    {
+        let effect = super::forever_cannon::scarlet_cannon_effect(env, unrepresented);
+        return Some(if effect.is_null() {
+            Vec::new()
+        } else {
+            vec![effect]
+        });
+    }
     if let Some(effect) = survival_on_use(env, spell, item) {
         return Some(vec![effect]);
     }
     // common/classic/items_trinkets.go Second Wind: Go literals, 63 mana a second for 10
-    // seconds on its own metrics, and the automatic use waits for 630 mana missing.
+    // seconds on its own metrics, and the automatic use waits for 630 mana missing. Under
+    // Forever's rules both are doubled in Mountainous areas
+    // (`forever_effect_items::FOREVER_AREA_BONUSES`).
     if item == 11819 && has_mana_bar(env) {
+        let area = super::forever_effect_items::forever_area_amount(env, 15604);
         return Some(vec![json!({
-            "kind": "second_wind", "item_id": item, "mana": 63.0, "ticks": 10,
-            "period_ns": SECOND, "metrics_spell_id": 15604, "min_deficit": 630.0,
+            "kind": "second_wind", "item_id": item, "mana": 63.0 * area, "ticks": 10,
+            "period_ns": SECOND, "metrics_spell_id": 15604, "min_deficit": 630.0 * area,
         })]);
     }
     // A healer's on-use spell mods under Forever's rules.
@@ -515,6 +551,9 @@ fn energize_on_use_effects(
                     );
                 }
                 found = true;
+                // Under Forever's rules a use whose mana is doubled in some areas (Sanctified
+                // Orb's, `forever_effect_items::FOREVER_AREA_BONUSES`).
+                let scale = scale * super::forever_effect_items::forever_area_amount(env, row.id);
                 let mut energize = json!({
                     "kind": "energize_on_use", "item_id": item, "spell_id": row.id,
                     "average": effect.average(level) * scale, "variance": effect.variance,
@@ -673,16 +712,15 @@ fn damage_on_use_effect(
         ));
         return Value::Null;
     }
-    // A live client item's use that deals more to some creature types (Serpentbane Crown's twice
-    // against Beasts) does so when every target is of one, as a fight's targets are of one type.
-    let versus = forever_item
-        .filter(|use_| {
-            env.encounter.targets.iter().all(|&target| {
-                use_.creature_types
-                    .contains(&env.sim.unit(target).mob_type.as_str())
-            })
-        })
-        .map_or(1.0, |use_| use_.multiplier);
+    // Under Forever's rules a use that deals more to some creature types or families
+    // (Serpentbane Crown's twice against Beasts, Smokey's Lighter's and Everlook Pathcarver's twice
+    // against Plants) does so when every target is of one, as a fight's targets are of one type.
+    let versus = match env.sim.rules {
+        super::sim::Rules::Forever => super::forever_effect_items::on_use_versus(item)
+            .filter(|(kinds, _)| super::forever_effect_items::every_target_is(env, kinds))
+            .map_or(1.0, |(_, multiplier)| multiplier),
+        super::sim::Rules::GoReference => 1.0,
+    };
     let mut effect = json!({"kind": "damage_on_use", "item_id": item, "spell": position});
     if !direct.is_nil() {
         let mut scale = versus;
@@ -1214,12 +1252,14 @@ pub(crate) fn melee_item_listeners(env: &Environment) -> Vec<Value> {
 /// (item_sets_classic.go `setStatProc`): a 15% chance on the melee hits the wearer takes, so
 /// without a tank it never rolls. A tank's is a struck stat proc under Forever's rules and stays
 /// refused as a reaction to the target's swings under Go's.
-const HIT_TAKEN_ITEM_PROCS: [(&str, i32, i32); 11] = [
+const HIT_TAKEN_ITEM_PROCS: [(&str, i32, i32); 13] = [
     ("Essence of the Pure Flame", 0, 0),
     ("Force Reactive Disk", 0, 0),
     ("Naglering", 0, 0),
     ("Drillborer Disk", 0, 0),
     ("Razor Gauntlets", 0, 0),
+    ("Bramble Root", 0, 0),
+    ("Blazing Star", 0, 0),
     (LION_HORN, 0, 0),
     ("Uther's Strength", 8397, 10368),
     ("Enchant Chest - Minor Absorption", 7445, 7423),
@@ -1231,11 +1271,14 @@ const HIT_TAKEN_ITEM_PROCS: [(&str, i32, i32); 11] = [
 /// main.go `damageShieldItems`: the damage shields of common/classic/items_trinkets.go and
 /// items_armor.go (`newDamageShieldEffect`): the spell each casts on its attacker and the amount,
 /// which neither crits nor partially resists.
-const DAMAGE_SHIELD_ITEMS: [(&str, i32, f64); 4] = [
+/// Also includes both shields on Forever's Ring of Root and Star.
+const DAMAGE_SHIELD_ITEMS: [(&str, i32, f64); 6] = [
     ("Essence of the Pure Flame", 23266, 13.0),
     ("Naglering", 15438, 3.0),
     ("Drillborer Disk", 15438, 3.0),
     ("Razor Gauntlets", 1302193, 7.0),
+    ("Bramble Root", 1307508, 3.0),
+    ("Blazing Star", 1307509, 3.0),
 ];
 
 /// main.go `forceReactiveDiskProc`: classic items_armor.go Force Reactive Disk: a listener on the
@@ -2486,6 +2529,13 @@ fn value_versus_targets(
     (value != 0.0).then_some(value)
 }
 
+/// Whether a hit is a Paladin's Seal of Righteousness or Seal of Fury damage: a proc, which a
+/// chance on hit item hears all the same, as every weapon proc does (`seals::seal_damage_flags`).
+fn paladin_seal_hit(paladin: bool, spell: &super::spell::Spell) -> bool {
+    use crate::classes::paladin::prepare::masks::{SEAL_OF_FURY_PROC, SEAL_OF_RIGHTEOUSNESS_PROC};
+    paladin && spell.matches(SEAL_OF_RIGHTEOUSNESS_PROC | SEAL_OF_FURY_PROC)
+}
+
 /// Under Forever's rules: the chance on hit items `CHANCE_ON_HIT_ITEMS` registers
 /// (forever_items.rs), which the reference leaves unregistered. Each weapon or item proc rolls its
 /// manager's chance on the landed hits it hears, at the rate MythicSim assumes, and at once on the
@@ -2497,6 +2547,7 @@ fn chance_on_hit_item_effects(env: &Environment, unrepresented: &mut Vec<String>
     if env.sim.rules != super::sim::Rules::Forever {
         return effects;
     }
+    let paladin = env.sim.character(env.player).class == "ClassPaladin";
     for item in chance_on_hit_items(env) {
         for (kind, cfg) in super::forever_items::chance_on_hit_registrations(item) {
             let Some(trigger) = aura_named(env, cfg.name) else {
@@ -2509,7 +2560,7 @@ fn chance_on_hit_item_effects(env: &Environment, unrepresented: &mut Vec<String>
             };
             let chances = dpm_chances(env, dpm, |spell| {
                 !spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
-                    && !spell.flags.matches(SpellFlag::PROC)
+                    && (!spell.flags.matches(SpellFlag::PROC) || paladin_seal_hit(paladin, spell))
             });
             let (_, row) = cfg.rows();
             match kind {
@@ -2977,13 +3028,19 @@ pub(crate) fn melee_proc_effects(env: &Environment, unrepresented: &mut Vec<Stri
     // of Justice (11815): proc triggers on landed melee hits, with the aura's cooldown, whose
     // handlers grant two and one extra main hand attacks at once. Ironfoe's chance follows the
     // rules (`classic_weapons::ironfoe_proc_chance`), Hand of Justice's is Go's literal.
+    // Against Dwarves under Forever's rules it is 3 times as likely
+    // (`forever_effect_items::hand_of_justice_chance`).
     for (label, chance, attacks) in [
         (
             "Fury of Forgewright",
             super::classic_weapons::ironfoe_proc_chance(env.sim.rules),
             2,
         ),
-        ("Hand of Justice", 0.01, 1),
+        (
+            "Hand of Justice",
+            super::forever_effect_items::hand_of_justice_chance(env),
+            1,
+        ),
     ] {
         if let Some(aura) = aura_named(env, label) {
             effects.push(json!({

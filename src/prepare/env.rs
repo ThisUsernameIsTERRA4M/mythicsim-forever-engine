@@ -30,6 +30,10 @@ pub(crate) struct Encounter {
     /// Drops the boss's 1% hit suppression on melee and ranged attacks (the fork's patch 125,
     /// the request's `Encounter.no_hit_suppression`).
     pub no_hit_suppression: bool,
+    /// The fight is in Mount Hyjal, Hyjal Summit or the Barrow Deeps (the request's Rust-only
+    /// `Encounter.in_hyjal`), where the Flasks of Natural Accuracy, Aggression, Precision and
+    /// Swiftness add their second effect (`consumes::forever_natural_flask_stats`).
+    pub in_hyjal: bool,
 }
 
 /// What a raid member's fight takes from the other members' casts (`engine::raid`). The raid's
@@ -144,6 +148,7 @@ fn new_encounter(sim: &mut Sim, options: &Message) -> Result<Encounter, Refusal>
         targets: Vec::new(),
         end_fight_at_health: 0.0,
         no_hit_suppression: options.bool("no_hit_suppression"),
+        in_hyjal: options.bool("in_hyjal"),
     };
     for area in options.enum_names("area_types") {
         if area != "AreaTypeUnknown" && !encounter.area_types.contains(&area) {
@@ -248,6 +253,7 @@ impl Environment {
         let agent = factory(&mut sim, player, &player_message)?;
         // Go `NewAgent` then runs the gear pet constructors.
         super::classic_whelp::construct_gear_pets(&mut sim, player);
+        super::forever_cannon::construct_gear_pets(&mut sim, player);
         // updatePlayersAndPets: the player, then its pets by index.
         let mut raid_units = vec![player];
         raid_units.extend(sim.unit(player).pets.clone());
@@ -650,6 +656,7 @@ impl Environment {
     /// Go `Simulation.reset`: targets first, then the raid.
     fn reset(&mut self) {
         self.sim.current_time = 0;
+        self.sim.regen_notes.auras.clear();
         for target in self.encounter.targets.clone() {
             reset_unit(&mut self.sim, target);
             let default = self.sim.unit(target).default_target;

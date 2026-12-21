@@ -18,7 +18,7 @@ use super::{
     },
     talents::{
         inner_focus, litany_of_light, power_in_light, power_infusion, renewed_hope, searing_light,
-        shadow_weaving,
+        shadow_weaving, soul_warding,
     },
 };
 
@@ -92,6 +92,10 @@ pub(crate) struct PriestAgent {
     /// Renewed Hope, and who on the party has Weakened Soul.
     renewed_hope: Option<Rc<renewed_hope::RenewedHope>>,
     pub(crate) souls: renewed_hope::Souls,
+    /// Weakened Soul on explicitly selected allies, separate from the default party model.
+    friendly_weakened: Vec<i64>,
+    /// Soul Warding's limit on Power Word: Shield: who in the party has no Weakened Soul.
+    soul_warding: Option<Rc<soul_warding::SoulWarding>>,
     /// Litany of Light, and the spell the last heal cast was, as one of its families.
     litany_of_light: Option<Rc<litany_of_light::LitanyOfLight>>,
     pub(crate) last_heal: Option<usize>,
@@ -366,12 +370,16 @@ impl PriestAgent {
                 }
                 // The priest's own copy of the aura; the external caster's belongs to the
                 // external cooldown.
-                Effect::PowerInfusion { aura, .. }
+                Effect::PowerInfusion {
+                    aura,
+                    also_on_caster,
+                    ..
+                }
                     if !prepared.effects.iter().any(|other| {
                         matches!(other, Effect::ExternalCooldown { aura: external, .. } if external == aura)
                     }) =>
                 {
-                    let bound = power_infusion::bind(&mut fight, aura)?;
+                    let bound = power_infusion::bind(&mut fight, aura, *also_on_caster)?;
                     fight.agent.power_infusion = Some(Rc::new(bound));
                 }
                 Effect::Heals {
@@ -393,6 +401,7 @@ impl PriestAgent {
                 Effect::PriestHealTalents {
                     renewed_hope,
                     litany_of_light,
+                    soul_warding,
                 } => {
                     if let Some(spec) = renewed_hope {
                         let (bound, souls) = renewed_hope::bind(&mut fight, spec)?;
@@ -402,6 +411,11 @@ impl PriestAgent {
                     if let Some(spec) = litany_of_light {
                         let bound = litany_of_light::bind(&mut fight, spec)?;
                         fight.agent.litany_of_light = Some(Rc::new(bound));
+                    }
+                    if let Some(spec) = soul_warding {
+                        let bound = soul_warding::bind(&fight, spec)?;
+                        fight.agent.souls.seat(spec.members);
+                        fight.agent.soul_warding = Some(Rc::new(bound));
                     }
                 }
                 Effect::ShadowWordDeath { early_demise_crit } => {
@@ -632,8 +646,29 @@ impl Agent for PriestAgent {
         behavior != PriestSpell::Chastise || fight.agent.humanoid_target
     }
 
+    fn friendly_blocked(fight: &Fight<Self>, spell: SpellId, player: u8) -> bool {
+        fight
+            .agent
+            .friendly_weakened
+            .get(usize::from(player))
+            .is_some_and(|&end| end > fight.now)
+            && fight.agent.heals.as_ref().is_some_and(|book| {
+                book.rank_of(spell)
+                    .is_some_and(|rank| book.heals[rank].shield_lockout_ns.is_some())
+            })
+    }
+
+    fn no_target_left(fight: &Fight<Self>, spell: SpellId) -> bool {
+        fight
+            .agent
+            .soul_warding
+            .as_ref()
+            .is_some_and(|warding| warding.no_target_left(fight, spell))
+    }
+
     fn reset(fight: &mut Fight<Self>) {
         fight.agent.mending = None;
+        fight.agent.friendly_weakened.clear();
         fight.agent.souls.clear();
         fight.agent.last_heal = None;
     }
@@ -670,9 +705,30 @@ impl Agent for PriestAgent {
                 if let Some(litany) = fight.agent.litany_of_light.clone() {
                     litany.on_cast(fight, spell);
                 }
-                let crit = match fight.agent.renewed_hope.clone() {
-                    Some(hope) => hope.on_cast(fight, spell),
-                    None => 0.0,
+                let crit = if let Some(player) = fight.friendly.current {
+                    let index = usize::from(player);
+                    let until = &mut fight.agent.friendly_weakened;
+                    if until.len() <= index {
+                        until.resize(index + 1, 0);
+                    }
+                    if let Some(duration) = book.heals[rank].shield_lockout_ns {
+                        until[index] = fight.now + duration;
+                        0.0
+                    } else {
+                        fight.agent.renewed_hope.as_ref().map_or(0.0, |hope| {
+                            hope.on_friendly_cast(spell, &mut until[index], fight.now)
+                        })
+                    }
+                } else {
+                    match fight.agent.renewed_hope.clone() {
+                        Some(hope) => hope.on_cast(fight, spell),
+                        None => {
+                            if let Some(warding) = fight.agent.soul_warding.clone() {
+                                warding.on_cast(fight, spell);
+                            }
+                            0.0
+                        }
+                    }
                 };
                 match book.mending(rank) {
                     Some((charges, duration, onyxia_triggers)) => {
@@ -724,7 +780,12 @@ impl Agent for PriestAgent {
                     .power_infusion
                     .clone()
                     .expect("Power Infusion is bound");
-                bound.apply(fight);
+                let duration = fight.aura(bound.aura).duration;
+                if !fight.buff_friendly_player(spell, duration) {
+                    bound.apply(fight);
+                } else if bound.also_on_caster {
+                    fight.activate_aura(bound.aura);
+                }
             }
             PriestSpell::Shadowfiend => {
                 let bound = fight

@@ -164,26 +164,28 @@ fn every_refused_character_now_prepares_and_runs() {
     }
 }
 
-/// The sword's 10 Agility and its Frost hit, dealt off the Rogue's hits.
+/// The sword's 7 Agility (10 until the item pass of 14 December 2026) and its Frost hit, dealt
+/// off the Rogue's hits.
 #[test]
 fn yjnraathma_strikes_with_frost() {
     let with = prepared(&request(YJNRAATHMA_ROGUE));
     let bare = prepared(&without(YJNRAATHMA_ROGUE, YJNRAATHMA));
-    // 10 Agility, raised by the fixture's Blessing of Kings.
+    // 7 Agility, raised by the fixture's Blessing of Kings.
     let agility = added(&with, &bare, "Agility");
-    assert!((10.0..=11.0).contains(&agility), "{agility}");
+    assert!((7.0..=8.0).contains(&agility), "{agility}");
     assert!(names_spell(&with, YJNRAATHMA_HIT));
     assert!(!names_spell(&bare, YJNRAATHMA_HIT));
     let player = simulate(&with);
     assert!(spell_damage(&player, YJNRAATHMA_HIT) > 0.0);
 }
 
-/// The dagger's 1% hit and Skyshatter, three times as much against Dragonkin alone.
+/// The dagger's 1.3% hit (1% until the item pass of 14 December 2026) and Skyshatter, three
+/// times as much against Dragonkin alone.
 #[test]
 fn secarealas_casts_skyshatter_tripled_against_dragonkin() {
     let with = prepared(&request(SECAREALAS_ROGUE));
     let bare = prepared(&without(SECAREALAS_ROGUE, SECAREALAS));
-    assert_eq!(added(&with, &bare, "MeleeHitRating"), 10.0);
+    assert_eq!(added(&with, &bare, "MeleeHitRating"), 13.0);
     let player = simulate(&with);
     assert!(spell_damage(&player, SKYSHATTER) > 0.0);
     let dragonkin = prepared(&against(request(SECAREALAS_ROGUE), "MobTypeDragonkin"));
@@ -208,8 +210,9 @@ fn venomclasp_gauntlets_give_crit_healing_and_damage() {
     let with = prepared(&request(VENOMCLASP_PALADIN));
     let bare = prepared(&without(VENOMCLASP_PALADIN, VENOMCLASP_GAUNTLETS));
     assert_eq!(added(&with, &bare, "MeleeCritRating"), 14.0);
-    assert_eq!(added(&with, &bare, "HealingPower"), 31.0);
-    assert!(added(&with, &bare, "SpellDamage") >= 10.0);
+    // 33 and 11 at item level 68 since the item pass of 14 December 2026 (31 and 10 at 65).
+    assert_eq!(added(&with, &bare, "HealingPower"), 33.0);
+    assert!(added(&with, &bare, "SpellDamage") >= 11.0);
 }
 
 #[test]

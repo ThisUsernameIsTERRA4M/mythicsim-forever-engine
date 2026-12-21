@@ -35,7 +35,7 @@ pub(super) struct HolyShockRank {
     pub heal: f64,
 }
 
-/// A Holy Shock rank's heal: push 114623's under Forever's rules
+/// December 15 doubles the base heal from push 114623 before healing power
 /// ([`hotfix::HOLY_SHOCK_HEALS_114623`]), the table's in the reference.
 pub(super) fn holy_shock_heal(
     rules: crate::prepare::sim::Rules,
@@ -46,7 +46,7 @@ pub(super) fn holy_shock_heal(
             .iter()
             .find(|(id, _, _)| *id == rank.heal_id)
         {
-            return (average, f64::from(variance));
+            return (2.0 * average, f64::from(variance));
         }
     }
     (rank.heal, 0.0)
@@ -291,8 +291,18 @@ impl Paladin {
     /// Go `registerLightsVigil`: applies Light's Vigil to the target for 30 sec; the next Holy
     /// Shock on them triggers no cooldown.
     fn register_lights_vigil(&mut self, sim: &mut Sim, unit: UnitId) {
-        let ally = self.healer && sim.rules == crate::prepare::sim::Rules::Forever;
+        let forever = sim.rules == crate::prepare::sim::Rules::Forever;
+        let ally = self.healer && forever;
         spell_data().lights_vigil.each(|_, rank| {
+            // This is a new base cost, so Illumination reads the same reduced value.
+            let mut tuned;
+            let rank = if forever {
+                tuned = rank.clone();
+                tuned.powers[0].cost = light_vigil_cost(rank.id, tuned.powers[0].cost);
+                &tuned
+            } else {
+                rank
+            };
             if ally {
                 self.register_lights_vigil_ally_rank(sim, unit, rank);
             } else {
@@ -709,4 +719,15 @@ fn holy_shield_cost(sim: &Sim, rank: &Row) -> crate::prepare::spell::CostOptions
         }
     }
     cost
+}
+
+/// Light's Vigil's cost since the 15 December 2026 tuning: 20% less, in the live rows' rounding
+/// (client 1.60.1.71427's hotfix rows: 585, 800 and 1070 mana). Any other rank keeps its own.
+fn light_vigil_cost(spell: i32, cost: i32) -> i32 {
+    match spell {
+        1310911 => 585,
+        1311590 => 800,
+        1311595 => 1070,
+        _ => cost,
+    }
 }

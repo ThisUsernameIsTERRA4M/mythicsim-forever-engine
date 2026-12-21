@@ -25,17 +25,7 @@ impl<A: Agent> Fight<A> {
         places: &[(u32, u32)],
     ) -> Result<(), String> {
         for source in exported {
-            let place = match &source.aura {
-                None => None,
-                Some(label) => {
-                    let index = self
-                        .stat_aura_labels
-                        .iter()
-                        .position(|stat| stat == label)
-                        .ok_or_else(|| format!("MP5 source aura {label} is not a stat aura"))?;
-                    Some(places[index])
-                }
-            };
+            let place = self.source_place(source.aura.as_deref(), places)?;
             let metrics = self.new_resource_metrics(source.action_id.clone(), ResourceKind::Mana);
             // Regeneration: a gain that causes no threat.
             self.resources[metrics].is_mana_regen = true;
@@ -48,19 +38,45 @@ impl<A: Agent> Fight<A> {
         Ok(())
     }
 
+    /// The place in `Fight::stat_mask` of a source's stat aura, if it has one.
+    pub(crate) fn source_place(
+        &self,
+        aura: Option<&str>,
+        places: &[(u32, u32)],
+    ) -> Result<Option<(u32, u32)>, String> {
+        let Some(label) = aura else {
+            return Ok(None);
+        };
+        let index = self
+            .stat_aura_labels
+            .iter()
+            .position(|stat| stat == label)
+            .ok_or_else(|| format!("MP5 source aura {label} is not a stat aura"))?;
+        Ok(Some(places[index]))
+    }
+
+    /// Whether a source is up: its stat aura is, or it has none.
+    pub(crate) fn source_place_up(&self, place: Option<(u32, u32)>) -> bool {
+        place.is_none_or(|(offset, width)| (self.stat_mask >> offset) & ((1 << width) - 1) != 0)
+    }
+
     fn mp5_source_up(&self, source: &Mp5Source) -> bool {
-        source
-            .place
-            .is_none_or(|(offset, width)| (self.stat_mask >> offset) & ((1 << width) - 1) != 0)
+        self.source_place_up(source.place)
     }
 
     /// Moves the share of a player's mana tick the active sources' MP5 gave from the tick's
     /// metrics to theirs. `gain` and `actual` are what the tick's metrics still hold of the tick
     /// after the spirit regeneration sources took theirs. As with those, the rest of the
     /// regeneration fills the mana bar first; only the room left is the sources' actual gain.
-    pub(crate) fn credit_mp5_sources(&mut self, gain: f64, actual: f64, metrics: usize) {
+    /// Returns the gain and actual gain moved.
+    pub(crate) fn credit_mp5_sources(
+        &mut self,
+        gain: f64,
+        actual: f64,
+        metrics: usize,
+    ) -> (f64, f64) {
         if self.mp5_sources.is_empty() {
-            return;
+            return (0.0, 0.0);
         }
         let per_tick = |mp5: f64, multiplier: f64| (mp5 / 5.0 * multiplier * 2.0).max(0.0);
         let multiplier = self.player.mana_regen_multiplier;
@@ -71,11 +87,11 @@ impl<A: Agent> Fight<A> {
             .map(|source| per_tick(source.mp5, multiplier))
             .sum();
         if total <= 0.0 {
-            return;
+            return (0.0, 0.0);
         }
         let bonus = total.min(gain.max(0.0));
         if bonus <= 0.0 {
-            return;
+            return (0.0, 0.0);
         }
         let bonus_actual = bonus.min((actual - (gain - bonus)).max(0.0));
         let resource = &mut self.resources[metrics];
@@ -92,5 +108,6 @@ impl<A: Agent> Fight<A> {
             resource.gain += bonus * share;
             resource.actual_gain += bonus_actual * share;
         }
+        (bonus, bonus_actual)
     }
 }

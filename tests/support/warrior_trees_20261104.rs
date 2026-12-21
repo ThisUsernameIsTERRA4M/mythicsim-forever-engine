@@ -115,7 +115,7 @@ const NEW: [&[(&str, u32)]; 3] = [
     &[
         ("improved_bloodrage", 2),
         ("shield_specialization", 5),
-        ("iron_will", 5),
+        ("iron_will", 3),
         ("anticipation", 5),
         ("improved_revenge", 3),
         ("improved_thunder_clap", 3),

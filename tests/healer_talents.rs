@@ -97,11 +97,10 @@ fn healing_a_cast(prepared: &Value, spell: i64) -> f64 {
     sum(&result, spell, "healing") / sum(&result, spell, "casts")
 }
 
-/// Riptide (1239243): a Chain Heal cast directly on its target heals 25% more (the talent's
-/// tooltip, the Riptide rows' third effect). The first player of a Chain Heal is read as the
-/// Riptide holder while one is up; its jumps keep their falloff of the unboosted heal.
+/// Riptide (1239243): a Chain Heal cast directly on its target heals 50% more (the talent's
+/// tooltip, the Riptide rows' third effect), and the bonus carries through both jumps.
 #[test]
-fn riptide_raises_the_first_chain_heal_player() {
+fn riptide_raises_chain_heal_including_both_jumps() {
     let with_riptide = prepared(
         &request(
             "restoration-shaman",
@@ -119,8 +118,8 @@ fn riptide_raises_the_first_chain_heal_player() {
         .iter()
         .find(|heal| heal["spell_id"] == CHAIN_HEAL)
         .unwrap();
-    assert_eq!(chain["hot_bonus"]["multiplier"], 1.25);
-    assert_eq!(chain["hot_bonus"]["first_target_only"], true);
+    assert_eq!(chain["hot_bonus"]["multiplier"], 1.50);
+    assert!(chain["hot_bonus"].get("first_target_only").is_none());
     assert!(chain["hot_bonus"]["spell_ids"]
         .as_array()
         .unwrap()
@@ -130,6 +129,10 @@ fn riptide_raises_the_first_chain_heal_player() {
     for heal in heals {
         let chain_rank = [1064, 10622, CHAIN_HEAL].contains(&heal["spell_id"].as_i64().unwrap());
         assert_eq!(heal.get("hot_bonus").is_some(), chain_rank, "{heal}");
+        if chain_rank {
+            assert_eq!(heal["hot_bonus"]["multiplier"], 1.50);
+            assert_ne!(heal["hot_bonus"]["first_target_only"], true);
+        }
     }
     let no_talent = prepared(
         &request("restoration-shaman", "-055-5531500015513150", &[CHAIN_HEAL]),
@@ -155,10 +158,36 @@ fn riptide_raises_the_first_chain_heal_player() {
         .iter()
         .all(|heal| heal.get("hot_bonus").is_none()));
 
-    // The first player is a share of a cast's players (1, then half and a quarter of it when
-    // the party's damage reaches them): 25% on it is about 15% on the cast.
+    // With Riptide maintained, the whole cast heals about half as much again.
     let ratio = healing_a_cast(&with_riptide, CHAIN_HEAL) / healing_a_cast(&without, CHAIN_HEAL);
-    assert!((1.10..1.20).contains(&ratio), "Chain Heal ratio {ratio}");
+    assert!((1.42..1.58).contains(&ratio), "Chain Heal ratio {ratio}");
+}
+
+#[test]
+fn december_shaman_talents_scale_by_rank_and_leave_lesser_wave_cast_time_alone() {
+    for rank in 0..=5 {
+        let talents = format!("-055-5{rank}315000155131{rank}1");
+        let data = prepared(
+            &request("restoration-shaman", &talents, &[CHAIN_HEAL]),
+            Rules::Forever,
+        );
+        for id in [10396, 10468, CHAIN_HEAL, RIPTIDE] {
+            let heal = spell(&data, id);
+            let cost = heal["cost"]["additive_percent_modifier"].as_f64().unwrap();
+            assert!(
+                (cost - (1.0 - 0.02 * f64::from(rank))).abs() < 1e-9,
+                "{id} rank {rank} cost {cost}"
+            );
+            if id != RIPTIDE {
+                let ns = if id == 10468 {
+                    1_500_000_000
+                } else {
+                    2_500_000_000i64 - i64::from(rank) * 100_000_000
+                };
+                assert_eq!(heal["default_cast"]["cast_time_ns"], ns, "{id} rank {rank}");
+            }
+        }
+    }
 }
 
 /// Genesis (1223081): 2% a rank since push 113531, on the periodic healing of Rejuvenation,
@@ -212,6 +241,26 @@ fn genesis_reaches_wild_growth_and_swiftmend() {
     assert_eq!(swiftmend(&reference), swiftmend(&reference_without));
 }
 
+#[test]
+fn onyxia_changes_only_the_oath_holder_share() {
+    let mut request = fixture("fixtures/healers/holy-paladin.request.json");
+    let ordinary = prepared(&request, Rules::Forever);
+    let mut expected = effect(&ordinary, "oath_of_light").clone();
+    expected["holder_share"] = json!(0.4);
+    request["encounter"]["targets"][0]["id"] = json!(10184);
+    let onyxia = prepared(&request, Rules::Forever);
+    assert_eq!(effect(&onyxia, "oath_of_light"), &expected);
+    // Compare with identical Onyxia overheal and rotation.
+    let mut control = onyxia.clone();
+    let effects = control["effects"].as_array_mut().unwrap();
+    let oath = effects
+        .iter_mut()
+        .find(|e| e["kind"] == "oath_of_light")
+        .unwrap();
+    *oath = effect(&ordinary, "oath_of_light").clone();
+    assert!(healing_a_cast(&onyxia, HOLY_LIGHT) < healing_a_cast(&control, HOLY_LIGHT));
+}
+
 /// Oath of Light (1328548, push 113554), once cast on the heal target (the tank): while the aura
 /// is up a Holy Light, Flash of Light or Holy Shock heal reaches the tank with the tank's share of
 /// the party's hits, 5 in 9 of them, and only those carry the flat bonus; the other heals are
@@ -224,10 +273,10 @@ fn oath_of_light_bonuses_the_tanks_share_of_heals() {
     let oath = effect(&prepared, "oath_of_light");
     // The tank is hit 1.0 a second and the other four 0.2 each.
     assert!((oath["holder_share"].as_f64().unwrap() - 1.0 / 1.8).abs() < 1e-12);
-    // Half as much again since hotfix push 114623 (400, 115 and 229 before).
+    // December 15 leaves Holy Light unchanged.
     assert_eq!(oath["holy_light"], 600.0);
-    assert_eq!(oath["flash_of_light"], 175.0);
-    assert_eq!(oath["holy_shock"], 345.0);
+    assert_eq!(oath["flash_of_light"], 350.0);
+    assert_eq!(oath["holy_shock"], 600.0);
     assert_eq!(oath["boundless_light_crit"], 30.0);
 
     // A share of every Holy Light carries the 600: more a cast than without the Oath's cast,
@@ -320,8 +369,8 @@ fn aura_times(result: &Value, spell: i64) -> (f64, f64) {
 }
 
 /// Mana Tide Totem (1325256, rank 4, the Restoration shaman's own cast under Forever's rules):
-/// 60 mana, 13 sec, a 5 minute cooldown and the rank's Mana Tide row, 290 mana every 3 sec, which
-/// the sim takes as MP5 as Mana Spring Totem's ticks are: 483.3 MP5 for 13 sec, 1,257 mana.
+/// 60 mana, 13 sec, a 5 minute cooldown and the rank's Mana Tide row, 363.0 mana every 3 sec, which
+/// the sim takes as MP5 as Mana Spring Totem's ticks are: 604.17 MP5 for 13 sec, 1,571 mana.
 /// It takes the water totem slot: its cast ends a Healing Stream Totem, and a Healing Stream
 /// Totem cast ends it.
 #[test]
@@ -332,6 +381,13 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
         &[(MANA_TIDE_TOTEM, None), (CHAIN_HEAL, None)],
     );
     let prepared_totem = prepared(&with_totem, Rules::Forever);
+    let source = prepared_totem["player"]["mp5_sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|source| source["aura"] == "Mana Tide Totem (Self)")
+        .unwrap();
+    assert!((source["mp5"].as_f64().unwrap() - 363.0 * 5.0 / 3.0).abs() < 1e-9);
     let totem = effect(&prepared_totem, "mana_tide_totem");
     assert_eq!(totem["duration_ns"], 13_000_000_000_i64);
     assert!(totem["healing_stream_totems"]
@@ -363,7 +419,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
         .iter()
         .all(|effect| effect["kind"] != "mana_tide_totem"));
 
-    // One cast a fight (a 5 minute cooldown), the fight's mana regeneration up to 1,257 more: cast
+    // One cast a fight (a 5 minute cooldown), the fight's mana regeneration up to 1,571 more: cast
     // at the pull, with the mana full, part of the first ticks has nowhere to go.
     let control = request_if(
         "restoration-shaman",
@@ -376,7 +432,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
     );
     assert_eq!(sum(&tide, MANA_TIDE_TOTEM, "casts"), 40.0);
     let gained = (regeneration(&tide) - regeneration(&control)) / 40.0;
-    assert!((900.0..1350.0).contains(&gained), "{gained} mana a fight");
+    assert!((1200.0..1650.0).contains(&gained), "{gained} mana a fight");
 
     // A Healing Stream Totem recast the moment it is down ends the tide at once; a rotation that
     // lets it stand keeps it the 13 sec.
@@ -424,7 +480,7 @@ fn mana_tide_totem_restores_mana_and_takes_the_water_slot() {
     assert!(sum(&result, HEALING_STREAM_TOTEM, "casts") >= 40.0);
 }
 
-/// Light's Vigil (1311595, rank 3, push 113554) in the Holy Paladin healer sim: the cast (1,340
+/// Light's Vigil (1311595, rank 3, push 113554) in the Holy Paladin healer sim: the cast (1,072
 /// mana, 1.5 sec) puts a vigil on the player for 30 sec; the next Holy Shock heal on them is the
 /// vigil's, triggers no cooldown and heals the player and the four others of the party, each with
 /// a roll and crit of its own (704 and 0.143 of healing power at level 60).
@@ -458,10 +514,9 @@ fn lights_vigil_heals_the_party_on_the_next_holy_shock() {
     assert_eq!(rank["heal_spell_id"], LIGHTS_VIGIL_HEAL_RANK_3);
     assert_eq!(rank["players"], 5);
     assert!((rank["average"].as_f64().unwrap() - 704.0).abs() < 1.0);
-    assert_eq!(
-        spell(&prepared_vigil, LIGHTS_VIGIL_RANK_3)["cost"]["base_cost"],
-        1340
-    );
+    for (id, cost) in [(1310911, 585), (1311590, 800), (1311595, 1070)] {
+        assert_eq!(spell(&prepared_vigil, id)["cost"]["base_cost"], cost);
+    }
 
     let result = simulate(&prepared_vigil);
     let casts = sum(&result, LIGHTS_VIGIL_RANK_3, "casts");
@@ -512,4 +567,60 @@ fn lights_vigil_heals_the_party_on_the_next_holy_shock() {
         without >= 10.0 && with_vigil < 9.0,
         "{with_vigil} and {without} sec"
     );
+}
+
+#[test]
+fn infusion_accelerates_every_holy_light_until_expiry() {
+    for rank in [1, 2] {
+        let talents = format!("2232021502{rank}101251-503200005003");
+        let input = request("holy-paladin", &talents, &[25903, HOLY_LIGHT]);
+        let live = prepared(&input, Rules::Forever);
+        let haste = effect(&live, "holy_light_haste");
+        assert_eq!(haste["cast_time_ns"], -500_000_000 * rank);
+        let aura = live["player"]["auras"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["action_id"]["spell_id"] == 437063)
+            .unwrap();
+        assert_eq!(aura["duration_ns"], 15_000_000_000_i64);
+        assert_eq!(aura["callbacks"], json!(["on_gain", "on_expire"]));
+        assert_eq!(effect(&live, "illumination")["refund"], 0.70);
+        assert!(spell(&live, 1328548)["cost"].is_null());
+    }
+}
+
+#[test]
+fn illumination_uses_the_paid_vigil_rank_for_critical_party_heals() {
+    for (id, heal, base) in [
+        (1310911, 1310912, 585.0),
+        (1311590, 1311591, 800.0),
+        (1311595, 1311596, 1070.0),
+    ] {
+        // Stop after one Vigil and Holy Shock, leaving time for delayed refunds.
+        let mut input = request(
+            "holy-paladin",
+            "22320215022101251-503200005003",
+            &[id, HOLY_SHOCK_HEAL_RANK_4],
+        );
+        input["encounter"]["duration"] = json!(5);
+        input["encounter"]["durationVariation"] = json!(0);
+        let live = prepared(&input, Rules::Forever);
+        let result = simulate(&live);
+        let vigil_crits = sum(&result, heal, "crits");
+        let shock_crits = sum(&result, HOLY_SHOCK_HEAL_RANK_4, "crits");
+        assert!(vigil_crits > 0.0 && shock_crits > 0.0);
+        let returned = result["raidMetrics"]["parties"][0]["players"][0]["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| r["id"]["spellId"] == 20210)
+            .map(|r| r["gain"].as_f64().unwrap())
+            .sum::<f64>();
+        let expected = 0.70 * (vigil_crits * base + shock_crits * 325.0);
+        assert!(
+            (returned - expected).abs() < 1e-6,
+            "Vigil {id} refunded {returned}, expected {expected}"
+        );
+    }
 }
