@@ -867,8 +867,9 @@ fn hammer_of_the_righteous_cleaves() {
     // weapon strike (Forever's rules of 15 November 2026). 948 since a spell has no least chance
     // to miss under Forever's rules (4 December 2026): an explosive's hit cap no longer leaves 1%.
     // 958 since seal damage rolls no weapon proc under Forever's rules (5 December 2026). 959
-    // since an elixir's Intellect does not stack with Arcane Brilliance (12 December 2026).
-    assert_eq!(casts, 959.0);
+    // since an elixir's Intellect does not stack with Arcane Brilliance (12 December 2026). 942
+    // since seal damage rolls weapon procs again (21 December 2026): Ironfoe and Fiery Weapon.
+    assert_eq!(casts, 942.0);
     assert!(damage > 0.0);
 }
 
