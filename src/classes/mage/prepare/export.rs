@@ -81,11 +81,14 @@ pub(super) fn damage_effect(sim: &Sim, spell: SpellId) -> Option<Value> {
     Some(json!({"average": average, "variance": effect.variance}))
 }
 
+/// One of the Mage's spell ladders, picked from the client rows.
+type TunedLadder = fn(&SpellData) -> &Ladder;
+
 /// The Mage tuning Blizzard announced on 21 December 2026 for the weekly maintenance of 22
 /// December (Kaivax, "Mage Tuning Incoming"): the base damage of seven spells rises, Pyroblast's
 /// and Fireball's on the impact only. Forever's rules scale the direct roll of every rank; the
 /// spell power coefficient and the periodic damage keep the client rows.
-const TUNING_20261222: &[(fn(&SpellData) -> &Ladder, f64)] = &[
+const TUNING_20261222: &[(TunedLadder, f64)] = &[
     (|data| &data.pyroblast, 1.11),
     (|data| &data.fire_blast, 1.09),
     (|data| &data.fireball, 1.13),
