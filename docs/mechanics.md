@@ -928,18 +928,20 @@ the Go goldens and exporter uses. The departures:
     client names the talent Unsealed Wrath (1310735). The totem's extra main hand attack neither
     stores the active seal nor spends the other Echoes; every other landed auto still does. The
     talent exists only under Forever's rules.
-- Seal of Righteousness's and Seal of Fury's damage on hit trigger no weapon proc (a chance on hit
-  or a weapon enchant, the oils included) under Forever's rules: both carry Suppress Weapon Procs
-  (`seal_damage_flags`). In public Forever combat logs (dungeon zone 3000, read 5 December 2026)
-  Shadow Oil's Shadow Bolt followed 321 of 2,261 landed white swings (14.2%) for six Paladins in
-  the fights where each had it on. Three of them also landed 573 Seal of Righteousness or Seal of
-  Fury hits in those fights, and their rate per swing matched the others'. Counted after each of
-  the oil's 10 second cooldowns ends (below), swings and abilities take 6.93 landed hits a bolt,
-  the 6.67 a 15% chance gives, and seal hits counted as rolls take 7.75. The reference rolled
-  every weapon proc on each seal hit,
-  so a Retribution Paladin fired its oil about 2.5 times as often as the game (Shadow Oil was
-  worth +10% over Frost Oil). Seal of Command's hit (20424) carries Not a Proc and is untouched.
-  The Go reference lets weapon procs hear them (`tests/forever_seal_damage_weapon_procs_20261205.rs`).
+- Seal of Righteousness's and Seal of Fury's damage on hit roll every weapon proc (a weapon
+  enchant such as Crusader or Fiery Weapon, an oil, an item's chance on hit) as a swing does,
+  under both rules (`seal_damage_flags`, `tests/forever_seal_weapon_procs_20261221.rs`). The
+  hits stay procs, so auras without Can Proc From Procs never hear them, and Windfury Totem skips
+  them. From 5 to 20 December 2026 Forever's rules gave them Suppress Weapon Procs, read from
+  Shadow Oil in dungeon logs before the oil's 10 second cooldown was found. Public raid logs
+  (foreverlogs.gg, 476 reports from 25 November to 20 December 2026) show the seal hits rolling
+  each weapon proc Paladins wear: after a landed white swing with nothing else within a second,
+  a proc follows a swing with its seal hit at about the chance of two rolls, against one for a
+  lone swing (Crusader 277 against 148 or 289 expected, Fiery Weapon 1,308 against 742 or 1,311,
+  Frost Oil 389 against 221 or 421, Shadow Oil after its cooldown 161 against 112 or 208). Over
+  whole fights seal hits take 1.05 times a swing's chance for Crusader (0.74 to 1.37) and 1.12
+  for Fiery Weapon (0.97 to 1.28). A Windfury Totem attack follows 14.1% of swings with a seal
+  hit and 13.4% without. Seal of Command's hit (20424) carries Not a Proc.
 - The hotfixes of 13 November 2026 (Blizzard's hotfix post; Forever preparation only, the
   reference keeps its own; `tests/hotfix_20261113.rs`):
   - Shaman: "Windfury Totem is now correctly activated by all melee abilities even if it doesn't
@@ -3127,10 +3129,9 @@ the Go goldens and exporter uses. The departures:
     schools and 50 healing for 10 sec, refreshed by a proc while it is up, at the 1.95 a minute of
     its 3.4 s speed its public raid logs show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`: 1,702
     procs on nine Retribution Paladins in 171 fights). It rolls on white swings, Windfury Totem
-    attacks, the melee strikes, Seal of Command and Judgement of Command, as the other
-    weapons do, and on each Seal of Righteousness hit, which the logs show rolling it though a
-    seal's hit triggers no other weapon proc here
-    (`forever_effect_items::SEAL_HIT_CHANCE_ON_HIT_ITEMS`). Spells do not roll it (Consecration,
+    attacks, the melee strikes, Seal of Command, Judgement of Command and each Seal of
+    Righteousness or Seal of Fury hit, as every weapon proc does (`seal_damage_flags`). Spells do
+    not roll it (Consecration,
     Exorcism, Holy Wrath, Holy Shock, Hammer of Wrath, Judgement of Righteousness).
   - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765) and Abysswalker
     Greathammer (Light in the Dark 1307940), whose tooltips state no chance and whose spells have
