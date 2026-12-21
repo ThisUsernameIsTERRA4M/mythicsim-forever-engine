@@ -17,7 +17,7 @@ use crate::prepare::sim::{Duration, Rules, Sim, SpellId, UnitId, MILLISECOND, SE
 use crate::prepare::spell::DefenseType;
 use crate::prepare::spelldata::{Ladder, Spell as Row};
 
-use super::spell_data::spell_data;
+use super::spell_data::{spell_data, SpellData};
 
 /// Go `IceLanceFrozenMultiplier`: the 16 October 2026 beta notes cut it to +200% (was +300%),
 /// so a frozen hit deals 3 times an unfrozen one.
@@ -77,7 +77,41 @@ pub(super) fn damage_effect(sim: &Sim, spell: SpellId) -> Option<Value> {
         // Go's exporter stops on a row without a damage effect; there is nothing to describe.
         return None;
     }
-    Some(json!({"average": effect.average(character_level()), "variance": effect.variance}))
+    let average = effect.average(character_level()) * tuning_20261222(sim.rules, row.id);
+    Some(json!({"average": average, "variance": effect.variance}))
+}
+
+/// The Mage tuning Blizzard announced on 21 December 2026 for the weekly maintenance of 22
+/// December (Kaivax, "Mage Tuning Incoming"): the base damage of seven spells rises, Pyroblast's
+/// and Fireball's on the impact only. Forever's rules scale the direct roll of every rank; the
+/// spell power coefficient and the periodic damage keep the client rows.
+const TUNING_20261222: &[(fn(&SpellData) -> &Ladder, f64)] = &[
+    (|data| &data.pyroblast, 1.11),
+    (|data| &data.fire_blast, 1.09),
+    (|data| &data.fireball, 1.13),
+    (|data| &data.scorch, 1.12),
+    (|data| &data.arcane_missiles_triggered, 1.13),
+    (|data| &data.arcane_blast, 1.14),
+    (|data| &data.arcane_wrath, 1.19),
+];
+
+/// The multiplier of 22 December 2026 on a spell row's base damage, 1 for a spell it left alone.
+fn tuning_20261222(rules: Rules, spell_id: i32) -> f64 {
+    static MULTIPLIERS: OnceLock<HashMap<i32, f64>> = OnceLock::new();
+    if rules != Rules::Forever {
+        return 1.0;
+    }
+    let multipliers = MULTIPLIERS.get_or_init(|| {
+        let data = spell_data();
+        let mut multipliers = HashMap::new();
+        for (ladder, multiplier) in TUNING_20261222 {
+            ladder(data).each(|_, row| {
+                multipliers.insert(row.id, *multiplier);
+            });
+        }
+        multipliers
+    });
+    multipliers.get(&spell_id).copied().unwrap_or(1.0)
 }
 
 /// A Frost Blast rank's client row.
