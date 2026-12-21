@@ -166,6 +166,20 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
     Registration::Proc(
         ProcKind::Damage,
         SpellDataProc {
+            buff_spell_id: 16603,
+            is_weapon_proc: true,
+            trigger_spell_id: 16603,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 12621,
+            item_name: "Demonfork",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
             buff_spell_id: 1306816,
             is_weapon_proc: true,
             trigger_spell_id: 1306816,
@@ -886,24 +900,6 @@ pub(crate) fn off_hand_hit(item: i32) -> Option<(&'static str, f64)> {
         .map(|(_, name, percent)| (*name, *percent))
 }
 
-/// Chance on hit items a Paladin's Seal of Righteousness hits roll as well as the weapon's own
-/// hits, though under Forever's rules a seal's hit triggers no weapon proc (`seal_damage_flags`,
-/// from Shadow Oil, which hears white swings alone). Each landed Seal of Righteousness hit rolls
-/// at the main hand's chance, one roll for each target the seal hits.
-///
-/// - Hexcalibur (278661): in its public raid logs (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`),
-///   841 landed white swings were followed within 60 ms by one to three Seal of Righteousness
-///   hits (1,038 in all) and no other hit. 97 procs were logged with the swing (within 5 ms), 0.115
-///   a swing, and 120 after it, up to the last seal hit: 0.116 a seal hit. Of 1,303 white swings
-///   with no hit near them, 145 procs were logged with the swing (0.111) and 13 in the 55 ms after
-///   it: 0.010 a swing there, against 0.143 after a swing the seal followed.
-pub(crate) const SEAL_HIT_CHANCE_ON_HIT_ITEMS: [i32; 1] = [278661];
-
-/// Whether a Paladin's Seal of Righteousness hits roll the item's chance on hit.
-pub(crate) fn seal_hits_roll(item: i32) -> bool {
-    SEAL_HIT_CHANCE_ON_HIT_ITEMS.contains(&item)
-}
-
 /// The live client items whose equip line takes a share off what spells cost: the item, its name and
 /// the percent. "Reduces the Mana cost of spells by 1%." is Efficiency - Mana 01 (1306650), a power
 /// cost aura (72) of -1 on mana over school mask 126, every school but Physical (SpellEffect
@@ -922,6 +918,18 @@ pub(crate) fn spell_cost(item: i32) -> Option<(&'static str, f64)> {
 /// Gauntlets, Coldflame Saber): the equip aura's row is the trigger and the row it casts the
 /// damage.
 pub(crate) const EQUIP_DAMAGE_PROC_ITEMS: &[Registration] = &[
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            trigger_spell_id: 1293980,
+            buff_spell_id: 18083,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 9419,
+            item_name: "Galgann's Firehammer",
+        }],
+    ),
     Registration::Proc(
         ProcKind::Damage,
         SpellDataProc {

@@ -351,7 +351,7 @@ fn worldbreaker_belt_adds_physical_crit_and_both_spell_stats() {
     }
 }
 
-/// The Paladin can roll Split again on a seal hit. The oil on the same weapon cannot.
+/// Each seal hit can roll both Split and Shadow Oil, subject to the oil cooldown.
 /// The two requests differ only in the Paladin's position relative to the target.
 #[test]
 fn split_rolls_on_seal_hits_and_triples_its_ticks_from_the_front() {
@@ -395,7 +395,7 @@ fn split_rolls_on_seal_hits_and_triples_its_ticks_from_the_front() {
                 .as_array()
                 .unwrap()
                 .contains(&json!(index)));
-            assert!(!oil["trigger_spells"]
+            assert!(oil["trigger_spells"]
                 .as_array()
                 .unwrap()
                 .contains(&json!(index)));

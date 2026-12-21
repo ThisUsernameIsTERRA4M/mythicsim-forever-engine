@@ -1625,6 +1625,15 @@ fn spell_data_damage_proc_effects(
         if env.sim.rules == super::sim::Rules::Forever && DAMAGING_SPELLS_ONLY.contains(&label) {
             trigger_spells.retain(|&position| deals_damage(env, position));
         }
+        if listener.cast_time_ppm.is_some() {
+            // Each landed harmful cast rolls once per enemy. Ignore secondary
+            // hits that had no cast of their own, including overloads and procs.
+            trigger_spells.retain(|&index| {
+                let spell = env.sim.spell(spell_at(env, index));
+                matches!(spell.cast_kind, super::spell::CastKind::Full)
+                    && !spell.flags.matches(SpellFlag::PROC)
+            });
+        }
         let mut exported = json!({
             "kind": "spell_data_damage_proc", "trigger_aura": label, "trigger_spells": trigger_spells,
             "landed_only": listener.outcome == HitOutcome::LANDED && !casts,
@@ -1633,6 +1642,9 @@ fn spell_data_damage_proc_effects(
         });
         for (key, value) in shape {
             exported[key] = value;
+        }
+        if let Some(rate) = listener.cast_time_ppm {
+            exported["cast_time_ppm"] = json!(rate);
         }
         if casts {
             exported["casts"] = json!(true);
@@ -2336,6 +2348,9 @@ fn chance_on_hit_dot_shape(
     let mut periodic_shape = json!({
         "tick_base": periodic.average(level), "tick_outcome": tick, "with_direct": false,
     });
+    if damage.id == 16603 && periodic.aura == dbcenums::A_PERIODIC_LEECH {
+        periodic_shape["leech"] = json!(true);
+    }
     if magic {
         periodic_shape["application"] = json!("magic_hit");
     }
@@ -2529,32 +2544,11 @@ fn value_versus_targets(
     (value != 0.0).then_some(value)
 }
 
-/// A Paladin's Seal of Righteousness hits, at the chance the manager gives the main hand's hits,
-/// for a chance on hit item whose logs show those hits roll it
-/// (`forever_effect_items::SEAL_HIT_CHANCE_ON_HIT_ITEMS`). Other weapon procs do not hear them
-/// here (`seals::seal_damage_flags`).
-fn seal_of_righteousness_chances(env: &Environment, dpm: &DynamicProcManager) -> Vec<Value> {
-    use crate::classes::paladin::prepare::masks::SEAL_OF_RIGHTEOUSNESS_PROC;
-    if env.sim.character(env.player).class != "ClassPaladin" {
-        return Vec::new();
-    }
-    let Some(chance) = dpm
-        .proc_masks
-        .iter()
-        .zip(&dpm.proc_chances)
-        .find(|(mask, _)| mask.matches(ProcMask::MELEE_MH_SPECIAL))
-        .map(|(_, chance)| *chance)
-    else {
-        return Vec::new();
-    };
-    env.sim
-        .unit(env.player)
-        .spellbook
-        .iter()
-        .enumerate()
-        .filter(|(_, spell)| env.sim.spell(**spell).matches(SEAL_OF_RIGHTEOUSNESS_PROC))
-        .map(|(position, _)| json!({"spell": position, "chance": chance}))
-        .collect()
+/// Whether a hit is a Paladin's Seal of Righteousness or Seal of Fury damage: a proc, which a
+/// chance on hit item hears all the same, as every weapon proc does (`seals::seal_damage_flags`).
+fn paladin_seal_hit(paladin: bool, spell: &super::spell::Spell) -> bool {
+    use crate::classes::paladin::prepare::masks::{SEAL_OF_FURY_PROC, SEAL_OF_RIGHTEOUSNESS_PROC};
+    paladin && spell.matches(SEAL_OF_RIGHTEOUSNESS_PROC | SEAL_OF_FURY_PROC)
 }
 
 /// Under Forever's rules: the chance on hit items `CHANCE_ON_HIT_ITEMS` registers
@@ -2568,6 +2562,7 @@ fn chance_on_hit_item_effects(env: &Environment, unrepresented: &mut Vec<String>
     if env.sim.rules != super::sim::Rules::Forever {
         return effects;
     }
+    let paladin = env.sim.character(env.player).class == "ClassPaladin";
     for item in chance_on_hit_items(env) {
         for (kind, cfg) in super::forever_items::chance_on_hit_registrations(item) {
             let Some(trigger) = aura_named(env, cfg.name) else {
@@ -2578,14 +2573,10 @@ fn chance_on_hit_item_effects(env: &Environment, unrepresented: &mut Vec<String>
                 unrepresented.push(format!("{}'s chance on hit has no proc manager", cfg.name));
                 continue;
             };
-            let mut chances = dpm_chances(env, dpm, |spell| {
-                (!spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
-                    && !spell.flags.matches(SpellFlag::PROC))
-                    || env.agent.extra_weapon_trigger(item, spell)
+            let chances = dpm_chances(env, dpm, |spell| {
+                !spell.flags.matches(SpellFlag::SUPPRESS_WEAPON_PROCS)
+                    && (!spell.flags.matches(SpellFlag::PROC) || paladin_seal_hit(paladin, spell))
             });
-            if super::forever_effect_items::seal_hits_roll(item) {
-                chances.extend(seal_of_righteousness_chances(env, dpm));
-            }
             let (_, row) = cfg.rows();
             match kind {
                 ProcKind::Damage => {

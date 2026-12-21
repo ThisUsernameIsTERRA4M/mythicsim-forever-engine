@@ -112,6 +112,8 @@ pub(crate) struct ProcTrigger {
     pub outcome: HitOutcome,
     pub require_damage_dealt: bool,
     pub proc_chance: f64,
+    /// Rate per minute of the harmful spell cast that led to each landing.
+    pub cast_time_ppm: Option<f64>,
     pub dpm: Option<Rc<DynamicProcManager>>,
     pub icd: Duration,
     /// If false (the default), Go calls the handler one spell batch window later.

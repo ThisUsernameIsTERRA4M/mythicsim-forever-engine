@@ -495,15 +495,6 @@ impl PrepAgent for Paladin {
         self.export_effects_with_notes(env, notes)
     }
 
-    fn extra_weapon_trigger(&self, item: i32, spell: &crate::prepare::spell::Spell) -> bool {
-        // Only Split. EV-0299 observed 74 procs on 567 swings with a seal hit, consistent
-        // with two rolls. Shadow Oil and other weapon effects retain the usual exclusion.
-        item == 280207
-            && spell.class_spell_mask
-                & (masks::SEAL_OF_RIGHTEOUSNESS_PROC | masks::SEAL_OF_FURY_PROC)
-                != 0
-    }
-
     /// Shieldsworn (1328544): "Holy Strike now strikes with your shield", and the hotfixes of 16
     /// November 2026 stop "Shieldworn empowered Holy Strikes" rolling Windfury Totem. With the
     /// talent and a shield to block with, no Holy Strike rolls it.

@@ -928,18 +928,20 @@ the Go goldens and exporter uses. The departures:
     client names the talent Unsealed Wrath (1310735). The totem's extra main hand attack neither
     stores the active seal nor spends the other Echoes; every other landed auto still does. The
     talent exists only under Forever's rules.
-- Seal of Righteousness and Seal of Fury damage normally trigger no weapon procs. Split is an
-  exception, described below. Both seals carry Suppress Weapon Procs
-  (`seal_damage_flags`). In public Forever combat logs (dungeon zone 3000, read 5 December 2026)
-  Shadow Oil's Shadow Bolt followed 321 of 2,261 landed white swings (14.2%) for six Paladins in
-  the fights where each had it on. Three of them also landed 573 Seal of Righteousness or Seal of
-  Fury hits in those fights, and their rate per swing matched the others'. Counted after each of
-  the oil's 10 second cooldowns ends (below), swings and abilities take 6.93 landed hits a bolt,
-  the 6.67 a 15% chance gives, and seal hits counted as rolls take 7.75. The reference rolled
-  every weapon proc on each seal hit,
-  so a Retribution Paladin fired its oil about 2.5 times as often as the game (Shadow Oil was
-  worth +10% over Frost Oil). Seal of Command's hit (20424) carries Not a Proc and is untouched.
-  The Go reference lets weapon procs hear them (`tests/forever_seal_damage_weapon_procs_20261205.rs`).
+- Seal of Righteousness's and Seal of Fury's damage on hit roll every weapon proc (a weapon
+  enchant such as Crusader or Fiery Weapon, an oil, an item's chance on hit) as a swing does,
+  under both rules (`seal_damage_flags`, `tests/forever_seal_weapon_procs_20261221.rs`). The
+  hits stay procs, so auras without Can Proc From Procs never hear them, and Windfury Totem skips
+  them. From 5 to 20 December 2026 Forever's rules gave them Suppress Weapon Procs, read from
+  Shadow Oil in dungeon logs before the oil's 10 second cooldown was found. Public raid logs
+  (foreverlogs.gg, 476 reports from 25 November to 20 December 2026) show the seal hits rolling
+  each weapon proc Paladins wear: after a landed white swing with nothing else within a second,
+  a proc follows a swing with its seal hit at about the chance of two rolls, against one for a
+  lone swing (Crusader 277 against 148 or 289 expected, Fiery Weapon 1,308 against 742 or 1,311,
+  Frost Oil 389 against 221 or 421, Shadow Oil after its cooldown 161 against 112 or 208). Over
+  whole fights seal hits take 1.05 times a swing's chance for Crusader (0.74 to 1.37) and 1.12
+  for Fiery Weapon (0.97 to 1.28). A Windfury Totem attack follows 14.1% of swings with a seal
+  hit and 13.4% without. Seal of Command's hit (20424) carries Not a Proc.
 - The hotfixes of 13 November 2026 (Blizzard's hotfix post; Forever preparation only, the
   reference keeps its own; `tests/hotfix_20261113.rs`):
   - Shaman: "Windfury Totem is now correctly activated by all melee abilities even if it doesn't
@@ -3127,10 +3129,9 @@ the Go goldens and exporter uses. The departures:
     schools and 50 healing for 10 sec, refreshed by a proc while it is up, at the 1.95 a minute of
     its 3.4 s speed its public raid logs show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`: 1,702
     procs on nine Retribution Paladins in 171 fights). It rolls on white swings, Windfury Totem
-    attacks, the melee strikes, Seal of Command and Judgement of Command, as the other
-    weapons do, and on each Seal of Righteousness hit, which the logs show rolling it though a
-    seal's hit triggers no other weapon proc here
-    (`forever_effect_items::SEAL_HIT_CHANCE_ON_HIT_ITEMS`). Spells do not roll it (Consecration,
+    attacks, the melee strikes, Seal of Command, Judgement of Command and each Seal of
+    Righteousness or Seal of Fury hit, as every weapon proc does (`seal_damage_flags`). Spells do
+    not roll it (Consecration,
     Exorcism, Holy Wrath, Holy Shock, Hammer of Wrath, Judgement of Righteousness).
   - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765) and Abysswalker
     Greathammer (Light in the Dark 1307940), whose tooltips state no chance and whose spells have
@@ -3177,7 +3178,7 @@ the Go goldens and exporter uses. The departures:
     counts 6,885 procs on 92,478 eligible hits, or 2.234 per minute at the axe's speed.
     The measured 2.25 rate gives 7.5% per landed hit of that hand. Seal of Righteousness and
     Seal of Fury hits roll Split too. Of 567 swings with a seal hit, 74 triggered Split.
-    Other weapons and enchants keep their usual trigger rules.
+    Split uses the same seal hit rule as other weapon procs.
   - Thornrot Treads (278238) take 1% off the mana cost of every magic spell (Efficiency - Mana 01,
     1306650: a power cost aura of -1 over school mask 126).
   - Bark of the Scale (278476) and Shard of the Scale (17064) are Scale of the Gods, the renamed Shard
@@ -3655,3 +3656,30 @@ the damage, and takes the target's modifiers but none of the owner's or its own 
 (`scarlet_cannon`, `core/fight/cannon.rs`). It lands when its cast ends; the logs' damage follows
 the cast by 0.1 sec (median), which the fight leaves out. The reference's rules leave the use
 unregistered, as before. `tests/forever_cannonball_runner_20261219.rs` pins it.
+
+## December 21, 2026 dungeon weapon procs
+
+Both main hands already have their stats. Forever rules now use the following effects from
+client build 1.60.1.71542. The client supplies the spells and amounts. The rates come from
+public combat log measurements. The reference rules are unchanged.
+
+- **Demonfork** (12621, Blackrock Spire). ItemEffect 99381 triggers 16603. SpellEffect
+  691801 is a Shadow leech for 10 each second for five seconds. A landed main-hand attack
+  rolls at 3.85 procs per minute on the weapon's 2.8 second base speed. The drain makes its
+  own magic hit roll. A new application refreshes the same target's drain. Each damaging tick
+  returns its damage to the wearer, with actual health gain limited by missing health.
+  [EV-0228](https://github.com/wowsims/forever/blob/d500f7ebbf2848242ab567c536bcdccb9748d1ee/docs/evidence/EV-0228-shieldsworn-spell-blocks-demonfork-and-lifestealing.md)
+  counts 31,772 applications and refreshes on 175,923 eligible hits across 125 wearers.
+  The heal events are separate from the activations.
+- **Galgann's Firehammer** (9419, Uldaman). ItemEffect 98539 equips 1293980.
+  SpellEffect 1315088 triggers Firebolt 18083 for 64 to 90 Fire damage. SpellAuraOptions
+  245973 gives a 100 ms cooldown. Each enemy hit by a harmful cast rolls, including a
+  debuff application. Misses, damage ticks and secondary hits without their own cast
+  are excluded. Use the cast duration at launch, after haste, with a minimum of 1.5 seconds.
+  [EV-0321](https://github.com/wowsims/forever/blob/d500f7ebbf2848242ab567c536bcdccb9748d1ee/docs/evidence/EV-0321-proc-rates-of-four-spell-procs-on-cast-time.md)
+  counts 1,820 procs on 34,682 eligible rolls across 53 casters from December 10 at
+  22:33 UTC. The fit is 1.998 procs per minute. We use 2, giving 5% for an instant
+  and 8.33% for a 2.5 second cast. A flat 5.25% also fits the sample. Controlled
+  casts of different lengths would distinguish the two.
+
+See `tests/dungeon_weapon_effects.rs` for preparation, trigger selection and combat results.

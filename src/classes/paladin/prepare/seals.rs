@@ -83,20 +83,44 @@ pub(super) fn judgement_proc_mask(sim: &Sim) -> ProcMask {
     }
 }
 
-/// The flags of the damage Seal of Righteousness and Seal of Fury deal on a melee hit. Under
-/// Forever's rules both suppress weapon procs by default. Split has its own exception in
-/// extra_weapon_trigger. In public Forever combat logs (dungeon zone 3000, 5 December 2026),
-/// Shadow Oil's Shadow Bolt followed
-/// 321 of 2,261 landed white swings (14.2%, its 15% on swings) for six Paladins, three of them
-/// with 573 landed Seal of Righteousness or Seal of Fury hits in the same fights. Had those hits
-/// rolled the oil too, it would have fired on about 6.6% of all of them. Seal of Command's hit
-/// (20424, Not a Proc) is untouched. The Go reference lets the weapon procs hear them.
-pub(super) fn seal_damage_flags(rules: Rules) -> SpellFlag {
-    let flags = SpellFlag::MELEE_METRICS | SpellFlag::PASSIVE_SPELL | SpellFlag::PROC;
-    match rules {
-        Rules::Forever => flags | SpellFlag::SUPPRESS_WEAPON_PROCS,
-        Rules::GoReference => flags,
-    }
+/// The flags of the damage Seal of Righteousness and Seal of Fury deal on a melee hit, under both
+/// rules: a proc (no Not a Proc in the rows, 25713 and 20418), so auras without Can Proc From
+/// Procs never hear it, but no Suppress Weapon Procs, so every weapon proc rolls on it as on a
+/// swing: a weapon enchant (Crusader, Fiery Weapon), an oil and an item's chance on hit
+/// (`export_items::chance_on_hit_item_effects`). Windfury Totem still skips it
+/// (`windfury_trigger_spells`: a passive spell that names no main hand). Seal of Command's hit
+/// (20424) carries Not a Proc and hears more.
+///
+/// From 5 to 20 December 2026 Forever's rules gave these hits Suppress Weapon Procs, read from
+/// Shadow Oil in dungeon logs the day before the oil's 10 second cooldown was found: with the
+/// cooldown, more rolls barely change how often the oil fires. Public raid logs on foreverlogs.gg
+/// (476 reports from 25 November to 20 December 2026) say otherwise for every weapon proc a
+/// Paladin wears. On landed white swings with nothing else within a second, a proc follows a
+/// lone swing at its chance and a swing with its seal hit at the chance of two rolls; Crusader's
+/// buff is logged with the seal's damage, after the swing, 135 times against 142 with the swing.
+/// Expected counts are each wearer's chance (procs a minute of the weapon's speed, or the oil's
+/// flat chance), Shadow Oil's on swings more than 11 seconds after its last bolt:
+///
+/// | Proc | Wearers | Lone swings: procs / expected | Swing and seal: procs | if seals don't roll | if they do |
+/// |---|---:|---:|---:|---:|---:|
+/// | Crusader (1 a minute) | 74 | 144 / 141 | 277 | 148 | 289 |
+/// | Fiery Weapon (6 a minute) | 33 | 274 / 284 | 1,308 | 742 | 1,311 |
+/// | Frost Oil (10%) | 23 | 93 / 97 | 389 | 221 | 421 |
+/// | Shadow Oil (15%, ready) | 51 | 103 / 117 | 161 | 112 | 208 |
+///
+/// Hexcalibur's chance on hit (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`, nine Retribution
+/// Paladins) shows it too: after 841 such swings, 97 procs with the swing and 120 after it, up to
+/// its last seal hit, 0.115 a swing and 0.116 for each of 1,038 seal hits.
+///
+/// Over whole fights a fit of the procs to the hits gives seal hits 1.05 times a swing's chance
+/// for Crusader (0.74 to 1.37, 95%; 2,320 procs in 212 fights) and 1.12 for Fiery Weapon (0.97 to
+/// 1.28; 6,286 procs in 99). Shadow Oil's 1,678 bolts in 134 fights need a 12.5% chance with the
+/// seal hits rolling and 16% without, against the 13.2% its lone swings show. Two handed
+/// Warriors with Crusader, who have no seals, give 95 procs on 1,626 lone swings against 96. A
+/// Windfury Totem attack follows 14.1% of a seal user's swings with a seal hit and 13.4% of those
+/// without, in the same fights.
+pub(super) fn seal_damage_flags() -> SpellFlag {
+    SpellFlag::MELEE_METRICS | SpellFlag::PASSIVE_SPELL | SpellFlag::PROC
 }
 
 /// Judgement of Command's proc mask, a main hand special under both rules. Blizzard's WoW
@@ -229,8 +253,8 @@ impl Paladin {
                 defense_type: DefenseType::Melee,
                 proc_mask: ProcMask::MELEE_MH_SPECIAL,
                 // The damage spells are procs, so auras without Can Proc From Procs never
-                // hear them. Split alone opts into these hits under Forever's rules.
-                flags: seal_damage_flags(sim.rules),
+                // hear them; weapon procs do.
+                flags: seal_damage_flags(),
                 class_spell_mask: masks::SEAL_OF_RIGHTEOUSNESS_PROC,
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,
@@ -639,7 +663,7 @@ impl Paladin {
                 defense_type: DefenseType::Melee,
                 proc_mask: ProcMask::MELEE_MH_SPECIAL,
                 // The damage spells carry the same flags as Seal of Righteousness's.
-                flags: seal_damage_flags(sim.rules),
+                flags: seal_damage_flags(),
                 class_spell_mask: masks::SEAL_OF_FURY_PROC,
                 damage_multiplier: 1.0,
                 threat_multiplier: 1.0,

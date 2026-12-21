@@ -163,6 +163,9 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (6220, 1.55),
     (6904, 1.45),
     (9418, 1.95),
+    // Demonfork, EV-0228. Count applications and refreshes, never the drain's heals.
+    // 31,772 procs on 175,923 eligible hits at 2.8 seconds, rounded to 0.05 PPM.
+    (12621, 3.85),
     (12974, 0.6),
     (13040, 2.7),
     (647, 1.2),
