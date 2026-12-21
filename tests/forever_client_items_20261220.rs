@@ -148,8 +148,14 @@ fn worldbreaker_belt_prepares_with_its_tooltip_stats() {
     assert!((8.0..10.0).contains(&(stat(&with, "Stamina") - stat(&without, "Stamina"))));
     assert!((8.0..10.0).contains(&(stat(&with, "Intellect") - stat(&without, "Intellect"))));
     assert!(stat(&with, "Armor") - stat(&without, "Armor") >= 458.0);
-    assert_eq!(stat(&with, "SpellDamage") - stat(&without, "SpellDamage"), 13.0);
-    assert_eq!(stat(&with, "HealingPower") - stat(&without, "HealingPower"), 13.0);
+    assert_eq!(
+        stat(&with, "SpellDamage") - stat(&without, "SpellDamage"),
+        13.0
+    );
+    assert_eq!(
+        stat(&with, "HealingPower") - stat(&without, "HealingPower"),
+        13.0
+    );
     let gained = stat(&with, "PhysicalCritPercent") - stat(&without, "PhysicalCritPercent");
     assert!((gained - 0.5).abs() < 1e-9, "{gained}");
 }

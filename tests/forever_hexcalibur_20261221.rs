@@ -4,9 +4,9 @@
 //! stacks and no rate. Under Forever's rules it procs at the 1.95 a minute its public raid logs
 //! show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`), on the hits the logs show rolling it: white
 //! swings, Windfury Totem attacks, the Paladin's melee strikes, Seal of Command, Judgement of
-//! Command and, for this sword alone, Seal of Righteousness
-//! (`forever_effect_items::SEAL_HIT_CHANCE_ON_HIT_ITEMS`). Spells do not roll it. Before, the sword
-//! was worn without its proc.
+//! Command and Seal of Righteousness, whose hits every weapon proc hears since 21 December 2026
+//! (`seals::seal_damage_flags`). Spells do not roll it. Before, the sword was worn without its
+//! proc.
 
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
@@ -119,19 +119,21 @@ fn hexcalibur_rolls_its_measured_rate_on_melee_and_seal_hits() {
     }
 }
 
-/// Another chance on hit weapon keeps the rule that a seal's hit rolls no weapon proc.
+/// Every chance on hit weapon hears a seal's hit, at the main hand's chance.
 #[test]
-fn other_weapons_do_not_hear_seal_of_righteousness() {
+fn other_weapons_hear_seal_of_righteousness_too() {
     let prepared = prepared_with(&wielding(ROTCLEAVER_AXE), Rules::Forever);
     let effect = proc_effect(&prepared, "Wyr'raendor, the Rotcleaver");
     let rolled = rolled_on(&prepared, effect);
-    assert!(!rolled.is_empty());
-    assert!(
-        rolled
-            .iter()
-            .all(|(name, _)| name != "seal_of_righteousness_proc"),
-        "{rolled:?}"
-    );
+    let swing = rolled
+        .iter()
+        .find(|(name, _)| name.contains("OtherActionAttack"))
+        .expect("the axe rolls on swings");
+    let seal = rolled
+        .iter()
+        .find(|(name, _)| name == "seal_of_righteousness_proc")
+        .unwrap_or_else(|| panic!("{rolled:?}"));
+    assert!((seal.1 - swing.1).abs() < 1e-12, "{rolled:?}");
 }
 
 /// The buff holds 50 spell damage and 50 healing and changes nothing else.
