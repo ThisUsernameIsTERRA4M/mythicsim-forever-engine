@@ -316,6 +316,63 @@ fn an_elixirs_stats_add_as_they_are_outside_forever() {
 }
 
 #[test]
+fn of_two_strength_elixirs_the_larger_strength_applies_alone() {
+    let without = player("{}");
+    let gain = |env: &Environment, s: Stat| stat(env, s) - stat(&without, s);
+
+    // Alone, each counts in full: Ferocity 18 and 18, the Grizzly 25 and its crit.
+    let ferocity = player(r#"{"battleElixirId":250350}"#);
+    assert_eq!(gain(&ferocity, Stat::Strength), 18.0);
+    assert_eq!(gain(&ferocity, Stat::Agility), 18.0);
+    let grizzly = player(r#"{"strengthBuffId":250351}"#);
+    assert_eq!(gain(&grizzly, Stat::Strength), 25.0);
+    assert_eq!(gain(&grizzly, Stat::MeleeCritRating), 28.0);
+
+    // Ferocity beside the Grizzly or Greater Strength: their 25 Strength alone, and Ferocity's
+    // Agility and the Grizzly's crit still count.
+    for (strength_buff, crit) in [(250351, 28.0), (9206, 0.0)] {
+        let both = player(&format!(
+            r#"{{"battleElixirId":250350,"strengthBuffId":{strength_buff}}}"#
+        ));
+        assert_eq!(gain(&both, Stat::Strength), 25.0, "{strength_buff}");
+        assert_eq!(gain(&both, Stat::Agility), 18.0, "{strength_buff}");
+        assert_eq!(gain(&both, Stat::MeleeCritRating), crit, "{strength_buff}");
+    }
+
+    // Juju Power is not in the logs: it adds to Ferocity as before.
+    let juju = player(r#"{"battleElixirId":250350,"strengthBuffId":12451}"#);
+    assert_eq!(gain(&juju, Stat::Strength), 48.0);
+    // R.O.I.D.S. is no elixir and stacks beside Greater Strength.
+    let roids = player(r#"{"strengthBuffId":9206,"zanzaId":8410}"#);
+    assert_eq!(gain(&roids, Stat::Strength), 50.0);
+    // An elixir with no Strength beside the Grizzly changes nothing.
+    let mongoose = player(r#"{"battleElixirId":13452,"strengthBuffId":250351}"#);
+    assert_eq!(gain(&mongoose, Stat::Strength), 25.0);
+    assert_eq!(gain(&mongoose, Stat::Agility), 25.0);
+
+    assert_eq!(
+        forever_strength_elixir(Rules::Forever, &[250350, 0, 250351]),
+        Some(250351)
+    );
+    assert_eq!(
+        forever_strength_elixir(Rules::Forever, &[250350, 0, 9206]),
+        Some(9206)
+    );
+    assert_eq!(
+        forever_strength_elixir(Rules::Forever, &[250350, 0, 12451]),
+        None
+    );
+    assert_eq!(
+        forever_strength_elixir(Rules::Forever, &[13452, 0, 250351]),
+        None
+    );
+    assert_eq!(
+        forever_strength_elixir(Rules::GoReference, &[250350, 0, 250351]),
+        None
+    );
+}
+
+#[test]
 fn bogling_root_adds_one_physical_damage() {
     let (with, without) = base(r#"{"boglingRoot":true}"#);
     assert_eq!(
