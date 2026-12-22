@@ -62,7 +62,8 @@ const FOREVER_ENUMS: [(&str, &[(&str, i32)]); 1] = [(
 /// ([`FOREVER_MESSAGES`]) and the spell ids its spellbook says it has trained.
 ///
 /// `MageOptions.staff_imbue_id` is the Mage's staff imbue scroll, by item id: Scroll of Imbue
-/// Accuracy (277494) or Scroll of Imbue Precision (277502), 0 for none
+/// Accuracy (277494), Precision (277502), Greater Flame (277500), Greater Frost (277501), Flame
+/// (277497), Frost (277485) or Lesser Flame (274947), 0 for none
 /// (`src/classes/mage/prepare/staff_imbues.rs`).
 ///
 /// `ConsumesSpec.juju_flurry` uses Juju Flurry (item 12450) on cooldown

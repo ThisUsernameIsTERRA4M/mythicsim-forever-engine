@@ -1798,19 +1798,34 @@ the Go goldens and exporter uses. The departures:
   and the reference's rules, whose Rogue reads the request's poisons alone, are refused
   (`src/classes/rogue/prepare/poisons.rs`, `tests/classes/rogue/item_swap.rs`). Nothing changes
   without an item swap.
-- A Mage's staff imbue scrolls, from a player request (Discord #general, 5 December 2026) and the
-  client 1.60.1.71309 rows (wago.tools product wowf; Wowhead Forever's tooltips agree): Scroll of
-  Imbue Accuracy (item 277494, level 25) and Scroll of Imbue Precision (item 277502, level 46),
-  Mage only (AllowableClass 128), found in the Bundle of Scrolls the Mage's Study spell (1302508)
-  creates. Each use spell (1302306 and 1302310, a 3 second cast) has one effect of type 360, the
-  class imbue effect of a Rogue's poisons, a Shaman's weapon imbues and a Warlock's Firestone and
+- A Mage's staff imbue scrolls, from player requests (Discord #general, 5 and 22 December 2026) and
+  the client 1.60.1.71542 rows (wago.tools product wowf; Wowhead Forever's tooltips agree). The
+  scrolls are Mage only (AllowableClass 128), found in the Bundle of Scrolls the Mage's Study
+  spell (1302508) creates. Each use spell (a 3 second cast) has one effect of type 360, the class
+  imbue effect of a Rogue's poisons, a Shaman's weapon imbues and a Warlock's Firestone and
   Spellstone, on a staff alone (SpellEquippedItems weapon subclass mask 1024). So the scroll takes
   the class imbue slot: it stacks with the staff's permanent enchant (Revelation, say) and with a
-  stone or oil in the temporary enchant slot (effect 54), and one scroll replaces the other.
-  Accuracy is enchantment 8711, 5 hit rating (stat 31), the tooltip's "increasing your chance to
-  hit with spells by 0.5%"; Precision is enchantment 8718, 14 crit rating (stat 32), "increasing
-  your chance to critically hit by 1.0%". As with gear, Forever counts the rating for melee and
-  spells alike. Neither row is in the pinned game data, so the values are client literals. A
+  stone or oil in the temporary enchant slot (effect 54, Wizard Oil), and one scroll replaces
+  another, so a Mage has one of them. The enchantments last an hour:
+
+  | Scroll of Imbue | Item | Level | Use spell | Enchantment | Gives |
+  | --- | --- | --- | --- | --- | --- |
+  | Accuracy | 277494 | 25 | 1302306 | 8711 | 5 hit rating (stat 31), "increasing your chance to hit with spells by 0.5%" |
+  | Precision | 277502 | 46 | 1302310 | 8718 | 14 crit rating (stat 32), "increasing your chance to critically hit by 1.0%" |
+  | Greater Flame | 277500 | 46 | 1302311 | 8716 | 20 Fire spell damage (equip spell 1306581: Mod Damage Done, school mask 4), "increasing damage done with Fire spells and effects by up to 20" |
+  | Greater Frost | 277501 | 46 | 1302312 | 8717 | 20 Frost spell damage (spell 1306582, school mask 16) |
+  | Flame | 277497 | 25 | 1302304 | 8713 | 12 Fire spell damage (spell 1306579) |
+  | Frost | 277485 | 16 | 1302283 | 8709 | 8 Frost spell damage (spell 1306518) |
+  | Lesser Flame | 274947 | 5 | 1295720 | 8700 | 4 Fire spell damage (stat 85) |
+
+  As with gear, Forever counts the hit and crit rating for melee and spells alike. A school scroll
+  gives the stat a Fire Power enchant or an Elixir of Frost Power gives, so it reaches that
+  school's spells and effects and nothing else. The client has no staff scroll for the Arcane,
+  Shadow, Nature or Holy school. Its other Mage scrolls are not modelled and are refused:
+  Striking (277486), Quickening (277495) and Spark (277489) carry procs, Baleflame (277487) and
+  Balefrost (277496) carry stats the sim has no row for, Chillknife (275067), Iceknife (277488)
+  and Manablade (277498) go on a dagger, and Spellbreak (277503) still points at Lesser Flame's
+  use spell. None of the rows is in the pinned game data, so the values are client literals. A
   request names the scroll with `mage.options.classOptions.staffImbueId`, a Rust-only int32 of
   `MageOptions` (`FOREVER_FIELDS`, field 1006); any other item is refused. It counts all fight
   while a staff is in the main hand at the pull and adds nothing on another weapon, and an item
