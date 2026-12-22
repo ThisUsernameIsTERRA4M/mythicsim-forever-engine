@@ -185,6 +185,9 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 /// with Serpent Sting left out of the rolled hits, where these reports give 10.5% counted so.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
+    // Vibroblade, EV-0136 (22 December). Excluding hits under Faerie Fire or Curse of
+    // Recklessness, 43 wearers gave 1.011 PPM (0.953 to 1.065) on 27,186 eligible hits.
+    (9485, 1.0),
     (6220, 1.55),
     (6904, 1.45),
     (9418, 1.95),

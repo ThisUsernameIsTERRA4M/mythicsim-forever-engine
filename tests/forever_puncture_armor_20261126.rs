@@ -11,11 +11,12 @@ use forever_engine::{prepare_json_with, Rules};
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
-/// Bashguuder (Puncture Armor 17315), Digmaster 5000 (Puncture Armor 1293005) and Annihilator
-/// (Armor Shatter 16928): the item, the prepared debuff's label and its spell.
-const WEAPONS: [(i64, &str, i64); 3] = [
+/// Bashguuder (Puncture Armor 17315), Digmaster 5000 and Vibroblade (Puncture Armor 1293005),
+/// and Annihilator (Armor Shatter 16928): the item, the prepared debuff's label and its spell.
+const WEAPONS: [(i64, &str, i64); 4] = [
     (13204, "Puncture Armor", 17315),
     (9465, "Puncture Armor 1293005", 1293005),
+    (9485, "Puncture Armor 1293005", 1293005),
     (12798, "Armor Shatter 16928", 16928),
 ];
 
@@ -111,5 +112,24 @@ fn the_armor_debuff_procs_land_beside_sunder_armor() {
         assert!(blocked_by(&prepared, aura).is_empty(), "{aura}");
         let seconds = uptime(prepared, spell_id);
         assert!(seconds > 10.0, "{aura}: {seconds}");
+    }
+}
+
+/// Vibroblade rolls at the measured rate of one proc per minute of its base swing time.
+/// Digmaster 5000 uses the same spell, so the rate must be specific to the weapon.
+#[test]
+fn vibroblade_rolls_at_its_own_rate() {
+    for (weapon, speed, ppm) in [(9485, 1.6, 1.0), (9465, 1.8, 1.08)] {
+        let prepared = prepared(&request(weapon, false), Rules::Forever);
+        let proc = armor_debuff(&prepared, "Puncture Armor 1293005");
+        let rolls = proc["chances"].as_array().unwrap();
+        assert!(!rolls.is_empty());
+        for roll in rolls {
+            let chance = roll["chance"].as_f64().unwrap();
+            assert!(
+                (chance - speed * ppm / 60.0).abs() < 1e-10,
+                "{weapon}: {roll}"
+            );
+        }
     }
 }
