@@ -1798,19 +1798,34 @@ the Go goldens and exporter uses. The departures:
   and the reference's rules, whose Rogue reads the request's poisons alone, are refused
   (`src/classes/rogue/prepare/poisons.rs`, `tests/classes/rogue/item_swap.rs`). Nothing changes
   without an item swap.
-- A Mage's staff imbue scrolls, from a player request (Discord #general, 5 December 2026) and the
-  client 1.60.1.71309 rows (wago.tools product wowf; Wowhead Forever's tooltips agree): Scroll of
-  Imbue Accuracy (item 277494, level 25) and Scroll of Imbue Precision (item 277502, level 46),
-  Mage only (AllowableClass 128), found in the Bundle of Scrolls the Mage's Study spell (1302508)
-  creates. Each use spell (1302306 and 1302310, a 3 second cast) has one effect of type 360, the
-  class imbue effect of a Rogue's poisons, a Shaman's weapon imbues and a Warlock's Firestone and
+- A Mage's staff imbue scrolls, from player requests (Discord #general, 5 and 22 December 2026) and
+  the client 1.60.1.71542 rows (wago.tools product wowf; Wowhead Forever's tooltips agree). The
+  scrolls are Mage only (AllowableClass 128), found in the Bundle of Scrolls the Mage's Study
+  spell (1302508) creates. Each use spell (a 3 second cast) has one effect of type 360, the class
+  imbue effect of a Rogue's poisons, a Shaman's weapon imbues and a Warlock's Firestone and
   Spellstone, on a staff alone (SpellEquippedItems weapon subclass mask 1024). So the scroll takes
   the class imbue slot: it stacks with the staff's permanent enchant (Revelation, say) and with a
-  stone or oil in the temporary enchant slot (effect 54), and one scroll replaces the other.
-  Accuracy is enchantment 8711, 5 hit rating (stat 31), the tooltip's "increasing your chance to
-  hit with spells by 0.5%"; Precision is enchantment 8718, 14 crit rating (stat 32), "increasing
-  your chance to critically hit by 1.0%". As with gear, Forever counts the rating for melee and
-  spells alike. Neither row is in the pinned game data, so the values are client literals. A
+  stone or oil in the temporary enchant slot (effect 54, Wizard Oil), and one scroll replaces
+  another, so a Mage has one of them. The enchantments last an hour:
+
+  | Scroll of Imbue | Item | Level | Use spell | Enchantment | Gives |
+  | --- | --- | --- | --- | --- | --- |
+  | Accuracy | 277494 | 25 | 1302306 | 8711 | 5 hit rating (stat 31), "increasing your chance to hit with spells by 0.5%" |
+  | Precision | 277502 | 46 | 1302310 | 8718 | 14 crit rating (stat 32), "increasing your chance to critically hit by 1.0%" |
+  | Greater Flame | 277500 | 46 | 1302311 | 8716 | 20 Fire spell damage (equip spell 1306581: Mod Damage Done, school mask 4), "increasing damage done with Fire spells and effects by up to 20" |
+  | Greater Frost | 277501 | 46 | 1302312 | 8717 | 20 Frost spell damage (spell 1306582, school mask 16) |
+  | Flame | 277497 | 25 | 1302304 | 8713 | 12 Fire spell damage (spell 1306579) |
+  | Frost | 277485 | 16 | 1302283 | 8709 | 8 Frost spell damage (spell 1306518) |
+  | Lesser Flame | 274947 | 5 | 1295720 | 8700 | 4 Fire spell damage (stat 85) |
+
+  As with gear, Forever counts the hit and crit rating for melee and spells alike. A school scroll
+  gives the stat a Fire Power enchant or an Elixir of Frost Power gives, so it reaches that
+  school's spells and effects and nothing else. The client has no staff scroll for the Arcane,
+  Shadow, Nature or Holy school. Its other Mage scrolls are not modelled and are refused:
+  Striking (277486), Quickening (277495) and Spark (277489) carry procs, Baleflame (277487) and
+  Balefrost (277496) carry stats the sim has no row for, Chillknife (275067), Iceknife (277488)
+  and Manablade (277498) go on a dagger, and Spellbreak (277503) still points at Lesser Flame's
+  use spell. None of the rows is in the pinned game data, so the values are client literals. A
   request names the scroll with `mage.options.classOptions.staffImbueId`, a Rust-only int32 of
   `MageOptions` (`FOREVER_FIELDS`, field 1006); any other item is refused. It counts all fight
   while a staff is in the main hand at the pull and adds nothing on another weapon, and an item
@@ -1850,6 +1865,24 @@ the Go goldens and exporter uses. The departures:
   beside `schoolElixirId`. Each adds its client stats once (one named again, or the slot's own,
   adds nothing), and an item that is not a school elixir is refused (`src/prepare/consumes.rs`).
   Nothing changes without the field.
+- Two elixirs' Strength, from a player report (Discord, December 2026) checked against the pull
+  snapshots of public raid reports on foreverlogs.gg (22 December 2026): of Elixir of Ferocity
+  250350 (18 Strength, 18 Agility), Elixir of the Grizzly 250351 (25 Strength, crit) and Elixir of
+  Greater Strength 9206 (25, buff 11405) drunk together, only the larger Strength applies, and
+  the other keeps its remaining stats (`consumes::FOREVER_STRENGTH_ELIXIRS`, which lists the
+  pulls). So Ferocity beside the Grizzly or Greater Strength is its 18 Agility alone. In a
+  request that is the battle elixir beside `strengthBuffId`; nothing changes for a request with
+  one of them or none.
+  - Seen directly: Ferocity beside the Grizzly on one character (report 4045: 291 Strength with
+    the Grizzly on six pulls, 291 with both on two, Agility up by Ferocity's), Greater Strength
+    beside the Grizzly on three (reports 3488, 3354, 4018), Elixir of Brute Force beside the
+    Grizzly on one (reports 3339, 3340, 3344). Ferocity beside Greater Strength is in no report
+    and follows from the two sharing the Grizzly's rule.
+  - Not changed: Juju Power 12451, whose buff is in none of the 560 reports listed and so could
+    not be read, still adds to Ferocity, as do Elixir of Ogre's Strength and R.O.I.D.S. (which
+    is seen stacking with Greater Strength, report 4195).
+  - Agility behaves the same (Ferocity adds none beside Elixir of the Mongoose on seven
+    characters), but a request holds one battle elixir and every Agility elixir is one.
 - The Hyjal flasks, asked for by a player (Discord, 15 December 2026): Flask of Natural Accuracy
   274273, Aggression 274274, Precision 274275 and Swiftness 274276 (use spells 1293740 to
   1293743). The live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026)
@@ -3133,9 +3166,25 @@ the Go goldens and exporter uses. The departures:
     Righteousness or Seal of Fury hit, as every weapon proc does (`seal_damage_flags`). Spells do
     not roll it (Consecration,
     Exorcism, Holy Wrath, Holy Shock, Hammer of Wrath, Judgement of Righteousness).
-  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765) and Abysswalker
-    Greathammer (Light in the Dark 1307940), whose tooltips state no chance and whose spells have
-    no SpellAuraOptions row, and
+  - Featherstorm Longbow's chance on hit (Storm Shot 1306765, since 22 December 2026,
+    `tests/forever_featherstorm_longbow_20261222.rs`): a Nature hit of 90 to 134 on the magic
+    table (SpellEffect 1334310 of client 1.60.1.71542: 112 with variance 0.39 and no spell power
+    or attack power share; 105 up to 1.60.1.71427), at the 1.95 a minute of its 2.9 s speed its
+    public raid logs show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`: 2,217 procs on 23,705
+    rolled hits of 18 hunters in 21 foreverlogs.gg reports, 9.35% of them, 1.84 to 2.04 a
+    minute). It rolls alike on each landed Auto Shot, Arcane Shot, Aimed Shot, Sniper Shot and
+    Multi-Shot target and on Serpent Sting, as every ranged weapon proc does here; Volley, traps
+    and melee do not roll it. An Auto Shot under Rapid Fire or Quick Shots rolls it as often as
+    one without, so the chance is a hit's and does not fall with attack speed.
+    - In the 16 reports up to 21 December none of 1,810 Storm Shots missed and 3.4% crit. In the
+      five reports since (4183, 4205, 4206, 4209, 4211) 21 of the 244 on raid bosses missed, none
+      of 153 on other targets did, and 16.4% crit: the magic table, which is what the engine rolls.
+    - A Beast Mastery hunter's Storm Shots land for the tooltip's range (93 to 135, report 3966).
+      Marksmanship hunters' land for 1.14 to 1.3 times it; which of the wearer's and the raid's
+      modifiers that is was not separated, and the engine applies the ones it applies to any
+      Nature hit.
+  - Not modelled: the chance on hit of Abysswalker Greathammer (Light in the Dark 1307940), whose
+    tooltip states no chance and whose spell has no SpellAuraOptions row, and
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
@@ -3146,6 +3195,14 @@ the Go goldens and exporter uses. The departures:
   279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
   included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
   which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
+  - Buriza-Do Kyanon's Buriza-Do Spike (1309005: 54 Frost with variance 0.23, the tooltip's 48 to
+    60, on up to 3 chained targets, magic defense) stays out until more than one wearer is logged.
+    Of the 560 public raid reports listed on foreverlogs.gg on 22 December 2026 one has it (4204,
+    Hyjal Summit, one Marksmanship hunter, 75 fights): 540 procs on 3,319 rolled hits (landed
+    Auto, Arcane, Aimed, Sniper and Multi-Shot hits and Serpent Sting casts), 16.3% of them, 3.15
+    a minute of its 3.1 s speed (2.94 to 3.36 over fights), 14.9% in the 18 fights on one target.
+    A proc is one Spike on a lone target and three where another enemy is near (197 and 267 of
+    512 groups of Spikes), 48 of the 1,205 Spikes missed and 23% of the landed ones crit.
 - The 30 faction pairs of Premier wrist and waist armor have item level 68 in the December 16
   Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
   original class restrictions. The corresponding Alliance and Horde items give identical stats.

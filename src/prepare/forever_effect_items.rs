@@ -25,6 +25,9 @@
 //!   Rotcleaver, a Nature hit of 105 to 147 on the magic table on the target and its nearest
 //!   ally, tripled when every target is Undead or a Plant (`creatureFamilies`), at the rate
 //!   public logs measured for it (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`).
+//! - Featherstorm Longbow (278219) is a chance on hit bow with no stated rate: Storm Shot, a
+//!   Nature hit of 90 to 134 on the magic table, at the rate public logs measured for it
+//!   (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`).
 //! - Hexcalibur (278661) is a chance on hit two-hand sword with no stated rate whose proc is a
 //!   buff on the wearer: Hexcalibur (1308843), 50 damage to the magic schools and 50 healing for
 //!   10 sec, which a proc while it is up starts again (no stacks), read from its row as the
@@ -287,6 +290,20 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
         &[ItemVariant {
             item_id: 278217,
             item_name: "Wyr'raendor, the Rotcleaver",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
+            buff_spell_id: 1306765,
+            is_weapon_proc: true,
+            trigger_spell_id: 1306765,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 278219,
+            item_name: "Featherstorm Longbow",
         }],
     ),
     Registration::Proc(

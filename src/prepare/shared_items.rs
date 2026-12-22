@@ -158,6 +158,31 @@ pub(crate) const CHANCE_ON_HIT_PPM: f64 = 1.08;
 ///   2.17. Spells do not roll it: no proc with 14,682 landed hits of Consecration, Judgement of
 ///   Righteousness, Hammer of Wrath, Exorcism, Holy Wrath and Holy Shock with no other hit within
 ///   100 ms. The buff was up 52% of the 63 fights of 2 min or more. Its client row states no rate.
+///
+/// From the 560 public raid reports listed on foreverlogs.gg from 12 November to 22 December 2026
+/// (Onyxia's Lair, Hyjal Summit and The Barrow Deeps, all but 26), the 21 with a hunter who lands
+/// Storm Shot (reports 3573, 3816, 3943, 3966, 4000, 4009, 4025, 4062, 4071, 4098, 4117, 4135,
+/// 4155, 4160, 4167, 4183, 4192, 4205, 4206, 4209 and 4211, 13 to 22 December), each from the
+/// wearer's first proc to the end of the report. A rolled hit is a landed Auto Shot, Arcane Shot,
+/// Aimed Shot, Sniper Shot or Multi-Shot (each target) or a Serpent Sting cast, the hits that roll
+/// a ranged weapon's procs here. Priced on the bow's 2.9 s speed. Report 4055, whose wearer
+/// changed bows between pulls, is left out:
+///
+/// - Featherstorm Longbow (278219), Storm Shot 1306765: 2,217 procs on 23,705 rolled hits of 18
+///   hunters in 506 fights, 9.35% of them, 1.93 (1.84 to 2.04, 95% over reports), set at 1.95;
+///   the eleven wearers with 500 rolled hits or more 8.5% to 11.7%. Its client row states no
+///   rate.
+///
+/// Storm Shot is a missile logged 0.3 to 1.2 s after the shot that launched it, so each proc is
+/// shared between the hits that could have launched it by how often that delay occurs. Every kind
+/// of hit rolls it alike: Auto Shot 9.3%, Arcane Shot 8.3%, Multi-Shot 8.6% a target (its other
+/// targets launch procs at themselves), Aimed Shot 9.8%, Sniper Shot 9.6%, Serpent Sting 9.8%.
+/// Volley (4,499 hits), traps (3,991) and melee (222) launch none. An Auto Shot under Rapid Fire
+/// or Quick Shots rolls it as often as one without (1.06 times, 0.93 to 1.23), so the chance
+/// belongs to the hit and does not fall as the bow shoots faster: a rate a minute of the bow's
+/// own speed, as every other entry here is. A count of 12 December 2026 on four hunters of four
+/// Hyjal Summit reports on forever.warcraftlogs.com agrees: 716 procs in 6,400 landed shots, 11.2%
+/// with Serpent Sting left out of the rolled hits, where these reports give 10.5% counted so.
 const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     (9453, 1.8),
     (6220, 1.55),
@@ -179,6 +204,7 @@ const MEASURED_CHANCE_ON_HIT_PPM: &[(i32, f64)] = &[
     // 2.234 PPM (2.168 to 2.291) across 44 wearers, rounded to the nearest 0.05.
     (280207, 2.25),
     (278661, 1.95),
+    (278219, 1.95),
 ];
 
 /// The procs a minute of an item's rateless chance on hit under Forever's rules: the measured
