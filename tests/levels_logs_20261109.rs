@@ -99,29 +99,36 @@ fn the_logged_gear_gives_its_spell_damage() {
 /// read 3% high, as a 1 to 3 point damage talent would).
 #[test]
 fn low_rank_direct_spells_match_the_logs() {
-    // fixture, spell, rank base at the level, row coefficient, measured median non-crit hit
+    // fixture, spell, rank base at the level, row coefficient, measured median non-crit hit,
+    // base damage multiplier of a later tuning. The logs predate the Mage tuning of 22 December
+    // 2026 (Fire Blast base damage up 9%), so the tuned share of the base is taken off the
+    // engine's mean before it is held against the logged hit.
     let cases = [
         // Frostbolt rank 3 (spell level 14, cap 18), 185 hits.
-        ("frost-mage-L14", 837, 46.0, 0.597, 64.0),
+        ("frost-mage-L14", 837, 46.0, 0.597, 64.0, 1.0),
         // Arcane Explosion rank 1 (14, cap 19), 43 hits.
-        ("frost-mage-L14", 1449, 32.0, 0.143, 36.0),
+        ("frost-mage-L14", 1449, 32.0, 0.143, 36.0, 1.0),
         // Fire Blast rank 2 (14, cap 19), 38 hits.
-        ("frost-mage-L14", 2137, 58.0, 0.429, 68.0),
+        ("frost-mage-L14", 2137, 58.0, 0.429, 68.0, 1.09),
         // Frostbolt rank 4 (20, cap 24): 0.8 a level floors to 70 at 21. 52 hits.
-        ("frost-mage-L21", 7322, 70.0, 0.706, 94.0),
+        ("frost-mage-L21", 7322, 70.0, 0.706, 94.0, 1.0),
         // Arcane Explosion rank 1 at its cap, 501 hits.
-        ("frost-mage-L21", 1449, 34.0, 0.143, 38.0),
+        ("frost-mage-L21", 1449, 34.0, 0.143, 38.0, 1.0),
         // Fire Blast rank 2 at its cap, 12 hits.
-        ("frost-mage-L21", 2137, 63.0, 0.429, 77.0),
+        ("frost-mage-L21", 2137, 63.0, 0.429, 77.0, 1.09),
         // Shadow Bolt rank 3 (12, cap 17), 53 hits.
-        ("affliction-warlock-L16", 705, 42.0, 0.8, 68.0),
+        ("affliction-warlock-L16", 705, 42.0, 0.8, 68.0, 1.0),
         // Wrath rank 4 (22, cap 28), 60 hits.
-        ("balance-druid-L25", 5179, 38.0, 0.571, 60.0),
+        ("balance-druid-L25", 5179, 38.0, 0.571, 60.0, 1.0),
     ];
-    for (name, spell_id, base, row_coefficient, measured) in cases {
+    for (name, spell_id, base, row_coefficient, measured, tuning) in cases {
         let prepared = prepared(name);
         let (average, coefficient, mean) = direct_mean(&prepared, spell_id);
-        assert_eq!(average, base, "{name} {spell_id}: base");
+        assert!(
+            (average - base * tuning).abs() < 1e-9,
+            "{name} {spell_id}: base {average}"
+        );
+        let mean = mean - base * (tuning - 1.0);
         assert!(
             (coefficient - row_coefficient).abs() < 1e-6,
             "{name} {spell_id}: coefficient {coefficient}"

@@ -153,6 +153,7 @@ pub(crate) fn rows() -> Vec<Spell> {
         maw_of_minloth_trigger(),
         maw_of_minloth_leech(),
         toofbreak(),
+        split(),
         ablaze(),
         dismember(),
         blood_sacrifice_trigger(),
@@ -1297,6 +1298,61 @@ fn yjnraathma() -> Spell {
             target: [6, 0],
             ..Effect::default()
         }],
+        ..Spell::default()
+    }
+}
+
+/// Amalgamation Splitter, Forever client 1.60.1.71542. ItemEffect 236419 triggers Split on
+/// hit, with no cooldown. The spell is its own trigger. The second aura supplies the frontal
+/// multiplier, applied by preparation before the fight.
+fn split() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 855179, SpellDuration 28, SpellRange 6.
+    attr[0] = 262_144;
+    attr[8] = PERIODIC_CAN_CRIT | 4096;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_308_463,
+        name: "Split".to_string(),
+        school: 32,
+        attr,
+        duration_ms: 5000,
+        max_range: 100.0,
+        // SpellCategories 187057 and SpellLevels 153119.
+        defense_type: 1,
+        spell_level: 50,
+        // SpellAuraOptions 247217 gives no rate for the weapon.
+        proc_chance: 101,
+        proc_chance_source: 2,
+        effects: vec![
+            Effect {
+                id: 1_336_980,
+                spell_id: 1_308_463,
+                index: 0,
+                effect_type: 6,
+                aura: 3,
+                base_points: 14.0,
+                period_ms: 1000,
+                spell_level: 50,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+            Effect {
+                id: 1_336_981,
+                spell_id: 1_308_463,
+                index: 1,
+                effect_type: 6,
+                aura: 4,
+                base_points: 3.0,
+                spell_level: 50,
+                pvp_mult: 1.0,
+                chain_amp: 1.0,
+                target: [6, 0],
+                ..Effect::default()
+            },
+        ],
         ..Spell::default()
     }
 }

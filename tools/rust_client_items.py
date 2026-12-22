@@ -36,8 +36,8 @@ Wit's Edge, Seed of Renewal), and an equip line that acts only when the wearer i
 on the character it can reach (Zealot Plate's mana, Girdle of Extracted Answers' damage on block). A use
 that is a stat buff (ON_USE_STATS: Heart of the Primeval, Lucky Shovelnose Tuft, Flamebreak
 Talisman) is written into the row as its item effect, as the reference rows hold a stat trinket's.
-A crit or dodge line whose percentage is no whole rating is read only for the item listed with it
-(FRACTIONAL_RATING_LINES: Tunnelweb Pincer, Spearfisher's Waders). A relic (a libram, idol or
+A crit or dodge line whose percentage is no whole rating is read only for items listed with it
+(FRACTIONAL_RATING_LINES). A relic (a libram, idol or
 totem) is written in the ranged slot, as the reference rows hold one (RELIC_TYPE). An
 item whose tooltip is missing, or has any other use, chance on hit, set or equip line, or any line
 this tool does not read, is left out and listed.
@@ -788,7 +788,7 @@ UNSTATED_PROC = [
         "sec. Against Beasts, this duration is extended by an additional 2 sec.",
         "Equip: Judgement casts against Beasts reduce the remaining cooldown on Holy Strike by 1.0 "
         "sec.",
-        # Amalgamation Splitter 280207 (Split 1308463): a chance on hit no row gives a rate.
+        # Amalgamation Splitter 280207 (Split 1308463), measured in EV-0299 (shared_items.rs).
         "Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 "
         "times as much damage if applied while in front of the target.",
         # Taldramir 266153 (1277872): a wisp off healing spells at a chance no row or tooltip states.
@@ -850,19 +850,25 @@ ON_USE_STATS = {
     ),
 }
 ON_USE_STAT_LINES = {line: item_id for item_id, (line, _) in ON_USE_STATS.items()}
-# A crit or dodge line whose percentage is no whole rating (14 and 12 a percent), by item: the exact line and the
+# A crit or dodge line whose percentage is no whole rating (14 and 12 a percent), by line: the allowed items and the
 # stats the row carries for it. Tunnelweb Pincer's 0.4% is 5.6 crit rating, which reads back as the
 # 0.4% the tooltip states; the client's own rating is a whole number the tooltip rounds (5 shows as
 # 0.4%, and so does 6) and its ItemSparse row is encrypted, so the stated figure is the one taken.
 # Any other item with such a line stays left out ("fractional rating").
 FRACTIONAL_RATING_LINES = {
-    280085: ("Equip: Improves your chance to get a critical strike by 0.4%.", {21: 5.6}),
+    "Equip: Improves your chance to get a critical strike by 0.4%.": ({280085}, {21: 5.6}),
     # Spearfisher's Waders' 0.8% dodge: its ItemSparse row is encrypted too (Item row only in
     # 1.60.1.71037), and Wowhead Forever's gear planner states the unrounded figure, dodgepct
     # 0.8333 (21 November 2026), which is 10 dodge rating at 12 a percent.
-    287031: ("Equip: Increases your chance to Dodge an attack by 0.8%.", {28: 10}),
+    "Equip: Increases your chance to Dodge an attack by 0.8%.": ({287031}, {28: 10}),
+    # December 16 Forever planner: critstrkpct 15/14 and dodgepct 13/12 both
+    # display as 1.1% on these Tier 1 pieces. The two ratings differ.
+    "Equip: Improves your chance to get a critical strike by 1.1%.": (
+        {280450, 280455, 280898, 280904, 280912},
+        {21: 15},
+    ),
+    "Equip: Increases your chance to Dodge an attack by 1.1%.": ({280986}, {28: 13}),
 }
-FRACTIONAL_RATING_ITEMS = {line: item_id for item_id, (line, _) in FRACTIONAL_RATING_LINES.items()}
 # A clause that doubles an equip line in a city or stronghold, where no fight is (Black Horn
 # Necklace 279863): the line reads as its base amount. So does a line doubled in or on water
 # (Stillwater Striders 278930), at night (Moonwoven Leggings 278203) or by day (Dawnbloom Bracers 278545): a fight here states no
@@ -1076,11 +1082,11 @@ def parse_tooltip(response):
         elif line in ON_USE_STAT_LINES:
             equip_lines += 1
             out.setdefault("on_use_stats", []).append(ON_USE_STAT_LINES[line])
-        elif line in FRACTIONAL_RATING_ITEMS:
+        elif line in FRACTIONAL_RATING_LINES:
             equip_lines += 1
-            listed = FRACTIONAL_RATING_ITEMS[line]
+            listed, ratings = FRACTIONAL_RATING_LINES[line]
             out.setdefault("fractional_rating", []).append(listed)
-            for stat, value in FRACTIONAL_RATING_LINES[listed][1].items():
+            for stat, value in ratings.items():
                 out["stats"][stat] = out["stats"].get(stat, 0) + value
         elif match := re.fullmatch(rf"Equip: Increases your attack speed and casting speed by {NUMBER}%\.", line):
             equip_lines += 1
@@ -1236,7 +1242,8 @@ def row_for(item_id, sparse, item, response):
     row["scaling_options"] = {"0": option}
     if parsed.get("season_of_discovery_note") and item_id not in WORN_SEASON_OF_DISCOVERY_ITEMS:
         raise Unreadable("a Season of Discovery item")
-    if parsed.get("fractional_rating", [item_id]) != [item_id]:
+    allowed = parsed.get("fractional_rating", [])
+    if allowed and (len(allowed) != 1 or item_id not in allowed[0]):
         raise Unreadable("a fractional rating line listed for another item")
     if parsed.get("on_use_stats"):
         # The use line is the listed item's own, not one another item happens to share.

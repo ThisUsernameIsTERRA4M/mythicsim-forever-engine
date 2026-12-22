@@ -1,4 +1,4 @@
-//! Go common/forever/items_70425.go Blade of Hanna (2801): each landed main hand swing adds a
+//! Blade of Hanna (2801): each eligible main hand swing adds a
 //! stack of Improving Form; at its most the stacks go, Perfected Form strikes the target for its
 //! flat Physical damage on the melee special table, and its stats aura comes up.
 
@@ -11,6 +11,7 @@ use super::{Agent, AuraRef, Fight, Side, SpellId, SpellResult, OUTCOME_LANDED};
 pub(crate) struct BladeOfHanna {
     /// Whether each spell, by spellbook position, is a hit the trigger hears.
     pub(crate) triggers: Vec<bool>,
+    pub(crate) every_swing: bool,
     pub(crate) stacks: AuraRef,
     pub(crate) buff: AuraRef,
     pub(crate) strike: SpellId,
@@ -23,6 +24,7 @@ impl<A: Agent> Fight<A> {
             buff_aura,
             strike_spell,
             trigger_spells,
+            every_swing,
             ..
         } = effect
         else {
@@ -39,6 +41,7 @@ impl<A: Agent> Fight<A> {
         }
         self.blade_of_hanna = Some(BladeOfHanna {
             triggers,
+            every_swing: *every_swing,
             stacks: self.player_aura(stacks_aura)?,
             buff: self.player_aura(buff_aura)?,
             strike: *strike_spell,
@@ -52,7 +55,7 @@ impl<A: Agent> Fight<A> {
             .blade_of_hanna
             .as_ref()
             .expect("Blade of Hanna is bound");
-        if !bound.triggers[spell] || result.outcome & OUTCOME_LANDED == 0 {
+        if !bound.triggers[spell] || (!bound.every_swing && result.outcome & OUTCOME_LANDED == 0) {
             return;
         }
         let (stacks, buff, strike) = (bound.stacks, bound.buff, bound.strike);

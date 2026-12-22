@@ -724,7 +724,26 @@ fn lobotomizer(env: &mut Environment) {
     });
 }
 
-/// items_70425.go Blade of Hanna (2801): each landed main hand swing adds a stack of Improving
+/// Client 71542, ItemEffect 238936 (1325535). Forever reports in wowsims/forever EV-0322
+/// match Improving Form to white swings, including misses, dodges, parries and Windfury.
+/// Queued special attacks can carry both masks. The Go reference uses the landed-hit rule.
+pub(crate) fn blade_of_hanna_trigger(rules: super::sim::Rules) -> ProcTrigger {
+    let mut trigger = ProcTrigger {
+        name: "Blade of Hanna".to_string(),
+        callback: CallbackMask::ON_SPELL_HIT_DEALT,
+        proc_mask: ProcMask::MELEE_MH_AUTO,
+        trigger_immediately: true,
+        ..ProcTrigger::default()
+    };
+    if rules == super::sim::Rules::Forever {
+        trigger.proc_mask_exclude = ProcMask::MELEE_MH_SPECIAL;
+    } else {
+        trigger.outcome = HitOutcome::LANDED;
+    }
+    trigger
+}
+
+/// Blade of Hanna (2801): each eligible main hand swing adds a stack of Improving
 /// Form (1325509, up to 30); at 30 the stacks go, Perfected Form (1325508) strikes the target for
 /// its 490 Physical damage on the melee special table and raises every stat by 20 for 20 sec.
 fn blade_of_hanna(env: &mut Environment) {
@@ -774,17 +793,8 @@ fn blade_of_hanna(env: &mut Environment) {
             ..AuraConfig::default()
         },
     );
-    let trigger = env.sim.make_proc_trigger_aura(
-        unit,
-        &ProcTrigger {
-            name: "Blade of Hanna".to_string(),
-            callback: CallbackMask::ON_SPELL_HIT_DEALT,
-            proc_mask: ProcMask::MELEE_MH_AUTO,
-            outcome: HitOutcome::LANDED,
-            trigger_immediately: true,
-            ..ProcTrigger::default()
-        },
-    );
+    let listener = blade_of_hanna_trigger(env.sim.rules);
+    let trigger = env.sim.make_proc_trigger_aura(unit, &listener);
     // Go registers no item swap callback, so its stacks keep counting whatever weapon the hand
     // holds. Under Forever's rules the trigger is up while the hand holds the blade, as every
     // other weapon proc's is (Go `ItemSwap.RegisterProc`).

@@ -40,6 +40,7 @@
 {"id":278553,"name":"Prestor's Stride","melee_attack_power_versus":{"MobTypeHumanoid":30}}
 {"id":278555,"name":"Deepscar Knucklebreaker","melee_attack_power_versus":{"MobTypeHumanoid":42}}
 {"id":278614,"name":"Strataspike","melee_attack_power_versus":{"MobTypeGiant":42}}
+{"id":278655,"name":"Felclaw Gauntlets","melee_attack_power_versus":{"MobTypeHumanoid":45}}
 {"id":278659,"name":"Webwoven Sash","spell_damage_versus":{"MobTypeBeast":28}}
 {"id":278668,"name":"The Tangleclaw","spell_damage_versus":{"MobTypeBeast":19}}
 {"id":278670,"name":"Edge of Obsession","melee_attack_power_versus":{"MobTypeDemon":33}}
@@ -48,8 +49,10 @@
 {"id":278919,"name":"Pulsewalker Boots","melee_attack_power_versus":{"MobTypeElemental":39}}
 {"id":278925,"name":"Skullforged Pauldrons","melee_attack_power_versus":{"MobTypeDemon":33}}
 {"id":278937,"name":"Flickerstep Treads","melee_attack_power_versus":{"MobTypeElemental":33}}
+{"id":278944,"name":"Waistguard of the Inexorable","melee_attack_power_versus":{"MobTypeHumanoid":51}}
 {"id":278960,"name":"Crown of the Blackmaw","melee_attack_power_versus":{"MobTypeBeast":60}}
 {"id":278964,"name":"Darlissa's Embrace","spell_damage_versus":{"MobTypeDemon":35}}
+{"id":278973,"name":"Warhide Vest","melee_attack_power_versus":{"MobTypeDemon":33}}
 {"id":278976,"name":"Footpads of Final Judgment","spell_damage_versus":{"MobTypeHumanoid":30}}
 {"id":278980,"name":"Hunter's Trophy","melee_attack_power_versus":{"MobTypeHumanoid":33}}
 {"id":279833,"name":"Courier's Clasp","spell_damage_versus":{"MobTypeHumanoid":10}}

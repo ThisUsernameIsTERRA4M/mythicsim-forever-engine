@@ -167,7 +167,7 @@ mod tests {
         assert_eq!(cloak.str("name"), "Worn Cloak");
     }
 
-    /// A live row replaces a reference row: the same item, slot and kind, so only its numbers move.
+    /// A live row replaces a reference row: the same item and slot, with any change of kind checked below.
     #[test]
     fn live_items_replace_reference_rows_of_the_same_item() {
         let ids: Vec<i64> = LIVE_ITEMS.keys().collect();
@@ -185,13 +185,16 @@ mod tests {
             for field in ["name", "set_name"] {
                 assert_eq!(live.str(field), reference.str(field), "item {id} {field}");
             }
-            for field in [
-                "type",
-                "armor_type",
-                "weapon_type",
-                "hand_type",
-                "ranged_weapon_type",
-            ] {
+            // The 17 December 2026 hotfix made the two Winter Hats cosmetic.
+            let armor = reference.enum_name("armor_type");
+            if matches!(id, 21524 | 21525) {
+                assert_eq!(armor, "ArmorTypeCloth");
+                assert_eq!(live.enum_name("armor_type"), "ArmorTypeUnknown");
+                assert_eq!(live.enum_name("type"), "ItemTypeHead");
+            } else {
+                assert_eq!(live.enum_name("armor_type"), armor, "item {id} armor_type");
+            }
+            for field in ["type", "weapon_type", "hand_type", "ranged_weapon_type"] {
                 assert_eq!(
                     live.enum_name(field),
                     reference.enum_name(field),

@@ -361,7 +361,7 @@ fn item_use_effects(env: &mut Environment, unrepresented: &mut Vec<String>) -> V
             "aura": aura.label, "period_ns": 2 * SECOND, "ticks": 10,
         }));
     }
-    // items_70425.go Blade of Hanna: each landed main hand swing stacks Improving Form; at its
+    // Blade of Hanna: each eligible swing stacks Improving Form. At its
     // most the stacks go, Perfected Form strikes the target for its row's flat Physical damage on
     // the melee special table, and its stats aura comes up.
     if let Some(trigger) = env.sim.get_aura(player, "Blade of Hanna") {
@@ -373,17 +373,18 @@ fn item_use_effects(env: &mut Environment, unrepresented: &mut Vec<String>) -> V
             .spellbook
             .iter()
             .position(|spell| env.sim.spell(*spell).action_id == id);
-        let listener = super::aura_helpers::ProcTrigger {
-            proc_mask: super::spell::ProcMask::MELEE_MH_AUTO,
-            ..super::aura_helpers::ProcTrigger::default()
-        };
-        effects.push(json!({
+        let listener = super::forever_items::blade_of_hanna_trigger(env.sim.rules);
+        let mut effect = json!({
             "kind": "blade_of_hanna", "trigger_aura": env.sim.aura(trigger).label,
             "stacks_aura": "Improving Form", "buff_aura": "Perfected Form",
             "damage": perfected.effect_n(1).base_points,
             "strike_spell": strike,
             "trigger_spells": super::consumable_effects::proc_trigger_spells(env, &listener),
-        }));
+        });
+        if env.sim.rules == super::sim::Rules::Forever {
+            effect["every_swing"] = json!(true);
+        }
+        effects.push(effect);
     }
     for spell in items {
         let s = env.sim.spell(spell);
