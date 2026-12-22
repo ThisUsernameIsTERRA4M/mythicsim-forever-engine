@@ -13,9 +13,11 @@
 //!   root and snare resistance is left out.
 //! - Boots of Hidden Tracks (278503), two Combat Rogue Best Gear sims: plain stats. Its stealth
 //!   line is left out.
-//! - Featherstorm Longbow (278219), two Survival Hunter sims: a bow of 74 to 139 damage at 2.90.
-//!   Its Storm Shot chance on hit states no chance, and its spell (1306765) has no
-//!   SpellAuraOptions row, so no row states a rate: the bow is worn without it.
+//! - Featherstorm Longbow (278219), two Survival Hunter sims: a bow of 74 to 139 damage at 2.90
+//!   (81 to 152 in the row since). Its Storm Shot chance on hit states no
+//!   chance, and its spell (1306765) has no SpellAuraOptions row, so no row states a rate. Since
+//!   22 December 2026 it procs at the rate public logs measured, 1.95 a minute
+//!   (`tests/forever_featherstorm_longbow_20261222.rs`).
 
 use forever_engine::{
     check_prepared, contracts::prepared_v2::PreparedV2, prepare_json_with, simulate_prepared, Rules,
@@ -149,14 +151,17 @@ fn vaelorians_clutches_add_attack_power_against_demons_alone() {
     assert!(mob_type_bonus(&undead, "Vaelorian's Clutches").is_none());
 }
 
-/// The bow is a plain bow: no Storm Shot is prepared and none is cast.
+/// The bow prepares its Storm Shot and the same character without the bow prepares none. This
+/// Survival Hunter fights in melee, so the rate and the damage are checked on a hunter who shoots
+/// (`tests/forever_featherstorm_longbow_20261222.rs`).
 #[test]
-fn featherstorm_longbow_is_worn_without_storm_shot() {
+fn featherstorm_longbow_prepares_storm_shot() {
     let with = prepared(&request(HUNTER));
-    assert!(!with.to_string().contains(STORM_SHOT));
-    let player = simulate(&with);
-    assert!(!player.to_string().contains(STORM_SHOT));
+    assert!(with.to_string().contains(STORM_SHOT));
+    simulate(&with);
     let bare = prepared(&without(HUNTER, FEATHERSTORM_LONGBOW));
+    assert!(!bare.to_string().contains(STORM_SHOT));
+    assert!(!simulate(&bare).to_string().contains(STORM_SHOT));
     assert!(stat(&with, "RangedAttackPower") >= stat(&bare, "RangedAttackPower"));
 }
 
