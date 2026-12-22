@@ -12,3 +12,4 @@
 {"id":18473,"name":"Royal Seal of Eldre'Thalas","melee_attack_power_versus":{"MobTypeDemon":45}}
 {"id":18537,"name":"Counterattack Lodestone","melee_attack_power_versus":{"MobTypeMechanical":30}}
 {"id":19812,"name":"Rune of the Dawn","spell_damage_versus":{"MobTypeUndead":46}}
+{"id":284573,"name":"Ursol'lok's Paws","melee_attack_power_versus":{"MobTypeBeast":18}}

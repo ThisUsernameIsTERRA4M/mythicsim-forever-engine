@@ -132,7 +132,9 @@ SEAL_SPELL_LINE = re.compile(
 # the Dawn (19812, "Increases damage done to Undead by magical spells and effects by up to 46"),
 # hold no stat in their rows, so without a bonus row they simmed as empty trinkets (a Combat
 # Rogue's player report, 3 December 2026).
-VERSUS_ITEMS = {10787, 10796, 13209, 13954, 18465, 18467, 18471, 18473, 19812}
+# Ursol'lok's Paws (284573) keep their Stamina and Armor on the reference row. Their
+# +18 Attack Power against Beasts is a separate equip bonus.
+VERSUS_ITEMS = {10787, 10796, 13209, 13954, 18465, 18467, 18471, 18473, 19812, 284573}
 # The second sentence of the Argent Dawn trinkets' equip line, which says nothing a sim reads:
 # "Equip: +78 Attack Power against Undead.  Allows the acquisition of Scourgestones on behalf of
 # the Argent Dawn."

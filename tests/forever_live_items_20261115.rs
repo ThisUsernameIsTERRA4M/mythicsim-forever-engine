@@ -284,3 +284,21 @@ fn the_other_royal_seals_state_their_creature_type_bonuses() {
         json!({ "MobTypeDemon": 45 })
     );
 }
+
+/// The Forever tooltip for 284573 (22 December 2026) gives +18 Attack Power against Beasts.
+#[test]
+fn ursolloks_paws_grant_melee_and_ranged_attack_power_against_beasts_only() {
+    let paws = |target| {
+        let mut request = hunter(0, target);
+        player(&mut request)["equipment"]["items"][6] = json!({ "id": 284573 });
+        prepared(&request, Rules::Forever)
+    };
+    let beast = paws(Some("MobTypeBeast"));
+    let effect = bonus(&beast, "Ursol'lok's Paws").expect("the bonus against Beasts");
+    assert_eq!(effect["attack_power"], 18.0);
+    assert_eq!(effect["ranged_attack_power"], 18.0);
+    simulate(&beast);
+    for target in [None, Some("MobTypeMechanical"), Some("MobTypeHumanoid")] {
+        assert!(bonus(&paws(target), "Ursol'lok's Paws").is_none());
+    }
+}
