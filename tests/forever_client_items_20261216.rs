@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 const HEAD: usize = 0;
 const NECK: usize = 1;
 const BACK: usize = 3;
+const CHEST: usize = 4;
 const LEGS: usize = 8;
 const FEET: usize = 9;
 const TRINKET: usize = 12;
@@ -49,6 +50,31 @@ fn the_revealed_raid_drops_carry_their_tooltip_stats() {
     adds(FEET, 278_480, beast, &[("MeleeCritRating", 14.0)]);
     adds(HEAD, 278_936, beast, &[("DefenseRating", 10.0)]);
     adds(LEGS, 279_488, beast, &[("MeleeHitRating", 10.0)]);
+}
+
+/// The December 17 Forever planner agrees with both level 60 tooltips. In particular,
+/// the harness adds 44 healing in total, including its 15 spell power.
+#[test]
+fn the_demonhide_harness_and_hood_of_fractured_halls_prepare_their_ratings() {
+    let beast = "MobTypeBeast";
+    adds(
+        CHEST,
+        278_608,
+        beast,
+        &[
+            ("Armor", 215.0),
+            ("HealingPower", 44.0),
+            ("SpellDamage", 15.0),
+            ("MeleeCritRating", 14.0),
+            ("SpellCritRating", 14.0),
+        ],
+    );
+    adds(
+        HEAD,
+        278_972,
+        beast,
+        &[("MeleeHitRating", 17.0), ("SpellHitRating", 17.0)],
+    );
 }
 
 /// The spell damage a piece adds against one creature type, if any.
@@ -242,4 +268,211 @@ fn final_judgment_adds_spell_damage_only_against_humanoids() {
     let aura = "Footpads of Final Judgment";
     assert_eq!(versus(FEET, 278_976, aura, "MobTypeHumanoid"), Some(30.0));
     assert_eq!(versus(FEET, 278_976, aura, "MobTypeDemon"), None);
+}
+
+/// The level 60 Forever tooltip for item 278948 gives 1.1% hit and 1.1% attack and cast speed.
+#[test]
+fn destructive_bindings_add_hit_and_speed_over_an_empty_wrist() {
+    let empty = prepare(5, 0, "MobTypeBeast");
+    let worn = prepare(5, 278_948, "MobTypeBeast");
+    for stat in ["MeleeHitRating", "SpellHitRating"] {
+        let rating = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap();
+        assert_eq!(rating(&worn) - rating(&empty), 11.0);
+    }
+    let melee = |p: &Value| p["melee"]["melee_speed_multiplier"].as_f64().unwrap();
+    let cast = |p: &Value| p["player"]["cast_speed"].as_f64().unwrap();
+    assert!((melee(&worn) / melee(&empty) - 1.011).abs() < 1e-9);
+    assert!((cast(&empty) / cast(&worn) - 1.011).abs() < 1e-9);
+}
+
+/// The level 60 tooltips for the two epic Bough stages changed in Forever build 71542.
+#[test]
+fn the_bough_gains_healing_and_spell_damage_when_purified() {
+    let beast = "MobTypeBeast";
+    for (id, healing, damage) in [(266_151, 176.0, 58.0), (266_152, 184.0, 61.0)] {
+        adds(
+            14,
+            id,
+            beast,
+            &[("HealingPower", healing), ("SpellDamage", damage)],
+        );
+    }
+}
+
+fn unbuffed_piece(slot: usize, id: i32) -> Value {
+    let mut request: Value = serde_json::from_str(include_str!(
+        "../fixtures/forever-gaps/retribution-paladin-seal-of-justice.request.json"
+    ))
+    .unwrap();
+    let player = &mut request["raid"]["parties"][0]["players"][0];
+    player["equipment"]["items"][slot] = json!({ "id": id });
+    player["buffs"] = json!({});
+    player["talentsString"] = json!("");
+    prepare_json_with(request.to_string().as_bytes(), "raid", Rules::Forever).unwrap()
+}
+
+/// The level 60 Forever tooltip on December 21 gives 1.2% less dodge and parry.
+/// This is 12 expertise rating. Defense is a separate stat.
+#[test]
+fn doomwarden_spaulders_add_defense_and_expertise() {
+    let empty = unbuffed_piece(2, 0);
+    let worn = unbuffed_piece(2, 278_987);
+    for (stat, expected) in [
+        ("Strength", 17.0),
+        ("Stamina", 24.0),
+        ("Armor", 161.0),
+        ("ExpertiseRating", 12.0),
+        ("DefenseRating", 9.0),
+    ] {
+        let value = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap_or(0.0);
+        let got = value(&worn) - value(&empty);
+        assert!((got - expected).abs() < 1e-9, "{stat}: {got}");
+    }
+}
+
+/// Armplates of Dominion, level 60 Forever tooltip and planner on December 22.
+/// The 1.1% reduction to dodge and parry is 11 expertise rating.
+#[test]
+fn armplates_of_dominion_add_strength_stamina_armor_and_expertise() {
+    let empty = unbuffed_piece(5, 0);
+    let worn = unbuffed_piece(5, 278_685);
+    for (stat, expected) in [
+        ("Strength", 23.0),
+        ("Stamina", 10.0),
+        ("Armor", 370.0),
+        ("ExpertiseRating", 11.0),
+    ] {
+        let value = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap_or(0.0);
+        let got = value(&worn) - value(&empty);
+        assert!((got - expected).abs() < 1e-9, "{stat}: {got}");
+    }
+}
+
+/// Worldbreaker Belt, Forever level 60 tooltip and planner on December 20.
+/// The half point of critical strike chance is seven melee crit rating.
+#[test]
+fn worldbreaker_belt_adds_physical_crit_and_both_spell_stats() {
+    let empty = unbuffed_piece(7, 0);
+    let worn = unbuffed_piece(7, 278_989);
+    for (stat, expected) in [
+        ("Strength", 27.0),
+        ("Stamina", 8.0),
+        ("Intellect", 8.0),
+        ("Armor", 458.0),
+        ("HealingPower", 13.0),
+        ("SpellDamage", 13.0),
+        ("MeleeCritRating", 7.0),
+    ] {
+        let value = |p: &Value| p["player"]["stats"][stat].as_f64().unwrap_or(0.0);
+        let got = value(&worn) - value(&empty);
+        assert!((got - expected).abs() < 1e-9, "{stat}: {got}");
+    }
+}
+
+/// Each seal hit can roll both Split and Shadow Oil, subject to the oil cooldown.
+/// The two requests differ only in the Paladin's position relative to the target.
+#[test]
+fn split_rolls_on_seal_hits_and_triples_its_ticks_from_the_front() {
+    use forever_engine::{contracts::prepared_v2::PreparedV2, prepare_json, simulate_prepared};
+
+    for (front, multiplier) in [(false, 1.0), (true, 3.0)] {
+        let mut request: Value = serde_json::from_str(include_str!(
+            "../fixtures/forever-gaps/retribution-paladin-shadow-oil-20261205.request.json"
+        ))
+        .unwrap();
+        request["simOptions"]["iterations"] = json!(20);
+        request["simOptions"]["randomSeed"] = json!("42");
+        request["simOptions"]["debugFirstIteration"] = json!(false);
+        let player = &mut request["raid"]["parties"][0]["players"][0];
+        let weapon = player["equipment"]["items"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|item| item["id"] == 9449)
+            .unwrap();
+        *weapon = json!({"id": 280207});
+        player["inFrontOfTarget"] = json!(front);
+        let prepared = prepare_json(&serde_json::to_vec(&request).unwrap(), "split").unwrap();
+        let spells = prepared["player"]["spells"].as_array().unwrap();
+        let effect = |name: &str| {
+            prepared["effects"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["trigger_aura"] == name)
+                .unwrap()
+        };
+        let split = effect("Amalgamation Splitter");
+        let oil = effect("Shadow Oil (main hand)");
+        for seal in [25713, 20418] {
+            let index = spells
+                .iter()
+                .position(|s| s["action_id"]["spell_id"] == seal)
+                .unwrap();
+            assert!(split["trigger_spells"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(index)));
+            assert!(oil["trigger_spells"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(index)));
+        }
+        for chance in split["chances"].as_array().unwrap() {
+            assert_eq!(chance["chance"], 2.25 * 2.0 / 60.0);
+        }
+        let spell = &spells[split["spell"].as_u64().unwrap() as usize];
+        assert_eq!(spell["action_id"]["spell_id"], 1308463);
+        assert_eq!(spell["damage_multiplier"], multiplier);
+        assert_eq!(spell["dot"]["base_tick_count"], 5);
+        assert_eq!(spell["dot"]["base_tick_length_ns"], 1_000_000_000);
+        assert_eq!(split["periodic"]["tick_base"], 14.0);
+        assert_eq!(split["periodic"]["application"], "magic_hit");
+
+        let typed: PreparedV2 = serde_json::from_value(prepared).unwrap();
+        let result = simulate_prepared(&typed).unwrap().result;
+        let actions = &result["raidMetrics"]["parties"][0]["players"][0]["actions"];
+        let split = actions
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["id"]["spellId"] == 1308463)
+            .unwrap();
+        let ticks = &split["targets"][0]["tickRange"];
+        // The fixture's target takes 10% more Shadow damage.
+        assert!(ticks["count"].as_f64().unwrap() > 0.0);
+        for bound in ["min", "max"] {
+            assert!((ticks[bound].as_f64().unwrap() - 14.0 * multiplier * 1.1).abs() < 1e-8);
+        }
+    }
+}
+
+#[test]
+fn split_in_the_off_hand_rolls_only_on_its_swing_and_its_half_of_whirlwind() {
+    let mut request: Value = serde_json::from_str(include_str!(
+        "../fixtures/forever-gaps/dps-warrior-rumination.request.json"
+    ))
+    .unwrap();
+    request["raid"]["parties"][0]["players"][0]["equipment"]["items"][15] = json!({ "id": 280207 });
+    let prepared =
+        forever_engine::prepare_json(&serde_json::to_vec(&request).unwrap(), "split-oh").unwrap();
+    let spells = &prepared["player"]["spells"];
+    let split = prepared["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["trigger_aura"] == "Amalgamation Splitter")
+        .unwrap();
+    let rolls: Vec<_> = split["chances"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|roll| {
+            assert_eq!(roll["chance"], 0.075);
+            spells[roll["spell"].as_u64().unwrap() as usize]["action_id"].clone()
+        })
+        .collect();
+    assert_eq!(rolls.len(), 2);
+    assert!(rolls.contains(&json!({"other_id": "OtherActionAttack", "tag": 2})));
+    assert!(rolls.contains(&json!({"spell_id": 1680, "tag": 2})));
 }

@@ -3207,6 +3207,12 @@ the Go goldens and exporter uses. The departures:
   Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
   original class restrictions. The corresponding Alliance and Horde items give identical stats.
   See `tests/forever_live_items_20261216.rs` for the Luminous pieces.
+- Premier sets with the two-piece spell 14467 give 20 Stamina to damage and tank specs too.
+  For unregistered sets, damage and tank specs use the client set rows described above.
+  Healers continue to use their own bonus reader. The December 16
+  Forever planner gives 15 crit rating (critstrkpct 15/14) for 26 Premier chest and leg pieces
+  whose level 70 tooltips show 1.1%. `PREMIER_CRIT_15` lists the IDs in
+  `tools/rust_live_items.py`. See `tests/forever_live_items_20261216.rs`.
 - The other 224 Premier pieces buffed on 16 December 2026 (weapons, shields and the rest of the
   armor sets, item level 65 to 68 or 70) and the four Watcher's Signets (275981 to 275984, item
   level 65 to 70) have live rows written by `tools/rust_live_items.py refresh` from their level 60
@@ -3221,6 +3227,15 @@ the Go goldens and exporter uses. The departures:
 - The other level 60 raid pieces the live client lists on 16 December 2026, in the same test file:
   266151, 266153, 278238, 278278, 278452, 278460, 278476, 278487, 278501, 278545, 280207, 280209 and
   280213.
+  - [Amalgamation Splitter](https://nether.wowhead.com/forever/tooltip/item/280207?lvl=60)
+    is an item level 70 one-hand axe with 72 to 134 damage, 2.0 speed, 14 Agility and 9 Stamina.
+    In client 1.60.1.71542, ItemEffect 236419 casts Split (1308463). Its Shadow damage ticks
+    five times at one second intervals for 14 each, tripled when applied from the front.
+    [EV-0299](https://github.com/wowsims/forever/blob/master/docs/evidence/EV-0299-proc-rate-of-amalgamation-splitter.md)
+    counts 6,885 procs on 92,478 eligible hits, or 2.234 per minute at the axe's speed.
+    The measured 2.25 rate gives 7.5% per landed hit of that hand. Seal of Righteousness and
+    Seal of Fury hits roll Split too. Of 567 swings with a seal hit, 74 triggered Split.
+    Split uses the same seal hit rule as other weapon procs.
   - Thornrot Treads (278238) take 1% off the mana cost of every magic spell (Efficiency - Mana 01,
     1306650: a power cost aura of -1 over school mask 126).
   - Bark of the Scale (278476) and Shard of the Scale (17064) are Scale of the Gods, the renamed Shard
@@ -3228,8 +3243,8 @@ the Go goldens and exporter uses. The departures:
     against Dragonkin; the reference's is +15.
   - Dawnbloom Bracers' (278545) healing and damage, "doubled during the Day", are worn at their base amounts.
   - Not modelled: Blackthorne Boots' (278501) crit below 25% health, Warplate of Burden's (278452)
-    Strength with full bags, Amalgamation Splitter's (280207) chance on hit, Taldramir's (266153)
-    wisp, and the idol's (278460) and libram's (278278) dummy auras.
+    Strength with full bags, Taldramir's (266153) wisp, and the idol's (278460) and libram's
+    (278278) dummy auras.
 - Raid gear refused on 11 and 12 December 2026 (`tests/forever_refusals_20261212.rs`): ten rows
   written by `tools/rust_client_items.py add` from the items' Wowhead Forever tooltips of 12
   December, checked against the Item rows of client 1.60.1.71346 (Bulwark of Lost Seasons 278216,
@@ -3360,6 +3375,11 @@ the Go goldens and exporter uses. The departures:
   nothing, as they do in Go. Hotfix push 114670 (client 1.60.1.71139, Wowhead Forever's tooltips
   of 5 December 2026, before the raid opens on 9 December) rewrote nine bonuses, which the lines
   below follow.
+  - The December 16 Forever planner and level 60 tooltips (client 1.60.1.71427) put the
+    18 Tier 1 helms at item level 70 and the four cloth chests at 72. The client rows keep
+    their set IDs. The planner resolves the rounded 1.1% lines to 15 crit rating on 280450,
+    280455, 280898, 280904 and 280912, and 13 dodge rating on 280986. The allowlist in
+    `tools/rust_client_items.py` checks the exact item and line before applying either value.
   - The crafted pieces themselves (273884 to 273951, four of each set: legs, hands, shoulders,
     feet) are armor alone at item level 61 in the reference rows. The hotfixes of 20 November 2026
     gave them their stats, and their live rows (`data/forever-live-items.jsonl`, written by

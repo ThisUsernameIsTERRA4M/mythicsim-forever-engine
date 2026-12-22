@@ -611,3 +611,30 @@ fn the_reference_rules_still_refuse_the_paladins_creature_type_bonus() {
     let reason = refusal(&request, Rules::GoReference);
     assert!(reason.contains("Justice Battlegear 4P"), "{reason}");
 }
+
+/// The December 16 head and chest upgrades keep the Vestments two-piece bonus.
+#[test]
+fn the_raid_halo_and_robes_of_conviction_grant_spirit_once() {
+    let stats = |head: i32, chest: i32| {
+        let mut request = read("fixtures/healers/holy-priest.request.json");
+        let player = &mut request["raid"]["parties"][0]["players"][0];
+        player["buffs"] = json!({});
+        player["talentsString"] = json!("");
+        let gear = &mut player["equipment"]["items"];
+        gear[0] = json!({"id": head});
+        gear[4] = json!({"id": chest});
+        prepare(&request)
+    };
+    let empty = stats(0, 0);
+    for (head, chest, spirit, armor) in [
+        (280918, 0, 15.0, 87.0),
+        (0, 280912, 16.0, 110.0),
+        (280918, 280912, 41.0, 197.0),
+    ] {
+        let worn = stats(head, chest);
+        for (name, expected) in [("Spirit", spirit), ("Armor", armor)] {
+            let delta = stat(&worn, name) - stat(&empty, name);
+            assert!(near(delta, expected), "{head} {chest} {name}: {delta}");
+        }
+    }
+}

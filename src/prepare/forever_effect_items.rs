@@ -225,6 +225,20 @@ pub(crate) const CHANCE_ON_HIT_ITEMS: &[Registration] = &[
     Registration::Proc(
         ProcKind::Damage,
         SpellDataProc {
+            buff_spell_id: 1308463,
+            is_weapon_proc: true,
+            trigger_spell_id: 1308463,
+            rateless: true,
+            ..SpellDataProc::EMPTY
+        },
+        &[ItemVariant {
+            item_id: 280207,
+            item_name: "Amalgamation Splitter",
+        }],
+    ),
+    Registration::Proc(
+        ProcKind::Damage,
+        SpellDataProc {
             buff_spell_id: 1320925,
             is_weapon_proc: true,
             trigger_spell_id: 1320925,
@@ -446,14 +460,22 @@ pub(crate) struct FacingDamageItem {
 }
 
 /// The chance on hit items that deal more to a target facing the wearer.
-pub(crate) const FACING_DAMAGE_ITEMS: [FacingDamageItem; 1] = [FacingDamageItem {
-    // Toofbreak (1320269): "Deals 2 times as much damage if the target is facing you." The 2 is
-    // the row's second effect (SpellEffect 1354775, a dummy with base points 2), which the server
-    // applies.
-    item_id: 286430,
-    spell_id: 1320269,
-    multiplier: 2.0,
-}];
+pub(crate) const FACING_DAMAGE_ITEMS: [FacingDamageItem; 2] = [
+    FacingDamageItem {
+        // Split's second aura (1336981) triples all five ticks when applied from the front.
+        item_id: 280207,
+        spell_id: 1308463,
+        multiplier: 3.0,
+    },
+    FacingDamageItem {
+        // Toofbreak (1320269): "Deals 2 times as much damage if the target is facing you." The 2 is
+        // the row's second effect (SpellEffect 1354775, a dummy with base points 2), which the server
+        // applies.
+        item_id: 286430,
+        spell_id: 1320269,
+        multiplier: 2.0,
+    },
+];
 
 /// After a chance on hit item registered its spell: a hit that deals more to a target facing the
 /// wearer takes its multiplier as the spell's damage multiplier when the target faces the

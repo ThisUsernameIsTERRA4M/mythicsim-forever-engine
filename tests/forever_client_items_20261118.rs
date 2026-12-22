@@ -80,11 +80,15 @@ fn stat(prepared: &Value, name: &str) -> f64 {
 
 #[test]
 fn band_of_the_damned_prepares_with_its_tooltip_stats() {
-    let without = prepare(&shaman(&[(FINGER_1, 0)]));
-    let with = run(&shaman(&[(FINGER_1, BAND_OF_THE_DAMNED)]));
-    // Intellect and Spirit pass through the character's percent bonuses; the flat stats do not.
-    assert!((11.0..13.0).contains(&(stat(&with, "Intellect") - stat(&without, "Intellect"))));
-    assert!((6.0..8.0).contains(&(stat(&with, "Spirit") - stat(&without, "Spirit"))));
+    // Remove the Shaman's Intellect multiplier so rounding the rest of the loadout
+    // cannot change the measured contribution of the ring.
+    let mut request = shaman(&[(FINGER_1, 0)]);
+    player(&mut request)["talentsString"] = json!("");
+    let without = prepare(&request);
+    player(&mut request)["equipment"]["items"][FINGER_1] = json!({ "id": BAND_OF_THE_DAMNED });
+    let with = run(&request);
+    assert_eq!(stat(&with, "Intellect") - stat(&without, "Intellect"), 11.0);
+    assert_eq!(stat(&with, "Spirit") - stat(&without, "Spirit"), 6.0);
     assert_eq!(
         stat(&with, "SpellDamage") - stat(&without, "SpellDamage"),
         15.0

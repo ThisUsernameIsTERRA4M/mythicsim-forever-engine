@@ -44,7 +44,8 @@ reference row). The rules, per stat of the row's base stats (scaling_options "0"
   (src/prepare/items.rs unify_gear_hit_and_crit), so a tooltip that states one kind ("Improves your
   chance to get a critical strike by 1.0%") drops the row's other kind (Classic's spell crit):
   keeping both sims 2% where the item gives 1% (Tempest Talisman, Ban'thok Sash);
-- hit and crit within one rating point of the tooltip's percentage are the same, and a rating
+- hit and crit within one rating point of the tooltip's percentage are the same except where
+  the planner gives an exact rating for a listed Premier piece (PREMIER_CRIT_15). A rating
   the row carries as a percent pseudo stat (Eye of the Beast's 1% spell crit) is not added again;
 - the weapon skill lines ("Increased Daggers +1") replace the row's weapon skill pseudo stats,
   and a skill the tooltip no longer states is dropped: Forever cut Edgemaster's Handguards from
@@ -121,17 +122,18 @@ SEAL_SPELL_LINE = re.compile(
     rf"{client.NUMBER} spell damage against ({'|'.join(client.CREATURE_TYPES)})\.?",
     re.IGNORECASE,
 )
-# The items whose creature type lines go to BONUSES: those whose row held the bonus as a stat it
-# always gives (Royal Seal of Eldre'Thalas 18473, Atal'ai Gloves 10787, Drakestone 10796) and the
-# other class versions of the Royal Seal, whose rows hold the rest of the line (18465, 18467,
-# 18471), with Verdant Footpads (13954), whose row held Nature damage for its Undead line. Many
-# reference items state a creature type bonus their rows never held (Tigerbane's "+9 Attack Power
-# against Beasts" beside its "+10 Attack Power"); they are left for a change of their own. The
-# Argent Dawn trinkets, Seal of the Dawn (13209, "+78 Attack Power against Undead") and Rune of
-# the Dawn (19812, "Increases damage done to Undead by magical spells and effects by up to 46"),
-# hold no stat in their rows, so without a bonus row they simmed as empty trinkets (a Combat
-# Rogue's player report, 3 December 2026).
-VERSUS_ITEMS = {10787, 10796, 13209, 13954, 18465, 18467, 18471, 18473, 19812}
+# Only verified reference items get supplemental creature bonuses. Keep flat stats in
+# the item row. For example, Tigerbane has +10 Attack Power and another +9 against
+# Beasts. Items with more than one creature line keep each target separately.
+# Includes the Royal Seals, the Argent Dawn trinkets, Ursol'lok's Paws and the
+# leveling gear checked against the Forever tooltips on 22 December 2026.
+VERSUS_ITEMS = {
+    1465, 2169, 4771, 6314, 6695, 7683, 7731, 7756, 8180, 10573,
+    10787, 10796, 11628, 11745, 13017, 13019, 13044, 13209, 13954, 18465,
+    18467, 18471, 18473, 18737, 19812, 217314, 272998, 273033, 273456, 273809,
+    274292, 274385, 279864, 279899, 284573, 284702, 285095, 285100, 285328, 286534,
+    286568,
+}
 # The second sentence of the Argent Dawn trinkets' equip line, which says nothing a sim reads:
 # "Equip: +78 Attack Power against Undead.  Allows the acquisition of Scourgestones on behalf of
 # the Argent Dawn."
@@ -375,6 +377,15 @@ def effect_stats(row):
     return out
 
 
+# These Premier chest and leg pairs have critstrkpct 15/14 in the December 16
+# Forever planner. The rounded 1.1% line alone could also mean 16 rating.
+PREMIER_CRIT_15 = {
+    272500, 272506, 272514, 272528, 272542, 272752, 272761, 272762, 272782,
+    272784, 272786, 273340, 273342, 273348, 273350, 273393, 273395, 273405,
+    273408, 274187, 274202, 274204, 274210, 274212, 274238, 274240,
+}
+
+
 def changes(row, live):
     """What the live tooltip states otherwise than the reference row: {stats: {index: value or
     None}, damage, speed, ilvl}, empty when they agree."""
@@ -383,13 +394,21 @@ def changes(row, live):
     effects = effect_stats(row)
     stated = as_row_reads(base, live)
     text = live["text"].lower()
+    premier_crit = (
+        row.get("id") in PREMIER_CRIT_15
+        and live.get("ilvl") == 70
+        and "equip: improves your chance to get a critical strike by 1.1%." in text
+    )
+    if premier_crit:
+        stated[MELEE_CRIT] = 15
     stats = {}
     for stat in sorted(set(base) | set(stated)):
         old, new = base.get(stat), stated.get(stat)
         if old == new:
             continue
         if stat in (MELEE_HIT, MELEE_CRIT) and old and new and abs(old - new) <= 1:
-            continue
+            if stat != MELEE_CRIT or not premier_crit:
+                continue
         if new is None:
             name = DROPPABLE.get(stat)
             # Ring of Binding replaced its legacy armor with a stated bonus armor line.
@@ -412,6 +431,16 @@ def changes(row, live):
     out = {}
     if stats:
         out["stats"] = stats
+    # Blizzard's 17 December 2026 hotfix made the Winter Hats cosmetic. Build 71542
+    # gives both subclass 5. A missing armor line on other gear is inconclusive.
+    if (
+        row["id"] in (21524, 21525)
+        and live.get("ilvl") == 1
+        and text.endswith(" head")
+        and not stated
+        and row.get("armor_type") == "ArmorTypeCloth"
+    ):
+        out["cosmetic"] = True
     damage = (option.get("weapon_damage_min"), option.get("weapon_damage_max"))
     if live.get("damage") and tuple(live["damage"]) != damage and any(damage):
         out["damage"] = list(live["damage"])
@@ -498,6 +527,9 @@ def live_row(row, change):
     if stats:
         option["stats"] = {str(k): stats[k] for k in sorted(stats)}
     else:
+        option.pop("stats", None)
+    if change.get("cosmetic"):
+        row.pop("armor_type", None)
         option.pop("stats", None)
     if "damage" in change:
         option["weapon_damage_min"], option["weapon_damage_max"] = change["damage"]

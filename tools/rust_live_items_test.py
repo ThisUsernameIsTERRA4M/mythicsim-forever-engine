@@ -23,6 +23,38 @@ def row(stats, **extra):
 
 
 class ReadTooltipTest(unittest.TestCase):
+    def test_tigerbane_preserves_the_beast_bonus_beside_flat_attack_power(self):
+        stated = live.read_tooltip(tooltip("Equip: +10 Attack Power.", "Equip: +9 Attack Power against Beasts."))
+        self.assertEqual(stated["stats"][17], 10)
+        self.assertEqual(live.bonus_row(1465, "Tigerbane", stated)["melee_attack_power_versus"], {"MobTypeBeast": 9})
+
+    def test_winter_hats_lose_their_cloth_armor_only_on_the_cosmetic_tooltip(self):
+        cosmetic = live.read_tooltip(tooltip("Item Level 1", "Head"))
+        cloth = live.read_tooltip(tooltip("Item Level 1", "Head", "Cloth", "2 Armor"))
+        for item_id in (21524, 21525):
+            hat = row({30: 2, 31: 0}, id=item_id, type="ItemTypeHead", armor_type="ArmorTypeCloth")
+            hat["scaling_options"]["0"]["ilvl"] = 1
+            current, _ = live.refreshed_row(hat, cosmetic)
+            self.assertIsNotNone(current)
+            self.assertEqual(current["type"], "ItemTypeHead")
+            self.assertNotIn("armor_type", current)
+            self.assertNotIn("stats", current["scaling_options"]["0"])
+            self.assertEqual(hat["armor_type"], "ArmorTypeCloth")
+            self.assertFalse(live.changes(hat, cloth))
+            self.assertFalse(live.changes(dict(hat, id=1), cosmetic))
+
+    def test_premier_crit_requires_the_id_level_and_line(self):
+        piece = row({21: 14}, id=272500)
+        line = "Equip: Improves your chance to get a critical strike by 1.1%."
+        current = live.read_tooltip(tooltip("Item Level 70", line))
+        self.assertEqual(live.changes(piece, current)["stats"][21], 15)
+        for other, stated in [
+            (row({21: 14}, id=1), current),
+            (piece, live.read_tooltip(tooltip("Item Level 65", line))),
+            (piece, live.read_tooltip(tooltip("Item Level 70", line.replace("1.1%", "1.0%")))),
+        ]:
+            self.assertNotIn(21, live.changes(other, stated).get("stats", {}))
+
     def test_reads_base_stats_resistances_and_equip_lines(self):
         stated = live.read_tooltip(
             tooltip(
