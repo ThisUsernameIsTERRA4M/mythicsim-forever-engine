@@ -68,6 +68,11 @@
 //! SpellEffect 1337606 and 1337607, SpellLevels 153149 and SpellCategories 187129; it has no
 //! SpellAuraOptions or SpellCooldowns row).
 //!
+//! Nor is Featherstorm Longbow's Storm Shot (1306765): every field of it is the client's, read
+//! from wago.tools `product=wowf` on 22 December 2026 (build 1.60.1.71542: SpellMisc 853453,
+//! SpellEffect 1334310 and SpellLevels 153003; it has no SpellCategories, SpellAuraOptions or
+//! SpellCooldowns row).
+//!
 //! A field the client hides and no tooltip states is left at zero: no range check, no missile
 //! travel, no spell power or attack power share. The one exception is `PERIODIC_CAN_CRIT`, which
 //! every Forever-added physical and Fire periodic damage row in the pinned store carries (19 of
@@ -167,7 +172,52 @@ pub(crate) fn rows() -> Vec<Spell> {
         yjnraathma(),
         skyshatter(),
         hexcalibur(),
+        storm_shot(),
     ]
+}
+
+/// Featherstorm Longbow's chance on hit (trigger type 2, no rate and no cooldown stated): "Strike
+/// your ranged target with a Storm Shot for 90 to 134 Nature damage." The row is its own trigger.
+/// It has no SpellCategories row, so no defense type: the hit goes on the magic table, as a
+/// Nature proc row's does.
+fn storm_shot() -> Spell {
+    let mut attr = [0; 17];
+    // SpellMisc 853453: Attributes_0 262144, Attributes_3 65536, Attributes_4 8388608 and
+    // Attributes_15 8192.
+    attr[0] = 262_144;
+    attr[3] = 65_536;
+    attr[4] = 8_388_608;
+    attr[15] = ATTR_15_BIT_13;
+    Spell {
+        id: 1_306_765,
+        name: "Storm Shot".to_string(),
+        // SpellMisc 853453: SchoolMask 8, Nature.
+        school: 8,
+        attr,
+        // SpellLevels 153003: SpellLevel 1.
+        spell_level: 1,
+        // SpellMisc 853453: RangeIndex 13, SpellRange's 50000 yards ("Anywhere").
+        max_range: 50_000.0,
+        // SpellMisc 853453: Speed 35, a missile.
+        speed: 35.0,
+        // SpellEffect 1334310: School Damage (2) of 112 to the target (6), variance 0.39 (90.1
+        // to 133.9, the tooltip's 90 to 134), with no spell power or attack power coefficient.
+        // The row held 105 (85 to 125) up to client 1.60.1.71427.
+        effects: vec![Effect {
+            id: 1_334_310,
+            spell_id: 1_306_765,
+            index: 0,
+            effect_type: 2,
+            base_points: 112.0,
+            spell_level: 1,
+            variance: 0.390_243_887_9,
+            pvp_mult: 1.0,
+            chain_amp: 1.0,
+            target: [6, 0],
+            ..Effect::default()
+        }],
+        ..Spell::default()
+    }
 }
 
 /// Jom-jom's Gabbar's chance on hit (ItemEffect 234122, trigger type 2, no rate and no cooldown

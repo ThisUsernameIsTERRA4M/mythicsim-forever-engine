@@ -3148,9 +3148,25 @@ the Go goldens and exporter uses. The departures:
     Righteousness or Seal of Fury hit, as every weapon proc does (`seal_damage_flags`). Spells do
     not roll it (Consecration,
     Exorcism, Holy Wrath, Holy Shock, Hammer of Wrath, Judgement of Righteousness).
-  - Not modelled: the chances on hit of Featherstorm Longbow (Storm Shot 1306765) and Abysswalker
-    Greathammer (Light in the Dark 1307940), whose tooltips state no chance and whose spells have
-    no SpellAuraOptions row, and
+  - Featherstorm Longbow's chance on hit (Storm Shot 1306765, since 22 December 2026,
+    `tests/forever_featherstorm_longbow_20261222.rs`): a Nature hit of 90 to 134 on the magic
+    table (SpellEffect 1334310 of client 1.60.1.71542: 112 with variance 0.39 and no spell power
+    or attack power share; 105 up to 1.60.1.71427), at the 1.95 a minute of its 2.9 s speed its
+    public raid logs show (`shared_items::MEASURED_CHANCE_ON_HIT_PPM`: 2,217 procs on 23,705
+    rolled hits of 18 hunters in 21 foreverlogs.gg reports, 9.35% of them, 1.84 to 2.04 a
+    minute). It rolls alike on each landed Auto Shot, Arcane Shot, Aimed Shot, Sniper Shot and
+    Multi-Shot target and on Serpent Sting, as every ranged weapon proc does here; Volley, traps
+    and melee do not roll it. An Auto Shot under Rapid Fire or Quick Shots rolls it as often as
+    one without, so the chance is a hit's and does not fall with attack speed.
+    - In the 16 reports up to 21 December none of 1,810 Storm Shots missed and 3.4% crit. In the
+      five reports since (4183, 4205, 4206, 4209, 4211) 21 of the 244 on raid bosses missed, none
+      of 153 on other targets did, and 16.4% crit: the magic table, which is what the engine rolls.
+    - A Beast Mastery hunter's Storm Shots land for the tooltip's range (93 to 135, report 3966).
+      Marksmanship hunters' land for 1.14 to 1.3 times it; which of the wearer's and the raid's
+      modifiers that is was not separated, and the engine applies the ones it applies to any
+      Nature hit.
+  - Not modelled: the chance on hit of Abysswalker Greathammer (Light in the Dark 1307940), whose
+    tooltip states no chance and whose spell has no SpellAuraOptions row, and
     Matron's Call's Onyxia Whelpling, whose damage no row states. The items are worn without them.
     Lines that change nothing in a fight are left out as well: a lock, a decoy, a knockback ward,
     a dispel on the target, root and snare resistance and stealth level.
@@ -3161,6 +3177,14 @@ the Go goldens and exporter uses. The departures:
   279499, 279503). Stated numbers apply, attack power and spell damage against a creature type
   included. Not modelled: the chances on hit of Riftbite (1309191) and Buriza-Do Kyanon (1309005),
   which no row gives a rate, and Idol of Primal Attraction's longer Rake (1309062), a dummy aura.
+  - Buriza-Do Kyanon's Buriza-Do Spike (1309005: 54 Frost with variance 0.23, the tooltip's 48 to
+    60, on up to 3 chained targets, magic defense) stays out until more than one wearer is logged.
+    Of the 560 public raid reports listed on foreverlogs.gg on 22 December 2026 one has it (4204,
+    Hyjal Summit, one Marksmanship hunter, 75 fights): 540 procs on 3,319 rolled hits (landed
+    Auto, Arcane, Aimed, Sniper and Multi-Shot hits and Serpent Sting casts), 16.3% of them, 3.15
+    a minute of its 3.1 s speed (2.94 to 3.36 over fights), 14.9% in the 18 fights on one target.
+    A proc is one Spike on a lone target and three where another enemy is near (197 and 267 of
+    512 groups of Spikes), 48 of the 1,205 Spikes missed and 23% of the landed ones crit.
 - The 30 faction pairs of Premier wrist and waist armor have item level 68 in the December 16
   Forever planner and level 60 tooltips (client 1.60.1.71427). The updated live rows keep the
   original class restrictions. The corresponding Alliance and Horde items give identical stats.
