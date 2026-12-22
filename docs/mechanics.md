@@ -3720,3 +3720,16 @@ public combat log measurements. The reference rules are unchanged.
   casts of different lengths would distinguish the two.
 
 See `tests/dungeon_weapon_effects.rs` for preparation, trigger selection and combat results.
+
+### Mage tuning of 22 December 2026
+
+[Blizzard's Mage post](https://eu.forums.blizzard.com/en/wow/t/mage-tuning-incoming-23-december/653109/1)
+of 21 December raises base damage with the weekly maintenance of 22 December:
+Pyroblast's impact by 11%, Fire Blast by 9%, Fireball's impact by 13%, Scorch by
+12%, Arcane Missiles by 13%, Arcane Blast by 14% and Arcane Wrath by 19%.
+Forever's rules multiply the direct roll of every rank of those spells. Spell
+power coefficients, the periodic damage of Pyroblast and Fireball and Arcane
+Wrath's share of maximum mana keep the client rows. The post names spells, not
+ranks, and no hotfix row was public when this was written, so check the pushed
+rows (which ranks, and whether any coefficient or cost moved) once they are.
+Reference rules keep the client rows. See `tests/mage_tuning_20261222.rs`.
