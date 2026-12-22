@@ -809,6 +809,7 @@
 {"id":278670,"name":"Edge of Obsession","type":"ItemTypeWeapon","weapon_type":"WeaponTypeDagger","hand_type":"HandTypeOneHand","weapon_speed":1.8,"scaling_options":{"0":{"weapon_damage_min":65,"weapon_damage_max":121,"stats":{"1":14,"2":6},"ilvl":70}}}
 {"id":278671,"name":"Parallax","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":3.2,"scaling_options":{"0":{"weapon_damage_min":127,"weapon_damage_max":192,"stats":{"2":27,"3":25,"4":98,"5":98,"34":4},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278678,"name":"Drazhuul, Harvester of Empires","type":"ItemTypeWeapon","weapon_type":"WeaponTypePolearm","hand_type":"HandTypeTwoHand","weapon_speed":3.8,"scaling_options":{"0":{"weapon_damage_min":204,"weapon_damage_max":306,"stats":{"0":25,"2":16,"20":16},"ilvl":70}}}
+{"id":278685,"name":"Armplates of Dominion","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":23,"2":10,"24":11,"30":370},"ilvl":75}}}
 {"id":278913,"name":"Umbrinoth's Heart","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":12,"3":10,"4":40,"5":13,"16":11},"ilvl":72}}}
 {"id":278914,"name":"Crystalheart Skullcap","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":24,"4":55,"5":18,"16":23,"30":338},"ilvl":65}}}
 {"id":278916,"name":"Waistguard of Hidden Splendor","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":7,"3":9,"4":29,"5":10,"21":28,"30":445},"ilvl":70}}}
@@ -860,6 +861,7 @@
 {"id":278979,"name":"Warden's Resolve","type":"ItemTypeChest","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":20,"2":29,"25":10,"27":30,"30":814},"ilvl":72}}}
 {"id":278980,"name":"Hunter's Trophy","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"1":12,"2":11,"20":16},"ilvl":72}}}
 {"id":278981,"name":"Signet of Darkhallow","type":"ItemTypeFinger","scaling_options":{"0":{"stats":{"2":9,"3":9,"4":16,"5":16,"15":3,"20":12},"ilvl":72}},"unique":true}
+{"id":278987,"name":"Doomwarden Spaulders","type":"ItemTypeShoulder","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":17,"2":24,"24":12,"25":9,"30":161},"ilvl":72}}}
 {"id":278988,"name":"Legionmaster's Handgrips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":12,"4":23,"5":23,"15":4,"20":12,"21":14,"30":286},"ilvl":72}}}
 {"id":278989,"name":"Worldbreaker Belt","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":27,"2":8,"3":8,"4":13,"5":13,"21":7,"30":458},"ilvl":72}}}
 {"id":278991,"name":"Ancient Verdict","type":"ItemTypeWeapon","weapon_type":"WeaponTypeMace","hand_type":"HandTypeTwoHand","weapon_speed":3.4,"scaling_options":{"0":{"weapon_damage_min":159,"weapon_damage_max":239,"stats":{"0":20,"2":30,"25":7,"38":15},"ilvl":62}}}
