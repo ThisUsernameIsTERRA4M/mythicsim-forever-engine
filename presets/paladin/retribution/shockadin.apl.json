@@ -40,6 +40,16 @@
       "action": {
         "castSpell": {
           "spellId": {
+            "rank": 8,
+            "spellId": 10333
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "castSpell": {
+          "spellId": {
             "spellId": 20271
           }
         },
@@ -109,16 +119,6 @@
           "spellId": {
             "rank": 3,
             "spellId": 24239
-          }
-        }
-      }
-    },
-    {
-      "action": {
-        "castSpell": {
-          "spellId": {
-            "rank": 8,
-            "spellId": 10333
           }
         }
       }

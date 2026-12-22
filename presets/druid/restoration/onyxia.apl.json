@@ -85,7 +85,7 @@
                                         "op": "OpMul",
                                         "rhs": {
                                           "const": {
-                                            "val": "0.35"
+                                            "val": "0.25"
                                           }
                                         }
                                       }
@@ -108,7 +108,7 @@
                                         "op": "OpMul",
                                         "rhs": {
                                           "const": {
-                                            "val": "0.23333333333333334"
+                                            "val": "0.16666666666666666"
                                           }
                                         }
                                       }
@@ -491,104 +491,124 @@
           }
         },
         "condition": {
-          "cmp": {
-            "lhs": {
-              "math": {
-                "lhs": {
-                  "currentTime": {}
-                },
-                "op": "OpMul",
-                "rhs": {
-                  "spellCpm": {
-                    "spellId": {
-                      "spellId": 9858
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "math": {
+                      "lhs": {
+                        "currentTime": {}
+                      },
+                      "op": "OpMul",
+                      "rhs": {
+                        "spellCpm": {
+                          "spellId": {
+                            "spellId": 9858
+                          }
+                        }
+                      }
                     }
-                  }
-                }
-              }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "math": {
-                "lhs": {
-                  "math": {
-                    "lhs": {
-                      "math": {
-                        "lhs": {
-                          "currentTime": {}
-                        },
-                        "op": "OpSub",
-                        "rhs": {
-                          "max": {
-                            "vals": [
-                              {
-                                "const": {
-                                  "val": "0s"
-                                }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "math": {
+                      "lhs": {
+                        "math": {
+                          "lhs": {
+                            "math": {
+                              "lhs": {
+                                "currentTime": {}
                               },
-                              {
-                                "min": {
+                              "op": "OpSub",
+                              "rhs": {
+                                "max": {
                                   "vals": [
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "currentTime": {}
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.35"
-                                          }
-                                        }
+                                      "const": {
+                                        "val": "0s"
                                       }
                                     },
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "math": {
-                                            "lhs": {
-                                              "const": {
-                                                "val": "300s"
+                                      "min": {
+                                        "vals": [
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "currentTime": {}
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.25"
+                                                }
                                               }
-                                            },
-                                            "op": "OpSub",
-                                            "rhs": {
-                                              "currentTime": {}
+                                            }
+                                          },
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "math": {
+                                                  "lhs": {
+                                                    "const": {
+                                                      "val": "300s"
+                                                    }
+                                                  },
+                                                  "op": "OpSub",
+                                                  "rhs": {
+                                                    "currentTime": {}
+                                                  }
+                                                }
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.16666666666666666"
+                                                }
+                                              }
                                             }
                                           }
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.23333333333333334"
-                                          }
-                                        }
+                                        ]
                                       }
                                     }
                                   ]
                                 }
                               }
-                            ]
+                            }
+                          },
+                          "op": "OpMul",
+                          "rhs": {
+                            "const": {
+                              "val": "2.202"
+                            }
                           }
                         }
-                      }
-                    },
-                    "op": "OpMul",
-                    "rhs": {
-                      "const": {
-                        "val": "2.202"
+                      },
+                      "op": "OpSub",
+                      "rhs": {
+                        "const": {
+                          "val": "30s"
+                        }
                       }
                     }
                   }
-                },
-                "op": "OpSub",
-                "rhs": {
-                  "const": {
-                    "val": "30s"
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 9858
+                      }
+                    }
                   }
                 }
               }
-            }
+            ]
           }
         }
       }
@@ -604,104 +624,124 @@
           }
         },
         "condition": {
-          "cmp": {
-            "lhs": {
-              "math": {
-                "lhs": {
-                  "currentTime": {}
-                },
-                "op": "OpMul",
-                "rhs": {
-                  "spellCpm": {
-                    "spellId": {
-                      "spellId": 9750
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "math": {
+                      "lhs": {
+                        "currentTime": {}
+                      },
+                      "op": "OpMul",
+                      "rhs": {
+                        "spellCpm": {
+                          "spellId": {
+                            "spellId": 9750
+                          }
+                        }
+                      }
                     }
-                  }
-                }
-              }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "math": {
-                "lhs": {
-                  "math": {
-                    "lhs": {
-                      "math": {
-                        "lhs": {
-                          "currentTime": {}
-                        },
-                        "op": "OpSub",
-                        "rhs": {
-                          "max": {
-                            "vals": [
-                              {
-                                "const": {
-                                  "val": "0s"
-                                }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "math": {
+                      "lhs": {
+                        "math": {
+                          "lhs": {
+                            "math": {
+                              "lhs": {
+                                "currentTime": {}
                               },
-                              {
-                                "min": {
+                              "op": "OpSub",
+                              "rhs": {
+                                "max": {
                                   "vals": [
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "currentTime": {}
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.35"
-                                          }
-                                        }
+                                      "const": {
+                                        "val": "0s"
                                       }
                                     },
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "math": {
-                                            "lhs": {
-                                              "const": {
-                                                "val": "300s"
+                                      "min": {
+                                        "vals": [
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "currentTime": {}
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.35"
+                                                }
                                               }
-                                            },
-                                            "op": "OpSub",
-                                            "rhs": {
-                                              "currentTime": {}
+                                            }
+                                          },
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "math": {
+                                                  "lhs": {
+                                                    "const": {
+                                                      "val": "300s"
+                                                    }
+                                                  },
+                                                  "op": "OpSub",
+                                                  "rhs": {
+                                                    "currentTime": {}
+                                                  }
+                                                }
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.23333333333333334"
+                                                }
+                                              }
                                             }
                                           }
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.23333333333333334"
-                                          }
-                                        }
+                                        ]
                                       }
                                     }
                                   ]
                                 }
                               }
-                            ]
+                            }
+                          },
+                          "op": "OpMul",
+                          "rhs": {
+                            "const": {
+                              "val": "0.351"
+                            }
                           }
                         }
-                      }
-                    },
-                    "op": "OpMul",
-                    "rhs": {
-                      "const": {
-                        "val": "0.351"
+                      },
+                      "op": "OpSub",
+                      "rhs": {
+                        "const": {
+                          "val": "30s"
+                        }
                       }
                     }
                   }
-                },
-                "op": "OpSub",
-                "rhs": {
-                  "const": {
-                    "val": "30s"
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 9750
+                      }
+                    }
                   }
                 }
               }
-            }
+            ]
           }
         }
       }
@@ -717,104 +757,124 @@
           }
         },
         "condition": {
-          "cmp": {
-            "lhs": {
-              "math": {
-                "lhs": {
-                  "currentTime": {}
-                },
-                "op": "OpMul",
-                "rhs": {
-                  "spellCpm": {
-                    "spellId": {
-                      "spellId": 9856
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "math": {
+                      "lhs": {
+                        "currentTime": {}
+                      },
+                      "op": "OpMul",
+                      "rhs": {
+                        "spellCpm": {
+                          "spellId": {
+                            "spellId": 9856
+                          }
+                        }
+                      }
                     }
-                  }
-                }
-              }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "math": {
-                "lhs": {
-                  "math": {
-                    "lhs": {
-                      "math": {
-                        "lhs": {
-                          "currentTime": {}
-                        },
-                        "op": "OpSub",
-                        "rhs": {
-                          "max": {
-                            "vals": [
-                              {
-                                "const": {
-                                  "val": "0s"
-                                }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "math": {
+                      "lhs": {
+                        "math": {
+                          "lhs": {
+                            "math": {
+                              "lhs": {
+                                "currentTime": {}
                               },
-                              {
-                                "min": {
+                              "op": "OpSub",
+                              "rhs": {
+                                "max": {
                                   "vals": [
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "currentTime": {}
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.35"
-                                          }
-                                        }
+                                      "const": {
+                                        "val": "0s"
                                       }
                                     },
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "math": {
-                                            "lhs": {
-                                              "const": {
-                                                "val": "300s"
+                                      "min": {
+                                        "vals": [
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "currentTime": {}
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.35"
+                                                }
                                               }
-                                            },
-                                            "op": "OpSub",
-                                            "rhs": {
-                                              "currentTime": {}
+                                            }
+                                          },
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "math": {
+                                                  "lhs": {
+                                                    "const": {
+                                                      "val": "300s"
+                                                    }
+                                                  },
+                                                  "op": "OpSub",
+                                                  "rhs": {
+                                                    "currentTime": {}
+                                                  }
+                                                }
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.23333333333333334"
+                                                }
+                                              }
                                             }
                                           }
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.23333333333333334"
-                                          }
-                                        }
+                                        ]
                                       }
                                     }
                                   ]
                                 }
                               }
-                            ]
+                            }
+                          },
+                          "op": "OpMul",
+                          "rhs": {
+                            "const": {
+                              "val": "0.174"
+                            }
                           }
                         }
-                      }
-                    },
-                    "op": "OpMul",
-                    "rhs": {
-                      "const": {
-                        "val": "0.174"
+                      },
+                      "op": "OpSub",
+                      "rhs": {
+                        "const": {
+                          "val": "30s"
+                        }
                       }
                     }
                   }
-                },
-                "op": "OpSub",
-                "rhs": {
-                  "const": {
-                    "val": "30s"
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 9856
+                      }
+                    }
                   }
                 }
               }
-            }
+            ]
           }
         }
       }
@@ -943,104 +1003,124 @@
           }
         },
         "condition": {
-          "cmp": {
-            "lhs": {
-              "math": {
-                "lhs": {
-                  "currentTime": {}
-                },
-                "op": "OpMul",
-                "rhs": {
-                  "spellCpm": {
-                    "spellId": {
-                      "spellId": 1238215
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "math": {
+                      "lhs": {
+                        "currentTime": {}
+                      },
+                      "op": "OpMul",
+                      "rhs": {
+                        "spellCpm": {
+                          "spellId": {
+                            "spellId": 1238215
+                          }
+                        }
+                      }
                     }
-                  }
-                }
-              }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "math": {
-                "lhs": {
-                  "math": {
-                    "lhs": {
-                      "math": {
-                        "lhs": {
-                          "currentTime": {}
-                        },
-                        "op": "OpSub",
-                        "rhs": {
-                          "max": {
-                            "vals": [
-                              {
-                                "const": {
-                                  "val": "0s"
-                                }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "math": {
+                      "lhs": {
+                        "math": {
+                          "lhs": {
+                            "math": {
+                              "lhs": {
+                                "currentTime": {}
                               },
-                              {
-                                "min": {
+                              "op": "OpSub",
+                              "rhs": {
+                                "max": {
                                   "vals": [
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "currentTime": {}
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.35"
-                                          }
-                                        }
+                                      "const": {
+                                        "val": "0s"
                                       }
                                     },
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "math": {
-                                            "lhs": {
-                                              "const": {
-                                                "val": "300s"
+                                      "min": {
+                                        "vals": [
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "currentTime": {}
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.35"
+                                                }
                                               }
-                                            },
-                                            "op": "OpSub",
-                                            "rhs": {
-                                              "currentTime": {}
+                                            }
+                                          },
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "math": {
+                                                  "lhs": {
+                                                    "const": {
+                                                      "val": "300s"
+                                                    }
+                                                  },
+                                                  "op": "OpSub",
+                                                  "rhs": {
+                                                    "currentTime": {}
+                                                  }
+                                                }
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.23333333333333334"
+                                                }
+                                              }
                                             }
                                           }
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.23333333333333334"
-                                          }
-                                        }
+                                        ]
                                       }
                                     }
                                   ]
                                 }
                               }
-                            ]
+                            }
+                          },
+                          "op": "OpMul",
+                          "rhs": {
+                            "const": {
+                              "val": "0.425"
+                            }
                           }
                         }
-                      }
-                    },
-                    "op": "OpMul",
-                    "rhs": {
-                      "const": {
-                        "val": "0.425"
+                      },
+                      "op": "OpSub",
+                      "rhs": {
+                        "const": {
+                          "val": "30s"
+                        }
                       }
                     }
                   }
-                },
-                "op": "OpSub",
-                "rhs": {
-                  "const": {
-                    "val": "30s"
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 1238215
+                      }
+                    }
                   }
                 }
               }
-            }
+            ]
           }
         }
       }
@@ -1056,104 +1136,124 @@
           }
         },
         "condition": {
-          "cmp": {
-            "lhs": {
-              "math": {
-                "lhs": {
-                  "currentTime": {}
-                },
-                "op": "OpMul",
-                "rhs": {
-                  "spellCpm": {
-                    "spellId": {
-                      "spellId": 9889
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "math": {
+                      "lhs": {
+                        "currentTime": {}
+                      },
+                      "op": "OpMul",
+                      "rhs": {
+                        "spellCpm": {
+                          "spellId": {
+                            "spellId": 9889
+                          }
+                        }
+                      }
                     }
-                  }
-                }
-              }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "math": {
-                "lhs": {
-                  "math": {
-                    "lhs": {
-                      "math": {
-                        "lhs": {
-                          "currentTime": {}
-                        },
-                        "op": "OpSub",
-                        "rhs": {
-                          "max": {
-                            "vals": [
-                              {
-                                "const": {
-                                  "val": "0s"
-                                }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "math": {
+                      "lhs": {
+                        "math": {
+                          "lhs": {
+                            "math": {
+                              "lhs": {
+                                "currentTime": {}
                               },
-                              {
-                                "min": {
+                              "op": "OpSub",
+                              "rhs": {
+                                "max": {
                                   "vals": [
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "currentTime": {}
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.35"
-                                          }
-                                        }
+                                      "const": {
+                                        "val": "0s"
                                       }
                                     },
                                     {
-                                      "math": {
-                                        "lhs": {
-                                          "math": {
-                                            "lhs": {
-                                              "const": {
-                                                "val": "300s"
+                                      "min": {
+                                        "vals": [
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "currentTime": {}
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.35"
+                                                }
                                               }
-                                            },
-                                            "op": "OpSub",
-                                            "rhs": {
-                                              "currentTime": {}
+                                            }
+                                          },
+                                          {
+                                            "math": {
+                                              "lhs": {
+                                                "math": {
+                                                  "lhs": {
+                                                    "const": {
+                                                      "val": "300s"
+                                                    }
+                                                  },
+                                                  "op": "OpSub",
+                                                  "rhs": {
+                                                    "currentTime": {}
+                                                  }
+                                                }
+                                              },
+                                              "op": "OpMul",
+                                              "rhs": {
+                                                "const": {
+                                                  "val": "0.23333333333333334"
+                                                }
+                                              }
                                             }
                                           }
-                                        },
-                                        "op": "OpMul",
-                                        "rhs": {
-                                          "const": {
-                                            "val": "0.23333333333333334"
-                                          }
-                                        }
+                                        ]
                                       }
                                     }
                                   ]
                                 }
                               }
-                            ]
+                            }
+                          },
+                          "op": "OpMul",
+                          "rhs": {
+                            "const": {
+                              "val": "0.178"
+                            }
                           }
                         }
-                      }
-                    },
-                    "op": "OpMul",
-                    "rhs": {
-                      "const": {
-                        "val": "0.178"
+                      },
+                      "op": "OpSub",
+                      "rhs": {
+                        "const": {
+                          "val": "30s"
+                        }
                       }
                     }
                   }
-                },
-                "op": "OpSub",
-                "rhs": {
-                  "const": {
-                    "val": "30s"
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 9889
+                      }
+                    }
                   }
                 }
               }
-            }
+            ]
           }
         }
       }

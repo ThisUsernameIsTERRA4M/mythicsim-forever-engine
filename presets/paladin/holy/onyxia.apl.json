@@ -119,20 +119,40 @@
     {
       "action": {
         "condition": {
-          "cmp": {
-            "lhs": {
-              "spellCpm": {
-                "spellId": {
-                  "spellId": 10328
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "spellCpm": {
+                      "spellId": {
+                        "spellId": 10328
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "0.1"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 10328
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "0.1"
-              }
-            }
+            ]
           }
         },
         "castSpell": {
@@ -148,20 +168,40 @@
     {
       "action": {
         "condition": {
-          "cmp": {
-            "lhs": {
-              "spellCpm": {
-                "spellId": {
-                  "spellId": 10329
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "spellCpm": {
+                      "spellId": {
+                        "spellId": 10329
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "0.81"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 10329
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "0.81"
-              }
-            }
+            ]
           }
         },
         "castSpell": {
@@ -177,20 +217,40 @@
     {
       "action": {
         "condition": {
-          "cmp": {
-            "lhs": {
-              "spellCpm": {
-                "spellId": {
-                  "spellId": 19940
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "spellCpm": {
+                      "spellId": {
+                        "spellId": 19940
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "0.19"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 19940
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "0.19"
-              }
-            }
+            ]
           }
         },
         "castSpell": {
@@ -206,20 +266,40 @@
     {
       "action": {
         "condition": {
-          "cmp": {
-            "lhs": {
-              "spellCpm": {
-                "spellId": {
-                  "spellId": 19941
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "spellCpm": {
+                      "spellId": {
+                        "spellId": 19941
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "1.43"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 19941
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "1.43"
-              }
-            }
+            ]
           }
         },
         "castSpell": {
@@ -235,20 +315,40 @@
     {
       "action": {
         "condition": {
-          "cmp": {
-            "lhs": {
-              "spellCpm": {
-                "spellId": {
-                  "spellId": 19942
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "spellCpm": {
+                      "spellId": {
+                        "spellId": 19942
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "0.39"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 19942
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "0.39"
-              }
-            }
+            ]
           }
         },
         "castSpell": {
@@ -264,20 +364,40 @@
     {
       "action": {
         "condition": {
-          "cmp": {
-            "lhs": {
-              "spellCpm": {
-                "spellId": {
-                  "spellId": 19943
+          "and": {
+            "vals": [
+              {
+                "cmp": {
+                  "lhs": {
+                    "spellCpm": {
+                      "spellId": {
+                        "spellId": 19943
+                      }
+                    }
+                  },
+                  "op": "OpLt",
+                  "rhs": {
+                    "const": {
+                      "val": "12.56"
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "val": {
+                    "bossSpellIsCasting": {
+                      "targetUnit": {
+                        "type": "Self"
+                      },
+                      "spellId": {
+                        "spellId": 19943
+                      }
+                    }
+                  }
                 }
               }
-            },
-            "op": "OpLt",
-            "rhs": {
-              "const": {
-                "val": "12.56"
-              }
-            }
+            ]
           }
         },
         "castSpell": {
