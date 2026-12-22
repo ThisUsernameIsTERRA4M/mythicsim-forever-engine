@@ -624,3 +624,26 @@ fn illumination_uses_the_paid_vigil_rank_for_critical_party_heals() {
         );
     }
 }
+
+/// Improved Stormstrike on a Restoration shaman (Discord #healer-simming, 23 December 2026): a
+/// rotation that casts Stormstrike hits with the main hand weapon. The healer never read its
+/// weapon, so the strike's damage was not a number and the sim had no result.
+#[test]
+fn a_restoration_shamans_stormstrike_deals_its_weapon_damage() {
+    let mut request = request("restoration-shaman", "-0550303100510022-5531500005", &[]);
+    let list = request["raid"]["parties"][0]["players"][0]["rotation"]["priorityList"]
+        .as_array_mut()
+        .unwrap();
+    list.insert(
+        0,
+        json!({"action": {"castSpell": {"spellId": {"spellId": 17364}}}}),
+    );
+    let data = prepared(&request, Rules::Forever);
+    assert!(data["melee"]["main_hand"]["swing_speed"].as_f64().unwrap() > 0.0);
+    assert_eq!(data["melee"]["auto_swing_melee"], false);
+    let result = simulate_prepared(&serde_json::from_value(data).unwrap())
+        .unwrap()
+        .result;
+    let dps = &result["raidMetrics"]["parties"][0]["players"][0]["dps"]["avg"];
+    assert!(dps.as_f64().is_some_and(|dps| dps > 0.0), "{dps}");
+}
