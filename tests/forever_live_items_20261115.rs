@@ -302,3 +302,29 @@ fn ursolloks_paws_grant_melee_and_ranged_attack_power_against_beasts_only() {
         assert!(bonus(&paws(target), "Ursol'lok's Paws").is_none());
     }
 }
+
+/// Forever item tooltips, 22 December 2026. These lines add to the ordinary stats only
+/// against the stated creature types. Two lines on one item must not double its bonus.
+#[test]
+fn creature_bonuses_on_leveling_gear_follow_the_target() {
+    for (id, slot, name, target, ap, sp) in [
+        (6314, 3, "Wolfmaster Cape", "MobTypeBeast", 9.0, 0.0),
+        (4771, 3, "Harvest Cloak", "MobTypeBeast", 0.0, 4.0),
+        (286568, 1, "Blisterpaw Bones", "MobTypeHumanoid", 20.0, 0.0),
+        (286568, 1, "Blisterpaw Bones", "MobTypeBeast", 20.0, 0.0),
+    ] {
+        let equip = |kind| {
+            let mut request = hunter(0, Some(kind));
+            player(&mut request)["equipment"]["items"][slot as usize] = json!({ "id": id });
+            prepared(&request, Rules::Forever)
+        };
+        let other = equip("MobTypeMechanical");
+        assert!(bonus(&other, name).is_none(), "{name}");
+        let matching = equip(target);
+        let effect = bonus(&matching, name).unwrap_or_else(|| panic!("{name} against {target}"));
+        assert_eq!(effect["attack_power"], ap);
+        assert_eq!(effect["ranged_attack_power"], ap);
+        assert_eq!(effect["spell_damage"], sp);
+        simulate(&matching);
+    }
+}

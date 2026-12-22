@@ -23,6 +23,11 @@ def row(stats, **extra):
 
 
 class ReadTooltipTest(unittest.TestCase):
+    def test_tigerbane_preserves_the_beast_bonus_beside_flat_attack_power(self):
+        stated = live.read_tooltip(tooltip("Equip: +10 Attack Power.", "Equip: +9 Attack Power against Beasts."))
+        self.assertEqual(stated["stats"][17], 10)
+        self.assertEqual(live.bonus_row(1465, "Tigerbane", stated)["melee_attack_power_versus"], {"MobTypeBeast": 9})
+
     def test_winter_hats_lose_their_cloth_armor_only_on_the_cosmetic_tooltip(self):
         cosmetic = live.read_tooltip(tooltip("Item Level 1", "Head"))
         cloth = live.read_tooltip(tooltip("Item Level 1", "Head", "Cloth", "2 Armor"))

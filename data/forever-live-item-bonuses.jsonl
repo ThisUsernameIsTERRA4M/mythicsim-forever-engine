@@ -1,5 +1,20 @@
+{"id":1465,"name":"Tigerbane","melee_attack_power_versus":{"MobTypeBeast":9}}
+{"id":2169,"name":"Buzzer Blade","spell_damage_versus":{"MobTypeElemental":9}}
+{"id":4771,"name":"Harvest Cloak","spell_damage_versus":{"MobTypeBeast":4}}
+{"id":6314,"name":"Wolfmaster Cape","melee_attack_power_versus":{"MobTypeBeast":9}}
+{"id":6695,"name":"Stygian Bone Amulet","spell_damage_versus":{"MobTypeUndead":12}}
+{"id":7683,"name":"Bloody Brass Knuckles","melee_attack_power_versus":{"MobTypeHumanoid":15}}
+{"id":7731,"name":"Ghostshard Talisman","melee_attack_power_versus":{"MobTypeUndead":12}}
+{"id":7756,"name":"Dog Training Gloves","melee_attack_power_versus":{"MobTypeBeast":21}}
+{"id":8180,"name":"Hunting Bow","melee_attack_power_versus":{"MobTypeBeast":3}}
+{"id":10573,"name":"Boneslasher","melee_attack_power_versus":{"MobTypeUndead":15}}
 {"id":10787,"name":"Atal'ai Gloves","spell_damage_versus":{"MobTypeHumanoid":14}}
 {"id":10796,"name":"Drakestone","spell_damage_versus":{"MobTypeDragonkin":11}}
+{"id":11628,"name":"Houndmaster's Bow","melee_attack_power_versus":{"MobTypeBeast":12}}
+{"id":11745,"name":"Fists of Phalanx","melee_attack_power_versus":{"MobTypeElemental":6}}
+{"id":13017,"name":"Hellslayer Battle Axe","melee_attack_power_versus":{"MobTypeUndead":33}}
+{"id":13019,"name":"Harpyclaw Short Bow","melee_attack_power_versus":{"MobTypeHumanoid":12}}
+{"id":13044,"name":"Demonslayer","melee_attack_power_versus":{"MobTypeDemon":48}}
 {"id":13209,"name":"Seal of the Dawn","melee_attack_power_versus":{"MobTypeUndead":78}}
 {"id":13954,"name":"Verdant Footpads","spell_damage_versus":{"MobTypeUndead":21}}
 {"id":17064,"name":"Shard of the Scale","spell_damage_versus":{"MobTypeDragonkin":33}}
@@ -11,5 +26,21 @@
 {"id":18471,"name":"Royal Seal of Eldre'Thalas","spell_damage_versus":{"MobTypeDemon":18}}
 {"id":18473,"name":"Royal Seal of Eldre'Thalas","melee_attack_power_versus":{"MobTypeDemon":45}}
 {"id":18537,"name":"Counterattack Lodestone","melee_attack_power_versus":{"MobTypeMechanical":30}}
+{"id":18737,"name":"Bone Slicing Hatchet","melee_attack_power_versus":{"MobTypeUndead":9}}
 {"id":19812,"name":"Rune of the Dawn","spell_damage_versus":{"MobTypeUndead":46}}
+{"id":217314,"name":"Moonsight Rifle","melee_attack_power_versus":{"MobTypeBeast":9}}
+{"id":272998,"name":"Bone Knuckles","melee_attack_power_versus":{"MobTypeBeast":6}}
+{"id":273033,"name":"Gravespike Repeater","melee_attack_power_versus":{"MobTypeHumanoid":9}}
+{"id":273456,"name":"Cell Keeper's Claws","melee_attack_power_versus":{"MobTypeHumanoid":6}}
+{"id":273809,"name":"Hamhock's Cleaver","melee_attack_power_versus":{"MobTypeHumanoid":9}}
+{"id":274292,"name":"Houndmaster Boomerang","melee_attack_power_versus":{"MobTypeBeast":9}}
+{"id":274385,"name":"Abomination Chain","melee_attack_power_versus":{"MobTypeHumanoid":6}}
+{"id":279864,"name":"Monstrous Cleaver","melee_attack_power_versus":{"MobTypeUndead":6}}
+{"id":279899,"name":"Catacomb Cloak","melee_attack_power_versus":{"MobTypeHumanoid":4}}
 {"id":284573,"name":"Ursol'lok's Paws","melee_attack_power_versus":{"MobTypeBeast":18}}
+{"id":284702,"name":"Slimy Sword","melee_attack_power_versus":{"MobTypeHumanoid":5}}
+{"id":285095,"name":"Twitching Eye","melee_attack_power_versus":{"MobTypeHumanoid":18}}
+{"id":285100,"name":"Serrated Raptor Teeth","melee_attack_power_versus":{"MobTypeBeast":6}}
+{"id":285328,"name":"Taurenbane's Family Cleaver","melee_attack_power_versus":{"MobTypeHumanoid":32}}
+{"id":286534,"name":"Silithid Piercer","melee_attack_power_versus":{"MobTypeBeast":5}}
+{"id":286568,"name":"Blisterpaw Bones","melee_attack_power_versus":{"MobTypeBeast":20,"MobTypeHumanoid":20}}

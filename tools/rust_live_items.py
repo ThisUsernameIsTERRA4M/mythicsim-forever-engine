@@ -122,19 +122,18 @@ SEAL_SPELL_LINE = re.compile(
     rf"{client.NUMBER} spell damage against ({'|'.join(client.CREATURE_TYPES)})\.?",
     re.IGNORECASE,
 )
-# The items whose creature type lines go to BONUSES: those whose row held the bonus as a stat it
-# always gives (Royal Seal of Eldre'Thalas 18473, Atal'ai Gloves 10787, Drakestone 10796) and the
-# other class versions of the Royal Seal, whose rows hold the rest of the line (18465, 18467,
-# 18471), with Verdant Footpads (13954), whose row held Nature damage for its Undead line. Many
-# reference items state a creature type bonus their rows never held (Tigerbane's "+9 Attack Power
-# against Beasts" beside its "+10 Attack Power"); they are left for a change of their own. The
-# Argent Dawn trinkets, Seal of the Dawn (13209, "+78 Attack Power against Undead") and Rune of
-# the Dawn (19812, "Increases damage done to Undead by magical spells and effects by up to 46"),
-# hold no stat in their rows, so without a bonus row they simmed as empty trinkets (a Combat
-# Rogue's player report, 3 December 2026).
-# Ursol'lok's Paws (284573) keep their Stamina and Armor on the reference row. Their
-# +18 Attack Power against Beasts is a separate equip bonus.
-VERSUS_ITEMS = {10787, 10796, 13209, 13954, 18465, 18467, 18471, 18473, 19812, 284573}
+# Only verified reference items get supplemental creature bonuses. Keep flat stats in
+# the item row. For example, Tigerbane has +10 Attack Power and another +9 against
+# Beasts. Items with more than one creature line keep each target separately.
+# Includes the Royal Seals, the Argent Dawn trinkets, Ursol'lok's Paws and the
+# leveling gear checked against the Forever tooltips on 22 December 2026.
+VERSUS_ITEMS = {
+    1465, 2169, 4771, 6314, 6695, 7683, 7731, 7756, 8180, 10573,
+    10787, 10796, 11628, 11745, 13017, 13019, 13044, 13209, 13954, 18465,
+    18467, 18471, 18473, 18737, 19812, 217314, 272998, 273033, 273456, 273809,
+    274292, 274385, 279864, 279899, 284573, 284702, 285095, 285100, 285328, 286534,
+    286568,
+}
 # The second sentence of the Argent Dawn trinkets' equip line, which says nothing a sim reads:
 # "Equip: +78 Attack Power against Undead.  Allows the acquisition of Scourgestones on behalf of
 # the Argent Dawn."
