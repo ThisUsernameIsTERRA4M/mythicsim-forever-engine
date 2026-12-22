@@ -106,17 +106,25 @@ fn doomwarden_spaulders_prepares_with_its_tooltip_stats() {
     );
 }
 
-/// Warleader's Leggings (14867) is a rolled item in Forever: Wowhead's Forever tooltip of 22
-/// December 2026 shows item level 62 plate legs with 515 Armor and no fixed stats. The earlier
-/// row gave every wearer +15 Strength, +7 Agility and +18 Stamina.
+/// The level 60 Forever tooltip (bonus=0) and gear planner on 23 December 2026
+/// both list fixed stats for Warleader's Leggings. The previous tooltip showed
+/// only armor. Compare the base item with an empty leg slot on a plate wearer.
 #[test]
-fn warleaders_leggings_has_armor_and_no_fixed_stats() {
-    const WARLEADERS_LEGGINGS: i64 = 14867;
-    const LEGS: usize = 8;
-    let without = prepare(&rogue(&[(LEGS, 0)]));
-    let with = run(&rogue(&[(LEGS, WARLEADERS_LEGGINGS)]));
-    for name in ["Strength", "Agility", "Stamina"] {
-        assert_eq!(stat(&with, name), stat(&without, name), "{name}");
+fn warleaders_leggings_prepares_with_its_fixed_stats() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/mage/prepared-v2/board-warrior-20261126.request.json");
+    let mut request: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    request["simOptions"]["iterations"] = json!(20);
+    player(&mut request)["buffs"] = json!({});
+    let legs = &mut player(&mut request)["equipment"]["items"][8];
+    assert_eq!(legs["id"], 15062);
+    *legs = json!({});
+    let without = prepare(&request);
+    player(&mut request)["equipment"]["items"][8] = json!({ "id": 14867 });
+    let with = run(&request);
+    for (name, amount) in [("Strength", 15.0), ("Agility", 7.0), ("Stamina", 18.0)] {
+        assert_eq!(stat(&with, name) - stat(&without, name), amount, "{name}");
     }
-    assert_eq!(stat(&with, "Armor") - stat(&without, "Armor"), 515.0);
+    // Agility also contributes two armor per point.
+    assert_eq!(stat(&with, "Armor") - stat(&without, "Armor"), 515.0 + 14.0);
 }
