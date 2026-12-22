@@ -1865,6 +1865,24 @@ the Go goldens and exporter uses. The departures:
   beside `schoolElixirId`. Each adds its client stats once (one named again, or the slot's own,
   adds nothing), and an item that is not a school elixir is refused (`src/prepare/consumes.rs`).
   Nothing changes without the field.
+- Two elixirs' Strength, from a player report (Discord, December 2026) checked against the pull
+  snapshots of public raid reports on foreverlogs.gg (22 December 2026): of Elixir of Ferocity
+  250350 (18 Strength, 18 Agility), Elixir of the Grizzly 250351 (25 Strength, crit) and Elixir of
+  Greater Strength 9206 (25, buff 11405) drunk together, only the larger Strength applies, and
+  the other keeps its remaining stats (`consumes::FOREVER_STRENGTH_ELIXIRS`, which lists the
+  pulls). So Ferocity beside the Grizzly or Greater Strength is its 18 Agility alone. In a
+  request that is the battle elixir beside `strengthBuffId`; nothing changes for a request with
+  one of them or none.
+  - Seen directly: Ferocity beside the Grizzly on one character (report 4045: 291 Strength with
+    the Grizzly on six pulls, 291 with both on two, Agility up by Ferocity's), Greater Strength
+    beside the Grizzly on three (reports 3488, 3354, 4018), Elixir of Brute Force beside the
+    Grizzly on one (reports 3339, 3340, 3344). Ferocity beside Greater Strength is in no report
+    and follows from the two sharing the Grizzly's rule.
+  - Not changed: Juju Power 12451, whose buff is in none of the 560 reports listed and so could
+    not be read, still adds to Ferocity, as do Elixir of Ogre's Strength and R.O.I.D.S. (which
+    is seen stacking with Greater Strength, report 4195).
+  - Agility behaves the same (Ferocity adds none beside Elixir of the Mongoose on seven
+    characters), but a request holds one battle elixir and every Agility elixir is one.
 - The Hyjal flasks, asked for by a player (Discord, 15 December 2026): Flask of Natural Accuracy
   274273, Aggression 274274, Precision 274275 and Swiftness 274276 (use spells 1293740 to
   1293743). The live client's rows (1.60.1.71427 on wago.tools, product wowf, 15 December 2026)

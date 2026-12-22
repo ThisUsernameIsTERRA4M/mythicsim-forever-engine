@@ -462,6 +462,63 @@ impl Sim {
     }
 }
 
+/// Forever rules: the elixirs whose Strength does not stack with one another's, so that of two
+/// drunk together only the larger Strength applies: Elixir of Ferocity (18 Strength and 18
+/// Agility), Elixir of the Grizzly (25 Strength, crit) and Elixir of Greater Strength (25, the
+/// classic Elixir of Giants, buff spell 11405). The loser keeps its other stats, so Ferocity
+/// keeps its Agility.
+///
+/// Raised by a player report (Discord, December 2026) and read from public raid reports on
+/// foreverlogs.gg (22 December 2026): a character's Strength and Agility in the snapshot of a
+/// boss pull beside the buffs up at that pull, compared between pulls of the same character in
+/// the same gear and raid buffs. Blessing of Kings is up throughout, so 18 reads as 20 and 25 as
+/// 27 or 28.
+/// - Ferocity beside the Grizzly (report 4045, a Shaman): six pulls with the Grizzly at 291
+///   Strength and 96 Agility, then two with both at 291 and 116. Ferocity alone gives the same
+///   character 20 Strength and 19 Agility (report 4137), the Grizzly alone 28.
+/// - Greater Strength beside the Grizzly (reports 3488, 3354 and 4018, a Paladin and two
+///   Shamans): 369, 332 and 310 Strength with both, the same as with one of them alone.
+/// - Elixir of Brute Force (18 Strength, not a consumable the engine offers) beside the Grizzly
+///   (reports 3339, 3340 and 3344, a Warrior): 357 with the Grizzly on ten pulls and 357 with
+///   both on eight.
+/// - Ferocity beside Greater Strength is in no report. Both give way to the Grizzly, so they are
+///   taken to share its rule.
+/// - R.O.I.D.S. is no elixir and does stack: 25 more Strength beside Greater Strength (report
+///   4195).
+/// - Juju Power is in none of the 560 reports listed, so it and the lesser Strength elixirs add
+///   as they did.
+///
+/// Agility follows the same rule in those reports: Ferocity beside Elixir of the Mongoose adds
+/// its Strength and no Agility (seven characters, reports 3348, 3368, 3377, 3790, 4121 and
+/// 4159). A request holds one battle elixir and every Agility elixir is one, so nothing follows
+/// from it here.
+const FOREVER_STRENGTH_ELIXIRS: [i32; 3] = [250350, 250351, 9206];
+
+/// Of the consumables `drunk`, the one whose Strength applies among
+/// [`FOREVER_STRENGTH_ELIXIRS`] under Forever rules: the largest, the first drunk on a tie.
+/// `None` when fewer than two of them are drunk, and outside Forever's rules.
+fn forever_strength_elixir(rules: Rules, drunk: &[i32]) -> Option<i32> {
+    if rules != Rules::Forever {
+        return None;
+    }
+    let elixirs: Vec<i32> = drunk
+        .iter()
+        .copied()
+        .filter(|id| FOREVER_STRENGTH_ELIXIRS.contains(id))
+        .collect();
+    if elixirs.len() < 2 {
+        return None;
+    }
+    let strength = |id: i32| consumable_by_id(id).stats[Stat::Strength];
+    elixirs.iter().copied().reduce(|best, id| {
+        if strength(id) > strength(best) {
+            id
+        } else {
+            best
+        }
+    })
+}
+
 /// Go `consumableStats` with `ConsumableCritIsAllCrit` on (MythicSim patch 166): a consumable's crit
 /// rating with no spell crit of its own counts for spells too, at the same percent.
 fn consumable_stats(mut stats: Stats) -> Stats {
@@ -491,9 +548,22 @@ pub(crate) fn apply_consume_effects(
     // Go `addConsumable`: the crit rider counts once (`ConsumableCritRiderStacks` off), then
     // `consumableStats`.
     let mut riders = 0;
+    let strength_elixir = forever_strength_elixir(
+        env.sim.rules,
+        &[
+            consumables.i32("battle_elixir_id"),
+            consumables.i32("guardian_elixir_id"),
+            consumables.i32("strength_buff_id"),
+        ],
+    );
     let mut add_consumable_stats = |env: &mut Environment, id: i32| {
         let consumable = consumable_by_id(id);
         let mut stats = consumable.stats;
+        if strength_elixir.is_some_and(|winner| winner != id)
+            && FOREVER_STRENGTH_ELIXIRS.contains(&id)
+        {
+            stats[Stat::Strength] = 0.0;
+        }
         if let Some(live) = forever_natural_flask_stats(env.sim.rules, id, env.encounter.in_hyjal) {
             stats = live;
         }
