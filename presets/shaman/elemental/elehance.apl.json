@@ -199,43 +199,37 @@
           }
         },
         "condition": {
-          "and": {
-            "vals": [
-              {
-                "cmp": {
-                  "lhs": {
-                    "currentMana": {}
-                  },
-                  "op": "OpGe",
-                  "rhs": {
+          "cmp": {
+            "lhs": {
+              "autoTimeToNext": {}
+            },
+            "op": "OpGt",
+            "rhs": {
+              "max": {
+                "vals": [
+                  {
                     "math": {
-                      "lhs": {
-                        "remainingTime": {}
-                      },
                       "op": "OpMul",
+                      "lhs": {
+                        "autoSwingTime": {
+                          "autoType": "MainHand"
+                        }
+                      },
                       "rhs": {
                         "const": {
-                          "val": "35"
+                          "val": "0.47"
                         }
                       }
                     }
-                  }
-                }
-              },
-              {
-                "cmp": {
-                  "lhs": {
-                    "autoTimeToNext": {}
                   },
-                  "op": "OpGt",
-                  "rhs": {
+                  {
                     "const": {
-                      "val": "2.0s"
+                      "val": "1.3s"
                     }
                   }
-                }
+                ]
               }
-            ]
+            }
           }
         }
       }
