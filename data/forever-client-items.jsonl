@@ -734,7 +734,7 @@
 {"id":278464,"name":"Gloves of Bitter Service","type":"ItemTypeHands","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":19,"2":15,"20":11,"24":8,"25":10,"30":134},"ilvl":72}}}
 {"id":278473,"name":"Sky-Shorn Bracers","type":"ItemTypeWrist","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":15,"2":5,"3":13,"30":201},"ilvl":72}}}
 {"id":278474,"name":"Legplates of Mourning","type":"ItemTypeLegs","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":15,"3":26,"4":40,"5":13,"30":693,"34":8},"ilvl":70}}}
-{"id":278475,"name":"Gorget of Remorse","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"0":17,"2":14,"20":5,"24":11},"ilvl":72}}}
+{"id":278475,"name":"Gorget of Remorse","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"0":17,"2":14,"16":-5,"20":5,"24":11},"ilvl":72}}}
 {"id":278476,"name":"Bark of the Scale","type":"ItemTypeTrinket","set_name":"Shard of the Gods","set_id":241,"scaling_options":{"0":{"stats":{"38":15},"ilvl":72}},"unique":true}
 {"id":278477,"name":"Sorlandris, Branch of a Thousand Shapes","type":"ItemTypeWeapon","weapon_type":"WeaponTypeStaff","hand_type":"HandTypeTwoHand","weapon_speed":2.7,"scaling_options":{"0":{"weapon_damage_min":145,"weapon_damage_max":218,"stats":{"0":17,"1":25,"2":19,"3":16},"ilvl":70}}}
 {"id":278478,"name":"Temerabor, Greatsword of Reckoning","type":"ItemTypeWeapon","weapon_type":"WeaponTypeSword","hand_type":"HandTypeTwoHand","weapon_speed":3.5,"scaling_options":{"0":{"weapon_damage_min":187,"weapon_damage_max":282,"stats":{"0":31,"1":9,"2":20},"ilvl":70}}}
@@ -815,6 +815,7 @@
 {"id":278685,"name":"Armplates of Dominion","type":"ItemTypeWrist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":23,"2":10,"24":11,"30":370},"ilvl":75}}}
 {"id":278913,"name":"Umbrinoth's Heart","type":"ItemTypeNeck","scaling_options":{"0":{"stats":{"2":12,"3":10,"4":40,"5":13,"16":11},"ilvl":72}}}
 {"id":278914,"name":"Crystalheart Skullcap","type":"ItemTypeHead","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"3":24,"4":55,"5":18,"16":23,"30":338},"ilvl":65}}}
+{"id":278915,"name":"Pauldrons of Shattered Summits","type":"ItemTypeShoulder","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":23,"20":11,"21":21,"30":610},"ilvl":72,"area_stats":[{"area_type":"AreaTypeMountainous","stats":{"0":6}}]}}}
 {"id":278916,"name":"Waistguard of Hidden Splendor","type":"ItemTypeWaist","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"2":7,"3":9,"4":29,"5":10,"21":28,"30":445},"ilvl":70}}}
 {"id":278917,"name":"Drape of the Black March","type":"ItemTypeBack","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":8,"3":6,"4":26,"5":9,"21":21,"30":55},"ilvl":72}}}
 {"id":278918,"name":"Gemcutter's Grips","type":"ItemTypeHands","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"0":21,"2":12,"21":14,"30":260,"35":10},"ilvl":65}}}
@@ -863,6 +864,7 @@
 {"id":278967,"name":"Kilt of Eternal Devotion","type":"ItemTypeLegs","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"2":16,"3":27,"4":44,"5":15,"16":12,"21":14,"30":390},"ilvl":70}}}
 {"id":278968,"name":"Mantle of Desire","type":"ItemTypeShoulder","armor_type":"ArmorTypePlate","scaling_options":{"0":{"stats":{"0":29,"3":12,"4":14,"5":14,"30":594},"ilvl":70}},"pseudo_stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 {"id":278969,"name":"Idol of Primal Attraction","type":"ItemTypeRanged","ranged_weapon_type":"RangedWeaponTypeIdol","scaling_options":{"0":{"ilvl":70}}}
+{"id":278970,"name":"Legwraps of Gathering Flame","type":"ItemTypeLegs","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"2":25,"3":17,"4":44,"5":15,"21":14,"30":97},"ilvl":72}}}
 {"id":278971,"name":"Gloves of Distant Self","type":"ItemTypeHands","armor_type":"ArmorTypeCloth","scaling_options":{"0":{"stats":{"3":16,"4":25,"5":25,"21":21,"30":67},"ilvl":70}}}
 {"id":278972,"name":"Hood of Fractured Halls","type":"ItemTypeHead","armor_type":"ArmorTypeLeather","scaling_options":{"0":{"stats":{"0":22,"1":20,"2":17,"3":11,"20":17,"30":175},"ilvl":72}}}
 {"id":278973,"name":"Warhide Vest","type":"ItemTypeChest","armor_type":"ArmorTypeMail","scaling_options":{"0":{"stats":{"1":29,"2":20,"3":22,"30":458},"ilvl":72}}}

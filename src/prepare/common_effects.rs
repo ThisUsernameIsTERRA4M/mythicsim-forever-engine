@@ -71,11 +71,9 @@ fn aura_refresh_effects(env: &mut Environment, _unrepresented: &mut Vec<String>)
     super::buffs::aura_should_refresh_effects(env)
 }
 
-/// tools/oracle-v2/movement.go `playerMovementEffect`: the movement speed a move runs at, and
-/// the auras that change it.
-fn player_movement_effect(env: &Environment) -> Option<Value> {
-    let player = env.player;
-    // A move anywhere in the rotation: its prepull, priority list, groups and sequences.
+/// Whether the rotation moves the player: a move anywhere in its prepull, priority list, groups
+/// and sequences.
+pub(crate) fn rotation_moves(env: &Environment) -> bool {
     fn moves(node: &Value) -> bool {
         match node {
             Value::Object(map) => {
@@ -87,12 +85,18 @@ fn player_movement_effect(env: &Environment) -> Option<Value> {
             _ => false,
         }
     }
-    let moves = env
-        .sim
-        .character(player)
+    env.sim
+        .character(env.player)
         .player
         .message("rotation")
-        .is_some_and(|rotation| moves(&rotation.to_protojson()));
+        .is_some_and(|rotation| moves(&rotation.to_protojson()))
+}
+
+/// tools/oracle-v2/movement.go `playerMovementEffect`: the movement speed a move runs at, and
+/// the auras that change it.
+fn player_movement_effect(env: &Environment) -> Option<Value> {
+    let player = env.player;
+    let moves = rotation_moves(env);
     let mut speed_auras = Vec::new();
     for aura in &env.sim.unit(player).auras {
         let a = env.sim.aura(*aura);

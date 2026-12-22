@@ -536,6 +536,8 @@ class ParseTests(unittest.TestCase):
         for line, area, stats in [
             ("Restores 10 Mana per 5 sec in Wasteland areas.", "AreaTypeWasteland", {"34": 10}),
             ("Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Haunted areas.", "AreaTypeHaunted", {"4": 18, "5": 6}),
+            # Pauldrons of Shattered Summits 278915.
+            ("Strength increased by 6 in Mountainous areas.", "AreaTypeMountainous", {"0": 6}),
         ]:
             with self.subTest(area=area):
                 tooltip = {"name": "Fixture", "tooltip": f"Fixture<br>Item Level 65<br>Feet<br>Equip: {line}"}
@@ -543,6 +545,16 @@ class ParseTests(unittest.TestCase):
                 option = row["scaling_options"]["0"]
                 self.assertEqual(option["area_stats"], [{"area_type": area, "stats": stats}])
                 self.assertNotIn("stats", option)
+
+    def test_an_effect_doubled_for_a_standing_wearer_reads_at_its_own_amounts(self):
+        # Legwraps of Gathering Flame 278970: the engine registers the doubling as an aura.
+        line = (
+            "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and "
+            "effects. When you have not moved for 5 sec, this effect is doubled."
+        )
+        tooltip = {"name": "Fixture", "tooltip": f"Fixture<br>Item Level 72<br>Legs<br>Equip: {line}"}
+        row = tool.row_for(1, None, {**item(4, 1), "InventoryType": "7"}, tooltip)
+        self.assertEqual(row["scaling_options"]["0"]["stats"], {"4": 44, "5": 15})
 
     def test_snowy_gear_has_one_copy_of_the_equip_stat_outside_the_area(self):
         for equip, stats in [

@@ -212,15 +212,25 @@ fn chance_on_hit_defense(env: &mut Environment, cfg: &SpellDataProc) {
 }
 
 /// Movement, threat and damage shields from the Forever raid items' equip spells.
+/// Legwraps of Gathering Flame: "Increases healing done by up to 44 and damage done by up to 15
+/// for all magical spells and effects. When you have not moved for 5 sec, this effect is doubled."
+/// The item's row carries the line's own 44 and 15 (spell 1309241); the doubling is a second aura
+/// with the same two effects (spell 1309243).
+const LEGWRAPS_OF_GATHERING_FLAME: i32 = 278970;
+
 pub(crate) fn is_raid_equip_effect(item: i32) -> bool {
     matches!(
         item,
-        278211 | 278316 | 278299 | 278929 | 279493 | 278540 | 278506
+        278211 | 278316 | 278299 | 278929 | 279493 | 278540 | 278506 | LEGWRAPS_OF_GATHERING_FLAME
     )
 }
 
 fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
     use super::spelldata::area::AreaType;
+    if item == LEGWRAPS_OF_GATHERING_FLAME {
+        gathering_flame(env);
+        return;
+    }
     let (name, spell, movement, threat) = match item {
         278211 if super::shared_auras::in_area(env, AreaType::ForestGrassland) => {
             ("Grovewalker", 1306076, 0.05, 1.0)
@@ -273,6 +283,30 @@ fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
             threat,
         );
     }
+}
+
+/// The doubling of Legwraps of Gathering Flame for a player who stands still. A fight whose
+/// rotation holds no move has the player in place from before the pull to its end, so the second
+/// aura is up throughout. A rotation that moves the player gets the plain line only: the engine
+/// does not follow the five seconds after each move, and leaving the doubling out never credits
+/// more than the item gives.
+fn gathering_flame(env: &mut Environment) {
+    if super::common_effects::rotation_moves(env) {
+        return;
+    }
+    let aura = env.sim.register_aura(
+        env.player,
+        AuraConfig {
+            label: "Legwraps of Gathering Flame".to_string(),
+            action_id: Some(ActionId::spell(1309243)),
+            ..AuraConfig::default()
+        },
+    );
+    let aura = env.sim.make_permanent(aura);
+    env.sim.attach_stats_buff(
+        aura,
+        Stats::from_pairs(&[(Stat::HealingPower, 44.0), (Stat::SpellDamage, 15.0)]),
+    );
 }
 
 /// The Forever chance on hit registrations of an item, expanded to its variant: the reference's,
