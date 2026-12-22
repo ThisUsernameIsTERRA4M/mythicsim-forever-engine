@@ -6,7 +6,7 @@
 use super::aura_helpers::{CallbackMask, HitOutcome, ProcTrigger};
 use super::env::Environment;
 use super::shared_items::spell_data_proc_damage_spell_config;
-use super::sim::{Duration, SECOND};
+use super::sim::{Duration, Rules, SECOND};
 use super::spell::{ProcMask, SpellFlag};
 use super::spelldata::must_find;
 
@@ -53,6 +53,12 @@ pub(crate) const PROC_OILS: [ProcOil; 2] = [
     },
 ];
 
+/// The spell power share of both oils' bolts since the live rows of 22 December 2026 (push
+/// 115203, client 1.60.1.71542, SpellEffect 879400 and 879401): none, where Frost Oil's
+/// Frostbolt took 0.269 and Shadow Oil's Shadow Bolt 0.56. Base damage, chance and cooldown are
+/// unchanged. Forever's rules only; the reference keeps its rows.
+const OIL_BOLT_COEFFICIENT_20261222: f64 = 0.0;
+
 impl ProcOil {
     /// The name of the proc aura for `hand`, `ProcMask::MELEE_MH` or `ProcMask::MELEE_OH`.
     pub(crate) fn aura_name(&self, hand: ProcMask) -> String {
@@ -78,7 +84,10 @@ pub(crate) fn static_imbue_proc(imbue_id: i32) -> Option<&'static ProcOil> {
 pub(crate) fn register_proc_oil(env: &mut Environment, oil: &ProcOil, hand: ProcMask) {
     let unit = env.player;
     let row = must_find(oil.bolt);
-    let config = spell_data_proc_damage_spell_config(env, row);
+    let mut config = spell_data_proc_damage_spell_config(env, row);
+    if env.sim.rules == Rules::Forever {
+        config.bonus_coefficient = OIL_BOLT_COEFFICIENT_20261222;
+    }
     let bolt = env.sim.get_or_register_spell(unit, config);
     env.sim.spell_mut(bolt).flags |=
         SpellFlag::NO_ON_CAST_COMPLETE | SpellFlag::PASSIVE_SPELL | SpellFlag::PROC;

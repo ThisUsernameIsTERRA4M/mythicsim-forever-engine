@@ -5,6 +5,7 @@ use crate::contracts::request::{Message, Value};
 use crate::data::{self, CLIENT_ITEMS, ENCHANTS, ITEMS, LIVE_ITEMS, RANDOM_SUFFIXES};
 
 use super::sim::Rules;
+use super::spelldata::speed::pseudo_stat;
 use super::stats::{Stat, Stats};
 use super::Refusal;
 
@@ -315,6 +316,15 @@ const LESSER_ARCANUM_OF_CONSTITUTION: i32 = 1503;
 /// had 100).
 const LESSER_ARCANUM_OF_CONSTITUTION_HEALTH_20261208: f64 = 150.0;
 
+/// Arcanum of Rapidity: SpellItemEnchantment 2543 ("+1% Haste", effect type 3, arg spell 22841).
+const ARCANUM_OF_RAPIDITY: i32 = 2543;
+
+/// The casting speed Arcanum of Rapidity grants beside its 1% attack speed since the live rows of
+/// 22 December 2026 (push 115234, client 1.60.1.71542): spell 22841's effects are aura 342 (melee
+/// and ranged attack speed, SpellEffect 699498) and aura 65 (casting speed, 699499), 1 each,
+/// where the reference row has auras 319 and 140 (melee and ranged).
+const ARCANUM_OF_RAPIDITY_CAST_SPEED_20261222: f64 = 1.0;
+
 /// Forever's rules: enchants whose live value differs from the reference row. The reference
 /// keeps its own.
 fn forever_enchant_hotfixes(enchant: &mut Enchant) {
@@ -322,6 +332,10 @@ fn forever_enchant_hotfixes(enchant: &mut Enchant) {
         DEFLECTION => enchant.stats[Stat::DefenseRating] = DEFLECTION_DEFENSE_20261209,
         LESSER_ARCANUM_OF_CONSTITUTION => {
             enchant.stats[Stat::Health] = LESSER_ARCANUM_OF_CONSTITUTION_HEALTH_20261208;
+        }
+        ARCANUM_OF_RAPIDITY => {
+            enchant.pseudo_stats[pseudo_stat::SPELL_HASTE_PERCENT] =
+                ARCANUM_OF_RAPIDITY_CAST_SPEED_20261222;
         }
         _ => {}
     }

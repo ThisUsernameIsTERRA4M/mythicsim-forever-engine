@@ -7,6 +7,8 @@
 //! - 9 December 2026, Professions, Enchanting: "Enchant Bracer - Lesser Deflection and Enchant
 //!   Necklace - Deflection now grant their stated +5 Defense (was incorrectly +2)." Both are
 //!   SpellItemEnchantment 925.
+//! - 22 December 2026, live rows (push 115234): Arcanum of Rapidity, SpellItemEnchantment 2543,
+//!   grants 1% casting speed beside its 1% melee and ranged attack speed.
 
 use forever_engine::{prepare_json_with, Rules};
 use serde_json::{json, Value};
@@ -18,6 +20,9 @@ const PROTECTION_WARRIOR: &str = "fixtures/level-gap/protection-warrior.request.
 const HOLY_PALADIN: &str = "fixtures/mage/prepared-v2/holy-paladin-healing.request.json";
 const DEFLECTION: i64 = 925;
 const LESSER_ARCANUM_OF_CONSTITUTION: i64 = 1503;
+const ARCANUM_OF_RAPIDITY: i64 = 2543;
+const CAST_SPEED: [&str; 3] = ["player", "pseudo_stats", "cast_speed_multiplier"];
+const MELEE_SPEED: [&str; 3] = ["melee", "melee_speed_multiplier", ""];
 const HEAD: usize = 0;
 const NECK: usize = 1;
 const WRIST: usize = 5;
@@ -101,4 +106,34 @@ fn the_reference_keeps_100_health_for_lesser_arcanum_of_constitution() {
         ),
         100.0
     );
+}
+
+/// What the enchant multiplies the prepared unit's speed by over the slot without an enchant.
+fn speed_ratio(enchant: i64, rules: Rules, path: [&str; 3]) -> f64 {
+    let read = |enchant: i64| {
+        let prepared = prepare_json_with(&with_enchant(HEAD, enchant, rules), "rust", rules)
+            .unwrap_or_else(|err| panic!("{err}"));
+        let value = match path[2] {
+            "" => &prepared[path[0]][path[1]],
+            key => &prepared[path[0]][path[1]][key],
+        };
+        value.as_f64().unwrap()
+    };
+    read(enchant) / read(0)
+}
+
+/// The live row of 22 December 2026: aura 342 (melee and ranged) and aura 65 (casting), 1% each.
+#[test]
+fn arcanum_of_rapidity_hastens_casts_and_attacks_under_forevers_rules() {
+    for path in [CAST_SPEED, MELEE_SPEED] {
+        let ratio = speed_ratio(ARCANUM_OF_RAPIDITY, Rules::Forever, path);
+        assert!((ratio - 1.01).abs() < 1e-9, "{path:?}: {ratio}");
+    }
+}
+
+/// The reference row grants melee and ranged attack speed alone.
+#[test]
+fn the_reference_keeps_arcanum_of_rapidity_off_casting_speed() {
+    let ratio = speed_ratio(ARCANUM_OF_RAPIDITY, Rules::GoReference, CAST_SPEED);
+    assert_eq!(ratio, 1.0);
 }

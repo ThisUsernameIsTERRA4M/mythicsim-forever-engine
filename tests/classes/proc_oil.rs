@@ -4,11 +4,12 @@
 //! states, at most once every 10 seconds (combat logs). No Go golden exists, so these tests pin
 //! the client row's numbers and the logged cooldown.
 
-use forever_engine::{contracts::prepared_v2::PreparedV2, prepare_json};
+use forever_engine::{contracts::prepared_v2::PreparedV2, prepare_json, prepare_json_with, Rules};
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
 const SHADOW_BOLT: i64 = 350026;
+const FROSTBOLT: i64 = 350025;
 const SHADOW_OIL_USE_SPELL: i64 = 3594;
 const SHADOW_OIL_ITEM: i64 = 3824;
 const FROST_OIL_ITEM: i64 = 3829;
@@ -229,28 +230,65 @@ fn shadow_oil_casts_a_shadow_bolt_on_15_percent_of_the_off_hand_hits_every_10_se
     }
 }
 
-/// The bolt's damage is its row's roll plus 0.56 of spell power: 1,000 more spell power adds 560
-/// to the average hit that does not crit.
+/// Since the live rows of 22 December 2026 (push 115203) neither oil's bolt takes a share of
+/// spell power under Forever's rules: 1,000 more spell power leaves the average hit that does not
+/// crit where it was, the row's own roll.
 #[test]
-fn the_shadow_bolt_scales_with_spell_power_at_0_56() {
-    let mean_hit = |bonus: f64| {
-        let (prepared, result) = simulate(SHADOW_OIL_ITEM, 0, bonus);
+fn the_oil_bolts_take_no_spell_power_since_22_december() {
+    for (oil, spell) in [(SHADOW_OIL_ITEM, SHADOW_BOLT), (FROST_OIL_ITEM, FROSTBOLT)] {
+        let mean_hit = |bonus: f64| {
+            let (prepared, result) = simulate(oil, 0, bonus);
+            let bolt = prepared["player"]["spells"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|exported| exported["action_id"]["spell_id"] == spell)
+                .unwrap();
+            assert_eq!(
+                bolt["bonus_coefficient"].as_f64().unwrap_or(0.0),
+                0.0,
+                "{spell}"
+            );
+            let action = actions(&result)
+                .iter()
+                .find(|action| action["id"] == json!({ "spellId": spell }))
+                .expect("the oil's bolt was cast");
+            let range = &action["targets"][0]["hitRange"];
+            range["total"].as_f64().unwrap() / range["count"].as_f64().unwrap()
+        };
+        let slope = (mean_hit(1000.0) - mean_hit(0.0)) / 1000.0;
+        assert!(
+            slope.abs() < 0.005,
+            "{spell}: {slope} damage for each spell power"
+        );
+    }
+}
+
+/// The reference's rules keep the pinned rows: 0.56 for Shadow Oil and 0.269 for Frost Oil.
+#[test]
+fn the_reference_keeps_the_oils_spell_power_shares() {
+    for (oil, spell, share) in [
+        (SHADOW_OIL_ITEM, SHADOW_BOLT, 0.56),
+        (FROST_OIL_ITEM, FROSTBOLT, 0.269),
+    ] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/classes/rogue/prepare/combat-wound-poison.request.json");
+        let mut request: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        request["raid"]["parties"][0]["players"][0]["consumables"]["mhImbueId"] = json!(oil);
+        let prepared = prepare_json_with(
+            &serde_json::to_vec(&request).unwrap(),
+            "oil",
+            Rules::GoReference,
+        )
+        .unwrap();
         let bolt = prepared["player"]["spells"]
             .as_array()
             .unwrap()
             .iter()
-            .find(|spell| spell["action_id"]["spell_id"] == SHADOW_BOLT)
+            .find(|exported| exported["action_id"]["spell_id"] == spell)
             .unwrap();
-        assert!((bolt["bonus_coefficient"].as_f64().unwrap() - 0.56).abs() < 1e-6);
-        assert_eq!(bolt["school"], 32, "Shadow");
-        let range = &bolt_action(&result)["targets"][0]["hitRange"];
-        range["total"].as_f64().unwrap() / range["count"].as_f64().unwrap()
-    };
-    let slope = (mean_hit(1000.0) - mean_hit(0.0)) / 1000.0;
-    assert!(
-        (0.54..=0.58).contains(&slope),
-        "{slope} damage for each spell power"
-    );
+        assert!((bolt["bonus_coefficient"].as_f64().unwrap() - share).abs() < 1e-6);
+    }
 }
 
 /// One oil on each hand registers each hand's own listener and bolt, and neither oil's bolt

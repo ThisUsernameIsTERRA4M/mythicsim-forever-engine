@@ -1718,7 +1718,8 @@ the Go goldens and exporter uses. The departures:
   its Shadow Bolts is under 10 seconds (shortest 10.09, median 23.0), while Frost Oil's Frostbolt
   has 224 of 356 gaps under 10 seconds, so Frost Oil keeps none. The Go reference has no
   Shadow Oil and ignores the id, so both rule sets register it, as with the ammo above
-  (`src/prepare/proc_oil.rs`, `tests/classes/proc_oil.rs`).
+  (`src/prepare/proc_oil.rs`, `tests/classes/proc_oil.rs`). Forever's rules give neither oil's
+  bolt a share of spell power since 22 December 2026 (below).
 - [Minor Mana Oil](https://www.wowhead.com/forever/spell=25118/minor-mana-oil)
   applies weapon enchant 2624. The [Forever item](https://foreverdb.net/item/20745-minor-mana-oil)
   requires level 20 and grants 10 healing power and 5 mana per five seconds. Use spell 25118
@@ -3740,6 +3741,30 @@ public combat log measurements. The reference rules are unchanged.
   casts of different lengths would distinguish the two.
 
 See `tests/dungeon_weapon_effects.rs` for preparation, trigger selection and combat results.
+
+### Oils, Dragonbreath Chili and Arcanum of Rapidity, live rows of 22 December 2026
+
+The live client's hotfix rows of the 22 December maintenance (client 1.60.1.71542, wago.tools
+hotfixes for `wowf`), which Blizzard has not announced:
+
+- Push 115203 sets `EffectBonusCoefficient` to 0 on Frost Oil's Frostbolt 350025 (SpellEffect
+  879400, 0.269 before), Shadow Oil's Shadow Bolt 350026 (879401, 0.56) and Dragonbreath Chili
+  15851 (694522, 1). Base damage, variance, chance and cooldown are unchanged. The same push does
+  it to Bloodfang 23580, whose hit the engine has always run without spell power, and to procs
+  the engine does not sim.
+- Push 115234 changes Arcanum of Rapidity 22841 from auras 319 and 140 (melee and ranged attack
+  speed) to 342 (both) and 65 (casting speed), 1% each, so enchant 2543 now hastens casts too.
+
+Forever's rules follow both; the reference rules keep the pinned rows. See
+`tests/classes/proc_oil.rs`, `src/prepare/consumes/tests.rs` and
+`tests/forever_enchant_hotfixes_20261209.rs`.
+
+### Stormstrike on a Restoration Shaman
+
+A Restoration Shaman with Stormstrike talented reads its main hand weapon under Forever's rules,
+as an Elemental does, with no swings of its own, so a rotation that casts Stormstrike (for
+Improved Stormstrike's mana) deals its weapon damage. Before 23 December 2026 the strike's damage
+was not a number and the sim had no result. See `tests/healer_talents.rs`.
 
 ### Mage tuning of 22 December 2026
 

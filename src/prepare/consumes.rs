@@ -779,9 +779,15 @@ fn register_gift_of_arthas(env: &mut Environment) -> Result<(), Refusal> {
 
 /// Go `registerDragonbreathChili`: its aura (15852) has a 5% chance, 10 s cooldown, on landed
 /// melee hits to cast 15851, 65 Fire damage (+-12.3%, SP coefficient 1) on every enemy, all
-/// client values.
+/// client values. The live row of 22 December 2026 (push 115203, client 1.60.1.71542,
+/// SpellEffect 694522) takes the spell power share to 0, which Forever's rules follow.
 fn register_dragonbreath_chili(env: &mut Environment) {
     let unit = env.player;
+    let bonus_coefficient = if env.sim.rules == Rules::Forever {
+        0.0
+    } else {
+        1.0
+    };
     env.sim.register_spell(
         unit,
         SpellConfig {
@@ -792,7 +798,7 @@ fn register_dragonbreath_chili(env: &mut Environment) {
             flags: SpellFlag::NO_ON_CAST_COMPLETE | SpellFlag::PASSIVE_SPELL,
             damage_multiplier: 1.0,
             threat_multiplier: 1.0,
-            bonus_coefficient: 1.0,
+            bonus_coefficient,
             ..SpellConfig::default()
         },
     );
