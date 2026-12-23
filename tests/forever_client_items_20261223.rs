@@ -97,20 +97,77 @@ fn a_player_who_stands_still_has_the_doubled_effect() {
 }
 
 #[test]
-fn a_rotation_that_moves_the_player_has_the_plain_effect() {
-    let moving = |legs| {
-        let mut request = mage(legs);
-        let list = player(&mut request)["rotation"]["priorityList"]
-            .as_array_mut()
-            .unwrap();
-        list.push(
-            json!({ "action": { "move": { "rangeFromTarget": { "const": { "val": "5" } } } } }),
-        );
-        prepare(&request)
-    };
-    let (without, with) = (moving(0), moving(LEGWRAPS));
-    assert_eq!(gain(&with, &without, "SpellDamage"), 15.0);
-    assert_eq!(gain(&with, &without, "HealingPower"), 44.0);
+fn an_unreachable_move_does_not_remove_the_legwraps_bonus() {
+    let mut request = mage(LEGWRAPS);
+    request["simOptions"]["randomSeed"] = json!(42);
+    request["encounter"]["duration"] = json!(120);
+    request["encounter"]["durationVariation"] = json!(0);
+    let still = prepare(&request);
+    player(&mut request)["rotation"]["priorityList"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "action": {
+            "condition": {"cmp": {"lhs": {"const": {"val": "1"}}, "op": "OpLt", "rhs": {"const": {"val": "0"}}}},
+            "move": { "rangeFromTarget": { "const": { "val": "5" } } }
+        }}));
+    let never = prepare(&request);
+    assert_eq!(gain(&never, &still, "SpellDamage"), 0.0);
+    assert_eq!(gain(&never, &still, "HealingPower"), 0.0);
+    // With all temporary effects off, the base half must still be present.
+    let base = prepare(&mage(0));
+    let stats = never["effects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["kind"] == "stat_auras")
+        .unwrap();
+    let moving = &stats["combos"][0];
+    assert_eq!(
+        moving["SpellDamage"].as_f64().unwrap() - stat(&base, "SpellDamage"),
+        15.0
+    );
+    assert_eq!(
+        moving["HealingPower"].as_f64().unwrap() - stat(&base, "HealingPower"),
+        44.0
+    );
+    assert_eq!(dps(&never), dps(&still));
+}
+
+fn stationary_uptime(moves: &[(&str, &str)]) -> f64 {
+    let mut request = mage(LEGWRAPS);
+    request["simOptions"]["iterations"] = json!(4);
+    request["encounter"]["duration"] = json!(20);
+    request["encounter"]["durationVariation"] = json!(0);
+    let actions: Vec<_> = moves
+        .iter()
+        .map(|(at, duration)| {
+            json!({
+                "doAtValue": {"const": {"val": at}},
+                "action": {"moveDuration": {"duration": {"const": {"val": duration}}}}
+            })
+        })
+        .collect();
+    player(&mut request)["rotation"]["prepullActions"] = json!(actions);
+    let prepared: PreparedV2 = serde_json::from_value(prepare(&request)).unwrap();
+    check_prepared(&prepared).unwrap_or_else(|err| panic!("{err:?}"));
+    let result = simulate_prepared(&prepared).unwrap().result;
+    let auras = result["raidMetrics"]["parties"][0]["players"][0]["auras"]
+        .as_array()
+        .unwrap();
+    auras
+        .iter()
+        .find(|a| a["id"]["spellId"] == 1309243)
+        .expect("the stationary bonus")["uptimeSecondsAvg"]
+        .as_f64()
+        .unwrap()
+}
+
+#[test]
+fn the_legwraps_bonus_returns_five_seconds_after_the_last_stop() {
+    // A move ending one second before the pull leaves four seconds to wait.
+    assert_eq!(stationary_uptime(&[("-3s", "2s")]), 16.0);
+    // The recovery from the first stop would fire one second after the pull.
+    assert_eq!(stationary_uptime(&[("-5s", "1s"), ("-2s", "1s")]), 16.0);
 }
 
 #[test]

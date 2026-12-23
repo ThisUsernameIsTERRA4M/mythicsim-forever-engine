@@ -1734,6 +1734,8 @@ pub(crate) enum Action {
     },
     /// The end of a unit's movement: Go `MovementAction.OnAction`.
     MovementEnd(Side),
+    /// Recheck the time of the last stop before restoring the player's stationary bonus.
+    StationaryBuffReady,
     /// Go `scheduleMeleeWeaveWakeup`'s action: wake a weaver's rotation when its out-of-range
     /// main hand swing comes ready.
     MeleeWeaveWakeup(Side),
@@ -2201,6 +2203,7 @@ pub(crate) struct Fight<A: Agent> {
     /// The multiplier the exporter read after the reset, which the permanent auras' effects must
     /// leave it at.
     reset_move_multiplier: f64,
+    stationary_buff: Option<(AuraRef, i64)>,
     /// The movement speed categories the player holds auras of, by name, and once built the
     /// enforced categories of them whose active effect multiplies the speed.
     movement_category_names: Vec<&'static str>,
@@ -4592,6 +4595,7 @@ impl<A: Agent> Fight<A> {
             move_multiplier: 1.0,
             initial_move_multiplier: 1.0,
             reset_move_multiplier: 1.0,
+            stationary_buff: None,
             movement_category_names: Vec::new(),
             movement_categories: Vec::new(),
             health_at_reset: player.health_at_reset,
@@ -5008,9 +5012,16 @@ impl<A: Agent> Fight<A> {
             if let Effect::PlayerMovement {
                 speed_multiplier,
                 initial_speed_multiplier,
+                stationary_buff,
                 ..
             } = effect
             {
+                if let Some(buff) = stationary_buff {
+                    if buff.delay_ns <= 0 || !fight.stat_aura_labels.contains(&buff.aura) {
+                        return Err(format!("invalid stationary buff {}", buff.aura));
+                    }
+                    fight.stationary_buff = Some((fight.player_aura(&buff.aura)?, buff.delay_ns));
+                }
                 // Every reset restores the multiplier before the permanent auras change it, and
                 // the passive and active speed categories apply their effects as they take hold.
                 fight.initial_move_multiplier =
@@ -6752,6 +6763,14 @@ impl<A: Agent> Fight<A> {
             Action::ExternalExpose(target) => self.external_expose_lands(target),
             Action::DeathCheck => self.death_check(),
             Action::FixedUptime { index, first } => self.fixed_uptime_roll(index, first),
+            Action::StationaryBuffReady => {
+                if let Some((aura, delay)) = self.stationary_buff {
+                    // A later move can overlap the wait or have ended more recently.
+                    if !self.player.moving && self.player.movement_ended_at == self.now - delay {
+                        self.activate_aura(aura);
+                    }
+                }
+            }
             Action::MovementEnd(side) => {
                 if self
                     .unit(side)

@@ -2114,6 +2114,14 @@ pub enum EnergizedPower {
     Energy,
 }
 
+/// A player's stat aura that falls off while moving and returns after standing still.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct StationaryBuff {
+    pub aura: String,
+    pub delay_ns: i64,
+}
+
 /// Behavior Rust must execute, with the parameters Go keeps in closures. Each variant
 /// names the Go source that defines it in docs/prepared-v2.md.
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -2245,6 +2253,8 @@ pub enum Effect {
         #[serde(default)]
         initial_speed_multiplier: Option<f64>,
         speed_auras: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stationary_buff: Option<StationaryBuff>,
     },
     /// sim/warrior/charge.go: the prepull cast that gives rage, triples the warrior's movement
     /// speed while its aura is up and moves it `overshoot` yards inside the spell's minimum range.

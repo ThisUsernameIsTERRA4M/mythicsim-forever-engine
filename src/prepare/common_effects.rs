@@ -73,7 +73,7 @@ fn aura_refresh_effects(env: &mut Environment, _unrepresented: &mut Vec<String>)
 
 /// Whether the rotation moves the player: a move anywhere in its prepull, priority list, groups
 /// and sequences.
-pub(crate) fn rotation_moves(env: &Environment) -> bool {
+fn rotation_moves(env: &Environment) -> bool {
     fn moves(node: &Value) -> bool {
         match node {
             Value::Object(map) => {
@@ -90,6 +90,27 @@ pub(crate) fn rotation_moves(env: &Environment) -> bool {
         .player
         .message("rotation")
         .is_some_and(|rotation| moves(&rotation.to_protojson()))
+}
+
+fn runs_to_target(env: &Environment) -> bool {
+    let reached = super::rotation::rotation_spells(&env.sim, env.player);
+    crate::classes::warrior::prepare::RUN_SPELLS
+        .iter()
+        .any(|id| reached.contains(&i64::from(*id)))
+}
+
+/// Only add a bit to the stat combinations when the bonus can change.
+pub(crate) fn stationary_buff(
+    env: &Environment,
+) -> Option<crate::contracts::prepared_v2::StationaryBuff> {
+    let label = super::forever_items::GATHERING_FLAME;
+    env.sim.get_aura(env.player, label)?;
+    (rotation_moves(env) || runs_to_target(env)).then(|| {
+        crate::contracts::prepared_v2::StationaryBuff {
+            aura: label.to_string(),
+            delay_ns: 5 * SECOND,
+        }
+    })
 }
 
 /// tools/oracle-v2/movement.go `playerMovementEffect`: the movement speed a move runs at, and
@@ -115,22 +136,22 @@ fn player_movement_effect(env: &Environment) -> Option<Value> {
     let faster = env.sim.rules == crate::prepare::sim::Rules::Forever
         && (unit.pseudo_stats.movement_speed_multiplier != 1.0
             || unit.initial_pseudo_stats.movement_speed_multiplier != 1.0)
-        && {
-            let reached = super::rotation::rotation_spells(&env.sim, player);
-            crate::classes::warrior::prepare::RUN_SPELLS
-                .iter()
-                .any(|id| reached.contains(&i64::from(*id)))
-        };
-    if !moves && !faster && speed_auras.is_empty() {
+        && runs_to_target(env);
+    let buff = stationary_buff(env);
+    if !moves && !faster && speed_auras.is_empty() && buff.is_none() {
         return None;
     }
-    Some(json!({
+    let mut effect = json!({
         "kind": "player_movement",
         "speed_multiplier": env.sim.unit(player).pseudo_stats.movement_speed_multiplier,
         "initial_speed_multiplier":
             env.sim.unit(player).initial_pseudo_stats.movement_speed_multiplier,
         "speed_auras": speed_auras,
-    }))
+    });
+    if let Some(buff) = buff {
+        effect["stationary_buff"] = json!(buff);
+    }
+    Some(effect)
 }
 
 /// The `Judgement of Wisdom (External)` loop over the target's auras.

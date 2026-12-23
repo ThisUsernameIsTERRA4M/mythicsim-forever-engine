@@ -285,19 +285,15 @@ fn apply_raid_equip_effect(env: &mut Environment, item: i32) {
     }
 }
 
-/// The doubling of Legwraps of Gathering Flame for a player who stands still. A fight whose
-/// rotation holds no move has the player in place from before the pull to its end, so the second
-/// aura is up throughout. A rotation that moves the player gets the plain line only: the engine
-/// does not follow the five seconds after each move, and leaving the doubling out never credits
-/// more than the item gives.
+pub(crate) const GATHERING_FLAME: &str = "Legwraps of Gathering Flame";
+
+/// As with a stationary fight, the player begins standing still. The movement
+/// effect switches the second aura off and back on only when a move runs.
 fn gathering_flame(env: &mut Environment) {
-    if super::common_effects::rotation_moves(env) {
-        return;
-    }
     let aura = env.sim.register_aura(
         env.player,
         AuraConfig {
-            label: "Legwraps of Gathering Flame".to_string(),
+            label: GATHERING_FLAME.to_string(),
             action_id: Some(ActionId::spell(1309243)),
             ..AuraConfig::default()
         },

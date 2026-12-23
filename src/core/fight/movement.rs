@@ -77,6 +77,19 @@ impl<A: Agent> Fight<A> {
             unit.movement = None;
             unit.movement_ended_at = now;
         }
+        if side == Side::Player {
+            if let Some((aura, delay)) = self.stationary_buff {
+                if gained {
+                    self.deactivate_aura(aura);
+                } else {
+                    self.schedule(
+                        now.saturating_add(delay),
+                        super::PRIORITY_DOT,
+                        Action::StationaryBuffReady,
+                    );
+                }
+            }
+        }
     }
 
     /// Go `GetMovementSpeed`: a pet's exported speed, or the player's seven yards a second times

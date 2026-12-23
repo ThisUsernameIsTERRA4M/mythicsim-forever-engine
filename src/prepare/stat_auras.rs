@@ -131,6 +131,9 @@ pub(crate) fn character_stat_auras(env: &Environment) -> Vec<String> {
     candidates.extend(super::forever_tank_procs::stat_auras(env));
     candidates.extend(super::forever_client_sets::stat_auras(env));
     candidates.extend(super::healer_gear::stat_auras(env));
+    if let Some(buff) = super::common_effects::stationary_buff(env) {
+        candidates.push(buff.aura);
+    }
     candidates.extend(simple_stat_active_auras(env));
     candidates.extend(
         super::export_items::WEAPON_AURA_PROC_AURAS
