@@ -1064,6 +1064,19 @@ mod friendly {
         let result = run_value(&request("restoration-druid", 20.0, json!([rule])));
         let log = result["logs"].as_str().unwrap();
         for player in [2, 39] {
+            let prefix = format!(
+                "] [Friendly player {player}] Periodic heal applied: {{SpellID: 9841}} for "
+            );
+            let duration = log
+                .lines()
+                .find_map(|line| line.split_once(&prefix))
+                .unwrap()
+                .1
+                .strip_suffix("ns")
+                .unwrap()
+                .parse::<i64>()
+                .unwrap();
+            assert!(duration > 0);
             assert!(log.contains(&format!(
                 "[Friendly player {player}] {{SpellID: 9841}} tick"
             )));
