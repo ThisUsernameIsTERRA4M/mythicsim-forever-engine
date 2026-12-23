@@ -1210,7 +1210,8 @@ the Go goldens and exporter uses. The departures:
   shorter and 15/30% more damage to the closest enemy, which is read as the first target of each
   strike, the cast target, for both hands (the `whirlwind` effect's `closest_bonus`; the threat
   follows the damage), as upstream reads it. Reckless Swings (1329555): for 25% of base health,
-  a 15 sec cooldown and a 1 sec Global Cooldown, the next 4 melee swings within 8 sec give 5 Rage
+  a 15 sec cooldown and a 1.5 sec global cooldown (SpellCooldowns row 102442, build 71619),
+  the next 4 melee swings within 8 sec give 5 Rage
   (proc 1329554). The row's proc is each melee auto attack, so a landed white swing that dealt
   damage gives the Rage and spends a charge a spell batch window later, and Heroic Strike and
   Cleave do not count, as for Unbridled Wrath; upstream notes no one has checked in game which

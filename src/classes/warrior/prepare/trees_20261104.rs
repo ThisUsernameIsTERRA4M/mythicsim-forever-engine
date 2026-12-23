@@ -24,11 +24,12 @@ use super::spell_data::spell_data;
 /// the share more damage Whirlwind deals to the closest enemy (30 at rank 2).
 const IMPROVED_WHIRLWIND_ROW: &str = r#"{"ID":1310315,"Name":"Improved Whirlwind","School":1,"Attr":[464,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8192,0],"ClassFlags":{"Family":4,"Mask":[0,0,0,0]},"Effects":[{"ID":1339744,"SpellID":1310315,"Type":6,"Aura":107,"BasePoints":-2000,"PvpMult":1,"Misc":11,"ClassFlags":{"Family":0,"Mask":[0,4,0,0]},"ChainAmp":1,"Target":[1,0]},{"ID":1345686,"SpellID":1310315,"Index":1,"Type":6,"Aura":4,"BasePoints":30,"PvpMult":1,"ChainAmp":1,"Target":[1,0]}]}"#;
 
-/// Reckless Swings (1329555): costs 25% of base health, a 15 sec cooldown, a 1 sec global
+/// SpellCooldowns row 102442 in Forever build 1.60.1.71619 sets StartRecoveryTime to 1500 ms.
+/// Reckless Swings (1329555): costs 25% of base health, a 15 sec cooldown, a 1.5 sec global
 /// cooldown, an 8 sec aura of 4 charges whose proc (effect 1, a trigger of 1329554) is each
 /// melee auto attack and, since push 114115 (16 November 2026), each melee ability (ProcFlags
 /// 0x14).
-const RECKLESS_SWINGS_ROW: &str = r#"{"ID":1329555,"Name":"Reckless Swings","School":1,"Attr":[201588752,98304,0,0,0,0,0,0,0,0,0,0,0,0,64,8192,0],"DurationMs":8000,"CooldownMs":15000,"GCDMs":1000,"StartRecoveryCategory":133,"ProcChance":100,"ProcCharges":4,"ProcFlags":[20,0],"ClassFlags":{"Family":4,"Mask":[0,131072,0,0]},"Effects":[{"ID":1369167,"SpellID":1329555,"Type":6,"Aura":42,"PvpMult":1,"TriggerID":1329554,"ChainAmp":1,"Target":[1,0]}],"Powers":[{"Type":-2,"CostPct":25}]}"#;
+const RECKLESS_SWINGS_ROW: &str = r#"{"ID":1329555,"Name":"Reckless Swings","School":1,"Attr":[201588752,98304,0,0,0,0,0,0,0,0,0,0,0,0,64,8192,0],"DurationMs":8000,"CooldownMs":15000,"GCDMs":1500,"StartRecoveryCategory":133,"ProcChance":100,"ProcCharges":4,"ProcFlags":[20,0],"ClassFlags":{"Family":4,"Mask":[0,131072,0,0]},"Effects":[{"ID":1369167,"SpellID":1329555,"Type":6,"Aura":42,"PvpMult":1,"TriggerID":1329554,"ChainAmp":1,"Target":[1,0]}],"Powers":[{"Type":-2,"CostPct":25}]}"#;
 
 /// Reckless Swings' proc (1329554): 5 Rage (50 tenths, an energize on the Rage power).
 const RECKLESS_SWINGS_PROC_ROW: &str = r#"{"ID":1329554,"Name":"Reckless Swings","School":1,"Attr":[327680,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8192,0],"ClassFlags":{"Family":4,"Mask":[0,0,0,0]},"Effects":[{"ID":1369166,"SpellID":1329554,"Type":30,"BasePoints":50,"PvpMult":1,"Misc":1,"ChainAmp":1,"Target":[1,0]},{"ID":1369168,"SpellID":1329554,"Index":1,"Type":3,"BasePoints":1,"PvpMult":1,"ChainAmp":1,"Target":[1,0]}],"Powers":[{"Type":-2}]}"#;
@@ -124,7 +125,7 @@ mod tests {
         let swings = forever.reckless_swings;
         assert_eq!(swings.duration_ms, 8000);
         assert_eq!(swings.cooldown_ms, 15000);
-        assert_eq!(swings.gcd_ms, 1000);
+        assert_eq!(swings.gcd_ms, 1500);
         assert_eq!(swings.proc_charges, 4);
         assert_eq!(swings.powers[0].cost_pct, 25.0);
         assert_eq!(forever.reckless_swings_proc.effects[0].base_points, 50.0);

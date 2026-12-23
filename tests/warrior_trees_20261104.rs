@@ -379,6 +379,7 @@ fn reckless_swings_is_castable_only_with_the_talent() {
     let with = prepared(&with_talents("warrior", FURY), Rules::Forever);
     let spell = spell(&with, RECKLESS_SWINGS).expect("the spell");
     assert_eq!(spell["cd"]["duration_ns"], 15_000_000_000i64);
+    assert_eq!(spell["default_cast"]["gcd_ns"], 1_500_000_000i64);
     assert_eq!(spell["class_spell"], "reckless_swings");
     let without = prepared(&with_talents("warrior", "-"), Rules::Forever);
     assert!(self::spell(&without, RECKLESS_SWINGS).is_none());
