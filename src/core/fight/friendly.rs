@@ -117,11 +117,24 @@ impl<A: Agent> Fight<A> {
         let period = self.calc_tick_period(dot);
         let state = &self.dots[dot];
         let count = state.application_ticks(period);
+        // A tick alone cannot distinguish late application from early refresh.
+        // Record the actual hasted window, even if the fight ends before its first tick.
+        let duration = period * i64::from(count);
+        let spell = state.spell;
+        if self.log.is_some() && !self.spells[spell].flags.no_logs {
+            self.unit_log(
+                Side::Friendly(player),
+                &format!(
+                    "Periodic heal applied: {} for {duration}ns",
+                    super::action_string(&self.spells[spell].id)
+                ),
+            );
+        }
         let slot = self.friendly.apply(Application {
-            spell: state.spell,
+            spell,
             player,
             applied: self.now,
-            expires: self.now + period * i64::from(count),
+            expires: self.now + duration,
             periodic: Some(Periodic {
                 snapshot,
                 healing,
