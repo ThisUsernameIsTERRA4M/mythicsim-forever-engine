@@ -724,7 +724,10 @@ fn create_weapon_proc_spell(
 ///   Forever reports (client 1.60.1.70938, 14 and 15 November 2026), 1.93 (1.85 to 2.02) a minute,
 ///   1.95 in place of the reference's 1.7. Off hand swings (12 in 12,870) and ranged type hits (0
 ///   in 579) do not roll it, as the main hand proc already rolls.
-const FOREVER_WEAPON_DAMAGE_PPM: &[(i32, f64)] = &[(6472, 1.75), (13361, 1.95)];
+/// - Alcor's Sunrazor (14555), 18833: 595 procs in 14,084 eligible hits from six wearers
+///   across twelve Forever runs, 1.95 per minute (1.84 to 1.99) in either hand. See EV-0221
+///   in <https://github.com/wowsims/forever/pull/1262>.
+const FOREVER_WEAPON_DAMAGE_PPM: &[(i32, f64)] = &[(6472, 1.75), (13361, 1.95), (14555, 1.95)];
 
 fn weapon_damage_proc(env: &mut Environment, proc: &WeaponDamageProc) {
     let ppm = FOREVER_WEAPON_DAMAGE_PPM
