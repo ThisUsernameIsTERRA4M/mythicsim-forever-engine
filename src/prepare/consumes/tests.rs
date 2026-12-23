@@ -473,7 +473,8 @@ fn dragonbreath_chili_registers_its_fire_spell_and_melee_trigger() {
     assert_eq!(spell.spell_school, school::FIRE);
     assert_eq!(spell.defense_type, DefenseType::Magic);
     assert_eq!(spell.proc_mask, ProcMask::SPELL_DAMAGE_PROC);
-    assert_eq!(spell.bonus_coefficient, 1.0);
+    // No share of spell power since the live row of 22 December 2026 (1 before).
+    assert_eq!(spell.bonus_coefficient, 0.0);
     assert!(spell
         .flags
         .matches(SpellFlag::NO_ON_CAST_COMPLETE | SpellFlag::PASSIVE_SPELL));

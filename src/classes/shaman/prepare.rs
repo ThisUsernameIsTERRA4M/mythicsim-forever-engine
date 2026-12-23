@@ -370,7 +370,23 @@ pub(crate) fn new_shaman(
                 shaman.self_buffs.imbue_oh = "NoImbue".to_string();
             }
         }
-        Spec::Restoration => {}
+        Spec::Restoration => {
+            // Stormstrike rolls the main hand's weapon damage (Forever's rules): the weapon is
+            // read as an Elemental's is, with no swings of its own. Without it the roll divided
+            // by a swing speed of 0 and the damage was not a number.
+            if sim.rules == Rules::Forever && shaman.has_talent("stormstrike") {
+                let main_hand = weapon_from_main_hand(sim, unit);
+                sim.enable_auto_attacks(
+                    unit,
+                    AutoAttackOptions {
+                        main_hand,
+                        auto_swing_melee: false,
+                        proc_mask: ProcMask::UNKNOWN,
+                        ..AutoAttackOptions::default()
+                    },
+                );
+            }
+        }
     }
     Ok(Box::new(shaman))
 }

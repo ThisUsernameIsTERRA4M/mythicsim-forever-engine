@@ -458,6 +458,9 @@ SKILL_LINE = re.compile(rf"Equip: Increased ({'|'.join(WEAPON_SKILLS)}) \+(\d+)\
 ALL_RESISTANCES_LINE = re.compile(r"\+(\d+) to All Resistances")
 RESISTANCES = [35, 36, 37, 38, 39]
 
+# The end of an equip line whose amounts double for a wearer who stands still.
+STANDING_LINE = " When you have not moved for 5 sec, this effect is doubled."
+
 # Lines that change nothing a sim of a fight reads, so the item is taken with the line left out:
 # travel, mount and swim speed, a zone the fight is never in, falling, stealth detection, a
 # gathering or crafting profession, quest text, and uses and procs that only control or dispel
@@ -1054,6 +1057,21 @@ def parse_tooltip(response):
             for stat, value in stats.items():
                 out["stats"][stat] = out["stats"].get(stat, 0) + value
                 area[stat] = area.get(stat, 0) + value
+        elif match := re.fullmatch(r"Equip: (Strength|Agility|Stamina|Intellect|Spirit) increased by (\d+) in (Snowy|Haunted|Mountainous) areas\.", line):
+            # Pauldrons of Shattered Summits 278915.
+            equip_lines += 1
+            area = out.setdefault("area_stats", {}).setdefault("AreaType" + match.group(3), {})
+            stat = {"Strength": 0, "Agility": 1, "Stamina": 2, "Intellect": 3, "Spirit": 16}[match.group(1)]
+            area[stat] = area.get(stat, 0) + int(match.group(2))
+        elif line.endswith(STANDING_LINE):
+            # Legwraps of Gathering Flame 278970: the row holds the line's own amounts, and the
+            # doubling is an aura (gathering_flame in src/prepare/forever_items.rs).
+            stats = equip_stats(line.removesuffix(STANDING_LINE))
+            if stats is None:
+                raise Unreadable(f"unread standing effect: {line!r}")
+            equip_lines += 1
+            for stat, value in stats.items():
+                out["stats"][stat] = out["stats"].get(stat, 0) + value
         elif line.startswith("Equip:") and line.endswith((" while in Snowy areas.", " while in Haunted areas.", " while in Mountainous areas.")):
             base, _, terrain = line.rpartition(" while in ")
             stats = equip_stats(base)
